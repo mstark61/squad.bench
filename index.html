@@ -1647,6 +1647,20 @@ button:disabled {
 .rec-comp { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .rec-comp-parts { width: 56px; flex: none; text-align: center; min-height: 42px; }
 .rec-comp-pick { min-height: 42px; font-size: 13.5px; }
+.rec-comp-swap { flex: none; min-height: 42px; min-width: 42px; padding: 0 10px; font-size: 16px; }
+.rec-swap-list { display: flex; flex-direction: column; gap: 6px; }
+.rec-swap-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px;
+  border-radius: var(--radius-md); text-align: left; background: var(--bg-inset);
+  border: 1px solid var(--border-subtle); color: var(--text-primary);
+}
+.rec-swap-opt:hover { border-color: var(--border-strong); background: var(--bg-elevated); }
+.rec-swap-pair { display: flex; flex: none; }
+.rec-swap-pair span { width: 18px; height: 28px; border: 1px solid rgba(255,255,255,0.2); }
+.rec-swap-pair span:first-child { border-radius: 6px 0 0 6px; }
+.rec-swap-pair span:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.rec-swap-name { flex: 1; min-width: 0; }
+.rec-swap-all { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-secondary); }
 .rec-step-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .rec-note {
   width: 100%; box-sizing: border-box; min-height: 76px; resize: vertical;
@@ -21310,9 +21324,9 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 const { PAINT_TYPES, MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { PRESET_RECIPES } = __modules['src/data/presetRecipes.js'];
-const { normalizeHex } = __modules['src/utils/color.js'];
+const { normalizeHex, findClosestPaints } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_LABELS, TECHNIQUES, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
+const { store, STATUS_LABELS, STOCK_LABELS, TECHNIQUES, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 const { buildRecipeFromSpec, openConvertModal } = __modules['src/state/recipeTools.js'];
 const { openPhotoRecipeWizard } = __modules['src/views/photoRecipe.js'];
 const { SAMPLE_TEXT_RECIPE, inferTechniqueFromPaint, parsePlainTextRecipe } = __modules['src/utils/recipeParser.js'];
@@ -22003,6 +22017,7 @@ function renderStudioEditorHtml(rec, profiles) {
                                       ? `<span class="swatch-dot" style="background:${esc(normalizeHex(p.hex))}; width:18px; height:18px; flex-shrink:0;"></span><span class="truncate"><strong>${esc(p.name)}</strong> <span style="color:var(--text-muted);">${esc(p.brand)}</span></span>`
                                       : `<span style="color:var(--text-muted);">Choose a paint…</span>`}
                                   </button>
+                                  ${p ? `<button type="button" data-studio-swap="${sIdx}:${stIdx}:${cIdx}" class="btn btn-sm btn-secondary rec-comp-swap" title="Swap for a similar paint from your rack" aria-label="Swap ${esc(p.name)} for a similar paint">⇄</button>` : ''}
                                   ${p && p.stock === 'out' ? '<span class="rec-out-tag">Out of stock</span>' : ''}
                                   ${st.components.length > 1 ? `<button type="button" data-studio-del-comp="${sIdx}:${stIdx}:${cIdx}" class="btn btn-sm btn-ghost" style="color:var(--rose); padding:0 8px;" aria-label="Remove ${esc(p?.name || 'paint')} from the mix">✕</button>` : ''}
                                 </div>
@@ -22455,6 +22470,13 @@ function bindStudioEditorEvents(rec) {
       return;
     }
 
+    const swapBtn = e.target.closest('[data-studio-swap]');
+    if (swapBtn) {
+      const [s, st, c] = swapBtn.dataset.studioSwap.split(':').map(Number);
+      openRecipeSwapModal(rec, s, st, c);
+      return;
+    }
+
     const chipBtn = e.target.closest('[data-studio-chip]');
     if (chipBtn) {
       const [s, st] = chipBtn.dataset.studioChip.split(':').map(Number);
@@ -22469,6 +22491,98 @@ function bindStudioEditorEvents(rec) {
       });
     }
   });
+}
+
+// Swap one paint in a recipe step for a similar one from the rack: the closest
+// paints you own (Out ones left out, same finish preferred), tap one to swap.
+// Optionally swaps that paint in every other step of the recipe too.
+function openRecipeSwapModal(rec, sIdx, stIdx, cIdx) {
+  const comp = rec.sections?.[sIdx]?.steps?.[stIdx]?.components?.[cIdx];
+  const src = comp && store.getPaint(comp.paintId);
+  if (!src) return;
+  const srcHex = normalizeHex(src.hex);
+  // Same kind of paint first (wash for wash, contrast for contrast; base, layer,
+  // air and dry count as one opaque family): a change of kind costs about as
+  // much as a visibly different colour.
+  const family = p => {
+    const t = String(p.paintType || 'Base');
+    return ['Base', 'Layer', 'Air', 'Dry'].includes(t) ? 'Opaque' : t;
+  };
+  const srcFamily = family(src);
+  const matches = findClosestPaints(srcHex, store.state.paints, {
+    limit: 40, excludeId: src.id, onlyInStock: true, preferredType: src.paintType || null
+  })
+    .map(m => ({ ...m, rank: m.score + (family(m.paint) === srcFamily ? 0 : 8) }))
+    .sort((x, y) => x.rank - y.rank)
+    .slice(0, 6);
+  // Other places in this recipe that use the same paint
+  const others = [];
+  (rec.sections || []).forEach((sec, a) => (sec.steps || []).forEach((step, b) => (step.components || []).forEach((cp, d) => {
+    if (cp.paintId === src.id && !(a === sIdx && b === stIdx && d === cIdx)) others.push([a, b, d]);
+  })));
+
+  showModal(`Swap ${src.name}`, `
+    <div class="stack-md">
+      <p style="font-size:13px; color:var(--text-secondary);">Closest paints in your rack to <strong>${esc(src.name)}</strong> <span style="color:var(--text-muted);">(${esc(src.brand || '')} · ${esc(src.paintType || 'Base')})</span>. Paints marked Out aren't shown.</p>
+      ${matches.length ? `
+        <div class="rec-swap-list">
+          ${matches.map(m => `
+            <button type="button" class="rec-swap-opt" data-rec-swap-to="${esc(m.paint.id)}">
+              <span class="rec-swap-pair" aria-hidden="true"><span style="background:${esc(srcHex)};"></span><span style="background:${esc(normalizeHex(m.paint.hex))};"></span></span>
+              <span class="rec-swap-name">
+                <span class="truncate" style="display:block; font-size:13.5px; font-weight:600;">${esc(m.paint.name)}</span>
+                <span class="truncate" style="display:block; font-size:11.5px; color:var(--text-muted);">${esc(m.paint.brand)} · ${esc(m.paint.paintType || 'Base')}</span>
+              </span>
+              <span class="pill-meta" title="CIEDE2000 ΔE ${m.deltaE}">${m.similarity}% · ${esc(m.label)}</span>
+              ${m.paint.stock === 'low' ? `<span class="badge stock-low">${esc(STOCK_LABELS.low || 'Low')}</span>` : ''}
+            </button>
+          `).join('')}
+        </div>
+        ${others.length ? `
+          <label class="rec-swap-all">
+            <input type="checkbox" id="rec-swap-all" />
+            Also swap it in the ${others.length} other step${others.length === 1 ? '' : 's'} of this recipe that use${others.length === 1 ? 's' : ''} it
+          </label>
+        ` : ''}
+      ` : `<p style="font-size:13px; color:var(--text-muted);">No other in-stock paints in your rack to swap to.</p>`}
+      <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:6px; border-top:1px solid var(--border-subtle);">
+        <button type="button" id="rec-swap-other" class="btn btn-ghost">Choose another paint…</button>
+        <button type="button" id="rec-swap-cancel" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  `);
+
+  const body = document.getElementById('modal-body');
+  body.querySelector('#rec-swap-cancel')?.addEventListener('click', closeModal);
+  body.querySelector('#rec-swap-other')?.addEventListener('click', () => {
+    closeModal();
+    openInventoryPaintPicker(src.id, async paintId => {
+      if (!paintId || paintId === src.id) return;
+      await applySwap(paintId, false);
+    });
+  });
+  body.querySelectorAll('[data-rec-swap-to]').forEach(btn => btn.addEventListener('click', async () => {
+    const all = Boolean(body.querySelector('#rec-swap-all')?.checked);
+    closeModal();
+    await applySwap(btn.dataset.recSwapTo, all);
+  }));
+
+  async function applySwap(newId, all) {
+    const target = store.getPaint(newId);
+    if (!target) return;
+    store.pushUndo(`Swap ${src.name} → ${target.name}`);
+    const spots = [[sIdx, stIdx, cIdx], ...(all ? others : [])];
+    for (const [a, b, d] of spots) {
+      const step = rec.sections[a].steps[b];
+      step.components[d].paintId = newId;
+      step.paintId = step.components[0]?.paintId || step.paintId || '';
+    }
+    await store.persist();
+    renderRecipesView();
+    toast(`Swapped ${src.name} → ${target.name}${spots.length > 1 ? ` in ${spots.length} steps` : ''}`, 'success', {
+      onUndo: () => store.popUndo()
+    });
+  }
 }
 
 function openCopyPartModal(targetRec) {

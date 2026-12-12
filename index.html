@@ -7003,7 +7003,7 @@ function findMixRecipes(targetHex, paints, opts = {}) {
   return { target, closest, recipes, searched: evals, candidates: n };
 }
 
-return { mixPigments, findMixRecipes, prepColor };
+return { mixPigments, findMixRecipes };
 })();
 
 // --- Module: src/utils/image.js ---
@@ -8134,10 +8134,10 @@ function makeRecipeThumbnail(img, analysisW, analysisH, parts, maxDim = 320, qua
 }
 
   return {
-    ANALYSIS_MAX_DIM, PART_COLORS,
-    whiteBalanceFromPatch, whiteBalanceGrayWorld, buildLabBuffer, blurLab,
-    prepareSelection, geodesicFrom, autoThreshold, sizeFactor, buildPartMask, regionTones, kmeansPalette, maskFromLabel, maskCentroid,
-    analysisSize, imageToRgba, findScreenshotCrop, cropFromRgba, renderPartsOverlay, makeRecipeThumbnail
+    PART_COLORS,
+    whiteBalanceFromPatch, whiteBalanceGrayWorld, buildLabBuffer,
+    prepareSelection, geodesicFrom, autoThreshold, buildPartMask, regionTones, kmeansPalette, maskFromLabel,
+    imageToRgba, findScreenshotCrop, cropFromRgba, renderPartsOverlay, makeRecipeThumbnail
   };
 })();
 
@@ -8597,7 +8597,7 @@ function clampCropRect(crop, aspect = 'free', imgW = 1, imgH = 1) {
 
 return {
   HARMONY_LABELS, HARMONY_KEYS, VARIATION_LABELS,
-  wrapDeg, angDist, hexToLch, lchToHex, labHueToArtist, artistToLabHue,
+  hexToLch, lchToHex, labHueToArtist, artistToLabHue,
   classifyHarmony, assign603010Roles, checkPaletteValueContrast,
   applyPaletteVariation, generatePalette,
   computeFitRect, clampViewportTransform, imageNormToStage,
@@ -9206,8 +9206,8 @@ function mergeSyncStates(baseRaw, incomingRaw, opts = {}) {
 }
 
 return {
-  SYNC_META_VERSION, COLLECTIONS, deepEqual, normalizeMeta,
-  stampChanges, createTracker, mergeSyncStates
+  deepEqual, normalizeMeta,
+  createTracker, mergeSyncStates
 };
 })();
 
@@ -9772,7 +9772,7 @@ function hasUnsyncedChanges(state) {
   return (Number(state && state.updatedAt) || 0) > (Number(status.syncedStateAt) || 0);
 }
 
-  return { DB_NAME, DB_VERSION, STORE_NAME, LS_KEY, uid, inferPaintType, normalizeJobStatus, migrateStateToV2, mergeStates, adoptSyncedState, stampLocalChanges, loadPersistedState, savePersistedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges };
+  return { LS_KEY, uid, inferPaintType, normalizeJobStatus, migrateStateToV2, mergeStates, adoptSyncedState, loadPersistedState, savePersistedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges };
 })();
 
 // --- Module: src/state/stepProfile.js ---
@@ -10255,14 +10255,11 @@ function formatStepMin(min) {
 }
 
 return {
-  IDLE_GAP_MIN_FLOOR,
-  IDLE_GAP_MULTIPLIER,
   activeElapsedMs,
   median,
   idleThresholdMinutes,
   isIdleGap,
   resolveStepPaintType,
-  resolveStepMeta,
   effectiveSampleMinutes,
   buildStepTimeProfiles,
   estimateStepMinutes,
@@ -11395,12 +11392,10 @@ function optimizeSessionOrder(state, jobIds, opts = {}) {
 return {
   DEFAULT_DRY_MINUTES,
   DRY_CATEGORY_LABELS,
-  DRY_VIRTUAL_PRIOR,
   getSmartQueueState,
   saveSmartQueueState,
   updateDryDefaults,
   resetDryDefaults,
-  dryCategoryForStep,
   percentile,
   learnDryTimeProfiles,
   resolveStepDryMinutes,
@@ -11417,8 +11412,7 @@ return {
   setUseSuggestedOrder,
   rankNextSteps,
   findColorRunSteps,
-  optimizeSessionOrder,
-  countPaintChanges
+  optimizeSessionOrder
 };
 })();
 
@@ -12355,7 +12349,7 @@ function bindMenuEvents() {
   });
 }
 
-  return { STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, menuHtml, menuItemsHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
+  return { STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
 })();
 
 // --- Module: src/state/timer.js ---
@@ -12815,8 +12809,7 @@ async function finishQuickSession(reason = 'manual', endedAt = Date.now()) {
     isQuickSessionRunning,
     setActivePlanIndex,
     checkSessionTimers,
-    formatCountdownMMSS,
-    playSessionChime
+    formatCountdownMMSS
   };
 })();
 
@@ -13504,7 +13497,7 @@ function openConvertModal(source, opts = {}) {
     loadMatchPrefs, saveMatchPrefs, typeFamily, familyPenalty, isOwned, ownedPaints, ownedBrands,
     matchTarget, buildRecipeFromSpec, convertRecipe, openConvertModal,
     matchControlsHtml, bindMatchControls, statusBadgeHtml, paintChipHtml, buySuggestionHtml,
-    addToShoppingList, isOnShoppingList, FAMILY_LABEL
+    addToShoppingList, FAMILY_LABEL
   };
 })();
 
@@ -15483,7 +15476,7 @@ function openMixFinder(opts = {}) {
   shell();
 }
 
-return { openMixFinder, searchPaints };
+return { openMixFinder };
 })();
 
 // --- Module: src/views/sessionPrep.js ---
@@ -15794,7 +15787,7 @@ function clearPulled(jobId) {
   savePulledPaints();
 }
 
-return { collectJobPrepPaints, swapPaintInJob, openSessionPrepModal, getPulledPaintIds, setPulled, clearPulled };
+return { swapPaintInJob, openSessionPrepModal, getPulledPaintIds, setPulled, clearPulled };
 })();
 
 // --- Module: src/views/deskMode.js ---
@@ -18344,7 +18337,7 @@ function openRackMapModal() {
   render();
 }
 
-return { HUE_COLS, LIGHT_ROWS, paintFinishFamily, classifyPaintCell, buildRackCoverageMap, suggestGapPaints, findRackDuplicates, openRackMapModal };
+return { buildRackCoverageMap, suggestGapPaints, findRackDuplicates, openRackMapModal };
 })();
 
 // --- Module: src/views/paintsView.js ---
@@ -19396,7 +19389,7 @@ function openCsvImportModal() {
 }
 
 
-  return { renderPaintsView, refreshPaintsView, notePaintsViewHidden, openEquivalenceModal, openPaintModal, exportPaintsCsv, openCsvImportModal };
+  return { refreshPaintsView, notePaintsViewHidden, openEquivalenceModal, openPaintModal };
 })();
 
 // --- Module: src/utils/recipeShare.js ---
@@ -20262,7 +20255,7 @@ async function checkIncomingSharedPalette({ onImported } = {}) {
 
 return {
   encodeQrMatrix, generateQrSvg, encodeRecipeToHash, decodeRecipeFromHash,
-  buildPrintableRecipeHtml, printRecipeCard, openShareRecipeModal, checkIncomingSharedRecipe,
+  printRecipeCard, openShareRecipeModal, checkIncomingSharedRecipe,
   encodePaletteToHash, decodePaletteFromHash, openSharePaletteModal, checkIncomingSharedPalette
 };
 })();
@@ -21298,9 +21291,7 @@ function openPaletteGeneratorModal(opts = {}) {
 return {
   openPaletteFromPhotoModal,
   openPaletteGeneratorModal,
-  savePaletteToStore,
-  makeRecipeFromPalette,
-  addMissingPalettePaintsToShopping
+  makeRecipeFromPalette
 };
 })();
 
@@ -23021,7 +23012,7 @@ function handleSingleRecipeImport(e) {
   // Show a recipe in the studio (used by the Tools tab after a tool saves one).
   function selectRecipe(id) { studioSelectedId = id; store.recipesFilters.subtab = 'recipes'; }
 
-  return { renderRecipesView, applyRecipeToJob, openApplyRecipeModal, openPresetRecipesModal, openInventoryPaintPicker, openDryTimeSettingsModal, selectRecipe };
+  return { renderRecipesView, applyRecipeToJob, openApplyRecipeModal, openInventoryPaintPicker, openDryTimeSettingsModal, selectRecipe };
 })();
 
 // --- Module: src/views/queueView.js ---
@@ -23419,7 +23410,7 @@ async function reorderJobBeforeTarget(sourceId, targetId) {
 }
 
 
-  return { renderQueueView, moveJobInQueue, moveJobToTopInQueue, setJobInQueue, toggleJobInQueue, isJobInQueue, openAddToQueueModal };
+  return { renderQueueView, moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue };
 })();
 
 // --- Module: src/views/bulkJobs.js ---
@@ -24300,8 +24291,8 @@ function openCsvModal() {
 }
 
 return {
-  parseMassAddLine, parseMassAddText, buildMassAddJobs, commitNewJobs, openMassAddModal,
-  parseCsv, jobsToCsv, csvTemplate, planCsvImport, applyCsvImport, exportJobsCsv, openCsvModal, CSV_COLUMNS
+  parseMassAddLine, openMassAddModal,
+  parseCsv, jobsToCsv, planCsvImport, applyCsvImport, openCsvModal
 };
 })();
 
@@ -26917,8 +26908,7 @@ function renderAchievementsSummaryCard() {
 }
 
 return {
-  ACHIEVEMENTS, TIERS, CATEGORIES, buildContext, computeAchievements, recordNewUnlocks,
-  initAchievements, openAchievementsModal, refreshAchievementBadges, renderAchievementsSummaryCard
+  ACHIEVEMENTS, computeAchievements, initAchievements, openAchievementsModal, renderAchievementsSummaryCard
 };
 })();
 
@@ -27499,7 +27489,7 @@ function endTour(navigateHome = true, reason = null) {
   if (returnFocus && document.contains(returnFocus)) returnFocus.focus?.();
 }
 
-return { maybeShowWelcome, openWelcome, startTour, endTour, shouldShowWelcome, TOUR_STEPS };
+return { maybeShowWelcome, startTour, shouldShowWelcome };
 })();
 
 // --- Module: src/views/readMe.js ---
@@ -27730,7 +27720,7 @@ async function openReadMe() {
   });
 }
 
-return { openReadMe, markdownToHtml, slugify, loadFeaturesMarkdown };
+return { openReadMe, markdownToHtml, slugify };
 })();
 
 // --- Module: src/views/toolsView.js ---
@@ -27821,7 +27811,7 @@ function renderToolsView() {
   on('tool-readme', () => __modules['src/views/readMe.js'].openReadMe());
 }
 
-return { renderToolsView, TOOL_SECTIONS };
+return { renderToolsView };
 })();
 
 // --- Module: src/app.js ---

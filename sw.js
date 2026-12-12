@@ -20,6 +20,7 @@ const SHELL = [
   './icons/icon.svg'
 ];
 const NETWORK_TIMEOUT_MS = 3000;
+const NO_CACHE_GIVE_UP_MS = 30000;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -81,14 +82,23 @@ async function handlePage(event) {
     }
   }).catch(() => {}));
 
-  const timeout = new Promise((resolve) => {
+  // After NETWORK_TIMEOUT_MS, answer from the cache if there is a copy. With
+  // no copy yet, keep waiting for the network, but only up to
+  // NO_CACHE_GIVE_UP_MS: a network that hangs forever then gets the offline
+  // page instead of a page that never loads.
+  const timeout = new Promise((resolve, reject) => {
     setTimeout(async () => {
       if (networkAnswered) return;
       const cached = await cache.match(cacheKey);
-      if (cached && !networkAnswered) {
+      if (networkAnswered) return;
+      if (cached) {
         servedFromCache = true;
         resolve(cached);
+        return;
       }
+      setTimeout(() => {
+        if (!networkAnswered) reject(new Error('network timed out'));
+      }, NO_CACHE_GIVE_UP_MS - NETWORK_TIMEOUT_MS);
     }, NETWORK_TIMEOUT_MS);
   });
 

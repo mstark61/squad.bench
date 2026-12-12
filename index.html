@@ -297,21 +297,6 @@ button:disabled {
   border-bottom-color: var(--accent);
 }
 
-.nav-badge {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-default);
-  color: var(--text-secondary);
-}
-
-.nav-badge.warn {
-  background: var(--rose-soft);
-  border-color: var(--rose-border);
-  color: var(--rose);
-}
 
 .mobile-nav {
   position: fixed;
@@ -1193,49 +1178,6 @@ button:disabled {
 .desk-run-step.done { color: var(--text-muted); text-decoration: line-through; }
 .desk-run-step.now { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text-primary); }
 .desk-session-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
-.qs-sheet { display: flex; flex-direction: column; gap: 16px; }
-.qs-label { margin: 0 0 8px; font-size: 13px; color: var(--text-secondary); font-weight: 600; }
-.qs-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.qs-chip { height: 56px; border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-primary); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
-.qs-chip small { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); }
-.qs-chip.on { background: var(--accent); border-color: var(--accent); color: #1a1205; }
-.qs-chip.on small { color: #3b2a07; }
-.qs-chip:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
-.qs-plan { background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 14px; }
-.qs-plan-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-width: 0; }
-.qs-badge { flex: none; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 999px; padding: 2px 8px; }
-.qs-plan-job { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.qs-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border-subtle, var(--border-default)); }
-.qs-row:first-of-type { border-top: 0; }
-.qs-num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--bg-surface); color: var(--text-secondary); }
-.qs-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.qs-row-step { font-weight: 600; }
-.qs-row-part { font-size: 12px; color: var(--text-muted); }
-.qs-row-min { flex: none; font-size: 13px; color: var(--text-secondary); font-family: var(--font-mono); }
-.qs-spill { margin: 8px 0 2px; font-size: 12px; color: var(--text-muted); }
-.qs-plan-foot { margin-top: 10px; font-size: 12px; color: var(--text-muted); }
-.qs-empty { color: var(--text-secondary); font-size: 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-.qs-note { margin: 0; font-size: 12px; color: var(--text-muted); }
-.qs-start { width: 100%; min-height: 52px; font-size: 16px; font-weight: 700; }
-.qs-card { background: var(--sky-soft); border: 1px solid var(--sky-border); padding: 14px 16px; }
-.qs-card-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.qs-card-kicker { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--sky); }
-.qs-card-clock { margin: 2px 0 0; }
-.qs-card-clock #desk-countdown-clock { font-size: 34px; font-weight: 700; line-height: 1; color: var(--text-primary); }
-.qs-card-left { font-size: 13px; color: var(--text-secondary); }
-.qs-card-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin: 12px 0; }
-.qs-card-bar span { display: block; height: 100%; background: var(--sky); border-radius: inherit; transition: width 1s linear; }
-.qs-card-steps { display: flex; flex-direction: column; gap: 4px; }
-.qs-card-step { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 4px; background: none; border: 0; border-radius: 8px; color: var(--text-secondary); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.qs-card-step:hover { background: rgba(255,255,255,.04); }
-.qs-card-step.done { color: var(--text-muted); }
-.qs-card-step.done .qs-card-step-text { text-decoration: line-through; }
-.qs-card-step.now { color: var(--text-primary); font-weight: 600; }
-.qs-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; }
-.qs-dot svg { width: 12px; height: 12px; }
-.qs-card-step.done .qs-dot { background: var(--emerald); border-color: var(--emerald); color: #04140d; }
-.qs-card-step.now .qs-dot { border-color: var(--sky); background: var(--sky-soft); box-shadow: 0 0 0 3px var(--sky-soft); }
-.qs-card-now { color: var(--sky); font-weight: 600; }
 
 /* ---------- First-visit welcome sheet ---------- */
 .welcome-sheet { display: flex; flex-direction: column; gap: 14px; }
@@ -1465,7 +1407,6 @@ button:disabled {
 .desk-grid > *, .desk-col { min-width: 0; }
 .desk-step-hero h2 { overflow-wrap: anywhere; }
 .desk-thumb-btn.on { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-border); }
-.desk-thumb-btn.on-sky { color: var(--sky); background: var(--sky-soft); border-color: var(--sky-border); }
 .desk-done-btn { min-height: 60px; border-radius: 14px; font-size: 15px; font-weight: 800; }
 @media (min-width: 900px) {
   .desk-thumbbar { max-width: 760px; width: 100%; margin: 0 auto 12px; border: 1px solid var(--border-default); border-radius: 18px; }
@@ -1733,47 +1674,7 @@ button:disabled {
   .rec-card-grid { grid-template-columns: 1fr; }
 }
 
-/* Swatch strips + paint picker (also used outside the Recipes tab) */
-.swatch-strip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 8px 10px;
-  background: var(--bg-inset);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-}
-.swatch-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.12s, border-color 0.12s;
-  max-width: 210px;
-}
-.swatch-chip:hover {
-  transform: translateY(-1px);
-  border-color: var(--accent-border);
-}
-.swatch-chip-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  flex-shrink: 0;
-}
-.swatch-arrow {
-  color: var(--text-muted);
-  font-size: 12px;
-  user-select: none;
-}
-
+/* Paint picker (also used outside the Recipes tab) */
 .paint-pick-btn {
   display: inline-flex;
   align-items: center;
@@ -1852,10 +1753,10 @@ button:disabled {
 
 .cv-row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.3fr) auto;
   gap: 8px;
   align-items: center;
 }
-.cv-row { grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.3fr) auto; }
 @media (max-width: 640px) {
   .cv-row { grid-template-columns: 18px minmax(0, 1fr) auto; }
   .cv-row .cv-orig { grid-column: 1 / -1; }
@@ -6570,27 +6471,23 @@ function linearToSrgb(v) {
   return Math.round(s * 255);
 }
 
-function hexToLab(hex) {
-  const { r, g, b } = hexToRgb(hex);
-  const rl = srgbToLinear(r);
-  const gl = srgbToLinear(g);
-  const bl = srgbToLinear(b);
+function labF(t) {
+  return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+}
 
-  // D65 reference white
+// Linear-light RGB (0..1) -> CIELAB (D65). The one copy of this maths:
+// hexToLab, the pigment mixer and the photo analysis all use it.
+function linToLab(rl, gl, bl) {
   const x = (rl * 0.4124564 + gl * 0.3575761 + bl * 0.1804375) / 0.95047;
   const y = (rl * 0.2126729 + gl * 0.7151522 + bl * 0.0721750) / 1.00000;
   const z = (rl * 0.0193339 + gl * 0.1191920 + bl * 0.9503041) / 1.08883;
+  const fx = labF(x), fy = labF(y), fz = labF(z);
+  return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+}
 
-  const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-  const fx = f(x);
-  const fy = f(y);
-  const fz = f(z);
-
-  return {
-    L: 116 * fy - 16,
-    a: 500 * (fx - fy),
-    b: 200 * (fy - fz)
-  };
+function hexToLab(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  return linToLab(srgbToLinear(r), srgbToLinear(g), srgbToLinear(b));
 }
 
 function labToHex(L, a, b) {
@@ -6812,7 +6709,7 @@ function mixPaintsHex(components) {
 }
 
 
-  return { normalizeHex, hexToRgb, rgbToHex, hexToLab, labToHex, deltaE2000, matchQuality, findClosestPaints, suggestTriadFromPaints, mixPaintsHex };
+  return { normalizeHex, hexToRgb, rgbToHex, hexToLab, linToLab, labToHex, deltaE2000, matchQuality, findClosestPaints, suggestTriadFromPaints, mixPaintsHex };
 })();
 
 // --- Module: src/utils/pigmentMix.js ---
@@ -6830,7 +6727,7 @@ __modules['src/utils/pigmentMix.js'] = (function () {
 // (https://github.com/rvanwijnen/spectral.js), MIT License,
 // Copyright (c) 2023 Ronald van Wijnen.
 // ==========================================================================
-const { normalizeHex, hexToRgb, rgbToHex, deltaE2000, matchQuality } = __modules['src/utils/color.js'];
+const { normalizeHex, hexToRgb, rgbToHex, linToLab, deltaE2000, matchQuality } = __modules['src/utils/color.js'];
 
 const BANDS = 38;
 const SPD_C = [0.96853629,0.96855103,0.96859338,0.96877345,0.96942204,0.97143709,0.97541862,0.98074186,0.98580992,0.98971194,0.99238027,0.99409844,0.995172,0.99576545,0.99593552,0.99564041,0.99464769,0.99229579,0.98638762,0.96829712,0.89228016,0.53740239,0.15360445,0.05705719,0.03126539,0.02205445,0.01802271,0.0161346,0.01520947,0.01475977,0.01454263,0.01444459,0.01439897,0.0143762,0.01436343,0.01435687,0.0143537,0.01435408];
@@ -6885,16 +6782,6 @@ function prepColor(hex) {
   p = { hex: h, ks, strength: Math.pow(Math.max(Y, 1e-6), STRENGTH_EXP) };
   prepCache.set(h, p);
   return p;
-}
-
-// Linear RGB (0..1, clamped) -> the app's Lab (same maths as color.js hexToLab)
-function linToLab(rl, gl, bl) {
-  const x = (rl * 0.4124564 + gl * 0.3575761 + bl * 0.1804375) / 0.95047;
-  const y = (rl * 0.2126729 + gl * 0.7151522 + bl * 0.0721750);
-  const z = (rl * 0.0193339 + gl * 0.1191920 + bl * 0.9503041) / 1.08883;
-  const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-  const fx = f(x), fy = f(y), fz = f(z);
-  return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
 }
 
 // Mixed K/S curve (already divided by total weight) -> { lin:[r,g,b], lab }
@@ -7116,7 +7003,7 @@ function findMixRecipes(targetHex, paints, opts = {}) {
   return { target, closest, recipes, searched: evals, candidates: n };
 }
 
-return { mixPigments, findMixRecipes, prepColor };
+return { mixPigments, findMixRecipes };
 })();
 
 // --- Module: src/utils/image.js ---
@@ -7371,7 +7258,7 @@ __modules['src/utils/photoPalette.js'] = (function () {
 // The pixel math is pure (works on plain RGBA arrays) so it can be unit
 // tested; only the helpers at the bottom touch the DOM / canvas.
 // ==========================================================================
-const { labToHex } = __modules['src/utils/color.js'];
+const { labToHex, linToLab } = __modules['src/utils/color.js'];
 
 const ANALYSIS_MAX_DIM = 320;
 
@@ -7381,18 +7268,7 @@ for (let i = 0; i < 256; i++) {
   LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
-function fLab(t) {
-  return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
-}
 
-// Linear-light RGB (0..1) -> CIELAB (D65), same constants as utils/color.js
-function linToLab(r, g, b) {
-  const x = (r * 0.4124564 + g * 0.3575761 + b * 0.1804375) / 0.95047;
-  const y = r * 0.2126729 + g * 0.7151522 + b * 0.0721750;
-  const z = (r * 0.0193339 + g * 0.1191920 + b * 0.9503041) / 1.08883;
-  const fx = fLab(x), fy = fLab(y), fz = fLab(z);
-  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
-}
 
 // --------------------------------------------------------------------------
 // White balance: per-channel gains in linear light
@@ -7453,9 +7329,9 @@ function buildLabBuffer(rgba, w, h, gains = null) {
       Math.min(1, LIN[rgba[i + 1]] * gg),
       Math.min(1, LIN[rgba[i + 2]] * gb)
     );
-    L[p] = lab[0]; A[p] = lab[1]; B[p] = lab[2];
+    L[p] = lab.L; A[p] = lab.a; B[p] = lab.b;
     // Specular glare: very bright and nearly colourless. Not paint colour.
-    if (lab[0] > 90 && Math.hypot(lab[1], lab[2]) < 8) glare[p] = 1;
+    if (lab.L > 90 && Math.hypot(lab.a, lab.b) < 8) glare[p] = 1;
   }
   return { w, h, L, A, B, valid, glare };
 }
@@ -7919,18 +7795,6 @@ function fillSmallHoles(mask, w, h) {
   }
 }
 
-// One-tap convenience (also used by Photo Studio-style callers and tests)
-function growRegion(buf, sx, sy, opts = {}) {
-  const sel = opts.sel || prepareSelection(buf);
-  const geo = geodesicFrom(buf, sel, sx, sy, opts);
-  const T = autoThreshold(geo, buf, sel, opts);
-  const part = { seeds: [{ geo, T }], erases: [], size: opts.size || 0, similar: opts.similar };
-  const mask = buildPartMask(buf, part, sel);
-  let count = 0;
-  for (let p = 0; p < mask.length; p++) count += mask[p];
-  return { mask, count, geo, T, part };
-}
-
 // --------------------------------------------------------------------------
 // Tones: real shadow / midtone / light / highlight read from the region
 // --------------------------------------------------------------------------
@@ -8270,10 +8134,10 @@ function makeRecipeThumbnail(img, analysisW, analysisH, parts, maxDim = 320, qua
 }
 
   return {
-    ANALYSIS_MAX_DIM, PART_COLORS,
-    linToLab, whiteBalanceFromPatch, whiteBalanceGrayWorld, buildLabBuffer, blurLab,
-    prepareSelection, geodesicFrom, autoThreshold, sizeFactor, buildPartMask, growRegion, regionTones, kmeansPalette, maskFromLabel, maskCentroid,
-    analysisSize, imageToRgba, findScreenshotCrop, cropFromRgba, renderPartsOverlay, makeRecipeThumbnail
+    PART_COLORS,
+    whiteBalanceFromPatch, whiteBalanceGrayWorld, buildLabBuffer,
+    prepareSelection, geodesicFrom, autoThreshold, buildPartMask, regionTones, kmeansPalette, maskFromLabel,
+    imageToRgba, findScreenshotCrop, cropFromRgba, renderPartsOverlay, makeRecipeThumbnail
   };
 })();
 
@@ -8306,10 +8170,14 @@ const VARIATION_LABELS = {
   'higher-contrast': 'Higher Contrast'
 };
 
-// RYB artist-wheel anchor mapping (Lab hue -> Artist wheel degrees)
+// Painters think on the red-yellow-blue wheel (blue's opposite is orange, not
+// yellow-green), so harmony offsets are applied on that wheel and mapped back
+// to Lab hue angles. Pairs: [artist wheel angle, Lab hue angle].
+// Anchors sit at the median Lab hue of the catalog's red, orange, yellow,
+// green, blue and purple paints. Shared with the Scheme Planner.
 const ARTIST_WHEEL = [
-  [0, 38], [60, 68], [120, 102], [180, 152],
-  [240, 240], [300, 316], [360, 398]
+  [0, 32], [60, 62], [120, 95], [180, 142],
+  [240, 285], [300, 328], [360, 392]
 ];
 
 function wrapDeg(d) {
@@ -8331,9 +8199,8 @@ function hexToLch(hex) {
 
 function lchToHex(L, C, h) {
   const rad = wrapDeg(h) * Math.PI / 180;
-  const clampedL = Math.max(4, Math.min(97, L));
-  const clampedC = Math.max(0, Math.min(115, C));
-  return labToHex(clampedL, clampedC * Math.cos(rad), clampedC * Math.sin(rad));
+  const clampedL = Math.max(2, Math.min(98, L));
+  return normalizeHex(labToHex(clampedL, C * Math.cos(rad), C * Math.sin(rad)));
 }
 
 function labHueToArtist(h) {
@@ -8728,32 +8595,39 @@ function clampCropRect(crop, aspect = 'free', imgW = 1, imgH = 1) {
   };
 }
 
-function cropImageRgba(rgba, w, h, crop) {
-  const c = clampCropRect(crop, 'free', w, h);
-  const x0 = Math.max(0, Math.floor(c.x * w));
-  const y0 = Math.max(0, Math.floor(c.y * h));
-  const cw = Math.max(1, Math.min(w - x0, Math.round(c.w * w)));
-  const ch = Math.max(1, Math.min(h - y0, Math.round(c.h * h)));
-  const out = new Uint8ClampedArray(cw * ch * 4);
-  for (let row = 0; row < ch; row++) {
-    const srcStart = ((y0 + row) * w + x0) * 4;
-    out.set(rgba.subarray(srcStart, srcStart + cw * 4), row * cw * 4);
-  }
-  return { rgba: out, w: cw, h: ch, crop: c };
-}
-
 return {
   HARMONY_LABELS, HARMONY_KEYS, VARIATION_LABELS,
-  wrapDeg, angDist, hexToLch, lchToHex, labHueToArtist, artistToLabHue,
+  hexToLch, lchToHex, labHueToArtist, artistToLabHue,
   classifyHarmony, assign603010Roles, checkPaletteValueContrast,
   applyPaletteVariation, generatePalette,
   computeFitRect, clampViewportTransform, imageNormToStage,
-  clientToImageNorm, zoomAroundPoint, clampCropRect, cropImageRgba
+  clientToImageNorm, zoomAroundPoint, clampCropRect
 };
+})();
+
+// --- Module: src/utils/paintKey.js ---
+__modules['src/utils/paintKey.js'] = (function () {
+// One key per distinct paint: brand + name, plus the range kind for paints
+// whose names repeat across ranges (an Air or Contrast/1-Step "Black" is a
+// different paint from the standard "Black"). Use it wherever paints are
+// matched for ownership, de-duplication, sync or import, so they all agree.
+function paintKey(p) {
+  const setName = (p && p.setName) || '';
+  const paintType = p && p.paintType;
+  const kind = (paintType === 'Air' || /^warpaints air/i.test(setName))
+    ? '::air'
+    : (paintType === 'Contrast' || /^1-step/i.test(setName))
+      ? '::contrast'
+      : '';
+  return `${String((p && p.brand) || '').toLowerCase()}::${String((p && p.name) || '').toLowerCase()}${kind}`;
+}
+
+return { paintKey };
 })();
 
 // --- Module: src/sync/engine.js ---
 __modules['src/sync/engine.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Multi-Device Sync Engine
 // Per-field "last edit wins" timestamps, deletion tracking (tombstones),
@@ -8974,9 +8848,9 @@ function remapIncomingIds(base, inc) {
   const maps = { folders: new Map(), paints: new Map(), recipes: new Map(), shoppingExtras: new Map() };
   const keyFns = {
     folders: f => String(f.name || '').toLowerCase(),
-    paints: p => `${String(p.brand || '').toLowerCase()}::${String(p.name || '').toLowerCase()}`,
+    paints: paintKey,
     recipes: r => String(r.name || '').toLowerCase(),
-    shoppingExtras: x => `${String(x.brand || '').toLowerCase()}::${String(x.name || '').toLowerCase()}`
+    shoppingExtras: paintKey
   };
   const incT = inc.syncMeta.t;
   for (const coll of Object.keys(maps)) {
@@ -9332,8 +9206,8 @@ function mergeSyncStates(baseRaw, incomingRaw, opts = {}) {
 }
 
 return {
-  SYNC_META_VERSION, COLLECTIONS, deepEqual, normalizeMeta,
-  stampChanges, createTracker, mergeSyncStates
+  deepEqual, normalizeMeta,
+  createTracker, mergeSyncStates
 };
 })();
 
@@ -9898,7 +9772,7 @@ function hasUnsyncedChanges(state) {
   return (Number(state && state.updatedAt) || 0) > (Number(status.syncedStateAt) || 0);
 }
 
-  return { DB_NAME, DB_VERSION, STORE_NAME, LS_KEY, uid, inferPaintType, normalizeJobStatus, migrateStateToV2, mergeStates, adoptSyncedState, stampLocalChanges, loadPersistedState, savePersistedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges };
+  return { LS_KEY, uid, inferPaintType, normalizeJobStatus, migrateStateToV2, mergeStates, adoptSyncedState, loadPersistedState, savePersistedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges };
 })();
 
 // --- Module: src/state/stepProfile.js ---
@@ -9919,6 +9793,18 @@ function round2(n) {
 
 function round1(n) {
   return Math.round((Number(n) || 0) * 10) / 10;
+}
+
+// The paints a recipe step uses. Components are the source of truth; the
+// step's own paintId is the older single-paint field, used only without them.
+function stepPaintIds(step) {
+  const out = [];
+  if (step?.components?.length) {
+    for (const c of step.components) if (c && c.paintId && !out.includes(c.paintId)) out.push(c.paintId);
+  } else if (step?.paintId) {
+    out.push(step.paintId);
+  }
+  return out;
 }
 
 // Subtract paused intervals overlapping [start, end]
@@ -10153,12 +10039,6 @@ function estimateStepMinutes(step, ctx = {}, profiles = null, velocityFallbackPe
   return make(fallback, 0, 'default');
 }
 
-function estimateJobStepTotal(job, step, ctx, profiles, velocityFallbackPerStep = 5) {
-  const est = estimateStepMinutes(step, ctx, profiles, velocityFallbackPerStep);
-  const models = Math.max(1, Number(job?.modelCount) || 1);
-  return { ...est, modelCount: models, totalMin: round2(est.perModelMin * models) };
-}
-
 function estimateRecipeTime(recipe, state, profiles, velocityPerModel = 45) {
   const prof = profiles || buildStepTimeProfiles(state);
   const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
@@ -10354,94 +10234,6 @@ function recordStepCompletion(state, job, stepKey, opts = {}) {
 }
 
 // Record a batch-matrix model tick (+ batch per-model sample: span(first..last) / modelsTickedInSpan)
-function recordBatchTick(state, job, stepKey, modelIdx, opts = {}) {
-  if (!job || !stepKey) return null;
-  const now = Number(opts.now) || Date.now();
-  const done = opts.done !== false;
-  job.batchDoneAt = job.batchDoneAt || {};
-  job.stepDoneAt = job.stepDoneAt || {};
-  job.stepSamples = job.stepSamples || [];
-
-  const cellKey = `${stepKey}:${modelIdx}`;
-  if (!done) {
-    delete job.batchDoneAt[cellKey];
-    return null;
-  }
-
-  const active = state?.activeTimer;
-  const timerRunningForJob = Boolean(active && active.jobId === job.id && !active.pausedAt && now >= active.startedAt);
-
-  // Gather prior ticks for this step in the same running session BEFORE writing this tick
-  const prefix = `${stepKey}:`;
-  const priorSessionTicks = timerRunningForJob
-    ? Object.entries(job.batchDoneAt)
-        .filter(([k, ts]) => k.startsWith(prefix) && Number(ts) >= active.startedAt && Number(ts) <= now)
-        .map(([, ts]) => Number(ts))
-        .sort((a, b) => a - b)
-    : [];
-
-  job.batchDoneAt[cellKey] = now;
-
-  if (!timerRunningForJob) return null;
-
-  const sessionTicks = [...priorSessionTicks, now].sort((a, b) => a - b);
-  if (sessionTicks.length < 2) return null;
-
-  const meta = resolveStepMeta(state, job, stepKey);
-  const profiles = buildStepTimeProfiles(state);
-  const runningTechMed = profiles.byTechnique.get(meta.technique)?.median || 0;
-
-  // Check if the gap from the previous tick to this tick was an idle interruption
-  const lastGapMs = activeElapsedMs(priorSessionTicks[priorSessionTicks.length - 1], now, active.pauses || []);
-  const lastGapMin = lastGapMs / 60000;
-  if (isIdleGap(lastGapMin, runningTechMed)) return null;
-
-  const firstTs = sessionTicks[0];
-  const lastTs = sessionTicks[sessionTicks.length - 1];
-  const spanMs = activeElapsedMs(firstTs, lastTs, active.pauses || []);
-  const spanMin = spanMs / 60000;
-  if (!(spanMin > 0)) return null;
-
-  const modelsTicked = sessionTicks.length;
-  const perModelMin = round2(spanMin / modelsTicked);
-  if (isIdleGap(perModelMin, runningTechMed)) return null;
-
-  const existing = job.stepSamples.find(
-    s => s.stepKey === stepKey && s.sessionStartedAt === active.startedAt && s.mode === 'batch'
-  );
-  if (existing) {
-    existing.totalMin = round2(spanMin);
-    existing.modelCount = modelsTicked;
-    existing.perModelMin = perModelMin;
-    existing.startedAt = firstTs;
-    existing.endedAt = lastTs;
-    return existing;
-  }
-
-  const sample = {
-    id: uid('ss'),
-    stepKey,
-    recipeId: meta.recipeId,
-    sectionId: meta.sectionId,
-    partName: meta.partName,
-    stepLabel: meta.stepLabel,
-    technique: meta.technique,
-    paintType: meta.paintType,
-    totalMin: round2(spanMin),
-    modelCount: modelsTicked,
-    perModelMin,
-    startedAt: firstTs,
-    endedAt: lastTs,
-    sessionStartedAt: active.startedAt,
-    timeLogId: '',
-    mode: 'batch',
-    excluded: false,
-    editedMin: null
-  };
-  job.stepSamples.push(sample);
-  return sample;
-}
-
 function attachTimeLogToSessionSamples(job, sessionStartedAt, timeLogId) {
   if (!job || !Array.isArray(job.stepSamples) || !sessionStartedAt || !timeLogId) return;
   for (const s of job.stepSamples) {
@@ -10463,86 +10255,33 @@ function formatStepMin(min) {
 }
 
 return {
-  IDLE_GAP_MIN_FLOOR,
-  IDLE_GAP_MULTIPLIER,
   activeElapsedMs,
   median,
   idleThresholdMinutes,
   isIdleGap,
   resolveStepPaintType,
-  resolveStepMeta,
   effectiveSampleMinutes,
   buildStepTimeProfiles,
   estimateStepMinutes,
-  estimateJobStepTotal,
   estimateRecipeTime,
   estimateJobRemainingFromSteps,
   recordStepCompletion,
-  recordBatchTick,
   attachTimeLogToSessionSamples,
-  formatStepMin
+  formatStepMin,
+  round1,
+  stepPaintIds
 };
 })();
 
 // --- Module: src/state/sessionPlanner.js ---
 __modules['src/state/sessionPlanner.js'] = (function () {
 // ==========================================================================
-// "I have X minutes" Mini-Session Planner
-// Generates at least 5 ranked multi-job/multi-step session plans fitting
-// a time window (with cleanup buffer), using Phase 1 step estimates and
-// dry-time hooks (ready for Phase 4).
+// Session Planner (used by the Start session wizard)
+// Fills a time window (with cleanup buffer) with queued steps, using step
+// time estimates and dry-time hooks, by paint, time or job.
 // ==========================================================================
-const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType } = __modules['src/state/stepProfile.js'];
+const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType, stepPaintIds } = __modules['src/state/stepProfile.js'];
 
-const DEFAULT_BUFFER_MIN = 3;
-
-const SPOKEN_ONES = {
-  zero: 0, one: 1, a: 1, an: 1, two: 2, three: 3, four: 4, five: 5,
-  six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
-  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
-  eighteen: 18, nineteen: 19
-};
-const SPOKEN_TENS = {
-  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90
-};
-
-function parseSpokenMinutes(phrase) {
-  const s = String(phrase || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!s) return null;
-  if (/\bhalf\s+(?:an?\s+)?hour\b/.test(s)) return 30;
-  if (/\b(?:an?|one)\s+hour\s+and\s+(?:a\s+)?half\b/.test(s)) return 90;
-  if (/\b(?:an?|one)\s+hour\b/.test(s)) return 60;
-  const digitHour = s.match(/\b(\d+)\s*(?:hours?|hrs?)\b/);
-  if (digitHour) {
-    const h = Number(digitHour[1]);
-    if (h > 0 && h <= 8) return h * 60;
-  }
-  const digitMin = s.match(/\b(\d+)\s*(?:minutes?|mins?)\b/);
-  if (digitMin) {
-    const m = Number(digitMin[1]);
-    if (m >= 5 && m <= 480) return m;
-  }
-  // Spoken words before "minute(s)" / "min(s)"
-  const wordMatch = s.match(/\b([a-z]+(?:\s+[a-z]+)?)\s+(?:minutes?|mins?)\b/);
-  if (wordMatch) {
-    const parts = wordMatch[1].trim().split(/\s+/);
-    if (parts.length === 1) {
-      if (parts[0] in SPOKEN_ONES) return SPOKEN_ONES[parts[0]];
-      if (parts[0] in SPOKEN_TENS) return SPOKEN_TENS[parts[0]];
-    } else if (parts.length === 2) {
-      const a = parts[0];
-      const b = parts[1];
-      if (a in SPOKEN_TENS && b in SPOKEN_ONES && SPOKEN_ONES[b] < 10) {
-        return SPOKEN_TENS[a] + SPOKEN_ONES[b];
-      }
-      if (b in SPOKEN_ONES) return SPOKEN_ONES[b];
-      if (b in SPOKEN_TENS) return SPOKEN_TENS[b];
-    }
-  }
-  return null;
-}
-
-// Phase 4 dry-time hook: returns estimated dry time in minutes after a step
 function getStepDryMinutes(step, paintType, learnedProfiles = null) {
   const sq = __modules['src/state/smartQueue.js'];
   if (sq && typeof sq.resolveStepDryMinutes === 'function') {
@@ -10558,15 +10297,6 @@ function getStepDryMinutes(step, paintType, learnedProfiles = null) {
   if (tech.includes('contrast') || tech.includes('speedpaint') || pt === 'contrast') return 20;
   if (tech.includes('glaze')) return 5;
   return 3;
-}
-
-function stepPaintIds(step) {
-  const ids = new Set();
-  if (step?.paintId) ids.add(step.paintId);
-  for (const c of (step?.components || [])) {
-    if (c && c.paintId) ids.add(c.paintId);
-  }
-  return [...ids];
 }
 
 function collectCandidateSteps(state, profiles, velocityPerModel = 45, opts = {}) {
@@ -10796,159 +10526,6 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
   return { items, totalEstMin: Math.round(cursor * 10) / 10, paletteChanges };
 }
 
-function scorePlan(plan, usableMin, pulledSet) {
-  if (!plan.items.length) return -1000;
-  const fillRatio = Math.min(1, plan.totalEstMin / Math.max(1, usableMin));
-  let score = fillRatio * 45;
-
-  const jobsSet = new Set();
-  let pulledHits = 0;
-  let highConfHits = 0;
-  let finishStepHits = 0;
-  let finishJobHits = 0;
-  let queuePenalty = 0;
-
-  for (const it of plan.items) {
-    jobsSet.add(it.jobId);
-    queuePenalty += it.queueRank * 4;
-    if (it.paintIds.some(pid => pulledSet.has(pid))) pulledHits++;
-    if (!it.lowConfidence) highConfHits++;
-    if (it.finishesStep) finishStepHits++;
-    if (it.finishesJob) finishJobHits++;
-  }
-
-  score += Math.max(0, 20 - queuePenalty);
-  score += pulledHits * 10;
-  score -= plan.paletteChanges * 4;
-  score += finishStepHits * 8 + finishJobHits * 18;
-  score += (highConfHits / plan.items.length) * 14;
-  return Math.round(score * 10) / 10;
-}
-
-function generateRankedPlans(state, targetMinutes, opts = {}) {
-  const target = Math.max(5, Math.min(480, Math.round(Number(targetMinutes) || 20)));
-  const bufferMin = opts.bufferMin != null ? Number(opts.bufferMin) : (target > 5 ? DEFAULT_BUFFER_MIN : 1);
-  const usableMin = Math.max(1, target - bufferMin);
-  const pulledSet = new Set(opts.pulledPaintIds || []);
-  const profiles = opts.profiles || buildStepTimeProfiles(state);
-  const velocityPerModel = Number(opts.velocityPerModel) || 45;
-  const maxPlans = Math.max(5, Number(opts.maxPlans) || 5);
-
-  const candidates = collectCandidateSteps(state, profiles, velocityPerModel);
-  if (!candidates.length) {
-    return { targetMinutes: target, bufferMin, usableMin, plans: [] };
-  }
-
-  const baseStrategies = [
-    { label: 'Queue Priority', wQueue: 1.8, wPulled: 1.0, wPalette: 1.0, wFinish: 1.2, wConfidence: 0.9, wFill: 1.0, wDryAvoid: 1.2, skipOut: true },
-    { label: 'Pulled & Low-Swap', wQueue: 0.8, wPulled: 2.2, wPalette: 2.0, wFinish: 1.0, wConfidence: 0.8, wFill: 1.0, wDryAvoid: 1.0, skipOut: true },
-    { label: 'Finish Steps Fast', wQueue: 1.0, wPulled: 0.8, wPalette: 0.8, wFinish: 2.4, wConfidence: 0.9, wFill: 1.2, wDryAvoid: 1.0, skipOut: true },
-    { label: 'High Confidence', wQueue: 1.0, wPulled: 0.8, wPalette: 1.0, wFinish: 1.0, wConfidence: 2.4, wFill: 1.0, wDryAvoid: 1.0, skipOut: true },
-    { label: 'Multi-Job Dry-Time Flow', wQueue: 0.9, wPulled: 1.0, wPalette: 1.1, wFinish: 1.1, wConfidence: 0.9, wFill: 1.3, wDryAvoid: 2.5, skipOut: true }
-  ];
-
-  // Add starting-candidate variations so we reliably get >= 5 unique plans when candidates allow
-  const extraStrategies = candidates.slice(0, 10).map((c, idx) => ({
-    label: idx === 0 ? 'Top Step Focus' : `Alt Start: ${c.partName}`,
-    forceFirstId: c.candId,
-    wQueue: 1.1, wPulled: 1.0, wPalette: 1.1, wFinish: 1.2, wConfidence: 1.0, wFill: 1.1, wDryAvoid: 1.2,
-    skipOut: false
-  }));
-
-  const seenSigs = new Set();
-  const plans = [];
-
-  for (const strat of [...baseStrategies, ...extraStrategies]) {
-    const built = buildPlanWithStrategy(candidates, usableMin, pulledSet, strat);
-    if (!built.items.length) continue;
-    const sig = built.items.map(it => `${it.jobId}:${it.stepKey}:${it.modelsCount}`).join('|');
-    if (seenSigs.has(sig)) continue;
-    seenSigs.add(sig);
-    const score = scorePlan(built, usableMin, pulledSet);
-    const jobsCount = new Set(built.items.map(it => it.jobId)).size;
-    plans.push({
-      id: `plan_${plans.length + 1}`,
-      strategyLabel: strat.label,
-      score,
-      targetMinutes: target,
-      bufferMin,
-      usableMin,
-      totalEstMin: built.totalEstMin,
-      jobsCount,
-      paletteChanges: built.paletteChanges,
-      items: built.items
-    });
-  }
-
-  // Fallback if all non-out steps exceeded window: allow out-of-stock candidates
-  if (!plans.length) {
-    const fallbackBuilt = buildPlanWithStrategy(candidates, usableMin, pulledSet, {
-      label: 'Best Available', wQueue: 1.2, wPulled: 1.0, wPalette: 1.0, wFinish: 1.2, wConfidence: 1.0, wFill: 1.0, wDryAvoid: 1.0, skipOut: false
-    });
-    if (fallbackBuilt.items.length) {
-      plans.push({
-        id: 'plan_1',
-        strategyLabel: 'Best Available',
-        score: scorePlan(fallbackBuilt, usableMin, pulledSet),
-        targetMinutes: target,
-        bufferMin,
-        usableMin,
-        totalEstMin: fallbackBuilt.totalEstMin,
-        jobsCount: new Set(fallbackBuilt.items.map(it => it.jobId)).size,
-        paletteChanges: fallbackBuilt.paletteChanges,
-        items: fallbackBuilt.items
-      });
-    }
-  }
-
-  plans.sort((a, b) => b.score - a.score);
-  return {
-    targetMinutes: target,
-    bufferMin,
-    usableMin,
-    plans: plans.slice(0, Math.max(maxPlans, 5))
-  };
-}
-
-// Quick session: one plan, no reroll. Fills the window with the next steps of
-// the Up Next job (top of the Queue) and only moves on to the next queued job
-// when time is left. Steps that need an out-of-stock paint are skipped unless
-// nothing else fits.
-function generateQuickPlan(state, targetMinutes, opts = {}) {
-  const target = Math.max(5, Math.min(480, Math.round(Number(targetMinutes) || 30)));
-  const bufferMin = opts.bufferMin != null ? Number(opts.bufferMin) : DEFAULT_BUFFER_MIN;
-  const usableMin = Math.max(1, target - bufferMin);
-  const pulledSet = new Set(opts.pulledPaintIds || []);
-  const profiles = opts.profiles || buildStepTimeProfiles(state);
-  const velocityPerModel = Number(opts.velocityPerModel) || 45;
-  const candidates = collectCandidateSteps(state, profiles, velocityPerModel);
-  const strategy = { label: 'Up Next first', wQueue: 10, wPulled: 0, wPalette: 0, wFinish: 0, wConfidence: 0, wFill: 0, wDryAvoid: 0.5, skipOut: true };
-  let built = buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy);
-  if (!built.items.length) built = buildPlanWithStrategy(candidates, usableMin, pulledSet, { ...strategy, skipOut: false });
-  return {
-    id: 'quick',
-    strategyLabel: strategy.label,
-    targetMinutes: target,
-    bufferMin,
-    usableMin,
-    totalEstMin: built.totalEstMin,
-    jobsCount: new Set(built.items.map(it => it.jobId)).size,
-    paletteChanges: built.paletteChanges,
-    candidateCount: candidates.length,
-    items: built.items
-  };
-}
-
-// ==========================================================================
-// Session wizard planner: Plan → Build → Review → Pull.
-// Three ways to build a session from the queued jobs (at most 3 jobs):
-//   paint: only steps whose paints are all on the chosen palette, ordered to
-//          share as many colours as possible;
-//   time:  fill the window with the fewest palette changes;
-//   job:   the jobs you pick, in your order.
-// Recipe order inside a part is never broken, and 5 minutes are kept back for
-// clean-up (the countdown warns at 5 minutes left).
-// ==========================================================================
 const SESSION_BUFFER_MIN = 5;
 const SESSION_MAX_JOBS = 3;
 const OPEN_SESSION_MIN = 120; // planning horizon for an open-ended session
@@ -11121,18 +10698,13 @@ function generateSessionPlan(state, opts = {}) {
 }
 
 return {
-  DEFAULT_BUFFER_MIN,
   SESSION_BUFFER_MIN,
   SESSION_MAX_JOBS,
   rankPalettePaints,
   previewPaletteUnlocks,
   groupPaintRuns,
   generateSessionPlan,
-  parseSpokenMinutes,
-  getStepDryMinutes,
-  collectCandidateSteps,
-  generateRankedPlans,
-  generateQuickPlan
+  getStepDryMinutes
 };
 })();
 
@@ -11146,7 +10718,7 @@ __modules['src/state/smartQueue.js'] = (function () {
 // - On-palette paint tracking & Color Run detection (respecting recipe order)
 // - Palette-change-minimizing order optimizer (greedy + bounded local search, <50ms)
 // ==========================================================================
-const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType } = __modules['src/state/stepProfile.js'];
+const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType, round1, stepPaintIds } = __modules['src/state/stepProfile.js'];
 
 const SMART_QUEUE_LS_KEY = 'squadbench_smart_queue_v1';
 const MAX_DESK_JOBS = 3;
@@ -11179,9 +10751,6 @@ const DRY_CATEGORY_LABELS = {
   airbrush: 'Airbrush'
 };
 
-function round1(n) {
-  return Math.round((Number(n) || 0) * 10) / 10;
-}
 
 function defaultSmartQueueState() {
   return {
@@ -11225,7 +10794,9 @@ function loadSmartQueueState() {
         useSuggestedOrder: Boolean(raw.useSuggestedOrder)
       };
     }
-  } catch {}
+  } catch (err) {
+    console.warn('Smart queue settings could not be read; using defaults.', err);
+  }
   return defaultSmartQueueState();
 }
 
@@ -11234,7 +10805,7 @@ let sqState = loadSmartQueueState();
 function saveSmartQueueState() {
   try {
     localStorage.setItem(SMART_QUEUE_LS_KEY, JSON.stringify(sqState));
-  } catch {}
+  } catch { /* storage full or blocked (private mode) */ }
 }
 
 function getSmartQueueState() {
@@ -11488,15 +11059,6 @@ function setUseSuggestedOrder(flag) {
 
 // --- Helper: next unblocked step per (job, section) respecting recipe order ---
 
-function stepPaintIds(step) {
-  const out = [];
-  if (step?.components?.length) {
-    for (const c of step.components) if (c && c.paintId && !out.includes(c.paintId)) out.push(c.paintId);
-  } else if (step?.paintId) {
-    out.push(step.paintId);
-  }
-  return out;
-}
 
 function collectNextAvailableSteps(state, jobIds, opts = {}) {
   const now = opts.now || Date.now();
@@ -11832,12 +11394,10 @@ function optimizeSessionOrder(state, jobIds, opts = {}) {
 return {
   DEFAULT_DRY_MINUTES,
   DRY_CATEGORY_LABELS,
-  DRY_VIRTUAL_PRIOR,
   getSmartQueueState,
   saveSmartQueueState,
   updateDryDefaults,
   resetDryDefaults,
-  dryCategoryForStep,
   percentile,
   learnDryTimeProfiles,
   resolveStepDryMinutes,
@@ -11854,8 +11414,7 @@ return {
   setUseSuggestedOrder,
   rankNextSteps,
   findColorRunSteps,
-  optimizeSessionOrder,
-  countPaintChanges
+  optimizeSessionOrder
 };
 })();
 
@@ -12018,14 +11577,7 @@ function createSeedState() {
       paintIds: ['pnt_1', 'pnt_6', 'pnt_7', 'pnt_9', 'pnt_12', 'pnt_8'],
       appliedRecipeIds: ['rec_ultra'],
       completedSteps: ['st_u1', 'st_u2', 'st_u3', 'st_u5'],
-      batchMatrix: {
-        st_u1: [0, 1, 2, 3, 4],
-        st_u2: [0, 1, 2, 3, 4],
-        st_u3: [0, 1, 2, 3, 4],
-        st_u4: [0, 1, 2],
-        st_u5: [0, 1, 2, 3, 4],
-        st_u6: [0, 1]
-      },
+      batchMatrix: {},
       subAssemblies: [
         { id: 'sa_1', label: 'Sergeant bare head on cork pin', done: true },
         { id: 'sa_2', label: 'Bolt rifles painted separately', done: false },
@@ -12167,7 +11719,6 @@ const store = {
     stepIdx: 0,
     photoFilter: 'original',
     wakeLockActive: false,
-    voiceActive: false,
     autoAdvance: true,
     dryEndsAt: null,
     dryLabel: ''
@@ -12617,6 +12168,26 @@ function toast(msg, type = 'info', opts = {}) {
   }, ttl);
 }
 
+// Document-level listeners that belong to one modal (paste a photo, keyboard
+// shortcuts). Each is tied to the id of an element inside that modal and is
+// removed when the modal closes, when a different modal replaces it, or when
+// the same modal is opened again, so listeners never pile up.
+let modalListeners = [];
+
+function removeModalListeners(shouldRemove) {
+  modalListeners = modalListeners.filter(l => {
+    if (!shouldRemove(l)) return true;
+    l.target.removeEventListener(l.type, l.handler);
+    return false;
+  });
+}
+
+function addModalListener(rootId, target, type, handler) {
+  removeModalListeners(l => l.rootId === rootId && l.type === type);
+  target.addEventListener(type, handler);
+  modalListeners.push({ rootId, target, type, handler });
+}
+
 function showModal(title, html, opts = {}) {
   const root = document.getElementById('modal-root');
   const panel = document.getElementById('modal-panel');
@@ -12624,12 +12195,14 @@ function showModal(title, html, opts = {}) {
   document.getElementById('modal-body').innerHTML = html;
   panel.classList.toggle('modal-xl', Boolean(opts.xl));
   root.classList.remove('hidden');
+  removeModalListeners(l => !document.getElementById(l.rootId));
 }
 
 function closeModal() {
   document.getElementById('modal-root').classList.add('hidden');
   document.getElementById('modal-body').innerHTML = '';
   store.activeJobId = null;
+  removeModalListeners(() => true);
 }
 
 function confirmDialog({ title, message, confirmLabel = 'Confirm', danger = true, onConfirm }) {
@@ -12778,7 +12351,7 @@ function bindMenuEvents() {
   });
 }
 
-  return { STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, menuHtml, menuItemsHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
+  return { STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
 })();
 
 // --- Module: src/state/timer.js ---
@@ -12811,7 +12384,9 @@ function loadSessionTools() {
         activePlan: raw.activePlan && Array.isArray(raw.activePlan.items) && raw.activePlan.items.length ? raw.activePlan : null
       };
     }
-  } catch {}
+  } catch (err) {
+    console.warn('Session tools state could not be read; starting fresh.', err);
+  }
   return defaultSessionTools();
 }
 
@@ -12820,7 +12395,7 @@ let sessionTools = loadSessionTools();
 function saveSessionTools() {
   try {
     localStorage.setItem(SESSION_TOOLS_LS_KEY, JSON.stringify(sessionTools));
-  } catch {}
+  } catch { /* storage full or blocked (private mode) */ }
 }
 
 function getSessionToolsState() {
@@ -12858,7 +12433,7 @@ function playSessionChime(kind = 'countdown') {
       osc.start(ctx.currentTime + i * 0.16);
       osc.stop(ctx.currentTime + i * 0.16 + 0.36);
     });
-  } catch {}
+  } catch { /* audio blocked until the user interacts */ }
 }
 
 function notifyOrToast(title, body, toastType = 'info') {
@@ -12867,7 +12442,7 @@ function notifyOrToast(title, body, toastType = 'info') {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(title, { body });
     }
-  } catch {}
+  } catch { /* notifications unavailable or blocked */ }
 }
 
 function getActiveTimerElapsedMs(active = store.state.activeTimer, now = Date.now()) {
@@ -12976,11 +12551,6 @@ function updateLiveTimerClocks() {
   const deskCdClock = document.getElementById('desk-countdown-clock');
   if (deskCdClock && cd) {
     deskCdClock.textContent = formatCountdownMMSS(cd.endsAt - now);
-  }
-  const qsBar = document.getElementById('desk-qs-bar');
-  if (qsBar && cd) {
-    const pct = Math.min(100, Math.max(0, 100 - ((cd.endsAt - now) / (cd.totalMin * 60000)) * 100));
-    qsBar.style.width = `${pct.toFixed(1)}%`;
   }
 
   // Update concurrent part dry-timer chips
@@ -13185,12 +12755,6 @@ function setActivePlanIndex(idx) {
   saveSessionTools();
 }
 
-function clearActivePlan() {
-  sessionTools.activePlan = null;
-  saveSessionTools();
-  store.notify();
-}
-
 function isQuickSessionRunning() {
   const plan = sessionTools.activePlan;
   if (!plan || plan.kind !== 'quick') return false;
@@ -13231,26 +12795,6 @@ async function finishQuickSession(reason = 'manual', endedAt = Date.now()) {
   return { minutes, stepsDone, jobIds };
 }
 
-function describeTimeLeft() {
-  const parts = [];
-  if (sessionTools.countdown && sessionTools.countdown.active) {
-    parts.push(`${formatCountdownMMSS(getCountdownRemainingMs())} left in session`);
-  }
-  if (!parts.length && store.state.activeTimer) {
-    parts.push(`${formatHMS(getActiveTimerElapsedMs())} elapsed on timer`);
-  }
-  return parts.length ? parts.join(' · ') : 'No active countdown or timer';
-}
-
-if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      checkSessionTimers();
-      updateLiveTimerClocks();
-    }
-  });
-}
-
   return {
     syncTimerLoop,
     updateLiveTimerClocks,
@@ -13268,16 +12812,14 @@ if (typeof document !== 'undefined') {
     finishQuickSession,
     isQuickSessionRunning,
     setActivePlanIndex,
-    clearActivePlan,
     checkSessionTimers,
-    describeTimeLeft,
-    formatCountdownMMSS,
-    playSessionChime
+    formatCountdownMMSS
   };
 })();
 
 // --- Module: src/state/recipeTools.js ---
 __modules['src/state/recipeTools.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Owned-First Paint Matching, Recipe Builder & "Convert to My Paints"
 // Shared by the preset loader, the Convert modal and Recipe from Photo.
@@ -13353,9 +12895,6 @@ const FAMILY_LABEL = {
   metallic: 'metallic', primer: 'primer', technical: 'technical/effects'
 };
 
-function paintKey(p) {
-  return `${String(p.brand || '').toLowerCase()}::${String(p.name || '').toLowerCase()}`;
-}
 
 function isOwned(p, includeLow = true) {
   if (!p) return false;
@@ -13507,7 +13046,7 @@ function resolveOrAddPaint(ref, missingStock, counter) {
   if (ref.paintId && store.getPaint(ref.paintId)) return ref.paintId;
   const brand = ref.brand || '';
   const name = ref.name || '';
-  const key = paintKey({ brand, name });
+  const key = paintKey(ref);
   const existing = store.state.paints.find(p => paintKey(p) === key);
   if (existing) return existing.id;
 
@@ -13962,7 +13501,7 @@ function openConvertModal(source, opts = {}) {
     loadMatchPrefs, saveMatchPrefs, typeFamily, familyPenalty, isOwned, ownedPaints, ownedBrands,
     matchTarget, buildRecipeFromSpec, convertRecipe, openConvertModal,
     matchControlsHtml, bindMatchControls, statusBadgeHtml, paintChipHtml, buySuggestionHtml,
-    addToShoppingList, isOnShoppingList, FAMILY_LABEL
+    addToShoppingList, FAMILY_LABEL
   };
 })();
 
@@ -13976,6 +13515,8 @@ __modules['src/views/photoViewport.js'] = (function () {
 // applied BEFORE ~110k-pixel analysis.
 // ==========================================================================
 const PE = __modules['src/utils/paletteEngine.js'];
+const PP = __modules['src/utils/photoPalette.js'];
+const { compressImageFile, loadImage } = __modules['src/utils/image.js'];
 const { esc } = __modules['src/state/store.js'];
 
 function isFullCrop(crop) {
@@ -14444,7 +13985,32 @@ function createPhotoViewport(container, opts = {}) {
   };
 }
 
-return { createPhotoViewport, cropImageToCanvas, isFullCrop };
+// ---- Shared photo intake for the photo tools (Recipe from Photo, Palette from Photo) ----
+
+// A picked or dropped file -> a compressed data URL, or null if it isn't an image.
+async function photoFileToDataUrl(file) {
+  if (!file || !file.type.startsWith('image/')) return null;
+  const { dataUrl } = await compressImageFile(file, { maxDim: 1280, quality: 0.85 });
+  return dataUrl;
+}
+
+// The image file in a paste event, or null.
+function pastedImageFile(e) {
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  return item ? item.getAsFile() : null;
+}
+
+// Apply the user's crop (if any) to a loaded photo and read its pixels for analysis.
+async function preparePhotoPixels(origImg, initialCrop = null) {
+  const userCrop = initialCrop && !isFullCrop(initialCrop) ? { ...initialCrop } : null;
+  const img = userCrop
+    ? await loadImage(cropImageToCanvas(origImg, userCrop).canvas.toDataURL('image/jpeg', 0.92))
+    : origImg;
+  const { rgba, w, h } = PP.imageToRgba(img);
+  return { userCrop, img, rgba, w, h };
+}
+
+return { createPhotoViewport, cropImageToCanvas, isFullCrop, photoFileToDataUrl, pastedImageFile, preparePhotoPixels };
 })();
 
 // --- Module: src/views/photoRecipe.js ---
@@ -14456,13 +14022,13 @@ __modules['src/views/photoRecipe.js'] = (function () {
 // a normal recipe with a small outlined thumbnail of the source photo.
 // Runs entirely in the browser: no network, no API keys.
 // ==========================================================================
-const { compressImageFile, loadImage } = __modules['src/utils/image.js'];
+const { loadImage } = __modules['src/utils/image.js'];
 const PP = __modules['src/utils/photoPalette.js'];
 const PV = __modules['src/views/photoViewport.js'];
 const RT = __modules['src/state/recipeTools.js'];
 const { deltaE2000, hexToLab, matchQuality } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, addModalListener } = __modules['src/state/store.js'];
 
 const PART_NAME_IDEAS = ['Armor', 'Trim', 'Cloth', 'Cloak', 'Skin', 'Leather', 'Metal', 'Gold', 'Silver', 'Weapon', 'Lenses', 'Hair', 'Base', 'Gems', 'Bone'];
 
@@ -14497,6 +14063,11 @@ function stepPlan(detail, metallic) {
 }
 
 const TONE_LABEL = { shadow: 'Shadow', mid: 'Midtone', light: 'Light', highlight: 'Highlight' };
+
+// Test hook: whether a point (0–1 fractions of the photo) is inside the open
+// wizard's active part. Kept on the module, not on window.
+let pwDebugInActive = null;
+const pwDebug = { inActive: (fx, fy) => (pwDebugInActive ? pwDebugInActive(fx, fy) : false) };
 
 async function openPhotoRecipeWizard(opts = {}) {
   const prefs = RT.loadMatchPrefs();
@@ -14557,8 +14128,8 @@ async function openPhotoRecipeWizard(opts = {}) {
     p.tones = PP.regionTones(s.buf, p.mask) || p.tones;
   }
   function activePart() { return s.parts.find(p => p.id === s.activeId) || null; }
-  // Lets the end-to-end tests ask what the outline covers
-  window.__pwDebug = { inActive(fx, fy) { const p = activePart(); return !!(p && p.mask && p.mask[Math.floor(fy * s.h) * s.w + Math.floor(fx * s.w)]); } };
+  // Lets the end-to-end tests ask what the outline covers (see pwDebug below)
+  pwDebugInActive = (fx, fy) => { const p = activePart(); return !!(p && p.mask && p.mask[Math.floor(fy * s.h) * s.w + Math.floor(fx * s.w)]); };
 
   function traceTap(ax, ay) {
     const geo = PP.geodesicFrom(s.buf, s.sel, ax, ay);
@@ -14658,15 +14229,7 @@ async function openPhotoRecipeWizard(opts = {}) {
         s.origImg = await loadImage(s.dataUrl);
         s.cropped = true;
       }
-      s.userCrop = initialCrop && !PV.isFullCrop(initialCrop) ? { ...initialCrop } : null;
-      if (s.userCrop) {
-        const { canvas } = PV.cropImageToCanvas(s.origImg, s.userCrop);
-        s.img = await loadImage(canvas.toDataURL('image/jpeg', 0.92));
-      } else {
-        s.img = s.origImg;
-      }
-      const { rgba, w, h } = PP.imageToRgba(s.img);
-      s.rgba = rgba; s.w = w; s.h = h;
+      Object.assign(s, await PV.preparePhotoPixels(s.origImg, initialCrop));
       s.gains = null; s.wbMode = 'none'; s.parts = []; s.activeId = null; s.history = []; s.tool = 'part'; s.overrides.clear(); s.previewMask = null;
       s.vpView = { zoom: 1, panX: 0, panY: 0 };
       rebuildAnalysis();
@@ -14679,8 +14242,8 @@ async function openPhotoRecipeWizard(opts = {}) {
   }
 
   async function takeFile(file, fromScreenshot = false) {
-    if (!file || !file.type.startsWith('image/')) return;
-    const { dataUrl } = await compressImageFile(file, { maxDim: 1280, quality: 0.85 });
+    const dataUrl = await PV.photoFileToDataUrl(file);
+    if (!dataUrl) return;
     s.fromScreenshot = fromScreenshot || /screen|shot|png/i.test(file.name || '') || file.type === 'image/png';
     await setPhoto(dataUrl);
   }
@@ -15154,19 +14717,19 @@ async function openPhotoRecipeWizard(opts = {}) {
 
   // Paste a screenshot while the wizard is open
   function onPaste(e) {
-    if (!document.getElementById('pw-root')) { document.removeEventListener('paste', onPaste); return; }
-    const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-    if (!item) return;
+    if (!document.getElementById('pw-root')) return;
+    const file = PV.pastedImageFile(e);
+    if (!file) return;
     e.preventDefault();
-    takeFile(item.getAsFile(), true);
+    takeFile(file, true);
   }
-  document.addEventListener('paste', onPaste);
+  addModalListener('pw-root', document, 'paste', onPaste);
 
   if (s.dataUrl) await setPhoto(s.dataUrl, s.userCrop);
   else render();
 }
 
-  return { openPhotoRecipeWizard };
+  return { openPhotoRecipeWizard, pwDebug };
 })();
 
 // --- Module: src/views/schemeTools.js ---
@@ -15181,6 +14744,7 @@ __modules['src/views/schemeTools.js'] = (function () {
 // Runs entirely in the browser: no network, no API keys.
 // ==========================================================================
 const { normalizeHex, hexToLab, labToHex, deltaE2000, mixPaintsHex } = __modules['src/utils/color.js'];
+const { hexToLch, lchToHex, labHueToArtist, artistToLabHue } = __modules['src/utils/paletteEngine.js'];
 const RT = __modules['src/state/recipeTools.js'];
 const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
 
@@ -15192,38 +14756,7 @@ const picker = () => __modules['src/views/recipesView.js']?.openInventoryPaintPi
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const wrapHue = h => ((h % 360) + 360) % 360;
 
-function hexToLch(hex) {
-  const { L, a, b } = hexToLab(normalizeHex(hex));
-  return { L, C: Math.hypot(a, b), h: wrapHue(Math.atan2(b, a) * 180 / Math.PI) };
-}
-
-function lchToHex(L, C, h) {
-  const r = h * Math.PI / 180;
-  return normalizeHex(labToHex(clamp(L, 2, 98), C * Math.cos(r), C * Math.sin(r)));
-}
-
 function paintById(id) { return id ? store.getPaint(id) : null; }
-
-// Painters think on the red-yellow-blue wheel (blue's opposite is orange, not
-// yellow-green), so harmony offsets are applied on that wheel and mapped back
-// to Lab hue angles. Pairs: [artist wheel angle, Lab hue angle].
-const ARTIST_WHEEL = [[0, 32], [60, 62], [120, 95], [180, 142], [240, 285], [300, 328], [360, 392]];
-function labHueToArtist(h) {
-  let x = h < ARTIST_WHEEL[0][1] ? h + 360 : h;
-  for (let i = 0; i < ARTIST_WHEEL.length - 1; i++) {
-    const [a0, h0] = ARTIST_WHEEL[i], [a1, h1] = ARTIST_WHEEL[i + 1];
-    if (x >= h0 && x <= h1) return wrapHue(a0 + (x - h0) / (h1 - h0) * (a1 - a0));
-  }
-  return 0;
-}
-function artistToLabHue(a) {
-  const x = wrapHue(a);
-  for (let i = 0; i < ARTIST_WHEEL.length - 1; i++) {
-    const [a0, h0] = ARTIST_WHEEL[i], [a1, h1] = ARTIST_WHEEL[i + 1];
-    if (x >= a0 && x <= a1) return wrapHue(h0 + (x - a0) / (a1 - a0) * (h1 - h0));
-  }
-  return x;
-}
 
 // ==========================================================================
 // BLEND LADDER
@@ -15947,7 +15480,7 @@ function openMixFinder(opts = {}) {
   shell();
 }
 
-return { openMixFinder, searchPaints };
+return { openMixFinder };
 })();
 
 // --- Module: src/views/sessionPrep.js ---
@@ -15971,7 +15504,9 @@ try {
       if (Array.isArray(arr) && arr.length) pulledByJob.set(jid, new Set(arr.map(String)));
     }
   }
-} catch {}
+} catch (err) {
+  console.warn('Pulled paints could not be read; starting with none.', err);
+}
 
 function savePulledPaints() {
   try {
@@ -15980,7 +15515,7 @@ function savePulledPaints() {
       if (set && set.size) obj[jid] = [...set];
     }
     localStorage.setItem(PULLED_PAINTS_LS_KEY, JSON.stringify(obj));
-  } catch {}
+  } catch { /* storage full or blocked (private mode) */ }
 }
 
 function getPulledPaintIds() {
@@ -16258,31 +15793,27 @@ function clearPulled(jobId) {
   savePulledPaints();
 }
 
-return { collectJobPrepPaints, swapPaintInJob, openSessionPrepModal, getPulledPaintIds, setPulled, clearPulled };
+return { swapPaintInJob, openSessionPrepModal, getPulledPaintIds, setPulled, clearPulled };
 })();
 
 // --- Module: src/views/deskMode.js ---
 __modules['src/views/deskMode.js'] = (function () {
 // ==========================================================================
-// "At the Desk" Focus Mode:
-// Screen Wake Lock API, Hands-Free Voice Control, Giant Step & Mix Cards,
-// Batch Model Toggles, Reference Value Inspector, and Live Session Timer
+// Focus Mode:
+// Screen Wake Lock API, Giant Step & Mix Cards, Reference Value Inspector,
+// the running session card, and Live Session Timer
 // ==========================================================================
 const { findClosestPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, formatHMS, formatMinutes, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, formatHMS, formatMinutes, esc, toast } = __modules['src/state/store.js'];
 const {
   getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer,
-  getSessionToolsState,
-  startFixedCountdown, cancelFixedCountdown, getCountdownRemainingMs,
-  setActivePlan, setActivePlanIndex, clearActivePlan, describeTimeLeft, formatCountdownMMSS, finishQuickSession,
+  getSessionToolsState, setActivePlanIndex, formatCountdownMMSS, finishQuickSession,
   isQuickSessionRunning
 } = __modules['src/state/timer.js'];
 const { recordStepCompletion, formatStepMin } = __modules['src/state/stepProfile.js'];
-const { parseSpokenMinutes, generateQuickPlan } = __modules['src/state/sessionPlanner.js'];
 let wakeLockSentinel = null;
-let speechRecognizer = null;
 let dryTimerInterval = null;
 
 function formatMMSS(ms) {
@@ -16378,106 +15909,6 @@ async function releaseWakeLock() {
     wakeLockSentinel = null;
   }
   store.deskState.wakeLockActive = false;
-}
-
-function toggleVoiceCommands() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    toast('Voice commands require Chrome, Edge, or Safari Speech Recognition', 'error');
-    return;
-  }
-
-  if (store.deskState.voiceActive && speechRecognizer) {
-    store.deskState.voiceActive = false;
-    try { speechRecognizer.stop(); } catch { /* ignore */ }
-    speechRecognizer = null;
-    renderDeskOverlay();
-    toast('Voice commands off');
-    return;
-  }
-
-  speechRecognizer = new SR();
-  speechRecognizer.continuous = true;
-  speechRecognizer.interimResults = false;
-  speechRecognizer.lang = 'en-US';
-
-  speechRecognizer.onresult = event => {
-    const last = event.results[event.results.length - 1];
-    if (!last || !last.isFinal) return;
-    const phrase = String(last[0].transcript || '').trim().toLowerCase();
-    handleVoicePhrase(phrase);
-  };
-
-  speechRecognizer.onend = () => {
-    if (store.deskState.open && store.deskState.voiceActive) {
-      try { speechRecognizer.start(); } catch { /* ignore */ }
-    }
-  };
-
-  speechRecognizer.onerror = () => {
-    store.deskState.voiceActive = false;
-    renderDeskOverlay();
-  };
-
-  try {
-    speechRecognizer.start();
-    store.deskState.voiceActive = true;
-    renderDeskOverlay();
-    toast('Listening: "next step", "previous", "check step", "start timer", "pause timer"', 'success');
-  } catch {
-    toast('Could not start microphone', 'error');
-  }
-}
-
-function stopVoiceIfRunning() {
-  store.deskState.voiceActive = false;
-  if (speechRecognizer) {
-    try { speechRecognizer.stop(); } catch { /* ignore */ }
-    speechRecognizer = null;
-  }
-}
-
-async function handleVoicePhrase(phrase) {
-  const job = getDeskJob();
-  if (!job) return;
-  const steps = store.getFlattenedJobSteps(job);
-
-  if (phrase.includes('i have')) {
-    const mins = parseSpokenMinutes(phrase);
-    if (mins) {
-      openTimeBoxModal(mins);
-      toast(`Voice → Planning ${mins} minute session`, 'info');
-      return;
-    }
-  }
-  if (phrase.includes('how long left') || phrase.includes('time left') || phrase.includes('how much time')) {
-    toast(`Voice → ${describeTimeLeft()}`, 'info');
-    return;
-  }
-
-  if (phrase.includes('next')) {
-    if (steps.length) {
-      store.deskState.stepIdx = Math.min(steps.length - 1, store.deskState.stepIdx + 1);
-      renderDeskOverlay();
-      toast('Voice → Next step');
-    }
-  } else if (phrase.includes('back') || phrase.includes('previous')) {
-    store.deskState.stepIdx = Math.max(0, store.deskState.stepIdx - 1);
-    renderDeskOverlay();
-    toast('Voice → Previous step');
-  } else if (phrase.includes('check') || phrase.includes('complete') || phrase.includes('done')) {
-    const cur = steps[store.deskState.stepIdx];
-    if (cur) {
-      await toggleDeskStepComplete(job, cur.stepKey);
-      toast('Voice → Toggled step completion', 'success');
-    }
-  } else if (phrase.includes('start timer') || phrase.includes('resume')) {
-    await startTimerForJob(job.id);
-    renderDeskOverlay();
-  } else if (phrase.includes('pause') || phrase.includes('stop timer')) {
-    await stopAndLogTimer();
-    renderDeskOverlay();
-  }
 }
 
 function getDeskJob() {
@@ -16622,7 +16053,6 @@ async function closeDeskMode() {
   if (store.deskState.jobId) sq.setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
   store.deskState.open = false;
   document.getElementById('btn-open-desk-mobile')?.classList.remove('active');
-  stopVoiceIfRunning();
   await releaseWakeLock();
   const root = document.getElementById('desk-overlay-root');
   if (root) {
@@ -16822,31 +16252,9 @@ async function renderDeskOverlay() {
       ${(() => {
         const plan = getSessionToolsState().activePlan;
         if (!plan || !plan.items || !plan.items.length) return '';
-        if (plan.kind === 'quick' && plan.mode) return renderSessionRunsCard(plan, job, current);
-        if (plan.kind === 'quick') return renderQuickSessionCard(plan, job, current);
-        return `
-          <div id="desk-active-plan-bar" class="card card-pad" style="margin:0 16px 12px; padding:10px 14px; border-color:rgba(245,158,11,0.35);">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="badge status-wip">⏱ ${plan.targetMinutes}m Session Plan</span>
-                <span style="font-size:12px; color:var(--text-secondary);">${plan.items.length} step(s)${plan.jobsCount > 1 ? ` across ${plan.jobsCount} jobs` : ''} · ~${plan.totalEstMin}m + ${plan.bufferMin}m cleanup</span>
-              </div>
-              <button id="desk-clear-plan-btn" type="button" class="btn btn-sm btn-ghost" style="min-height:26px; padding:0 8px; font-size:11.5px; color:var(--text-muted);">✕ End Plan</button>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              ${plan.items.map((it, idx) => {
-                const isCur = idx === (plan.currentIdx || 0) && it.jobId === job.id && current && it.stepKey === current.stepKey;
-                const itJob = store.state.jobs.find(j => j.id === it.jobId);
-                const isDone = Boolean(itJob && (itJob.completedSteps || []).includes(it.stepKey));
-                return `
-                  <button type="button" data-desk-plan-idx="${idx}" class="btn btn-sm ${isCur ? 'btn-primary' : isDone ? 'btn-emerald' : 'btn-secondary'}" style="min-height:30px; padding:0 10px; font-size:11.5px;">
-                    +${Math.round(it.startOffsetMin)}m · ${plan.jobsCount > 1 ? `${esc(it.jobTitle)}: ` : ''}${esc(it.stepLabel)} (${esc(it.modelRange)})
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
+        // Every session comes from the Start session wizard; an older saved
+        // plan without runs still shows as one run.
+        return plan.kind === 'quick' ? renderSessionRunsCard(plan, job, current) : '';
       })()}
 
       ${(() => {
@@ -17455,11 +16863,6 @@ async function renderDeskOverlay() {
     });
   });
 
-  document.getElementById('desk-clear-plan-btn')?.addEventListener('click', () => {
-    clearActivePlan();
-    renderDeskOverlay();
-  });
-
   root.querySelectorAll('[data-desk-plan-idx]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const idx = Number(btn.dataset.deskPlanIdx);
@@ -17493,118 +16896,6 @@ async function renderDeskOverlay() {
       }
     });
   });
-}
-
-// ==========================================================================
-// Quick session
-// Pick 15 / 30 / 45 / 60 min; the plan fills the time with the next steps of
-// the Up Next job and only spills into the next queued job if time is left.
-// When the time runs out, finishQuickSession (timer.js) logs and stops.
-// ==========================================================================
-const QUICK_SESSION_CHOICES = [15, 30, 45, 60];
-
-function openTimeBoxModal(initialMinutes = 30) {
-  let minutes = Math.max(5, Math.min(480, Math.round(Number(initialMinutes) || 30)));
-
-  const buildPlan = () => {
-    const pulled = __modules['src/views/sessionPrep.js']?.getPulledPaintIds?.() || new Set();
-    const { overallAvg } = store.computeVelocityMetrics();
-    return generateQuickPlan(store.state, minutes, {
-      pulledPaintIds: pulled,
-      profiles: store.getStepTimeProfiles(),
-      velocityPerModel: overallAvg
-    });
-  };
-
-  const render = () => {
-    const plan = buildPlan();
-    const choices = QUICK_SESSION_CHOICES.includes(minutes)
-      ? QUICK_SESSION_CHOICES
-      : [...QUICK_SESSION_CHOICES, minutes].sort((a, b) => a - b);
-    const items = plan.items || [];
-    const firstJob = items[0] || null;
-
-    const rows = items.map((it, idx) => {
-      const spill = idx > 0 && it.jobId !== items[idx - 1].jobId;
-      const detail = it.modelRange && it.modelRange !== '1 model' ? `${it.partName} · ${it.modelRange}` : it.partName;
-      return `
-        ${spill ? `<div class="qs-spill">Then, with time left: <strong>${esc(it.jobTitle)}</strong></div>` : ''}
-        <div class="qs-row">
-          <span class="qs-num">${idx + 1}</span>
-          <span class="qs-row-text"><span class="qs-row-step">${esc(it.stepLabel)}</span><span class="qs-row-part">${esc(detail)}</span></span>
-          <span class="qs-row-min">~${esc(formatStepMin(it.estMin))}</span>
-        </div>`;
-    }).join('');
-
-    let planHtml;
-    if (!plan.candidateCount) {
-      planHtml = `
-        <div class="qs-plan qs-empty">
-          <p>Nothing to paint yet. Add a job with a recipe to your Queue, then come back.</p>
-          <button id="qs-go-queue" type="button" class="btn btn-secondary">Go to Queue</button>
-        </div>`;
-    } else if (!items.length) {
-      planHtml = `<div class="qs-plan qs-empty"><p>The next step takes longer than ${minutes} min. Try a longer session.</p></div>`;
-    } else {
-      planHtml = `
-        <div class="qs-plan" id="qs-plan">
-          <div class="qs-plan-head">
-            <span class="qs-badge">${firstJob.queueRank === 0 ? 'Up Next' : 'Next up'}</span>
-            <span class="qs-plan-job">${esc(firstJob.jobTitle)}</span>
-          </div>
-          ${rows}
-          <div class="qs-plan-foot">~${Math.round(plan.totalEstMin)} min painting · ${plan.bufferMin} min to clean up</div>
-        </div>`;
-    }
-
-    showModal('Quick session', `
-      <div class="qs-sheet" id="timebox-modal-body">
-        <div class="qs-choose">
-          <p class="qs-label" id="qs-len-label">How long have you got?</p>
-          <div class="qs-chips" role="radiogroup" aria-labelledby="qs-len-label" style="grid-template-columns: repeat(${choices.length}, minmax(0, 1fr));">
-            ${choices.map(m => `<button type="button" role="radio" aria-checked="${m === minutes}" data-qs-min="${m}" class="qs-chip ${m === minutes ? 'on' : ''}">${m}<span>min</span></button>`).join('')}
-          </div>
-        </div>
-        ${planHtml}
-        <p class="qs-note">When time runs out, the session stops and the time is logged to the job.</p>
-        <button id="qs-start-btn" type="button" class="btn btn-primary qs-start" ${items.length ? '' : 'disabled'}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Start ${minutes}-min session
-        </button>
-      </div>
-    `);
-
-    const body = document.getElementById('modal-body');
-    body.querySelectorAll('[data-qs-min]').forEach(btn => btn.addEventListener('click', () => {
-      minutes = Number(btn.dataset.qsMin);
-      render();
-      document.querySelector(`[data-qs-min="${minutes}"]`)?.focus();
-    }));
-    document.getElementById('qs-go-queue')?.addEventListener('click', () => { closeModal(); store.navigate?.('queue'); });
-    document.getElementById('qs-start-btn')?.addEventListener('click', () => startQuickSession(plan));
-  };
-
-  render();
-}
-
-async function startQuickSession(plan) {
-  if (!plan || !plan.items || !plan.items.length) return;
-  const first = plan.items[0];
-  const startedDone = plan.items
-    .filter(it => (store.state.jobs.find(j => j.id === it.jobId)?.completedSteps || []).includes(it.stepKey))
-    .map(it => `${it.jobId}::${it.stepKey}`);
-  setActivePlan({ ...plan, kind: 'quick', startedAt: Date.now(), startedDone });
-  startFixedCountdown(plan.targetMinutes, `${plan.targetMinutes}-min quick session`);
-  closeModal();
-  openDeskMode(first.jobId);
-  const firstJob = store.state.jobs.find(j => j.id === first.jobId);
-  if (firstJob) {
-    const flat = store.getFlattenedJobSteps(firstJob);
-    const sIdx = flat.findIndex(s => s.stepKey === first.stepKey);
-    if (sIdx >= 0) store.deskState.stepIdx = sIdx;
-  }
-  await startTimerForJob(first.jobId, { silent: true });
-  renderDeskOverlay();
-  toast(`Quick session started: ${plan.targetMinutes} min`, 'success');
 }
 
 // Open Focus on whatever the running quick session is on (used by Home).
@@ -17661,41 +16952,8 @@ function renderSessionRunsCard(plan, job, current) {
   `;
 }
 
-function renderQuickSessionCard(plan, job, current) {
-  const st = getSessionToolsState();
-  const cd = st.countdown && st.countdown.active ? st.countdown : null;
-  const remMs = cd ? Math.max(0, cd.endsAt - Date.now()) : 0;
-  const pct = cd ? Math.min(100, Math.max(0, 100 - (remMs / (cd.totalMin * 60000)) * 100)) : 100;
-  const multiJob = new Set(plan.items.map(it => it.jobId)).size > 1;
-  return `
-    <div id="desk-active-plan-bar" class="card qs-card">
-      <div class="qs-card-top">
-        <div>
-          <p class="qs-card-kicker">Quick session · ${plan.targetMinutes} min</p>
-          <p class="qs-card-clock"><span id="desk-countdown-clock" class="mono">${formatCountdownMMSS(remMs)}</span> <span class="qs-card-left">left</span></p>
-        </div>
-        <button id="desk-qs-end" type="button" class="btn btn-secondary">End now</button>
-      </div>
-      <div class="qs-card-bar" aria-hidden="true"><span id="desk-qs-bar" style="width:${pct.toFixed(1)}%"></span></div>
-      <div class="qs-card-steps">
-        ${plan.items.map((it, idx) => {
-          const itJob = store.state.jobs.find(j => j.id === it.jobId);
-          const isDone = Boolean(itJob && (itJob.completedSteps || []).includes(it.stepKey));
-          const isCur = !isDone && it.jobId === job.id && current && it.stepKey === current.stepKey;
-          const state = isDone ? 'done' : isCur ? 'now' : 'next';
-          return `
-            <button type="button" data-desk-plan-idx="${idx}" class="qs-card-step ${state}">
-              <span class="qs-dot" aria-hidden="true">${isDone ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>' : ''}</span>
-              <span class="qs-card-step-text">${multiJob ? `${esc(it.jobTitle)}: ` : ''}${esc(it.stepLabel)}${isCur ? ' <span class="qs-card-now">· now</span>' : ''}${isDone ? ' <span class="sr-only">(done)</span>' : ''}</span>
-            </button>`;
-        }).join('')}
-      </div>
-    </div>
-  `;
-}
 
-
-  return { openDeskMode, openTimeBoxModal, startQuickSession, resumeQuickSession, handleVoicePhrase, reacquireDeskWakeLock, closeDeskMode, renderDeskOverlay, getDeskStepInfo, completeDeskStepFromHome };
+  return { openDeskMode, resumeQuickSession, reacquireDeskWakeLock, closeDeskMode, renderDeskOverlay, getDeskStepInfo, completeDeskStepFromHome };
 })();
 
 // --- Module: src/views/sessionWizard.js ---
@@ -17732,14 +16990,12 @@ function loadSaved() {
 }
 function saveSaved(patch) {
   const next = { ...loadSaved(), ...patch };
-  try { localStorage.setItem(WIZARD_LS_KEY, JSON.stringify(next)); } catch {}
+  try { localStorage.setItem(WIZARD_LS_KEY, JSON.stringify(next)); } catch { /* storage full or blocked (private mode) */ }
   return next;
 }
 
 let wz = null;
 
-function lengthLabel(m) { return m === 'open' ? 'Open' : String(m); }
-function lengthLong(m) { return m === 'open' ? 'open-ended' : `${m} min`; }
 
 function plannerOpts() {
   const pulled = __modules['src/views/sessionPrep.js']?.getPulledPaintIds?.() || new Set();
@@ -18310,11 +17566,7 @@ async function startSession(plan) {
   toast(plan.openEnded ? 'Session started' : `Session started: ${plan.targetMinutes} min`, 'success');
 }
 
-function isWizardOpen() {
-  return Boolean(wz) && Boolean(document.getElementById('session-wizard'));
-}
-
-return { openSessionWizard, startSession, isWizardOpen, groupRunsForPlan: plan => plan.runs, JOB_COLORS };
+return { openSessionWizard, startSession };
 })();
 
 // --- Module: src/views/rackAudit.js ---
@@ -18691,6 +17943,7 @@ return { openRackAudit };
 
 // --- Module: src/views/rackMap.js ---
 __modules['src/views/rackMap.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Paint Rack Coverage Map (Hue x Lightness) & Cross-Brand Duplicate Detector
 // ==========================================================================
@@ -18796,12 +18049,11 @@ function suggestGapPaints(rowIdx, colIdx, opts = {}) {
         b: Math.sin((colInfo.deg * Math.PI) / 180) * (rowIdx === 1 ? 45 : 32)
       };
 
-  const ownedKeys = new Set((ownedPaints || []).map(p => `${(p.brand || '').toLowerCase()}::${(p.name || '').toLowerCase()}`));
+  const ownedKeys = new Set((ownedPaints || []).map(paintKey));
   const candidates = [];
   for (const mp of catalog || []) {
     if (family !== 'all' && paintFinishFamily(mp.paintType) !== family) continue;
-    const key = `${(mp.brand || '').toLowerCase()}::${(mp.name || '').toLowerCase()}`;
-    if (ownedKeys.has(key)) continue;
+    if (ownedKeys.has(paintKey(mp))) continue;
     const cell = classifyPaintCell(mp.hex);
     if (cell.row !== rowIdx || cell.col !== colIdx) continue;
     const dE = deltaE2000(targetLab, cell.lab);
@@ -19091,11 +18343,12 @@ function openRackMapModal() {
   render();
 }
 
-return { HUE_COLS, LIGHT_ROWS, paintFinishFamily, classifyPaintCell, buildRackCoverageMap, suggestGapPaints, findRackDuplicates, openRackMapModal };
+return { buildRackCoverageMap, suggestGapPaints, findRackDuplicates, openRackMapModal };
 })();
 
 // --- Module: src/views/paintsView.js ---
 __modules['src/views/paintsView.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Paints View: My Rack, Master Paint Catalog, Cross-Brand Equivalence Engine,
 // "Shopping List" Shopping List, and CSV Spreadsheet Importer/Exporter
@@ -19439,15 +18692,6 @@ const MASTER_APPEND_BATCH = 150;
 let masterAppendObserver = null;
 let masterRenderedMemo = { key: '', count: 0 };
 
-const masterKey = p => {
-  const kind = (p.paintType === 'Air' || /^warpaints air/i.test(p.setName || ''))
-    ? '::air'
-    : (p.paintType === 'Contrast' || /^1-step/i.test(p.setName || ''))
-      ? '::contrast'
-      : '';
-  return `${p.brand.toLowerCase()}::${p.name.toLowerCase()}${kind}`;
-};
-
 function masterCardActionsHtml(mp, isOwned, isWish) {
   // The badge is as tall as the + Rack button, so cards keep their height.
   return `
@@ -19484,13 +18728,13 @@ function renderMasterCard(mp, isOwned, isWish) {
 function refreshMasterCardStates() {
   const grid = document.getElementById('master-grid');
   if (!grid) return;
-  const ownedSet = new Set(store.state.paints.map(masterKey));
-  const shopSet = new Set((store.state.shoppingExtras || []).map(masterKey));
+  const ownedSet = new Set(store.state.paints.map(paintKey));
+  const shopSet = new Set((store.state.shoppingExtras || []).map(paintKey));
   const byId = new Map(MASTER_PAINTS.map(mp => [mp.catalogId, mp]));
   for (const card of grid.children) {
     const mp = byId.get((card.dataset.scrollAnchor || '').slice(2));
     if (!mp) continue;
-    const key = masterKey(mp);
+    const key = paintKey(mp);
     const owned = ownedSet.has(key);
     const wish = shopSet.has(key);
     const state = owned ? 'owned' : wish ? 'wish' : 'none';
@@ -19563,12 +18807,8 @@ function renderMasterCatalogSubView(container) {
   const q = pf.search.trim().toLowerCase();
   const masterBrands = [...new Set(MASTER_PAINTS.map(m => m.brand))].sort();
 
-  const ownedSet = new Set(
-    store.state.paints.map(p => `${p.brand.toLowerCase()}::${p.name.toLowerCase()}`)
-  );
-  const shopSet = new Set(
-    (store.state.shoppingExtras || []).map(x => `${x.brand.toLowerCase()}::${x.name.toLowerCase()}`)
-  );
+  const ownedSet = new Set(store.state.paints.map(paintKey));
+  const shopSet = new Set((store.state.shoppingExtras || []).map(paintKey));
 
   const filtered = MASTER_PAINTS.filter(mp => {
     if (pf.brand !== 'all' && mp.brand !== pf.brand) return false;
@@ -19591,7 +18831,7 @@ function renderMasterCatalogSubView(container) {
   const firstCount = Math.min(filtered.length, Math.max(MASTER_PAGE_SIZE, keepCount));
   masterRenderedMemo = { key: memoKey, count: firstCount };
   const masterCardHtml = mp => {
-    const key = masterKey(mp);
+    const key = paintKey(mp);
     return renderMasterCard(mp, ownedSet.has(key), shopSet.has(key));
   };
 
@@ -19744,9 +18984,7 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
     preferredType: sourcePaint.paintType || null
   });
 
-  const ownedKeys = new Set(
-    store.state.paints.map(p => `${p.brand.toLowerCase()}::${p.name.toLowerCase()}`)
-  );
+  const ownedKeys = new Set(store.state.paints.map(paintKey));
 
   showModal(`Color Equivalents — ${sourcePaint.name}`, `
     <div class="stack-md">
@@ -19784,8 +19022,7 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
       <div class="stack-sm">
         <h4 style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-secondary);">Cross-Brand Master Catalog Matches</h4>
         ${crossBrandMatches.map(m => {
-          const k = `${m.paint.brand.toLowerCase()}::${m.paint.name.toLowerCase()}`;
-          const owned = ownedKeys.has(k);
+          const owned = ownedKeys.has(paintKey(m.paint));
           return `
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border-radius:10px; background:var(--bg-inset); border:1px solid var(--border-subtle);">
               <div style="display:flex; align-items:center; gap:10px; min-width:0;">
@@ -20158,11 +19395,12 @@ function openCsvImportModal() {
 }
 
 
-  return { renderPaintsView, refreshPaintsView, notePaintsViewHidden, openEquivalenceModal, openPaintModal, exportPaintsCsv, openCsvImportModal };
+  return { refreshPaintsView, notePaintsViewHidden, openEquivalenceModal, openPaintModal };
 })();
 
 // --- Module: src/utils/recipeShare.js ---
 __modules['src/utils/recipeShare.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Zero-Backend Recipe Sharing (URL Hash + Standard ISO/IEC 18004 QR SVG)
 // & Printable Desk Reference Cards
@@ -20769,8 +20007,8 @@ async function checkIncomingSharedRecipe({ onImported } = {}) {
     const decoded = await decodeRecipeFromHash(hash);
     const { recipe: rawRec, paints: sharedPaints } = decoded;
     const matchInfo = sharedPaints.map(bp => {
-      const key = `${(bp.brand || '').toLowerCase()}::${(bp.name || '').toLowerCase()}`;
-      const existing = store.state.paints.find(p => `${p.brand.toLowerCase()}::${p.name.toLowerCase()}` === key);
+      const key = paintKey(bp);
+      const existing = store.state.paints.find(p => paintKey(p) === key);
       return { bp, existing };
     });
     const ownedCount = matchInfo.filter(m => m.existing).length;
@@ -21023,7 +20261,7 @@ async function checkIncomingSharedPalette({ onImported } = {}) {
 
 return {
   encodeQrMatrix, generateQrSvg, encodeRecipeToHash, decodeRecipeFromHash,
-  buildPrintableRecipeHtml, printRecipeCard, openShareRecipeModal, checkIncomingSharedRecipe,
+  printRecipeCard, openShareRecipeModal, checkIncomingSharedRecipe,
   encodePaletteToHash, decodePaletteFromHash, openSharePaletteModal, checkIncomingSharedPalette
 };
 })();
@@ -21362,14 +20600,14 @@ __modules['src/views/paletteTools.js'] = (function () {
 // paletteEngine (harmony, 60-30-10, L* value check, variations),
 // recipeTools owned-first matching + Kubelka-Munk mixes, and recipeShare QR.
 // ==========================================================================
-const { compressImageFile, loadImage } = __modules['src/utils/image.js'];
+const { loadImage } = __modules['src/utils/image.js'];
 const PP = __modules['src/utils/photoPalette.js'];
 const PE = __modules['src/utils/paletteEngine.js'];
 const PV = __modules['src/views/photoViewport.js'];
 const RT = __modules['src/state/recipeTools.js'];
 const { normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, addModalListener } = __modules['src/state/store.js'];
 
 const ROLE_LABELS = { primary: '60% Primary', secondary: '30% Secondary', accent: '10% Accent', neutral: 'Neutral' };
 
@@ -21571,15 +20809,7 @@ async function openPaletteFromPhotoModal(opts = {}) {
     try {
       s.dataUrl = dataUrl;
       s.origImg = await loadImage(dataUrl);
-      s.userCrop = initialCrop && !PV.isFullCrop(initialCrop) ? { ...initialCrop } : null;
-      if (s.userCrop) {
-        const { canvas } = PV.cropImageToCanvas(s.origImg, s.userCrop);
-        s.img = await loadImage(canvas.toDataURL('image/jpeg', 0.92));
-      } else {
-        s.img = s.origImg;
-      }
-      const { rgba, w, h } = PP.imageToRgba(s.img);
-      s.rgba = rgba; s.w = w; s.h = h;
+      Object.assign(s, await PV.preparePhotoPixels(s.origImg, initialCrop));
       s.gains = null; s.wbMode = 'none'; s.wbTap = false;
       extractPalette();
     } catch {
@@ -21591,9 +20821,8 @@ async function openPaletteFromPhotoModal(opts = {}) {
   }
 
   async function takeFile(file) {
-    if (!file || !file.type.startsWith('image/')) return;
-    const { dataUrl } = await compressImageFile(file, { maxDim: 1280, quality: 0.85 });
-    await setPhoto(dataUrl);
+    const dataUrl = await PV.photoFileToDataUrl(file);
+    if (dataUrl) await setPhoto(dataUrl);
   }
 
   function render() {
@@ -21787,13 +21016,13 @@ async function openPaletteFromPhotoModal(opts = {}) {
   }
 
   function onPaste(e) {
-    if (!document.getElementById('pfp-root')) { document.removeEventListener('paste', onPaste); return; }
-    const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-    if (!item) return;
+    if (!document.getElementById('pfp-root')) return;
+    const file = PV.pastedImageFile(e);
+    if (!file) return;
     e.preventDefault();
-    takeFile(item.getAsFile());
+    takeFile(file);
   }
-  document.addEventListener('paste', onPaste);
+  addModalListener('pfp-root', document, 'paste', onPaste);
 
   if (s.dataUrl) await setPhoto(s.dataUrl, s.userCrop);
   else render();
@@ -22047,7 +21276,7 @@ function openPaletteGeneratorModal(opts = {}) {
 
   // Keyboard shortcuts: Space to reroll, L to lock selected swatch (ignored while typing)
   function onKeyDown(e) {
-    if (!document.getElementById('pg-root')) { document.removeEventListener('keydown', onKeyDown); return; }
+    if (!document.getElementById('pg-root')) return;
     const tag = (e.target?.tagName || '').toUpperCase();
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
     if (e.code === 'Space' || e.key === ' ') {
@@ -22060,7 +21289,7 @@ function openPaletteGeneratorModal(opts = {}) {
       render();
     }
   }
-  document.addEventListener('keydown', onKeyDown);
+  addModalListener('pg-root', document, 'keydown', onKeyDown);
 
   render();
 }
@@ -22068,14 +21297,13 @@ function openPaletteGeneratorModal(opts = {}) {
 return {
   openPaletteFromPhotoModal,
   openPaletteGeneratorModal,
-  savePaletteToStore,
-  makeRecipeFromPalette,
-  addMissingPalettePaintsToShopping
+  makeRecipeFromPalette
 };
 })();
 
 // --- Module: src/views/recipesView.js ---
 __modules['src/views/recipesView.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Recipes View: Multi-Part Schemes, Multi-Paint Ratio Mixing, Techniques,
 // Mediums, and Instant Rack Substitute Alerts
@@ -22924,7 +22152,7 @@ function bindStudioEditorEvents(rec) {
       card.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', String(draggedSecIdx));
-      try { e.dataTransfer.setDragImage(card, 24, 24); } catch {}
+      try { e.dataTransfer.setDragImage(card, 24, 24); } catch { /* custom drag image unsupported */ }
     });
     grip.addEventListener('dragend', () => {
       draggedSecIdx = null;
@@ -22979,7 +22207,7 @@ function bindStudioEditorEvents(rec) {
       const m = MASTER_PAINTS[masterIdx];
       if (!m) return null;
       const existing = store.state.paints.find(
-        p => p.brand.toLowerCase() === m.brand.toLowerCase() && p.name.toLowerCase() === m.name.toLowerCase()
+        p => paintKey(p) === paintKey(m)
       );
       if (existing) return existing.id;
       const newPaint = {
@@ -23036,11 +22264,11 @@ function bindStudioEditorEvents(rec) {
       const rackMatches = store.state.paints
         .filter(p => `${p.brand} ${p.name} ${p.productNumber || ''}`.toLowerCase().includes(q))
         .slice(0, 6);
-      const ownedKeys = new Set(store.state.paints.map(p => `${p.brand.toLowerCase()}||${p.name.toLowerCase()}`));
+      const ownedKeys = new Set(store.state.paints.map(paintKey));
       const masterMatches = [];
       for (let i = 0; i < MASTER_PAINTS.length && masterMatches.length < 5; i++) {
         const m = MASTER_PAINTS[i];
-        if (ownedKeys.has(`${m.brand.toLowerCase()}||${m.name.toLowerCase()}`)) continue;
+        if (ownedKeys.has(paintKey(m))) continue;
         if (`${m.brand} ${m.name} ${m.productNumber || ''}`.toLowerCase().includes(q)) {
           masterMatches.push({ m, idx: i });
         }
@@ -23473,7 +22701,7 @@ function openPasteTextRecipeModal(targetRecId = null) {
       if (match.source === 'master' && match.masterPaint) {
         const m = match.masterPaint;
         const existing = store.state.paints.find(
-          p => p.brand.toLowerCase() === m.brand.toLowerCase() && p.name.toLowerCase() === m.name.toLowerCase()
+          p => paintKey(p) === paintKey(m)
         );
         if (existing) return existing.id;
         const newPaint = {
@@ -23726,9 +22954,9 @@ function handleSingleRecipeImport(e) {
 
       const paintMap = new Map();
       for (const bp of parsed.paints || []) {
-        const key = `${(bp.brand || '').toLowerCase()}::${(bp.name || '').toLowerCase()}`;
+        const key = paintKey(bp);
         const match = store.state.paints.find(
-          p => p.id === bp.id || `${p.brand.toLowerCase()}::${p.name.toLowerCase()}` === key
+          p => p.id === bp.id || paintKey(p) === key
         );
         if (match) {
           paintMap.set(bp.id, match.id);
@@ -23790,7 +23018,7 @@ function handleSingleRecipeImport(e) {
   // Show a recipe in the studio (used by the Tools tab after a tool saves one).
   function selectRecipe(id) { studioSelectedId = id; store.recipesFilters.subtab = 'recipes'; }
 
-  return { renderRecipesView, applyRecipeToJob, openApplyRecipeModal, openPresetRecipesModal, openInventoryPaintPicker, openDryTimeSettingsModal, selectRecipe };
+  return { renderRecipesView, applyRecipeToJob, openApplyRecipeModal, openInventoryPaintPicker, openDryTimeSettingsModal, selectRecipe };
 })();
 
 // --- Module: src/views/queueView.js ---
@@ -23802,6 +23030,9 @@ __modules['src/views/queueView.js'] = (function () {
 // ==========================================================================
 const { store, STATUS_FLOW, STATUS_LABELS, formatMinutes, esc, toast, showModal, closeModal, menuHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 let draggedJobId = null;
+
+// Jobs ticked in the queue for a multi-job Focus session (up to 3).
+const queueDeskSel = new Set();
 
 function isJobInQueue(job) {
   return Boolean(job) && job.inQueue !== false;
@@ -23998,7 +23229,7 @@ function renderQueueView() {
 
       ${queued.length ? (() => {
         const sq = __modules['src/state/smartQueue.js'];
-        const selIds = (window.__queueDeskSel = window.__queueDeskSel || new Set());
+        const selIds = queueDeskSel;
         // Drop any selected IDs that are no longer active
         for (const id of [...selIds]) {
           if (!activeJobs.some(j => j.id === id)) selIds.delete(id);
@@ -24078,7 +23309,7 @@ function renderQueueView() {
 
   root.querySelectorAll('[data-q-desk-sel]').forEach(chk => {
     chk.addEventListener('change', () => {
-      const selIds = (window.__queueDeskSel = window.__queueDeskSel || new Set());
+      const selIds = queueDeskSel;
       const id = chk.dataset.qDeskSel;
       if (chk.checked) {
         if (selIds.size >= 3) {
@@ -24094,16 +23325,16 @@ function renderQueueView() {
   });
 
   document.getElementById('btn-queue-clear-sel')?.addEventListener('click', () => {
-    window.__queueDeskSel?.clear();
+    queueDeskSel.clear();
     renderQueueView();
   });
 
   document.getElementById('btn-queue-launch-multi')?.addEventListener('click', () => {
-    const ids = [...(window.__queueDeskSel || [])];
+    const ids = [...queueDeskSel];
     if (ids.length < 2) return;
     __modules['src/state/smartQueue.js'].setDeskSessionJobs(ids);
     __modules['src/views/deskMode.js'].openDeskMode(ids[0], { multiJobIds: ids });
-    window.__queueDeskSel.clear();
+    queueDeskSel.clear();
   });
 
   document.getElementById('queue-filter-btn').addEventListener('click', openQueueFilterSheet);
@@ -24185,7 +23416,7 @@ async function reorderJobBeforeTarget(sourceId, targetId) {
 }
 
 
-  return { renderQueueView, moveJobInQueue, moveJobToTopInQueue, setJobInQueue, toggleJobInQueue, isJobInQueue, openAddToQueueModal };
+  return { renderQueueView, moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue };
 })();
 
 // --- Module: src/views/bulkJobs.js ---
@@ -25066,8 +24297,8 @@ function openCsvModal() {
 }
 
 return {
-  parseMassAddLine, parseMassAddText, buildMassAddJobs, commitNewJobs, openMassAddModal,
-  parseCsv, jobsToCsv, csvTemplate, planCsvImport, applyCsvImport, exportJobsCsv, openCsvModal, CSV_COLUMNS
+  parseMassAddLine, openMassAddModal,
+  parseCsv, jobsToCsv, planCsvImport, applyCsvImport, openCsvModal
 };
 })();
 
@@ -26829,13 +26060,13 @@ function openPhotoCompareModal(job) {
           <div>
             <label class="field-label">Before (Left Layer)</label>
             <select id="cmp-left-sel" class="select select-sm">
-              ${photos.map((p, i) => `<option value="${i}" ${i === leftIdx ? 'selected' : ''}>Photo #${i + 1} (${p.label.toUpperCase()})</option>`).join('')}
+              ${photos.map((p, i) => `<option value="${i}" ${i === leftIdx ? 'selected' : ''}>Photo #${i + 1} (${esc(String(p.label || '').toUpperCase())})</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="field-label">After (Right Reveal)</label>
             <select id="cmp-right-sel" class="select select-sm">
-              ${photos.map((p, i) => `<option value="${i}" ${i === rightIdx ? 'selected' : ''}>Photo #${i + 1} (${p.label.toUpperCase()})</option>`).join('')}
+              ${photos.map((p, i) => `<option value="${i}" ${i === rightIdx ? 'selected' : ''}>Photo #${i + 1} (${esc(String(p.label || '').toUpperCase())})</option>`).join('')}
             </select>
           </div>
         </div>
@@ -27683,8 +26914,7 @@ function renderAchievementsSummaryCard() {
 }
 
 return {
-  ACHIEVEMENTS, TIERS, CATEGORIES, buildContext, computeAchievements, recordNewUnlocks,
-  initAchievements, openAchievementsModal, refreshAchievementBadges, renderAchievementsSummaryCard
+  ACHIEVEMENTS, computeAchievements, initAchievements, openAchievementsModal, renderAchievementsSummaryCard
 };
 })();
 
@@ -28265,7 +27495,7 @@ function endTour(navigateHome = true, reason = null) {
   if (returnFocus && document.contains(returnFocus)) returnFocus.focus?.();
 }
 
-return { maybeShowWelcome, openWelcome, startTour, endTour, shouldShowWelcome, TOUR_STEPS };
+return { maybeShowWelcome, startTour, shouldShowWelcome };
 })();
 
 // --- Module: src/views/readMe.js ---
@@ -28386,14 +27616,14 @@ async function loadFeaturesMarkdown() {
       const text = await res.text();
       // A web host can answer a missing file with its HTML page: skip that.
       if (!/^\s*#\s/.test(text)) continue;
-      try { localStorage.setItem(README_LS_KEY, JSON.stringify({ text, savedAt: Date.now() })); } catch {}
+      try { localStorage.setItem(README_LS_KEY, JSON.stringify({ text, savedAt: Date.now() })); } catch { /* storage full or blocked (private mode) */ }
       return { text, offline: false };
     } catch { /* try the next source */ }
   }
   try {
     const cached = JSON.parse(localStorage.getItem(README_LS_KEY) || 'null');
     if (cached && cached.text) return { text: cached.text, offline: true, savedAt: cached.savedAt };
-  } catch {}
+  } catch { /* no usable cached copy */ }
   return null;
 }
 
@@ -28496,7 +27726,7 @@ async function openReadMe() {
   });
 }
 
-return { openReadMe, markdownToHtml, slugify, loadFeaturesMarkdown };
+return { openReadMe, markdownToHtml, slugify };
 })();
 
 // --- Module: src/views/toolsView.js ---
@@ -28587,7 +27817,7 @@ function renderToolsView() {
   on('tool-readme', () => __modules['src/views/readMe.js'].openReadMe());
 }
 
-return { renderToolsView, TOOL_SECTIONS };
+return { renderToolsView };
 })();
 
 // --- Module: src/app.js ---
@@ -28599,14 +27829,14 @@ __modules['src/app.js'] = (function () {
 const { uid, migrateStateToV2, mergeStates, adoptSyncedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges } = __modules['src/db/storage.js'];
 const { store, createSeedState, STATUS_FLOW, STATUS_LABELS, esc, toast, showModal, closeModal, confirmDialog, downloadFile, bindMenuEvents, closeAllMenus } = __modules['src/state/store.js'];
 const { renderToolsView } = __modules['src/views/toolsView.js'];
-const { startTimerForJob, stopAndLogTimer, syncTimerLoop, cancelFixedCountdown } = __modules['src/state/timer.js'];
+const { startTimerForJob, stopAndLogTimer, syncTimerLoop, cancelFixedCountdown, checkSessionTimers, updateLiveTimerClocks } = __modules['src/state/timer.js'];
 const { renderCatalogView, openNewJobModal, openJobModal } = __modules['src/views/catalogView.js'];
 const { renderQueueView, moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue } = __modules['src/views/queueView.js'];
 const { renderRecipesView, openApplyRecipeModal } = __modules['src/views/recipesView.js'];
 const { refreshPaintsView, notePaintsViewHidden, openPaintModal, openEquivalenceModal } = __modules['src/views/paintsView.js'];
 const { renderStatsView } = __modules['src/views/statsView.js'];
 const { initAchievements } = __modules['src/views/achievementsView.js'];
-const { openDeskMode, openTimeBoxModal, closeDeskMode, renderDeskOverlay, reacquireDeskWakeLock } = __modules['src/views/deskMode.js'];
+const { openDeskMode, closeDeskMode, renderDeskOverlay, reacquireDeskWakeLock } = __modules['src/views/deskMode.js'];
 const VIEW_TITLES = { catalog: 'My Jobs', queue: 'Queue', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats' };
 
 function switchTab(tab) {
@@ -28972,9 +28202,9 @@ function maybeRemindUnsynced() {
   if (!hasUnsyncedChanges(store.state)) return;
   const KEY = 'squadbench_sync_reminder_v1';
   let last = 0;
-  try { last = Number(localStorage.getItem(KEY)) || 0; } catch {}
+  try { last = Number(localStorage.getItem(KEY)) || 0; } catch { /* storage blocked (private mode) */ }
   if (Date.now() - last < 12 * 3600000) return;
-  try { localStorage.setItem(KEY, String(Date.now())); } catch {}
+  try { localStorage.setItem(KEY, String(Date.now())); } catch { /* storage blocked (private mode) */ }
   const status = readSyncStatus();
   showPwaBanner(`You have changes that aren't in your sync file yet (last synced ${formatAgo(status.lastSyncedAt)}).`, 'Sync', () => openBackupSyncModal(), { id: 'sync-reminder-banner' });
 }
@@ -28984,11 +28214,17 @@ function startSyncWatchers() {
     checkLinkedFileForChanges();
     maybeRemindUnsynced();
   }, 1500);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return;
-    checkLinkedFileForChanges();
-    maybeRemindUnsynced();
-  });
+}
+
+// The one handler for coming back to the app (tab shown, phone unlocked):
+// catch up timers, check the sync file, and re-take the Focus wake lock.
+function onAppVisible() {
+  if (document.visibilityState !== 'visible') return;
+  checkSessionTimers();
+  updateLiveTimerClocks();
+  checkLinkedFileForChanges();
+  maybeRemindUnsynced();
+  if (store.deskState.open) reacquireDeskWakeLock();
 }
 
 async function openBackupSyncModal() {
@@ -29146,7 +28382,7 @@ async function openBackupSyncModal() {
 
   document.getElementById('fs-autosync-chk')?.addEventListener('change', e => {
     store.autoSyncLinkedFile = e.target.checked;
-    try { localStorage.setItem('squadbench_linked_autosave_v1', store.autoSyncLinkedFile ? '1' : '0'); } catch {}
+    try { localStorage.setItem('squadbench_linked_autosave_v1', store.autoSyncLinkedFile ? '1' : '0'); } catch { /* storage blocked (private mode) */ }
     toast(store.autoSyncLinkedFile ? 'Auto-save to linked file enabled' : 'Auto-save disabled');
   });
 
@@ -29156,7 +28392,7 @@ async function openBackupSyncModal() {
     store.autoSyncLinkedFile = false;
     store.linkedFileNeedsPermission = false;
     store.linkedFileBehind = false;
-    try { localStorage.setItem('squadbench_linked_autosave_v1', '0'); } catch {}
+    try { localStorage.setItem('squadbench_linked_autosave_v1', '0'); } catch { /* storage blocked (private mode) */ }
     store.notify();
     openBackupSyncModal();
     toast('Sync file unlinked');
@@ -29264,12 +28500,7 @@ function bindGlobalEvents() {
     if (e.target.id === 'modal-root') closeModal();
   });
 
-  // Re-acquire Wake Lock if returning to Desk Mode tab without resetting step index
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && store.deskState.open) {
-      reacquireDeskWakeLock();
-    }
-  });
+  document.addEventListener('visibilitychange', onAppVisible);
 
   // Keyboard shortcuts
   document.addEventListener('keydown', e => {
@@ -29616,7 +28847,7 @@ function maybeShowIosInstallTip() {
   } catch {
     return;
   }
-  const remember = () => { try { localStorage.setItem('squadbench_ios_install_tip_v1', String(Date.now())); } catch {} };
+  const remember = () => { try { localStorage.setItem('squadbench_ios_install_tip_v1', String(Date.now())); } catch { /* storage blocked (private mode) */ } };
   setTimeout(() => {
     showPwaBanner('Install Squad Bench: tap Share, then "Add to Home Screen". It then works offline and your data is kept safer.', 'Got it', remember, { id: 'pwa-ios-tip', onDismiss: remember });
   }, 4000);

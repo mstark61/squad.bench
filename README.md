@@ -76,6 +76,6 @@ npm run test:all                                  # everything
 node --test mix-finder-e2e.test.mjs               # or any single file
 ```
 
-GitHub Actions runs the same tests on every push to `main` and every pull request.
+`run-tests.mjs` finds the test files itself, so a new `*.test.mjs` runs without editing any list. GitHub Actions runs the same tests on every push to `main` and every pull request.
 
 Have fun.

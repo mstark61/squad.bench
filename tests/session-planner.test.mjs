@@ -1,4 +1,4 @@
-// Unit tests for Phase 2: "I have X minutes" mini-session planner (src/state/sessionPlanner.js)
+// Unit tests for the session planner (src/state/sessionPlanner.js)
 // Run: cd tests && node --test session-planner.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,7 +27,7 @@ const mods = loadModules([
   'src/state/stepProfile.js',
   'src/state/sessionPlanner.js'
 ]);
-const { parseSpokenMinutes, getStepDryMinutes, generateRankedPlans } = mods['src/state/sessionPlanner.js'];
+const { getStepDryMinutes, generateSessionPlan } = mods['src/state/sessionPlanner.js'];
 
 function makePlannerState() {
   return {
@@ -97,44 +97,6 @@ function makePlannerState() {
   };
 }
 
-test('parseSpokenMinutes parses digits, spoken words, and hour phrases', () => {
-  assert.equal(parseSpokenMinutes('I have twenty minutes'), 20);
-  assert.equal(parseSpokenMinutes('I have forty five minutes'), 45);
-  assert.equal(parseSpokenMinutes('I have 30 mins'), 30);
-  assert.equal(parseSpokenMinutes('I have an hour'), 60);
-  assert.equal(parseSpokenMinutes('I have half an hour'), 30);
-  assert.equal(parseSpokenMinutes('next step'), null);
-});
-
-test('every generated plan fits within targetMinutes minus 3-minute cleanup buffer', () => {
-  const state = makePlannerState();
-  for (const mins of [10, 15, 20, 30, 45, 60]) {
-    const res = generateRankedPlans(state, mins, { pulledPaintIds: ['p_blue'] });
-    assert.equal(res.bufferMin, 3);
-    assert.ok(res.plans.length > 0, `expected at least 1 plan for ${mins}m`);
-    for (const p of res.plans) {
-      assert.ok(p.totalEstMin <= mins - 3 + 0.01, `plan (${p.totalEstMin}m) exceeded usable window (${mins - 3}m)`);
-      assert.ok(p.items.length > 0);
-      // Verify monotonic start offsets
-      for (let i = 1; i < p.items.length; i++) {
-        assert.ok(p.items[i].startOffsetMin >= p.items[i - 1].startOffsetMin);
-      }
-    }
-  }
-});
-
-test('reroll produces at least 5 distinct ranked plans when candidates allow', () => {
-  const state = makePlannerState();
-  const res = generateRankedPlans(state, 20);
-  assert.ok(res.plans.length >= 5, `expected >= 5 ranked plans, got ${res.plans.length}`);
-  const sigs = new Set(res.plans.map(p => p.items.map(i => `${i.jobId}:${i.stepKey}:${i.modelsCount}`).join('|')));
-  assert.equal(sigs.size, res.plans.length, 'all ranked plans are distinct');
-  // Sorted by descending score
-  for (let i = 1; i < res.plans.length; i++) {
-    assert.ok(res.plans[i - 1].score >= res.plans[i].score);
-  }
-});
-
 test('dry-time hook assigns longer dry time to washes/shades than opaque basecoats', () => {
   assert.ok(getStepDryMinutes({ technique: 'All-Over Wash' }, 'Shade') >= 10);
   assert.ok(getStepDryMinutes({ technique: 'Basecoat' }, 'Base') <= 3);
@@ -142,8 +104,7 @@ test('dry-time hook assigns longer dry time to washes/shades than opaque basecoa
 
 test('low-confidence steps are flagged when sample count < 3 or default', () => {
   const state = makePlannerState();
-  const res = generateRankedPlans(state, 45);
-  const allItems = res.plans.flatMap(p => p.items);
+  const allItems = generateSessionPlan(state, { mode: 'time', minutes: 'open' }).items;
   const st1Item = allItems.find(i => i.stepKey === 'st_1');
   const st3Item = allItems.find(i => i.stepKey === 'st_3');
   assert.ok(st1Item && st1Item.lowConfidence === false, 'st_1 has 3 samples -> high confidence');

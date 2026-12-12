@@ -31,11 +31,9 @@ const {
   isIdleGap,
   buildStepTimeProfiles,
   estimateStepMinutes,
-  estimateJobStepTotal,
   estimateRecipeTime,
   estimateJobRemainingFromSteps,
-  recordStepCompletion,
-  recordBatchTick
+  recordStepCompletion
 } = mods['src/state/stepProfile.js'];
 
 function makeFixtureState() {
@@ -164,36 +162,6 @@ test('pause subtraction applies during live step completion recording', () => {
   assert.equal(s.perModelMin, 12);
 });
 
-test('batch matrix per-model math uses span(first..last) / models ticked and subtracts pauses', () => {
-  const state = makeFixtureState();
-  const job = state.jobs[1]; // 5-model squad
-  const MIN = 60_000;
-  const t0 = 30_000_000;
-  state.activeTimer = {
-    jobId: job.id,
-    startedAt: t0,
-    pausedAt: null,
-    pauses: [{ start: t0 + 10 * MIN, end: t0 + 15 * MIN }] // 5m pause between model 1 and model 2
-  };
-
-  // First tick: no span yet
-  assert.equal(recordBatchTick(state, job, 'st_1', 0, { now: t0 + 5 * MIN }), null);
-  // Second tick at t0+17m (active span = 12m - 5m pause = 7m across 2 models -> 3.5m/model)
-  const s2 = recordBatchTick(state, job, 'st_1', 1, { now: t0 + 17 * MIN });
-  assert.ok(s2);
-  assert.equal(s2.totalMin, 7);
-  assert.equal(s2.modelCount, 2);
-  assert.equal(s2.perModelMin, 3.5);
-
-  // Third tick at t0+25m (active span = 20m - 5m pause = 15m across 3 models -> 5m/model)
-  const s3 = recordBatchTick(state, job, 'st_1', 2, { now: t0 + 25 * MIN });
-  assert.ok(s3);
-  assert.equal(s3.id, s2.id, 'updates the same batch session sample');
-  assert.equal(s3.totalMin, 15);
-  assert.equal(s3.modelCount, 3);
-  assert.equal(s3.perModelMin, 5);
-});
-
 test('fallback chain resolves step -> technique×paintType -> technique -> paintType -> default with confidence', () => {
   const state = makeFixtureState();
   state.jobs[0].stepSamples = [
@@ -240,10 +208,6 @@ test('fallback chain resolves step -> technique×paintType -> technique -> paint
   assert.equal(e5.perModelMin, 11);
   assert.equal(e5.samples, 0);
   assert.equal(e5.confidenceLabel, 'default');
-
-  // Profile #2: total per step for a 5-model job
-  const jobStepTotal = estimateJobStepTotal(state.jobs[1], { id: 'st_1', technique: 'Basecoat' }, { recipeId: 'rec_1', paintType: 'Base' }, profiles, 5);
-  assert.equal(jobStepTotal.totalMin, 40);
 });
 
 test('edited samples, recipe breakdown, remaining job time, and Stats breakdown reflect overrides', () => {

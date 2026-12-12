@@ -22,12 +22,15 @@ before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
 async function openDevice(opts = {}) {
-  const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 }, ...opts });
-  if (opts.initScript) await context.addInitScript(opts.initScript);
+  const { initScript, url, fakeClock, ...contextOpts } = opts;
+  const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 }, ...contextOpts });
+  // A fake clock that still ticks normally, so a test can jump ahead in time
+  if (fakeClock) await context.clock.install();
+  if (initScript) await context.addInitScript(initScript);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(opts.url || APP_URL);
+  await page.goto(url || APP_URL);
   await page.waitForSelector('#view-catalog .card, #view-catalog [data-open-job]');
   return { context, page, errors };
 }
@@ -200,7 +203,7 @@ const fakePickers = () => {
 test('a linked file is checked for other devices\' changes when the app comes back to the front', async () => {
   const { server, url } = await serveApp();
   try {
-    const a = await openDevice({ url, initScript: fakePickers });
+    const a = await openDevice({ url, initScript: fakePickers, fakeClock: true });
     await openSync(a.page);
     await a.page.click('#fs-create-link-btn');
     await a.page.waitForSelector('#fs-sync-now-btn');
@@ -224,7 +227,7 @@ test('a linked file is checked for other devices\' changes when the app comes ba
     await a.page.evaluate(t => window.__writeLinkedFile(t), readFileSync(fromB, 'utf8'));
 
     // Coming back to the app finds it and offers a review
-    await a.page.waitForTimeout(16000); // checks are throttled to one per 15 s
+    await a.page.clock.fastForward(16000); // checks are throttled to one per 15 s
     await a.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await a.page.waitForSelector('#sync-linked-banner', { timeout: 5000 });
     assert.match(await a.page.textContent('#sync-linked-banner'), /change.* from another device/);

@@ -17962,31 +17962,64 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 // Paint Rack Coverage Map (Hue x Lightness) & Cross-Brand Duplicate Detector
 // ==========================================================================
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
-const { hexToLab, deltaE2000, normalizeHex } = __modules['src/utils/color.js'];
+const { hexToRgb, rgbToHex, hexToLab, deltaE2000, normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
 const { store, STOCK_LABELS, esc, toast, showModal } = __modules['src/state/store.js'];
 
 const HUE_COLS = [
-  { key: 'red', label: 'Red', deg: 20, sample: '#c83232' },
-  { key: 'red_orange', label: 'R-Org', deg: 45, sample: '#d95b26' },
-  { key: 'orange', label: 'Org', deg: 68, sample: '#e58a24' },
-  { key: 'yellow', label: 'Yel', deg: 95, sample: '#e6c832' },
-  { key: 'yellow_green', label: 'Y-Grn', deg: 122, sample: '#8eb838' },
-  { key: 'green', label: 'Grn', deg: 150, sample: '#349c54' },
-  { key: 'teal', label: 'Teal', deg: 182, sample: '#238c84' },
-  { key: 'cyan', label: 'Cyan', deg: 215, sample: '#2a85b8' },
-  { key: 'blue', label: 'Blue', deg: 252, sample: '#2c5bb8' },
-  { key: 'indigo', label: 'Ind', deg: 286, sample: '#5b42b0' },
-  { key: 'purple', label: 'Purp', deg: 318, sample: '#8f3da8' },
-  { key: 'magenta', label: 'Mag', deg: 350, sample: '#ba3674' },
+  { key: 'red', label: 'Red', deg: 0, sample: '#c83232' },
+  { key: 'red_orange', label: 'R-Org', deg: 18, sample: '#d95b26' },
+  { key: 'orange', label: 'Org', deg: 36, sample: '#e58a24' },
+  { key: 'yellow', label: 'Yel', deg: 56, sample: '#e6c832' },
+  { key: 'yellow_green', label: 'Y-Grn', deg: 88, sample: '#8eb838' },
+  { key: 'green', label: 'Grn', deg: 132, sample: '#349c54' },
+  { key: 'teal', label: 'Teal', deg: 170, sample: '#238c84' },
+  { key: 'cyan', label: 'Cyan', deg: 196, sample: '#2a85b8' },
+  { key: 'blue', label: 'Blue', deg: 220, sample: '#2c5bb8' },
+  { key: 'indigo', label: 'Ind', deg: 252, sample: '#5b42b0' },
+  { key: 'purple', label: 'Purp', deg: 284, sample: '#8f3da8' },
+  { key: 'magenta', label: 'Mag', deg: 325, sample: '#ba3674' },
   { key: 'neutral', label: 'Neut', deg: null, sample: '#88919e' }
 ];
 
 const LIGHT_ROWS = [
-  { key: 'light', label: 'Light', targetL: 80 },
-  { key: 'mid', label: 'Mid', targetL: 52 },
-  { key: 'dark', label: 'Dark', targetL: 22 }
+  { key: 'light', label: 'Light', targetL: 72, targetS: 55 },
+  { key: 'mid', label: 'Mid', targetL: 46, targetS: 68 },
+  { key: 'dark', label: 'Dark', targetL: 22, targetS: 55 }
 ];
+
+function hexToHsl(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  let h = 0;
+  let s = 0;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
+    else if (max === gn) h = ((bn - rn) / d + 2) * 60;
+    else h = ((rn - gn) / d + 4) * 60;
+  }
+  return { h, s: s * 100, l: l * 100 };
+}
+
+function hslToHex(h, s, l) {
+  const sn = s / 100, ln = l / 100;
+  const c = (1 - Math.abs(2 * ln - 1)) * sn;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = ln - c / 2;
+  let rn = 0, gn = 0, bn = 0;
+  if (h < 60) { rn = c; gn = x; }
+  else if (h < 120) { rn = x; gn = c; }
+  else if (h < 180) { gn = c; bn = x; }
+  else if (h < 240) { gn = x; bn = c; }
+  else if (h < 300) { rn = x; bn = c; }
+  else { rn = c; bn = x; }
+  return rgbToHex((rn + m) * 255, (gn + m) * 255, (bn + m) * 255);
+}
 
 function paintFinishFamily(paintType) {
   const t = String(paintType || 'Base').toLowerCase();
@@ -17999,17 +18032,20 @@ function paintFinishFamily(paintType) {
 }
 
 function classifyPaintCell(hex) {
-  const lab = hexToLab(normalizeHex(hex));
-  const row = lab.L >= 68 ? 0 : lab.L >= 34 ? 1 : 2;
+  const norm = normalizeHex(hex);
+  const lab = hexToLab(norm);
+  const hsl = hexToHsl(norm);
+  // HSL lightness separates tints / midtones / shades consistently across hues
+  const row = hsl.l >= 58 ? 0 : hsl.l >= 33 ? 1 : 2;
+  // Adaptive CIELAB chroma threshold accounts for narrower sRGB gamut near white/black
   const chroma = Math.hypot(lab.a, lab.b);
-  if (chroma < 9) return { row, col: 12, lab };
-  let deg = (Math.atan2(lab.b, lab.a) * 180) / Math.PI;
-  if (deg < 0) deg += 360;
-  // Find nearest hue column by circular angular distance
+  const minChroma = row === 1 ? 8 : 5.5;
+  if (chroma < minChroma) return { row, col: 12, lab };
+  // Find nearest hue column by circular angular distance in HSL hue space
   let bestCol = 0;
   let bestDist = 999;
   for (let i = 0; i < 12; i++) {
-    let diff = Math.abs(deg - HUE_COLS[i].deg);
+    let diff = Math.abs(hsl.h - HUE_COLS[i].deg);
     if (diff > 180) diff = 360 - diff;
     if (diff < bestDist) { bestDist = diff; bestCol = i; }
   }
@@ -18053,15 +18089,12 @@ function buildRackCoverageMap(paints, opts = {}) {
 
 function suggestGapPaints(rowIdx, colIdx, opts = {}) {
   const { family = 'all', ownedPaints = [], catalog = MASTER_PAINTS, limit = 5 } = opts;
-  const targetL = LIGHT_ROWS[rowIdx]?.targetL ?? 52;
+  const rowInfo = LIGHT_ROWS[rowIdx] || LIGHT_ROWS[1];
   const colInfo = HUE_COLS[colIdx];
-  const targetLab = colInfo?.deg == null
-    ? { L: targetL, a: 0, b: 0 }
-    : {
-        L: targetL,
-        a: Math.cos((colInfo.deg * Math.PI) / 180) * (rowIdx === 1 ? 45 : 32),
-        b: Math.sin((colInfo.deg * Math.PI) / 180) * (rowIdx === 1 ? 45 : 32)
-      };
+  const targetHex = colInfo?.deg == null
+    ? hslToHex(0, 0, rowInfo.targetL)
+    : hslToHex(colInfo.deg, rowInfo.targetS, rowInfo.targetL);
+  const targetLab = hexToLab(targetHex);
 
   const ownedKeys = new Set((ownedPaints || []).map(paintKey));
   const candidates = [];

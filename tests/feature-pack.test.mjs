@@ -97,6 +97,35 @@ test('Rack Coverage Map buckets owned paints, excludes Out paints, and suggests 
   assert.ok(recs.every(r => r.paint && r.paint.name && r.paint.hex));
 });
 
+test('Rack Coverage Map covers all 39 cells across master catalog and classifies key hues accurately', () => {
+  const { MASTER_PAINTS } = mods['src/data/masterPaints.js'];
+  const full = buildRackCoverageMap(MASTER_PAINTS, { includeOut: true });
+  assert.equal(full.filledCells, 39, 'every hue x lightness cell has catalog coverage');
+
+  // Light Indigo (row 0, col 9) and Light Red (row 0, col 0) should return gap suggestions
+  const lightIndigoRecs = suggestGapPaints(0, 9, { limit: 5 });
+  assert.ok(lightIndigoRecs.length >= 5, `expected Light Indigo suggestions, got ${lightIndigoRecs.length}`);
+  const lightRedRecs = suggestGapPaints(0, 0, { limit: 5 });
+  assert.ok(lightRedRecs.length >= 5, `expected Light Red suggestions, got ${lightRedRecs.length}`);
+
+  // Verify reference paints land in intuitive hue & lightness cells
+  const samples = [
+    { name: 'Mephiston Red', hex: '#991115', expectedRow: 1, expectedCol: 0 },   // Mid Red
+    { name: 'Macragge Blue', hex: '#0D407F', expectedRow: 2, expectedCol: 8 },   // Dark Blue
+    { name: 'Pastel Lavender', hex: '#B39CD0', expectedRow: 0, expectedCol: 9 }, // Light Indigo
+    { name: 'Yriel Yellow', hex: '#FFD900', expectedRow: 1, expectedCol: 3 },    // Mid Yellow
+    { name: 'Dorn Yellow', hex: '#FFF685', expectedRow: 0, expectedCol: 3 }      // Light Yellow
+  ];
+  for (const s of samples) {
+    const cov = buildRackCoverageMap([{ id: s.name, brand: 'Test', name: s.name, paintType: 'Base', hex: s.hex, stock: 'in_stock' }]);
+    assert.equal(
+      cov.grid[s.expectedRow][s.expectedCol].paints.length,
+      1,
+      `expected ${s.name} (${s.hex}) in row ${s.expectedRow}, col ${s.expectedCol}`
+    );
+  }
+});
+
 test('Duplicate Detector finds near-duplicate paints within same finish family only', () => {
   const rack = [
     { id: 'p1', brand: 'Citadel', name: 'Deep Blue A', paintType: 'Base', hex: '#143B7A', stock: 'in_stock' },

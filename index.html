@@ -17181,6 +17181,8 @@ function renderBuildPaint(plan) {
   return `
     ${stepperHtml()}
     <div class="sw-body">
+      <p class="sw-label">How long?</p>
+      ${lengthPillsHtml()}
       <div class="sw-row-between"><p class="sw-label">Which paints are going on the palette?</p><span class="sw-tag">Max 3 jobs</span></div>
       ${ranked.length ? `
         <div class="sw-palette" role="group" aria-label="Wet palette">
@@ -17200,8 +17202,6 @@ function renderBuildPaint(plan) {
         <div class="sw-unlocks">${unlockRows}</div>
         <p class="sw-note">Paints are ordered by how many of your queued jobs share them.</p>
       ` : '<p class="sw-note">Your queued jobs have no paints left to use.</p>'}
-      <p class="sw-label">How long?</p>
-      ${lengthPillsHtml()}
     </div>
     ${footerHtml({ back: 'plan', nextId: 'sw-to-review', nextLabel: `Review plan · ${plan.items.length} step${plan.items.length === 1 ? '' : 's'}`, nextDisabled: !plan.items.length })}`;
 }

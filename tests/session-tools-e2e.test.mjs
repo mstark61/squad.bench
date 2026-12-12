@@ -257,6 +257,7 @@ test('Start session by paint: the plan only uses palette paints; Always start wi
   await page.locator('#btn-start-session').click();
   assert.equal(await wizardStep(page), 'build');
   assert.equal(await page.locator('#session-wizard').getAttribute('data-mode'), 'paint');
+  assert.equal((await page.locator('#session-wizard .sw-body .sw-label').first().innerText()).trim().toLowerCase(), 'how long?');
 
   assert.deepEqual(errors, []);
   await context.close();

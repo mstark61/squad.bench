@@ -1,46 +1,12 @@
-// End-to-end test of the Master Catalog "Show all" control in the real app.
-// Run: cd tests && npm install && npx playwright install chromium && node --test master-catalog-e2e.test.mjs
+// End-to-end tests of the Master Catalog: "Show all", + Shop and the Sub finder.
+// The + Rack tests are in master-catalog-rack-e2e.test.mjs so the two files run in parallel.
+// Run: cd tests && node --test master-catalog-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
-import { INDEX_HTML } from './load-engine.mjs';
+import { launch, close, openCatalog, cardCount, scrollToEnd, midScreenRackButton, cardOf, startWatching } from './master-catalog-helpers.mjs';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
-const APP_URL = pathToFileURL(INDEX_HTML).href;
-
-let browser;
-before(async () => { browser = await chromium.launch(); });
-after(async () => { await browser?.close(); });
-
-async function openCatalog(viewport) {
-  const context = await browser.newContext({ viewport, hasTouch: true, isMobile: viewport.width < 600 });
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await page.goto(APP_URL);
-  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
-  await page.locator('[data-nav-tab="paints"]:visible').first().click();
-  await page.locator('[data-paint-subtab="master"]').click();
-  await page.waitForSelector('#master-grid');
-  return { page, errors, context };
-}
-
-const cardCount = page => page.locator('#master-grid > .card').count();
-
-// Scroll to the bottom until the list stops growing.
-async function scrollToEnd(page) {
-  let last = -1;
-  for (let i = 0; i < 60; i++) {
-    const n = await cardCount(page);
-    if (n === last) break;
-    last = n;
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(150);
-  }
-  return last;
-}
+before(launch);
+after(close);
 
 test('Show all reveals every catalog paint on an iPhone-sized screen', async () => {
   const { page, errors, context } = await openCatalog({ width: 390, height: 844 });
@@ -89,68 +55,6 @@ test('Show all with a brand filter shows every match on a desktop screen', async
   assert.deepEqual(errors, []);
   await context.close();
 });
-
-// Pick a + Rack button that sits in the middle of the screen.
-async function midScreenRackButton(page) {
-  const id = await page.evaluate(() => {
-    const b = [...document.querySelectorAll('#master-grid [data-add-master-rack]')]
-      .find(el => { const r = el.getBoundingClientRect(); return r.top > 200 && r.bottom < innerHeight - 120; });
-    return b?.dataset.addMasterRack;
-  });
-  assert.ok(id, 'found a + Rack button on screen');
-  return page.locator(`[data-add-master-rack="${id}"]`);
-}
-
-// The card around a button, found by its catalog id so it survives the
-// button being swapped for a badge.
-async function cardOf(btn) {
-  const id = await btn.evaluate(el => el.closest('.card').dataset.scrollAnchor);
-  return btn.page().locator(`[data-scroll-anchor="${id}"]`);
-}
-
-// Watch for any scroll movement and for the list being rebuilt.
-async function startWatching(page) {
-  await page.evaluate(() => {
-    window.__jumps = [];
-    const y0 = window.scrollY;
-    window.addEventListener('scroll', () => { if (Math.abs(window.scrollY - y0) > 1) window.__jumps.push(window.scrollY - y0); });
-    window.__grid = document.getElementById('master-grid');
-  });
-}
-
-for (const [label, viewport] of [['iPhone', { width: 390, height: 844 }], ['desktop', { width: 1280, height: 900 }]]) {
-  for (const showAll of [false, true]) {
-    test(`+ Rack keeps the page still (${label}, ${showAll ? 'Show all' : 'first page'})`, async () => {
-      const { page, errors, context } = await openCatalog(viewport);
-      if (showAll) await page.locator('#btn-master-show-all').click();
-      await page.evaluate(() => window.scrollTo(0, 2000));
-      await page.waitForTimeout(300);
-      const rackBefore = await page.evaluate(() => document.querySelector('[data-paint-subtab="rack"]').dataset.count).then(Number);
-      await startWatching(page);
-
-      // First add with no toast on screen, then a second while it shows,
-      // then a third once it has gone away.
-      for (let i = 0; i < 3; i++) {
-        const btn = await midScreenRackButton(page);
-        const card = await cardOf(btn);
-        const h0 = await card.evaluate(el => el.offsetHeight);
-        await btn.dblclick(); // a quick double tap must add it only once
-        await page.waitForTimeout(150);
-        assert.match(await card.textContent(), /In Rack/);
-        assert.equal(await card.evaluate(el => el.offsetHeight), h0, 'card keeps its height');
-        if (i === 1) await page.waitForTimeout(3400); // let the toasts disappear
-      }
-      await page.waitForTimeout(3400);
-
-      assert.deepEqual(await page.evaluate(() => window.__jumps), [], 'page never moved');
-      assert.ok(await page.evaluate(() => window.__grid === document.getElementById('master-grid')), 'list was not rebuilt');
-      const rackAfter = await page.evaluate(() => document.querySelector('[data-paint-subtab="rack"]').dataset.count).then(Number);
-      assert.equal(rackAfter, rackBefore + 3, 'three paints added, rack count updated');
-      assert.deepEqual(errors, []);
-      await context.close();
-    });
-  }
-}
 
 test('+ Shop updates the card in place and the store run count', async () => {
   const { page, errors, context } = await openCatalog({ width: 390, height: 844 });

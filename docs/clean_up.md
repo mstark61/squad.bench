@@ -280,3 +280,18 @@ To get anything below back: `git show 22e587f:index.html > /tmp/index-before-aud
 ### Not done (left for separate, focused PRs)
 
 Splitting `index.html` into source files with a build step, breaking up the 200+ line functions, replacing inline styles, and moving views to delegated listeners. These are large, risky rewrites with no bug behind them.
+
+---
+
+## 2026-12-12 (part 2) — Faster in-browser tests
+
+- **Base commit (before):** `fbb6a18` "Recipe steps: swap a paint for a similar one from the rack (#53)"
+- **Branch:** `claude/stoic-hypatia-fynn04`
+- **Why:** the in-browser tests run four files at a time, so the slowest files set how long CI takes. Three files took 41–68 s each, mostly fixed waits.
+- **Removed:** `tests/batch-matrix-removed-e2e.test.mjs`. It only checked that the Batch Matrix, removed earlier, stayed gone (no matrix toggle, no per-model grid in Focus). Get it back with `git show fbb6a18:tests/batch-matrix-removed-e2e.test.mjs`.
+- **Fixed waits replaced by a fake clock:** Playwright's `context.clock.install()` lets time run normally, and `clock.fastForward()` jumps past a wait instead of sleeping through it.
+  - `sync-icloud-e2e`: the 16 s wait for the linked-file check's 15 s throttle.
+  - Master Catalog `+ Rack` tests: the two 3.4 s waits for toasts to fade. They now also check that the toasts are really gone.
+- **Split:** `master-catalog-e2e.test.mjs` (Show all, + Shop, Sub finder) and `master-catalog-rack-e2e.test.mjs` (+ Rack), with shared helpers in `tests/master-catalog-helpers.mjs` (not a test file, so `run-tests.mjs` skips it).
+- **Timings (one file at a time, in this cloud container):** Master Catalog 68 s → 24 s + 21 s, which now run in parallel; iCloud sync 43 s → 29 s.
+- **What could break:** nothing in the app, which is unchanged. If Playwright's clock API changes, the tests above fail loudly rather than pass wrongly.

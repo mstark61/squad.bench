@@ -6471,27 +6471,23 @@ function linearToSrgb(v) {
   return Math.round(s * 255);
 }
 
-function hexToLab(hex) {
-  const { r, g, b } = hexToRgb(hex);
-  const rl = srgbToLinear(r);
-  const gl = srgbToLinear(g);
-  const bl = srgbToLinear(b);
+function labF(t) {
+  return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+}
 
-  // D65 reference white
+// Linear-light RGB (0..1) -> CIELAB (D65). The one copy of this maths:
+// hexToLab, the pigment mixer and the photo analysis all use it.
+function linToLab(rl, gl, bl) {
   const x = (rl * 0.4124564 + gl * 0.3575761 + bl * 0.1804375) / 0.95047;
   const y = (rl * 0.2126729 + gl * 0.7151522 + bl * 0.0721750) / 1.00000;
   const z = (rl * 0.0193339 + gl * 0.1191920 + bl * 0.9503041) / 1.08883;
+  const fx = labF(x), fy = labF(y), fz = labF(z);
+  return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+}
 
-  const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-  const fx = f(x);
-  const fy = f(y);
-  const fz = f(z);
-
-  return {
-    L: 116 * fy - 16,
-    a: 500 * (fx - fy),
-    b: 200 * (fy - fz)
-  };
+function hexToLab(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  return linToLab(srgbToLinear(r), srgbToLinear(g), srgbToLinear(b));
 }
 
 function labToHex(L, a, b) {
@@ -6713,7 +6709,7 @@ function mixPaintsHex(components) {
 }
 
 
-  return { normalizeHex, hexToRgb, rgbToHex, hexToLab, labToHex, deltaE2000, matchQuality, findClosestPaints, suggestTriadFromPaints, mixPaintsHex };
+  return { normalizeHex, hexToRgb, rgbToHex, hexToLab, linToLab, labToHex, deltaE2000, matchQuality, findClosestPaints, suggestTriadFromPaints, mixPaintsHex };
 })();
 
 // --- Module: src/utils/pigmentMix.js ---
@@ -6731,7 +6727,7 @@ __modules['src/utils/pigmentMix.js'] = (function () {
 // (https://github.com/rvanwijnen/spectral.js), MIT License,
 // Copyright (c) 2023 Ronald van Wijnen.
 // ==========================================================================
-const { normalizeHex, hexToRgb, rgbToHex, deltaE2000, matchQuality } = __modules['src/utils/color.js'];
+const { normalizeHex, hexToRgb, rgbToHex, linToLab, deltaE2000, matchQuality } = __modules['src/utils/color.js'];
 
 const BANDS = 38;
 const SPD_C = [0.96853629,0.96855103,0.96859338,0.96877345,0.96942204,0.97143709,0.97541862,0.98074186,0.98580992,0.98971194,0.99238027,0.99409844,0.995172,0.99576545,0.99593552,0.99564041,0.99464769,0.99229579,0.98638762,0.96829712,0.89228016,0.53740239,0.15360445,0.05705719,0.03126539,0.02205445,0.01802271,0.0161346,0.01520947,0.01475977,0.01454263,0.01444459,0.01439897,0.0143762,0.01436343,0.01435687,0.0143537,0.01435408];
@@ -6786,16 +6782,6 @@ function prepColor(hex) {
   p = { hex: h, ks, strength: Math.pow(Math.max(Y, 1e-6), STRENGTH_EXP) };
   prepCache.set(h, p);
   return p;
-}
-
-// Linear RGB (0..1, clamped) -> the app's Lab (same maths as color.js hexToLab)
-function linToLab(rl, gl, bl) {
-  const x = (rl * 0.4124564 + gl * 0.3575761 + bl * 0.1804375) / 0.95047;
-  const y = (rl * 0.2126729 + gl * 0.7151522 + bl * 0.0721750);
-  const z = (rl * 0.0193339 + gl * 0.1191920 + bl * 0.9503041) / 1.08883;
-  const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-  const fx = f(x), fy = f(y), fz = f(z);
-  return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
 }
 
 // Mixed K/S curve (already divided by total weight) -> { lin:[r,g,b], lab }
@@ -7272,7 +7258,7 @@ __modules['src/utils/photoPalette.js'] = (function () {
 // The pixel math is pure (works on plain RGBA arrays) so it can be unit
 // tested; only the helpers at the bottom touch the DOM / canvas.
 // ==========================================================================
-const { labToHex } = __modules['src/utils/color.js'];
+const { labToHex, linToLab } = __modules['src/utils/color.js'];
 
 const ANALYSIS_MAX_DIM = 320;
 
@@ -7282,18 +7268,7 @@ for (let i = 0; i < 256; i++) {
   LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
-function fLab(t) {
-  return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
-}
 
-// Linear-light RGB (0..1) -> CIELAB (D65), same constants as utils/color.js
-function linToLab(r, g, b) {
-  const x = (r * 0.4124564 + g * 0.3575761 + b * 0.1804375) / 0.95047;
-  const y = r * 0.2126729 + g * 0.7151522 + b * 0.0721750;
-  const z = (r * 0.0193339 + g * 0.1191920 + b * 0.9503041) / 1.08883;
-  const fx = fLab(x), fy = fLab(y), fz = fLab(z);
-  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
-}
 
 // --------------------------------------------------------------------------
 // White balance: per-channel gains in linear light
@@ -7354,9 +7329,9 @@ function buildLabBuffer(rgba, w, h, gains = null) {
       Math.min(1, LIN[rgba[i + 1]] * gg),
       Math.min(1, LIN[rgba[i + 2]] * gb)
     );
-    L[p] = lab[0]; A[p] = lab[1]; B[p] = lab[2];
+    L[p] = lab.L; A[p] = lab.a; B[p] = lab.b;
     // Specular glare: very bright and nearly colourless. Not paint colour.
-    if (lab[0] > 90 && Math.hypot(lab[1], lab[2]) < 8) glare[p] = 1;
+    if (lab.L > 90 && Math.hypot(lab.a, lab.b) < 8) glare[p] = 1;
   }
   return { w, h, L, A, B, valid, glare };
 }
@@ -8160,7 +8135,7 @@ function makeRecipeThumbnail(img, analysisW, analysisH, parts, maxDim = 320, qua
 
   return {
     ANALYSIS_MAX_DIM, PART_COLORS,
-    linToLab, whiteBalanceFromPatch, whiteBalanceGrayWorld, buildLabBuffer, blurLab,
+    whiteBalanceFromPatch, whiteBalanceGrayWorld, buildLabBuffer, blurLab,
     prepareSelection, geodesicFrom, autoThreshold, sizeFactor, buildPartMask, regionTones, kmeansPalette, maskFromLabel, maskCentroid,
     analysisSize, imageToRgba, findScreenshotCrop, cropFromRgba, renderPartsOverlay, makeRecipeThumbnail
   };
@@ -8195,10 +8170,14 @@ const VARIATION_LABELS = {
   'higher-contrast': 'Higher Contrast'
 };
 
-// RYB artist-wheel anchor mapping (Lab hue -> Artist wheel degrees)
+// Painters think on the red-yellow-blue wheel (blue's opposite is orange, not
+// yellow-green), so harmony offsets are applied on that wheel and mapped back
+// to Lab hue angles. Pairs: [artist wheel angle, Lab hue angle].
+// Anchors sit at the median Lab hue of the catalog's red, orange, yellow,
+// green, blue and purple paints. Shared with the Scheme Planner.
 const ARTIST_WHEEL = [
-  [0, 38], [60, 68], [120, 102], [180, 152],
-  [240, 240], [300, 316], [360, 398]
+  [0, 32], [60, 62], [120, 95], [180, 142],
+  [240, 285], [300, 328], [360, 392]
 ];
 
 function wrapDeg(d) {
@@ -8220,9 +8199,8 @@ function hexToLch(hex) {
 
 function lchToHex(L, C, h) {
   const rad = wrapDeg(h) * Math.PI / 180;
-  const clampedL = Math.max(4, Math.min(97, L));
-  const clampedC = Math.max(0, Math.min(115, C));
-  return labToHex(clampedL, clampedC * Math.cos(rad), clampedC * Math.sin(rad));
+  const clampedL = Math.max(2, Math.min(98, L));
+  return normalizeHex(labToHex(clampedL, C * Math.cos(rad), C * Math.sin(rad)));
 }
 
 function labHueToArtist(h) {
@@ -9817,6 +9795,18 @@ function round1(n) {
   return Math.round((Number(n) || 0) * 10) / 10;
 }
 
+// The paints a recipe step uses. Components are the source of truth; the
+// step's own paintId is the older single-paint field, used only without them.
+function stepPaintIds(step) {
+  const out = [];
+  if (step?.components?.length) {
+    for (const c of step.components) if (c && c.paintId && !out.includes(c.paintId)) out.push(c.paintId);
+  } else if (step?.paintId) {
+    out.push(step.paintId);
+  }
+  return out;
+}
+
 // Subtract paused intervals overlapping [start, end]
 function activeElapsedMs(start, end, pauses = []) {
   const s = Number(start) || 0;
@@ -10280,7 +10270,9 @@ return {
   estimateJobRemainingFromSteps,
   recordStepCompletion,
   attachTimeLogToSessionSamples,
-  formatStepMin
+  formatStepMin,
+  round1,
+  stepPaintIds
 };
 })();
 
@@ -10291,7 +10283,7 @@ __modules['src/state/sessionPlanner.js'] = (function () {
 // Fills a time window (with cleanup buffer) with queued steps, using step
 // time estimates and dry-time hooks, by paint, time or job.
 // ==========================================================================
-const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType } = __modules['src/state/stepProfile.js'];
+const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType, stepPaintIds } = __modules['src/state/stepProfile.js'];
 
 function getStepDryMinutes(step, paintType, learnedProfiles = null) {
   const sq = __modules['src/state/smartQueue.js'];
@@ -10308,15 +10300,6 @@ function getStepDryMinutes(step, paintType, learnedProfiles = null) {
   if (tech.includes('contrast') || tech.includes('speedpaint') || pt === 'contrast') return 20;
   if (tech.includes('glaze')) return 5;
   return 3;
-}
-
-function stepPaintIds(step) {
-  const ids = new Set();
-  if (step?.paintId) ids.add(step.paintId);
-  for (const c of (step?.components || [])) {
-    if (c && c.paintId) ids.add(c.paintId);
-  }
-  return [...ids];
 }
 
 function collectCandidateSteps(state, profiles, velocityPerModel = 45, opts = {}) {
@@ -10738,7 +10721,7 @@ __modules['src/state/smartQueue.js'] = (function () {
 // - On-palette paint tracking & Color Run detection (respecting recipe order)
 // - Palette-change-minimizing order optimizer (greedy + bounded local search, <50ms)
 // ==========================================================================
-const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType } = __modules['src/state/stepProfile.js'];
+const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType, round1, stepPaintIds } = __modules['src/state/stepProfile.js'];
 
 const SMART_QUEUE_LS_KEY = 'squadbench_smart_queue_v1';
 const MAX_DESK_JOBS = 3;
@@ -10771,9 +10754,6 @@ const DRY_CATEGORY_LABELS = {
   airbrush: 'Airbrush'
 };
 
-function round1(n) {
-  return Math.round((Number(n) || 0) * 10) / 10;
-}
 
 function defaultSmartQueueState() {
   return {
@@ -11080,15 +11060,6 @@ function setUseSuggestedOrder(flag) {
 
 // --- Helper: next unblocked step per (job, section) respecting recipe order ---
 
-function stepPaintIds(step) {
-  const out = [];
-  if (step?.components?.length) {
-    for (const c of step.components) if (c && c.paintId && !out.includes(c.paintId)) out.push(c.paintId);
-  } else if (step?.paintId) {
-    out.push(step.paintId);
-  }
-  return out;
-}
 
 function collectNextAvailableSteps(state, jobIds, opts = {}) {
   const now = opts.now || Date.now();
@@ -12826,15 +12797,6 @@ async function finishQuickSession(reason = 'manual', endedAt = Date.now()) {
   return { minutes, stepsDone, jobIds };
 }
 
-if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      checkSessionTimers();
-      updateLiveTimerClocks();
-    }
-  });
-}
-
   return {
     syncTimerLoop,
     updateLiveTimerClocks,
@@ -13556,6 +13518,8 @@ __modules['src/views/photoViewport.js'] = (function () {
 // applied BEFORE ~110k-pixel analysis.
 // ==========================================================================
 const PE = __modules['src/utils/paletteEngine.js'];
+const PP = __modules['src/utils/photoPalette.js'];
+const { compressImageFile, loadImage } = __modules['src/utils/image.js'];
 const { esc } = __modules['src/state/store.js'];
 
 function isFullCrop(crop) {
@@ -14024,7 +13988,32 @@ function createPhotoViewport(container, opts = {}) {
   };
 }
 
-return { createPhotoViewport, cropImageToCanvas, isFullCrop };
+// ---- Shared photo intake for the photo tools (Recipe from Photo, Palette from Photo) ----
+
+// A picked or dropped file -> a compressed data URL, or null if it isn't an image.
+async function photoFileToDataUrl(file) {
+  if (!file || !file.type.startsWith('image/')) return null;
+  const { dataUrl } = await compressImageFile(file, { maxDim: 1280, quality: 0.85 });
+  return dataUrl;
+}
+
+// The image file in a paste event, or null.
+function pastedImageFile(e) {
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  return item ? item.getAsFile() : null;
+}
+
+// Apply the user's crop (if any) to a loaded photo and read its pixels for analysis.
+async function preparePhotoPixels(origImg, initialCrop = null) {
+  const userCrop = initialCrop && !isFullCrop(initialCrop) ? { ...initialCrop } : null;
+  const img = userCrop
+    ? await loadImage(cropImageToCanvas(origImg, userCrop).canvas.toDataURL('image/jpeg', 0.92))
+    : origImg;
+  const { rgba, w, h } = PP.imageToRgba(img);
+  return { userCrop, img, rgba, w, h };
+}
+
+return { createPhotoViewport, cropImageToCanvas, isFullCrop, photoFileToDataUrl, pastedImageFile, preparePhotoPixels };
 })();
 
 // --- Module: src/views/photoRecipe.js ---
@@ -14036,7 +14025,7 @@ __modules['src/views/photoRecipe.js'] = (function () {
 // a normal recipe with a small outlined thumbnail of the source photo.
 // Runs entirely in the browser: no network, no API keys.
 // ==========================================================================
-const { compressImageFile, loadImage } = __modules['src/utils/image.js'];
+const { loadImage } = __modules['src/utils/image.js'];
 const PP = __modules['src/utils/photoPalette.js'];
 const PV = __modules['src/views/photoViewport.js'];
 const RT = __modules['src/state/recipeTools.js'];
@@ -14243,15 +14232,7 @@ async function openPhotoRecipeWizard(opts = {}) {
         s.origImg = await loadImage(s.dataUrl);
         s.cropped = true;
       }
-      s.userCrop = initialCrop && !PV.isFullCrop(initialCrop) ? { ...initialCrop } : null;
-      if (s.userCrop) {
-        const { canvas } = PV.cropImageToCanvas(s.origImg, s.userCrop);
-        s.img = await loadImage(canvas.toDataURL('image/jpeg', 0.92));
-      } else {
-        s.img = s.origImg;
-      }
-      const { rgba, w, h } = PP.imageToRgba(s.img);
-      s.rgba = rgba; s.w = w; s.h = h;
+      Object.assign(s, await PV.preparePhotoPixels(s.origImg, initialCrop));
       s.gains = null; s.wbMode = 'none'; s.parts = []; s.activeId = null; s.history = []; s.tool = 'part'; s.overrides.clear(); s.previewMask = null;
       s.vpView = { zoom: 1, panX: 0, panY: 0 };
       rebuildAnalysis();
@@ -14264,8 +14245,8 @@ async function openPhotoRecipeWizard(opts = {}) {
   }
 
   async function takeFile(file, fromScreenshot = false) {
-    if (!file || !file.type.startsWith('image/')) return;
-    const { dataUrl } = await compressImageFile(file, { maxDim: 1280, quality: 0.85 });
+    const dataUrl = await PV.photoFileToDataUrl(file);
+    if (!dataUrl) return;
     s.fromScreenshot = fromScreenshot || /screen|shot|png/i.test(file.name || '') || file.type === 'image/png';
     await setPhoto(dataUrl);
   }
@@ -14740,10 +14721,10 @@ async function openPhotoRecipeWizard(opts = {}) {
   // Paste a screenshot while the wizard is open
   function onPaste(e) {
     if (!document.getElementById('pw-root')) return;
-    const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-    if (!item) return;
+    const file = PV.pastedImageFile(e);
+    if (!file) return;
     e.preventDefault();
-    takeFile(item.getAsFile(), true);
+    takeFile(file, true);
   }
   addModalListener('pw-root', document, 'paste', onPaste);
 
@@ -14766,6 +14747,7 @@ __modules['src/views/schemeTools.js'] = (function () {
 // Runs entirely in the browser: no network, no API keys.
 // ==========================================================================
 const { normalizeHex, hexToLab, labToHex, deltaE2000, mixPaintsHex } = __modules['src/utils/color.js'];
+const { hexToLch, lchToHex, labHueToArtist, artistToLabHue } = __modules['src/utils/paletteEngine.js'];
 const RT = __modules['src/state/recipeTools.js'];
 const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
 
@@ -14777,38 +14759,7 @@ const picker = () => __modules['src/views/recipesView.js']?.openInventoryPaintPi
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const wrapHue = h => ((h % 360) + 360) % 360;
 
-function hexToLch(hex) {
-  const { L, a, b } = hexToLab(normalizeHex(hex));
-  return { L, C: Math.hypot(a, b), h: wrapHue(Math.atan2(b, a) * 180 / Math.PI) };
-}
-
-function lchToHex(L, C, h) {
-  const r = h * Math.PI / 180;
-  return normalizeHex(labToHex(clamp(L, 2, 98), C * Math.cos(r), C * Math.sin(r)));
-}
-
 function paintById(id) { return id ? store.getPaint(id) : null; }
-
-// Painters think on the red-yellow-blue wheel (blue's opposite is orange, not
-// yellow-green), so harmony offsets are applied on that wheel and mapped back
-// to Lab hue angles. Pairs: [artist wheel angle, Lab hue angle].
-const ARTIST_WHEEL = [[0, 32], [60, 62], [120, 95], [180, 142], [240, 285], [300, 328], [360, 392]];
-function labHueToArtist(h) {
-  let x = h < ARTIST_WHEEL[0][1] ? h + 360 : h;
-  for (let i = 0; i < ARTIST_WHEEL.length - 1; i++) {
-    const [a0, h0] = ARTIST_WHEEL[i], [a1, h1] = ARTIST_WHEEL[i + 1];
-    if (x >= h0 && x <= h1) return wrapHue(a0 + (x - h0) / (h1 - h0) * (a1 - a0));
-  }
-  return 0;
-}
-function artistToLabHue(a) {
-  const x = wrapHue(a);
-  for (let i = 0; i < ARTIST_WHEEL.length - 1; i++) {
-    const [a0, h0] = ARTIST_WHEEL[i], [a1, h1] = ARTIST_WHEEL[i + 1];
-    if (x >= a0 && x <= a1) return wrapHue(h0 + (x - a0) / (a1 - a0) * (h1 - h0));
-  }
-  return x;
-}
 
 // ==========================================================================
 // BLEND LADDER
@@ -20650,7 +20601,7 @@ __modules['src/views/paletteTools.js'] = (function () {
 // paletteEngine (harmony, 60-30-10, L* value check, variations),
 // recipeTools owned-first matching + Kubelka-Munk mixes, and recipeShare QR.
 // ==========================================================================
-const { compressImageFile, loadImage } = __modules['src/utils/image.js'];
+const { loadImage } = __modules['src/utils/image.js'];
 const PP = __modules['src/utils/photoPalette.js'];
 const PE = __modules['src/utils/paletteEngine.js'];
 const PV = __modules['src/views/photoViewport.js'];
@@ -20859,15 +20810,7 @@ async function openPaletteFromPhotoModal(opts = {}) {
     try {
       s.dataUrl = dataUrl;
       s.origImg = await loadImage(dataUrl);
-      s.userCrop = initialCrop && !PV.isFullCrop(initialCrop) ? { ...initialCrop } : null;
-      if (s.userCrop) {
-        const { canvas } = PV.cropImageToCanvas(s.origImg, s.userCrop);
-        s.img = await loadImage(canvas.toDataURL('image/jpeg', 0.92));
-      } else {
-        s.img = s.origImg;
-      }
-      const { rgba, w, h } = PP.imageToRgba(s.img);
-      s.rgba = rgba; s.w = w; s.h = h;
+      Object.assign(s, await PV.preparePhotoPixels(s.origImg, initialCrop));
       s.gains = null; s.wbMode = 'none'; s.wbTap = false;
       extractPalette();
     } catch {
@@ -20879,9 +20822,8 @@ async function openPaletteFromPhotoModal(opts = {}) {
   }
 
   async function takeFile(file) {
-    if (!file || !file.type.startsWith('image/')) return;
-    const { dataUrl } = await compressImageFile(file, { maxDim: 1280, quality: 0.85 });
-    await setPhoto(dataUrl);
+    const dataUrl = await PV.photoFileToDataUrl(file);
+    if (dataUrl) await setPhoto(dataUrl);
   }
 
   function render() {
@@ -21076,10 +21018,10 @@ async function openPaletteFromPhotoModal(opts = {}) {
 
   function onPaste(e) {
     if (!document.getElementById('pfp-root')) return;
-    const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-    if (!item) return;
+    const file = PV.pastedImageFile(e);
+    if (!file) return;
     e.preventDefault();
-    takeFile(item.getAsFile());
+    takeFile(file);
   }
   addModalListener('pfp-root', document, 'paste', onPaste);
 
@@ -27891,7 +27833,7 @@ __modules['src/app.js'] = (function () {
 const { uid, migrateStateToV2, mergeStates, adoptSyncedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges } = __modules['src/db/storage.js'];
 const { store, createSeedState, STATUS_FLOW, STATUS_LABELS, esc, toast, showModal, closeModal, confirmDialog, downloadFile, bindMenuEvents, closeAllMenus } = __modules['src/state/store.js'];
 const { renderToolsView } = __modules['src/views/toolsView.js'];
-const { startTimerForJob, stopAndLogTimer, syncTimerLoop, cancelFixedCountdown } = __modules['src/state/timer.js'];
+const { startTimerForJob, stopAndLogTimer, syncTimerLoop, cancelFixedCountdown, checkSessionTimers, updateLiveTimerClocks } = __modules['src/state/timer.js'];
 const { renderCatalogView, openNewJobModal, openJobModal } = __modules['src/views/catalogView.js'];
 const { renderQueueView, moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue } = __modules['src/views/queueView.js'];
 const { renderRecipesView, openApplyRecipeModal } = __modules['src/views/recipesView.js'];
@@ -28276,11 +28218,17 @@ function startSyncWatchers() {
     checkLinkedFileForChanges();
     maybeRemindUnsynced();
   }, 1500);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return;
-    checkLinkedFileForChanges();
-    maybeRemindUnsynced();
-  });
+}
+
+// The one handler for coming back to the app (tab shown, phone unlocked):
+// catch up timers, check the sync file, and re-take the Focus wake lock.
+function onAppVisible() {
+  if (document.visibilityState !== 'visible') return;
+  checkSessionTimers();
+  updateLiveTimerClocks();
+  checkLinkedFileForChanges();
+  maybeRemindUnsynced();
+  if (store.deskState.open) reacquireDeskWakeLock();
 }
 
 async function openBackupSyncModal() {
@@ -28556,12 +28504,7 @@ function bindGlobalEvents() {
     if (e.target.id === 'modal-root') closeModal();
   });
 
-  // Re-acquire Wake Lock if returning to Desk Mode tab without resetting step index
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && store.deskState.open) {
-      reacquireDeskWakeLock();
-    }
-  });
+  document.addEventListener('visibilitychange', onAppVisible);
 
   // Keyboard shortcuts
   document.addEventListener('keydown', e => {

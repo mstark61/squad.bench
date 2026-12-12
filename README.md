@@ -30,6 +30,10 @@ Everything runs in your browser. Photos are never uploaded anywhere.
 
 **🔄 Convert to My Paints** (on any recipe) and **🔄 Load with My Paints** (on any preset scheme) rewrite each step using paints you own, with the same brand dropdown and closeness slider. Paint types are kept: washes are only swapped for washes, contrast paints for contrast paints, metallics for metallics. It saves a copy by default so the original stays as a reference. Paints marked *Out / Need* don't count as owned.
 
+## Swap a paint in a recipe
+
+Open a recipe on the **Recipes & Mixes** tab, tap a step, and tap **⇄** beside any of its paints (each paint in a mix has its own). You get the closest paints from your rack, ranked by color match. Paints marked *Out* aren't listed, and paints of the same kind come first: washes for washes, contrast paints for contrast paints, and base, layer, air and dry paints as one group. Tap one to swap it into that step, or tick **Also swap it in the other steps** to change it everywhere in the recipe. **Choose another paint…** opens the full picker, and the toast has **Undo**.
+
 ## Blend Ladder
 
 On the **Tools** tab, tap **Blend Ladder**, pick a dark paint and a light one (or let it suggest one), and optionally a middle paint. It builds a 3 to 7 step ladder using simple wet-palette ratios like 2:1, spaced evenly in color, and tells you when a paint you already own matches a mixed step. Save it as a new recipe or add it to an existing one.

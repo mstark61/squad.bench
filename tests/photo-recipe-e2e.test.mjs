@@ -295,17 +295,17 @@ test('Phone: a screenshot is trimmed to the photo, and the part tools work in th
   });
   await tapCanvas(page, 0.30, 0.25);
   assert.equal(await area(), 1);
-  const lowerIn = () => page.evaluate(() => window.__pwDebug?.inActive(0.30, 0.50));
-  const hasDebug = await page.evaluate(() => !!window.__pwDebug);
-  if (hasDebug) assert.equal(await lowerIn(), true, 'lower plate picked up');
+  const lowerIn = () => page.evaluate(() => window.__modules['src/views/photoRecipe.js'].pwDebug.inActive(0.30, 0.50));
+  assert.equal(await page.evaluate(() => typeof window.__pwDebug), 'undefined', 'no debug hook on window');
+  assert.equal(await lowerIn(), true, 'lower plate picked up');
   await page.uncheck('[data-pw-similar]');
-  if (hasDebug) assert.equal(await lowerIn(), false, 'only the tapped plate without it');
+  assert.equal(await lowerIn(), false, 'only the tapped plate without it');
   // Add area brings it back, Undo removes it again
   await page.click('[data-pw-tool="add"]');
   await tapCanvas(page, 0.30, 0.65);
-  if (hasDebug) assert.equal(await lowerIn(), true, 'Add area joins the lower plate');
+  assert.equal(await lowerIn(), true, 'Add area joins the lower plate');
   await page.click('#pw-undo');
-  if (hasDebug) assert.equal(await lowerIn(), false, 'Undo takes it back out');
+  assert.equal(await lowerIn(), false, 'Undo takes it back out');
   // A second part, then save
   await page.click('[data-pw-tool="part"]');
   await tapCanvas(page, 0.74, 0.5);

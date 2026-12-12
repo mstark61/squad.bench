@@ -8752,8 +8752,29 @@ return {
 };
 })();
 
+// --- Module: src/utils/paintKey.js ---
+__modules['src/utils/paintKey.js'] = (function () {
+// One key per distinct paint: brand + name, plus the range kind for paints
+// whose names repeat across ranges (an Air or Contrast/1-Step "Black" is a
+// different paint from the standard "Black"). Use it wherever paints are
+// matched for ownership, de-duplication, sync or import, so they all agree.
+function paintKey(p) {
+  const setName = (p && p.setName) || '';
+  const paintType = p && p.paintType;
+  const kind = (paintType === 'Air' || /^warpaints air/i.test(setName))
+    ? '::air'
+    : (paintType === 'Contrast' || /^1-step/i.test(setName))
+      ? '::contrast'
+      : '';
+  return `${String((p && p.brand) || '').toLowerCase()}::${String((p && p.name) || '').toLowerCase()}${kind}`;
+}
+
+return { paintKey };
+})();
+
 // --- Module: src/sync/engine.js ---
 __modules['src/sync/engine.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Multi-Device Sync Engine
 // Per-field "last edit wins" timestamps, deletion tracking (tombstones),
@@ -8974,9 +8995,9 @@ function remapIncomingIds(base, inc) {
   const maps = { folders: new Map(), paints: new Map(), recipes: new Map(), shoppingExtras: new Map() };
   const keyFns = {
     folders: f => String(f.name || '').toLowerCase(),
-    paints: p => `${String(p.brand || '').toLowerCase()}::${String(p.name || '').toLowerCase()}`,
+    paints: paintKey,
     recipes: r => String(r.name || '').toLowerCase(),
-    shoppingExtras: x => `${String(x.brand || '').toLowerCase()}::${String(x.name || '').toLowerCase()}`
+    shoppingExtras: paintKey
   };
   const incT = inc.syncMeta.t;
   for (const coll of Object.keys(maps)) {
@@ -12617,6 +12638,26 @@ function toast(msg, type = 'info', opts = {}) {
   }, ttl);
 }
 
+// Document-level listeners that belong to one modal (paste a photo, keyboard
+// shortcuts). Each is tied to the id of an element inside that modal and is
+// removed when the modal closes, when a different modal replaces it, or when
+// the same modal is opened again, so listeners never pile up.
+let modalListeners = [];
+
+function removeModalListeners(shouldRemove) {
+  modalListeners = modalListeners.filter(l => {
+    if (!shouldRemove(l)) return true;
+    l.target.removeEventListener(l.type, l.handler);
+    return false;
+  });
+}
+
+function addModalListener(rootId, target, type, handler) {
+  removeModalListeners(l => l.rootId === rootId && l.type === type);
+  target.addEventListener(type, handler);
+  modalListeners.push({ rootId, target, type, handler });
+}
+
 function showModal(title, html, opts = {}) {
   const root = document.getElementById('modal-root');
   const panel = document.getElementById('modal-panel');
@@ -12624,12 +12665,14 @@ function showModal(title, html, opts = {}) {
   document.getElementById('modal-body').innerHTML = html;
   panel.classList.toggle('modal-xl', Boolean(opts.xl));
   root.classList.remove('hidden');
+  removeModalListeners(l => !document.getElementById(l.rootId));
 }
 
 function closeModal() {
   document.getElementById('modal-root').classList.add('hidden');
   document.getElementById('modal-body').innerHTML = '';
   store.activeJobId = null;
+  removeModalListeners(() => true);
 }
 
 function confirmDialog({ title, message, confirmLabel = 'Confirm', danger = true, onConfirm }) {
@@ -12778,7 +12821,7 @@ function bindMenuEvents() {
   });
 }
 
-  return { STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, menuHtml, menuItemsHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
+  return { STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, menuHtml, menuItemsHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
 })();
 
 // --- Module: src/state/timer.js ---
@@ -13278,6 +13321,7 @@ if (typeof document !== 'undefined') {
 
 // --- Module: src/state/recipeTools.js ---
 __modules['src/state/recipeTools.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Owned-First Paint Matching, Recipe Builder & "Convert to My Paints"
 // Shared by the preset loader, the Convert modal and Recipe from Photo.
@@ -13353,9 +13397,6 @@ const FAMILY_LABEL = {
   metallic: 'metallic', primer: 'primer', technical: 'technical/effects'
 };
 
-function paintKey(p) {
-  return `${String(p.brand || '').toLowerCase()}::${String(p.name || '').toLowerCase()}`;
-}
 
 function isOwned(p, includeLow = true) {
   if (!p) return false;
@@ -13507,7 +13548,7 @@ function resolveOrAddPaint(ref, missingStock, counter) {
   if (ref.paintId && store.getPaint(ref.paintId)) return ref.paintId;
   const brand = ref.brand || '';
   const name = ref.name || '';
-  const key = paintKey({ brand, name });
+  const key = paintKey(ref);
   const existing = store.state.paints.find(p => paintKey(p) === key);
   if (existing) return existing.id;
 
@@ -14462,7 +14503,7 @@ const PV = __modules['src/views/photoViewport.js'];
 const RT = __modules['src/state/recipeTools.js'];
 const { deltaE2000, hexToLab, matchQuality } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, addModalListener } = __modules['src/state/store.js'];
 
 const PART_NAME_IDEAS = ['Armor', 'Trim', 'Cloth', 'Cloak', 'Skin', 'Leather', 'Metal', 'Gold', 'Silver', 'Weapon', 'Lenses', 'Hair', 'Base', 'Gems', 'Bone'];
 
@@ -14497,6 +14538,11 @@ function stepPlan(detail, metallic) {
 }
 
 const TONE_LABEL = { shadow: 'Shadow', mid: 'Midtone', light: 'Light', highlight: 'Highlight' };
+
+// Test hook: whether a point (0–1 fractions of the photo) is inside the open
+// wizard's active part. Kept on the module, not on window.
+let pwDebugInActive = null;
+const pwDebug = { inActive: (fx, fy) => (pwDebugInActive ? pwDebugInActive(fx, fy) : false) };
 
 async function openPhotoRecipeWizard(opts = {}) {
   const prefs = RT.loadMatchPrefs();
@@ -14557,8 +14603,8 @@ async function openPhotoRecipeWizard(opts = {}) {
     p.tones = PP.regionTones(s.buf, p.mask) || p.tones;
   }
   function activePart() { return s.parts.find(p => p.id === s.activeId) || null; }
-  // Lets the end-to-end tests ask what the outline covers
-  window.__pwDebug = { inActive(fx, fy) { const p = activePart(); return !!(p && p.mask && p.mask[Math.floor(fy * s.h) * s.w + Math.floor(fx * s.w)]); } };
+  // Lets the end-to-end tests ask what the outline covers (see pwDebug below)
+  pwDebugInActive = (fx, fy) => { const p = activePart(); return !!(p && p.mask && p.mask[Math.floor(fy * s.h) * s.w + Math.floor(fx * s.w)]); };
 
   function traceTap(ax, ay) {
     const geo = PP.geodesicFrom(s.buf, s.sel, ax, ay);
@@ -15154,19 +15200,19 @@ async function openPhotoRecipeWizard(opts = {}) {
 
   // Paste a screenshot while the wizard is open
   function onPaste(e) {
-    if (!document.getElementById('pw-root')) { document.removeEventListener('paste', onPaste); return; }
+    if (!document.getElementById('pw-root')) return;
     const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
     if (!item) return;
     e.preventDefault();
     takeFile(item.getAsFile(), true);
   }
-  document.addEventListener('paste', onPaste);
+  addModalListener('pw-root', document, 'paste', onPaste);
 
   if (s.dataUrl) await setPhoto(s.dataUrl, s.userCrop);
   else render();
 }
 
-  return { openPhotoRecipeWizard };
+  return { openPhotoRecipeWizard, pwDebug };
 })();
 
 // --- Module: src/views/schemeTools.js ---
@@ -18691,6 +18737,7 @@ return { openRackAudit };
 
 // --- Module: src/views/rackMap.js ---
 __modules['src/views/rackMap.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Paint Rack Coverage Map (Hue x Lightness) & Cross-Brand Duplicate Detector
 // ==========================================================================
@@ -18796,12 +18843,11 @@ function suggestGapPaints(rowIdx, colIdx, opts = {}) {
         b: Math.sin((colInfo.deg * Math.PI) / 180) * (rowIdx === 1 ? 45 : 32)
       };
 
-  const ownedKeys = new Set((ownedPaints || []).map(p => `${(p.brand || '').toLowerCase()}::${(p.name || '').toLowerCase()}`));
+  const ownedKeys = new Set((ownedPaints || []).map(paintKey));
   const candidates = [];
   for (const mp of catalog || []) {
     if (family !== 'all' && paintFinishFamily(mp.paintType) !== family) continue;
-    const key = `${(mp.brand || '').toLowerCase()}::${(mp.name || '').toLowerCase()}`;
-    if (ownedKeys.has(key)) continue;
+    if (ownedKeys.has(paintKey(mp))) continue;
     const cell = classifyPaintCell(mp.hex);
     if (cell.row !== rowIdx || cell.col !== colIdx) continue;
     const dE = deltaE2000(targetLab, cell.lab);
@@ -19096,6 +19142,7 @@ return { HUE_COLS, LIGHT_ROWS, paintFinishFamily, classifyPaintCell, buildRackCo
 
 // --- Module: src/views/paintsView.js ---
 __modules['src/views/paintsView.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Paints View: My Rack, Master Paint Catalog, Cross-Brand Equivalence Engine,
 // "Shopping List" Shopping List, and CSV Spreadsheet Importer/Exporter
@@ -19439,15 +19486,6 @@ const MASTER_APPEND_BATCH = 150;
 let masterAppendObserver = null;
 let masterRenderedMemo = { key: '', count: 0 };
 
-const masterKey = p => {
-  const kind = (p.paintType === 'Air' || /^warpaints air/i.test(p.setName || ''))
-    ? '::air'
-    : (p.paintType === 'Contrast' || /^1-step/i.test(p.setName || ''))
-      ? '::contrast'
-      : '';
-  return `${p.brand.toLowerCase()}::${p.name.toLowerCase()}${kind}`;
-};
-
 function masterCardActionsHtml(mp, isOwned, isWish) {
   // The badge is as tall as the + Rack button, so cards keep their height.
   return `
@@ -19484,13 +19522,13 @@ function renderMasterCard(mp, isOwned, isWish) {
 function refreshMasterCardStates() {
   const grid = document.getElementById('master-grid');
   if (!grid) return;
-  const ownedSet = new Set(store.state.paints.map(masterKey));
-  const shopSet = new Set((store.state.shoppingExtras || []).map(masterKey));
+  const ownedSet = new Set(store.state.paints.map(paintKey));
+  const shopSet = new Set((store.state.shoppingExtras || []).map(paintKey));
   const byId = new Map(MASTER_PAINTS.map(mp => [mp.catalogId, mp]));
   for (const card of grid.children) {
     const mp = byId.get((card.dataset.scrollAnchor || '').slice(2));
     if (!mp) continue;
-    const key = masterKey(mp);
+    const key = paintKey(mp);
     const owned = ownedSet.has(key);
     const wish = shopSet.has(key);
     const state = owned ? 'owned' : wish ? 'wish' : 'none';
@@ -19563,12 +19601,8 @@ function renderMasterCatalogSubView(container) {
   const q = pf.search.trim().toLowerCase();
   const masterBrands = [...new Set(MASTER_PAINTS.map(m => m.brand))].sort();
 
-  const ownedSet = new Set(
-    store.state.paints.map(p => `${p.brand.toLowerCase()}::${p.name.toLowerCase()}`)
-  );
-  const shopSet = new Set(
-    (store.state.shoppingExtras || []).map(x => `${x.brand.toLowerCase()}::${x.name.toLowerCase()}`)
-  );
+  const ownedSet = new Set(store.state.paints.map(paintKey));
+  const shopSet = new Set((store.state.shoppingExtras || []).map(paintKey));
 
   const filtered = MASTER_PAINTS.filter(mp => {
     if (pf.brand !== 'all' && mp.brand !== pf.brand) return false;
@@ -19591,7 +19625,7 @@ function renderMasterCatalogSubView(container) {
   const firstCount = Math.min(filtered.length, Math.max(MASTER_PAGE_SIZE, keepCount));
   masterRenderedMemo = { key: memoKey, count: firstCount };
   const masterCardHtml = mp => {
-    const key = masterKey(mp);
+    const key = paintKey(mp);
     return renderMasterCard(mp, ownedSet.has(key), shopSet.has(key));
   };
 
@@ -19744,9 +19778,7 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
     preferredType: sourcePaint.paintType || null
   });
 
-  const ownedKeys = new Set(
-    store.state.paints.map(p => `${p.brand.toLowerCase()}::${p.name.toLowerCase()}`)
-  );
+  const ownedKeys = new Set(store.state.paints.map(paintKey));
 
   showModal(`Color Equivalents — ${sourcePaint.name}`, `
     <div class="stack-md">
@@ -19784,8 +19816,7 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
       <div class="stack-sm">
         <h4 style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-secondary);">Cross-Brand Master Catalog Matches</h4>
         ${crossBrandMatches.map(m => {
-          const k = `${m.paint.brand.toLowerCase()}::${m.paint.name.toLowerCase()}`;
-          const owned = ownedKeys.has(k);
+          const owned = ownedKeys.has(paintKey(m.paint));
           return `
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border-radius:10px; background:var(--bg-inset); border:1px solid var(--border-subtle);">
               <div style="display:flex; align-items:center; gap:10px; min-width:0;">
@@ -20163,6 +20194,7 @@ function openCsvImportModal() {
 
 // --- Module: src/utils/recipeShare.js ---
 __modules['src/utils/recipeShare.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Zero-Backend Recipe Sharing (URL Hash + Standard ISO/IEC 18004 QR SVG)
 // & Printable Desk Reference Cards
@@ -20769,8 +20801,8 @@ async function checkIncomingSharedRecipe({ onImported } = {}) {
     const decoded = await decodeRecipeFromHash(hash);
     const { recipe: rawRec, paints: sharedPaints } = decoded;
     const matchInfo = sharedPaints.map(bp => {
-      const key = `${(bp.brand || '').toLowerCase()}::${(bp.name || '').toLowerCase()}`;
-      const existing = store.state.paints.find(p => `${p.brand.toLowerCase()}::${p.name.toLowerCase()}` === key);
+      const key = paintKey(bp);
+      const existing = store.state.paints.find(p => paintKey(p) === key);
       return { bp, existing };
     });
     const ownedCount = matchInfo.filter(m => m.existing).length;
@@ -21369,7 +21401,7 @@ const PV = __modules['src/views/photoViewport.js'];
 const RT = __modules['src/state/recipeTools.js'];
 const { normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, addModalListener } = __modules['src/state/store.js'];
 
 const ROLE_LABELS = { primary: '60% Primary', secondary: '30% Secondary', accent: '10% Accent', neutral: 'Neutral' };
 
@@ -21787,13 +21819,13 @@ async function openPaletteFromPhotoModal(opts = {}) {
   }
 
   function onPaste(e) {
-    if (!document.getElementById('pfp-root')) { document.removeEventListener('paste', onPaste); return; }
+    if (!document.getElementById('pfp-root')) return;
     const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
     if (!item) return;
     e.preventDefault();
     takeFile(item.getAsFile());
   }
-  document.addEventListener('paste', onPaste);
+  addModalListener('pfp-root', document, 'paste', onPaste);
 
   if (s.dataUrl) await setPhoto(s.dataUrl, s.userCrop);
   else render();
@@ -22047,7 +22079,7 @@ function openPaletteGeneratorModal(opts = {}) {
 
   // Keyboard shortcuts: Space to reroll, L to lock selected swatch (ignored while typing)
   function onKeyDown(e) {
-    if (!document.getElementById('pg-root')) { document.removeEventListener('keydown', onKeyDown); return; }
+    if (!document.getElementById('pg-root')) return;
     const tag = (e.target?.tagName || '').toUpperCase();
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
     if (e.code === 'Space' || e.key === ' ') {
@@ -22060,7 +22092,7 @@ function openPaletteGeneratorModal(opts = {}) {
       render();
     }
   }
-  document.addEventListener('keydown', onKeyDown);
+  addModalListener('pg-root', document, 'keydown', onKeyDown);
 
   render();
 }
@@ -22076,6 +22108,7 @@ return {
 
 // --- Module: src/views/recipesView.js ---
 __modules['src/views/recipesView.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Recipes View: Multi-Part Schemes, Multi-Paint Ratio Mixing, Techniques,
 // Mediums, and Instant Rack Substitute Alerts
@@ -22979,7 +23012,7 @@ function bindStudioEditorEvents(rec) {
       const m = MASTER_PAINTS[masterIdx];
       if (!m) return null;
       const existing = store.state.paints.find(
-        p => p.brand.toLowerCase() === m.brand.toLowerCase() && p.name.toLowerCase() === m.name.toLowerCase()
+        p => paintKey(p) === paintKey(m)
       );
       if (existing) return existing.id;
       const newPaint = {
@@ -23036,11 +23069,11 @@ function bindStudioEditorEvents(rec) {
       const rackMatches = store.state.paints
         .filter(p => `${p.brand} ${p.name} ${p.productNumber || ''}`.toLowerCase().includes(q))
         .slice(0, 6);
-      const ownedKeys = new Set(store.state.paints.map(p => `${p.brand.toLowerCase()}||${p.name.toLowerCase()}`));
+      const ownedKeys = new Set(store.state.paints.map(paintKey));
       const masterMatches = [];
       for (let i = 0; i < MASTER_PAINTS.length && masterMatches.length < 5; i++) {
         const m = MASTER_PAINTS[i];
-        if (ownedKeys.has(`${m.brand.toLowerCase()}||${m.name.toLowerCase()}`)) continue;
+        if (ownedKeys.has(paintKey(m))) continue;
         if (`${m.brand} ${m.name} ${m.productNumber || ''}`.toLowerCase().includes(q)) {
           masterMatches.push({ m, idx: i });
         }
@@ -23473,7 +23506,7 @@ function openPasteTextRecipeModal(targetRecId = null) {
       if (match.source === 'master' && match.masterPaint) {
         const m = match.masterPaint;
         const existing = store.state.paints.find(
-          p => p.brand.toLowerCase() === m.brand.toLowerCase() && p.name.toLowerCase() === m.name.toLowerCase()
+          p => paintKey(p) === paintKey(m)
         );
         if (existing) return existing.id;
         const newPaint = {
@@ -23726,9 +23759,9 @@ function handleSingleRecipeImport(e) {
 
       const paintMap = new Map();
       for (const bp of parsed.paints || []) {
-        const key = `${(bp.brand || '').toLowerCase()}::${(bp.name || '').toLowerCase()}`;
+        const key = paintKey(bp);
         const match = store.state.paints.find(
-          p => p.id === bp.id || `${p.brand.toLowerCase()}::${p.name.toLowerCase()}` === key
+          p => p.id === bp.id || paintKey(p) === key
         );
         if (match) {
           paintMap.set(bp.id, match.id);
@@ -23802,6 +23835,9 @@ __modules['src/views/queueView.js'] = (function () {
 // ==========================================================================
 const { store, STATUS_FLOW, STATUS_LABELS, formatMinutes, esc, toast, showModal, closeModal, menuHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 let draggedJobId = null;
+
+// Jobs ticked in the queue for a multi-job Focus session (up to 3).
+const queueDeskSel = new Set();
 
 function isJobInQueue(job) {
   return Boolean(job) && job.inQueue !== false;
@@ -23998,7 +24034,7 @@ function renderQueueView() {
 
       ${queued.length ? (() => {
         const sq = __modules['src/state/smartQueue.js'];
-        const selIds = (window.__queueDeskSel = window.__queueDeskSel || new Set());
+        const selIds = queueDeskSel;
         // Drop any selected IDs that are no longer active
         for (const id of [...selIds]) {
           if (!activeJobs.some(j => j.id === id)) selIds.delete(id);
@@ -24078,7 +24114,7 @@ function renderQueueView() {
 
   root.querySelectorAll('[data-q-desk-sel]').forEach(chk => {
     chk.addEventListener('change', () => {
-      const selIds = (window.__queueDeskSel = window.__queueDeskSel || new Set());
+      const selIds = queueDeskSel;
       const id = chk.dataset.qDeskSel;
       if (chk.checked) {
         if (selIds.size >= 3) {
@@ -24094,16 +24130,16 @@ function renderQueueView() {
   });
 
   document.getElementById('btn-queue-clear-sel')?.addEventListener('click', () => {
-    window.__queueDeskSel?.clear();
+    queueDeskSel.clear();
     renderQueueView();
   });
 
   document.getElementById('btn-queue-launch-multi')?.addEventListener('click', () => {
-    const ids = [...(window.__queueDeskSel || [])];
+    const ids = [...queueDeskSel];
     if (ids.length < 2) return;
     __modules['src/state/smartQueue.js'].setDeskSessionJobs(ids);
     __modules['src/views/deskMode.js'].openDeskMode(ids[0], { multiJobIds: ids });
-    window.__queueDeskSel.clear();
+    queueDeskSel.clear();
   });
 
   document.getElementById('queue-filter-btn').addEventListener('click', openQueueFilterSheet);
@@ -26829,13 +26865,13 @@ function openPhotoCompareModal(job) {
           <div>
             <label class="field-label">Before (Left Layer)</label>
             <select id="cmp-left-sel" class="select select-sm">
-              ${photos.map((p, i) => `<option value="${i}" ${i === leftIdx ? 'selected' : ''}>Photo #${i + 1} (${p.label.toUpperCase()})</option>`).join('')}
+              ${photos.map((p, i) => `<option value="${i}" ${i === leftIdx ? 'selected' : ''}>Photo #${i + 1} (${esc(String(p.label || '').toUpperCase())})</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="field-label">After (Right Reveal)</label>
             <select id="cmp-right-sel" class="select select-sm">
-              ${photos.map((p, i) => `<option value="${i}" ${i === rightIdx ? 'selected' : ''}>Photo #${i + 1} (${p.label.toUpperCase()})</option>`).join('')}
+              ${photos.map((p, i) => `<option value="${i}" ${i === rightIdx ? 'selected' : ''}>Photo #${i + 1} (${esc(String(p.label || '').toUpperCase())})</option>`).join('')}
             </select>
           </div>
         </div>

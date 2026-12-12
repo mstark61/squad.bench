@@ -23,6 +23,19 @@ function loadPalette() {
 
 const { PP, C } = loadPalette();
 
+// One tap -> part mask, the same pipeline the photo recipe wizard runs:
+// prepare the selection, trace from the tap, pick the threshold, build the mask.
+function growRegion(buf, sx, sy, opts = {}) {
+  const sel = opts.sel || PP.prepareSelection(buf);
+  const geo = PP.geodesicFrom(buf, sel, sx, sy, opts);
+  const T = PP.autoThreshold(geo, buf, sel, opts);
+  const part = { seeds: [{ geo, T }], erases: [], size: opts.size || 0, similar: opts.similar };
+  const mask = PP.buildPartMask(buf, part, sel);
+  let count = 0;
+  for (let p = 0; p < mask.length; p++) count += mask[p];
+  return { mask, count, geo, T, part };
+}
+
 // Synthetic 120x90 photo: grey background, a shaded red disc (left) and a
 // shaded gold disc with a white specular dot (right), under a warm color cast.
 function makePhoto({ cast = [1, 1, 1] } = {}) {
@@ -50,7 +63,7 @@ function makePhoto({ cast = [1, 1, 1] } = {}) {
 test('grow region from a tap stays inside the shaded red part', () => {
   const { rgba, w, h } = makePhoto();
   const buf = PP.buildLabBuffer(rgba, w, h);
-  const { mask, count } = PP.growRegion(buf, 35, 45);
+  const { mask, count } = growRegion(buf, 35, 45);
   const discArea = Math.PI * 25 * 25;
   assert.ok(count > discArea * 0.8, `region too small: ${count}`);
   assert.ok(count < discArea * 1.1, `region leaked: ${count}`);
@@ -61,7 +74,7 @@ test('grow region from a tap stays inside the shaded red part', () => {
 test('tones are read from the photo: shadow darker than midtone darker than highlight', () => {
   const { rgba, w, h } = makePhoto();
   const buf = PP.buildLabBuffer(rgba, w, h);
-  const { mask } = PP.growRegion(buf, 35, 45);
+  const { mask } = growRegion(buf, 35, 45);
   const t = PP.regionTones(buf, mask);
   assert.ok(t.shadow.lab.L < t.mid.lab.L && t.mid.lab.L < t.light.lab.L && t.light.lab.L < t.highlight.lab.L);
   assert.ok(t.mid.lab.a > 30, 'midtone should be clearly red');
@@ -72,7 +85,7 @@ test('tones are read from the photo: shadow darker than midtone darker than high
 test('specular glare is kept in the part but excluded from its tones', () => {
   const { rgba, w, h } = makePhoto();
   const buf = PP.buildLabBuffer(rgba, w, h);
-  const { mask } = PP.growRegion(buf, 88, 55);
+  const { mask } = growRegion(buf, 88, 55);
   const t = PP.regionTones(buf, mask);
   assert.ok(t, 'gold region found');
   assert.ok(t.highlight.lab.L < 95, 'highlight should not be the white glare dot');
@@ -125,7 +138,7 @@ test('a white product-shot background is not swallowed through specular pixels',
     rgba[i] = v[0]; rgba[i + 1] = v[1]; rgba[i + 2] = v[2]; rgba[i + 3] = 255;
   }
   const buf = PP.buildLabBuffer(rgba, w, h);
-  const { mask, count } = PP.growRegion(buf, 40, 40);
+  const { mask, count } = growRegion(buf, 40, 40);
   assert.equal(mask[2 * w + 2], 0, 'background corner must not be in the part');
   assert.ok(count < Math.PI * 20 * 20 * 1.1, `region leaked: ${count}`);
 });

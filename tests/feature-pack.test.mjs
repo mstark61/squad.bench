@@ -43,6 +43,7 @@ function loadModules(names) {
 const mods = loadModules([
   'src/data/masterPaints.js',
   'src/utils/color.js',
+  'src/utils/paintKey.js',
   'src/utils/image.js',
   'src/views/rackMap.js',
   'src/utils/recipeShare.js',

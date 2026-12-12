@@ -301,12 +301,11 @@ test('Pomodoro is gone: old saved Pomodoro state and flag are ignored, Focus has
   assert.equal(await page.locator('#global-countdown-skip').count(), 0);
   assert.equal(await page.locator('.mobile-nav-btn#btn-open-desk-mobile span').textContent(), 'Focus');
 
-  // The voice phrases no longer do anything Pomodoro-related, and nothing is logged.
-  await page.evaluate(async () => {
-    const { handleVoicePhrase } = window.__modules['src/views/deskMode.js'];
-    await handleVoicePhrase('start pomodoro');
-    await handleVoicePhrase('skip break');
-  });
+  // Voice commands and the old time-box planner are gone from Focus.
+  const deskApi = await page.evaluate(() => Object.keys(window.__modules['src/views/deskMode.js']));
+  for (const gone of ['handleVoicePhrase', 'openTimeBoxModal', 'startQuickSession']) {
+    assert.ok(!deskApi.includes(gone), `${gone} is removed`);
+  }
   const after = await page.evaluate(() => {
     const { store } = window.__modules['src/state/store.js'];
     return store.state.jobs.find(j => j.id === 'job_2').timeLogs.length;

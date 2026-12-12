@@ -272,6 +272,15 @@ test('the same paint added on both devices is merged into one and references fol
   assert.deepEqual(a.job('job_2').paintIds, ['pnt_a']);
 });
 
+test('same-name paints from different ranges (standard vs Air) stay separate when merged', () => {
+  const { a, b } = pair();
+  a.edit(s => { s.paints.push({ id: 'pnt_std', brand: 'Army Painter', name: 'Matt Black', setName: 'Warpaints Fanatic', paintType: 'Base', hex: '#0C0C0C', stock: 'in_stock' }); });
+  b.edit(s => { s.paints.push({ id: 'pnt_air', brand: 'Army Painter', name: 'Matt Black', setName: 'Warpaints Air', paintType: 'Air', hex: '#0C0C0C', stock: 'in_stock' }); });
+  a.pull(b);
+  const blacks = a.state.paints.filter(p => p.name === 'Matt Black');
+  assert.deepEqual(blacks.map(p => p.id).sort(), ['pnt_air', 'pnt_std']);
+});
+
 test('the change list names what will be added, updated and removed', () => {
   const { a, b } = pair();
   a.edit(s => {

@@ -33,6 +33,7 @@ sandbox.__modules['src/db/storage.js'] = { uid: (p = 'id') => `${p}_test` };
 sandbox.__modules['src/state/store.js'] = { store: {}, esc: s => String(s), toast: () => {}, showModal: () => {}, closeModal: () => {} };
 
 vm.runInNewContext(extractModule('src/utils/color.js'), sandbox);
+vm.runInNewContext(extractModule('src/utils/paintKey.js'), sandbox);
 vm.runInNewContext(extractModule('src/utils/paletteEngine.js'), sandbox);
 vm.runInNewContext(extractModule('src/utils/recipeShare.js'), sandbox);
 
@@ -59,7 +60,7 @@ test('5a: clientToImageNorm and imageNormToStage invert accurately at any zoom a
   }
 });
 
-test('5a: clampCropRect enforces Free, 1:1, 4:5, 3:4 presets and cropImageRgba slices pre-analysis pixels', () => {
+test('5a: clampCropRect enforces Free, 1:1, 4:5, 3:4 presets', () => {
   const c11 = PE.clampCropRect({ x: 0.1, y: 0.1, w: 0.5, h: 0.8 }, '1:1', 1000, 500);
   const ratio11 = (c11.w * 1000) / (c11.h * 500);
   assert.ok(Math.abs(ratio11 - 1) < 0.02, `expected 1:1 ratio, got ${ratio11}`);
@@ -67,23 +68,6 @@ test('5a: clampCropRect enforces Free, 1:1, 4:5, 3:4 presets and cropImageRgba s
   const c45 = PE.clampCropRect({ x: 0.2, y: 0.1, w: 0.6, h: 0.8 }, '4:5', 800, 800);
   const ratio45 = (c45.w * 800) / (c45.h * 800);
   assert.ok(Math.abs(ratio45 - 0.8) < 0.02, `expected 4:5 ratio, got ${ratio45}`);
-
-  // 20x20 image with red right half, blue left half -> crop right half -> all red!
-  const rgba = new Uint8ClampedArray(20 * 20 * 4);
-  for (let y = 0; y < 20; y++) {
-    for (let x = 0; x < 20; x++) {
-      const i = (y * 20 + x) * 4;
-      rgba[i] = x >= 10 ? 220 : 20;
-      rgba[i + 1] = 30;
-      rgba[i + 2] = x >= 10 ? 20 : 220;
-      rgba[i + 3] = 255;
-    }
-  }
-  const cropped = PE.cropImageRgba(rgba, 20, 20, { x: 0.5, y: 0, w: 0.5, h: 1 });
-  assert.equal(cropped.w, 10);
-  assert.equal(cropped.h, 20);
-  assert.equal(cropped.rgba[0], 220);
-  assert.equal(cropped.rgba[2], 20);
 });
 
 test('5b: classifyHarmony identifies Complementary, Split-Complementary, Analogous, and Triadic palettes', () => {

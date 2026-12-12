@@ -18,6 +18,21 @@ const APP_URL = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
 test('5a/5b/5c: Photo zoom/crop, Palette from Photo, Random Palette Generator, and #palette= import', async () => {
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  // Count the keydown / paste listeners on document, to catch leaks.
+  await context.addInitScript(() => {
+    const live = new Set();
+    const add = Document.prototype.addEventListener;
+    const remove = Document.prototype.removeEventListener;
+    Document.prototype.addEventListener = function (type, fn, opts) {
+      if (type === 'keydown' || type === 'paste') live.add(fn);
+      return add.call(this, type, fn, opts);
+    };
+    Document.prototype.removeEventListener = function (type, fn, opts) {
+      if (type === 'keydown' || type === 'paste') live.delete(fn);
+      return remove.call(this, type, fn, opts);
+    };
+    window.__docKeyListeners = () => live.size;
+  });
   const page = await context.newPage();
 
   const errors = [];
@@ -83,8 +98,18 @@ test('5a/5b/5c: Photo zoom/crop, Palette from Photo, Random Palette Generator, a
 
   // 2) Test 5c Random Palette Generator: L lock, Space reroll, Variations, Save
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  // Open, close and reopen first: the generator's keyboard listener must be
+  // removed on close and not pile up on reopen.
+  const baseListeners = await page.evaluate(() => window.__docKeyListeners());
   await page.locator('#tool-palette-gen').click();
   await page.locator('#pg-root').waitFor();
+  assert.equal(await page.evaluate(() => window.__docKeyListeners()), baseListeners + 1, 'generator adds one keydown listener');
+  await page.locator('#modal-close').click();
+  await page.locator('#pg-root').waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => window.__docKeyListeners()), baseListeners, 'closing removes it');
+  await page.locator('#tool-palette-gen').click();
+  await page.locator('#pg-root').waitFor();
+  assert.equal(await page.evaluate(() => window.__docKeyListeners()), baseListeners + 1, 'reopening does not stack listeners');
 
   const initialHex0 = await page.locator('[data-pg-card="0"] .mono').innerText();
   const initialHex1 = await page.locator('[data-pg-card="1"] .mono').innerText();

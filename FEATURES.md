@@ -960,16 +960,16 @@ All recipe tools share an **owned-first matching engine**:
 
 - There are **31 test files**, using Node's built-in test runner and Playwright with Chromium. The tests load the app's code straight from `index.html`.
 - **Unit tests**:
-  - Sync engine (20 tests, including step timestamps/samples merge, synced palettes with tombstones, and a randomized 300-run convergence test).
+  - Sync engine (21 tests, including step timestamps/samples merge, same-name paints from different ranges kept apart, synced palettes with tombstones, and a randomized 300-run convergence test).
   - Photo palette engine.
   - Feature pack: contrast analysis, Rack Map, QR, link codec, backlog analytics.
   - Recipe parser.
-  - Step time profile: pause subtraction, idle-gap exclusion, batch per-model math, 4 profiles, 5-level fallback chain, edit/exclude overrides.
-  - Session planner: window fit with cleanup buffer, 5+ distinct ranked plans for Reroll, dry-time hook, low-confidence flags, and the spoken-minutes parser (kept in the engine, though voice control was removed from Focus).
+  - Step time profile: pause subtraction, idle-gap exclusion, 4 profiles, 5-level fallback chain, edit/exclude overrides.
+  - Session planner: dry-time hook and low-confidence flags (window fit is covered by the session wizard tests).
   - `readme.test.mjs`: the Read me Markdown renderer (headings, nested lists, tables, escaping, safe links) and that every Contents link in FEATURES.md has a target.
   - `session-wizard.test.mjs`: time fit with 5-min clean-up and 3-job cap, queued-only, out-of-stock blocking, by job order, by paint palette-only, unlock preview, paint ranking, pinned job, paint runs grouping.
   - Smart queueing: learned dry-time 25th-percentile blending & clamp, next-step ranking, color-run order preservation, and palette-change-minimizing optimizer (<50 ms for 4 jobs / ~40 steps).
-  - Palette tools: viewport zoom/pan coordinate inversion, crop aspect presets & pre-analysis RGBA slicing, harmony classification, 60-30-10 roles, L* value check, generator lock preservation & variations, and `#palette=` link/QR codec.
+  - Palette tools: viewport zoom/pan coordinate inversion, crop aspect presets, harmony classification, 60-30-10 roles, L* value check, generator lock preservation & variations, and `#palette=` link/QR codec.
 - **End-to-end tests**:
   - Two-device sync.
   - iCloud / share-sheet sync.
@@ -992,4 +992,4 @@ All recipe tools share an **owned-first matching engine**:
   - Session wizard (by time Plan→Build→Review→Pull→Focus, plan-led Done, reload survival, Home desk card, time-up auto-log, remembered last session; Queue toggle limits jobs, card ▶ pins a job, open-ended session ended from Home with Done from Home; by paint uses only palette paints, Always start with last choice), old Pomodoro data ignored.
   - Smart queueing (multi-job Desk tray from Queue, concurrent part dry timers surviving reload, Switch Banner, Color Run Banner, Suggested Order).
   - Palette tools (photo zoom/crop, Palette from Photo extraction & Save, Random Palette Generator `L` lock / `Space` reroll / variations, and `#palette=` share link import).
-- **CI**: GitHub Actions on Node 22 runs all unit tests (including `recipe-parser.test.mjs`, `step-profile.test.mjs`, `session-planner.test.mjs`, `smart-queue.test.mjs`, and `palette-tools.test.mjs`) and Playwright E2E tests on every push to main and every pull request.
+- **CI**: GitHub Actions on Node 22 runs every unit test, then every Playwright E2E test, on every push to main and every pull request. `tests/run-tests.mjs` finds the `*.test.mjs` files itself, so a new test file can't be left out.

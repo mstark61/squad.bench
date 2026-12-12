@@ -3,3 +3,4 @@ title: Squad Bench
 description: Miniature painting tracker and paint inventory system.
 exclude:
   - tests
+  - docs

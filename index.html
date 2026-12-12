@@ -1753,10 +1753,10 @@ button:disabled {
 
 .cv-row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.3fr) auto;
   gap: 8px;
   align-items: center;
 }
-.cv-row { grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.3fr) auto; }
 @media (max-width: 640px) {
   .cv-row { grid-template-columns: 18px minmax(0, 1fr) auto; }
   .cv-row .cv-orig { grid-column: 1 / -1; }
@@ -10794,7 +10794,9 @@ function loadSmartQueueState() {
         useSuggestedOrder: Boolean(raw.useSuggestedOrder)
       };
     }
-  } catch {}
+  } catch (err) {
+    console.warn('Smart queue settings could not be read; using defaults.', err);
+  }
   return defaultSmartQueueState();
 }
 
@@ -10803,7 +10805,7 @@ let sqState = loadSmartQueueState();
 function saveSmartQueueState() {
   try {
     localStorage.setItem(SMART_QUEUE_LS_KEY, JSON.stringify(sqState));
-  } catch {}
+  } catch { /* storage full or blocked (private mode) */ }
 }
 
 function getSmartQueueState() {
@@ -12382,7 +12384,9 @@ function loadSessionTools() {
         activePlan: raw.activePlan && Array.isArray(raw.activePlan.items) && raw.activePlan.items.length ? raw.activePlan : null
       };
     }
-  } catch {}
+  } catch (err) {
+    console.warn('Session tools state could not be read; starting fresh.', err);
+  }
   return defaultSessionTools();
 }
 
@@ -12391,7 +12395,7 @@ let sessionTools = loadSessionTools();
 function saveSessionTools() {
   try {
     localStorage.setItem(SESSION_TOOLS_LS_KEY, JSON.stringify(sessionTools));
-  } catch {}
+  } catch { /* storage full or blocked (private mode) */ }
 }
 
 function getSessionToolsState() {
@@ -12429,7 +12433,7 @@ function playSessionChime(kind = 'countdown') {
       osc.start(ctx.currentTime + i * 0.16);
       osc.stop(ctx.currentTime + i * 0.16 + 0.36);
     });
-  } catch {}
+  } catch { /* audio blocked until the user interacts */ }
 }
 
 function notifyOrToast(title, body, toastType = 'info') {
@@ -12438,7 +12442,7 @@ function notifyOrToast(title, body, toastType = 'info') {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(title, { body });
     }
-  } catch {}
+  } catch { /* notifications unavailable or blocked */ }
 }
 
 function getActiveTimerElapsedMs(active = store.state.activeTimer, now = Date.now()) {
@@ -15500,7 +15504,9 @@ try {
       if (Array.isArray(arr) && arr.length) pulledByJob.set(jid, new Set(arr.map(String)));
     }
   }
-} catch {}
+} catch (err) {
+  console.warn('Pulled paints could not be read; starting with none.', err);
+}
 
 function savePulledPaints() {
   try {
@@ -15509,7 +15515,7 @@ function savePulledPaints() {
       if (set && set.size) obj[jid] = [...set];
     }
     localStorage.setItem(PULLED_PAINTS_LS_KEY, JSON.stringify(obj));
-  } catch {}
+  } catch { /* storage full or blocked (private mode) */ }
 }
 
 function getPulledPaintIds() {
@@ -15793,9 +15799,9 @@ return { swapPaintInJob, openSessionPrepModal, getPulledPaintIds, setPulled, cle
 // --- Module: src/views/deskMode.js ---
 __modules['src/views/deskMode.js'] = (function () {
 // ==========================================================================
-// "At the Desk" Focus Mode:
-// Screen Wake Lock API, Hands-Free Voice Control, Giant Step & Mix Cards,
-// Batch Model Toggles, Reference Value Inspector, and Live Session Timer
+// Focus Mode:
+// Screen Wake Lock API, Giant Step & Mix Cards, Reference Value Inspector,
+// the running session card, and Live Session Timer
 // ==========================================================================
 const { findClosestPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas } = __modules['src/utils/image.js'];
@@ -16984,7 +16990,7 @@ function loadSaved() {
 }
 function saveSaved(patch) {
   const next = { ...loadSaved(), ...patch };
-  try { localStorage.setItem(WIZARD_LS_KEY, JSON.stringify(next)); } catch {}
+  try { localStorage.setItem(WIZARD_LS_KEY, JSON.stringify(next)); } catch { /* storage full or blocked (private mode) */ }
   return next;
 }
 
@@ -22146,7 +22152,7 @@ function bindStudioEditorEvents(rec) {
       card.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', String(draggedSecIdx));
-      try { e.dataTransfer.setDragImage(card, 24, 24); } catch {}
+      try { e.dataTransfer.setDragImage(card, 24, 24); } catch { /* custom drag image unsupported */ }
     });
     grip.addEventListener('dragend', () => {
       draggedSecIdx = null;
@@ -27610,14 +27616,14 @@ async function loadFeaturesMarkdown() {
       const text = await res.text();
       // A web host can answer a missing file with its HTML page: skip that.
       if (!/^\s*#\s/.test(text)) continue;
-      try { localStorage.setItem(README_LS_KEY, JSON.stringify({ text, savedAt: Date.now() })); } catch {}
+      try { localStorage.setItem(README_LS_KEY, JSON.stringify({ text, savedAt: Date.now() })); } catch { /* storage full or blocked (private mode) */ }
       return { text, offline: false };
     } catch { /* try the next source */ }
   }
   try {
     const cached = JSON.parse(localStorage.getItem(README_LS_KEY) || 'null');
     if (cached && cached.text) return { text: cached.text, offline: true, savedAt: cached.savedAt };
-  } catch {}
+  } catch { /* no usable cached copy */ }
   return null;
 }
 
@@ -28196,9 +28202,9 @@ function maybeRemindUnsynced() {
   if (!hasUnsyncedChanges(store.state)) return;
   const KEY = 'squadbench_sync_reminder_v1';
   let last = 0;
-  try { last = Number(localStorage.getItem(KEY)) || 0; } catch {}
+  try { last = Number(localStorage.getItem(KEY)) || 0; } catch { /* storage blocked (private mode) */ }
   if (Date.now() - last < 12 * 3600000) return;
-  try { localStorage.setItem(KEY, String(Date.now())); } catch {}
+  try { localStorage.setItem(KEY, String(Date.now())); } catch { /* storage blocked (private mode) */ }
   const status = readSyncStatus();
   showPwaBanner(`You have changes that aren't in your sync file yet (last synced ${formatAgo(status.lastSyncedAt)}).`, 'Sync', () => openBackupSyncModal(), { id: 'sync-reminder-banner' });
 }
@@ -28376,7 +28382,7 @@ async function openBackupSyncModal() {
 
   document.getElementById('fs-autosync-chk')?.addEventListener('change', e => {
     store.autoSyncLinkedFile = e.target.checked;
-    try { localStorage.setItem('squadbench_linked_autosave_v1', store.autoSyncLinkedFile ? '1' : '0'); } catch {}
+    try { localStorage.setItem('squadbench_linked_autosave_v1', store.autoSyncLinkedFile ? '1' : '0'); } catch { /* storage blocked (private mode) */ }
     toast(store.autoSyncLinkedFile ? 'Auto-save to linked file enabled' : 'Auto-save disabled');
   });
 
@@ -28386,7 +28392,7 @@ async function openBackupSyncModal() {
     store.autoSyncLinkedFile = false;
     store.linkedFileNeedsPermission = false;
     store.linkedFileBehind = false;
-    try { localStorage.setItem('squadbench_linked_autosave_v1', '0'); } catch {}
+    try { localStorage.setItem('squadbench_linked_autosave_v1', '0'); } catch { /* storage blocked (private mode) */ }
     store.notify();
     openBackupSyncModal();
     toast('Sync file unlinked');
@@ -28841,7 +28847,7 @@ function maybeShowIosInstallTip() {
   } catch {
     return;
   }
-  const remember = () => { try { localStorage.setItem('squadbench_ios_install_tip_v1', String(Date.now())); } catch {} };
+  const remember = () => { try { localStorage.setItem('squadbench_ios_install_tip_v1', String(Date.now())); } catch { /* storage blocked (private mode) */ } };
   setTimeout(() => {
     showPwaBanner('Install Squad Bench: tap Share, then "Add to Home Screen". It then works offline and your data is kept safer.', 'Got it', remember, { id: 'pwa-ios-tip', onDismiss: remember });
   }, 4000);

@@ -16,65 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Sync engine unit tests
-        run: node --test sync-engine.test.mjs
-      - name: Photo palette unit tests
-        run: node --test photo-palette.test.mjs
-      - name: Feature pack unit tests
-        run: node --test feature-pack.test.mjs
-      - name: Recipe parser unit tests
-        run: node --test recipe-parser.test.mjs
-      - name: Step time profile unit tests
-        run: node --test step-profile.test.mjs
-      - name: Session planner unit tests
-        run: node --test session-planner.test.mjs
-      - name: Session wizard unit tests
-        run: node --test session-wizard.test.mjs
-      - name: Read me renderer unit tests
-        run: node --test readme.test.mjs
-      - name: Smart queue unit tests
-        run: node --test smart-queue.test.mjs
-      - name: Palette tools unit tests
-        run: node --test palette-tools.test.mjs
+      # run-tests.mjs finds every *.test.mjs in tests/, so new test files run
+      # here without editing this workflow.
+      - name: Unit tests
+        run: node run-tests.mjs unit
       - name: Install Playwright
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
-      - name: In-browser sync tests
-        run: node --test sync-e2e.test.mjs sync-icloud-e2e.test.mjs
-      - name: In-browser photo recipe tests
-        run: node --test photo-recipe-e2e.test.mjs
-      - name: In-browser paint catalog tests
-        run: node --test master-catalog-e2e.test.mjs
-      - name: In-browser rack audit tests
-        run: node --test rack-audit-e2e.test.mjs
-      - name: In-browser Blend Ladder tests
-        run: node --test paint-tools-e2e.test.mjs
-      - name: In-browser Mix Finder tests
-        run: node --test mix-finder-e2e.test.mjs
-      - name: In-browser achievements tests
-        run: node --test achievements-e2e.test.mjs
-      - name: In-browser feature pack tests
-        run: node --test feature-pack-e2e.test.mjs
-      - name: In-browser job status tests
-        run: node --test job-status-e2e.test.mjs
-      - name: In-browser bulk jobs tests
-        run: node --test bulk-jobs-e2e.test.mjs
-      - name: In-browser step time profile tests
-        run: node --test step-profile-e2e.test.mjs
-      - name: In-browser session tools tests
-        run: node --test session-tools-e2e.test.mjs
-      - name: In-browser smart queue tests
-        run: node --test smart-queue-e2e.test.mjs
-      - name: In-browser palette tools tests
-        run: node --test palette-tools-e2e.test.mjs
-      - name: In-browser recipe delete tests
-        run: node --test recipe-delete-e2e.test.mjs
-      - name: In-browser recipe editor tests
-        run: node --test recipe-editor-e2e.test.mjs
-      - name: In-browser job linked paints tests
-        run: node --test job-linked-paints-e2e.test.mjs
-      - name: In-browser Batch Matrix removal tests
-        run: node --test batch-matrix-removed-e2e.test.mjs
-      - name: In-browser welcome tour tests
-        run: node --test welcome-tour-e2e.test.mjs
-      - name: Read me E2E
-        run: node --test readme-e2e.test.mjs
+      - name: In-browser (Playwright) tests
+        run: node run-tests.mjs e2e

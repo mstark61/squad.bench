@@ -218,3 +218,65 @@ The functions themselves still exist and are used elsewhere.
 ## Still open
 
 Nothing from the 2026-12-10 audit is left open. See "Not done (decided against)" above.
+
+---
+
+## 2026-12-12 — Code audit fixes (bugs, dead code, duplicates, exports, tests)
+
+- **Base commit (before):** `22e587f` "Master Catalog: add 8 missing Pro Acryl primers (PRIME & Spray Primer) (#51)"
+- **Branch:** `claude/nifty-darwin-latubx`
+- **Source:** an outside AI code audit. Each finding was checked against the code first; where the audit was wrong, that is noted below.
+- **Tests:** all unit and in-browser tests pass (`cd tests && npm run test:all`).
+- **This file moved** from the repo root to `docs/clean_up.md`, and `docs` is excluded from the GitHub Pages build in `_config.yml`.
+
+To get anything below back: `git show 22e587f:index.html > /tmp/index-before-audit.html`.
+
+### 1. Bugs fixed
+
+| Bug | Fix |
+|---|---|
+| Paints were matched on brand + name only in 9 places, so owning an Air or Contrast/1-Step paint counted as owning the standard paint with the same name (Sub Finder, Quick-Add, Recipe import from link / text / JSON, shopping list check, Rack Map gap suggestions). The **sync merge** did the same, so a standard and an Air "Matt Black" added on two devices were merged into one paint. The Master Catalog's first render also missed owned Air paints. | One `paintKey()` in a new tiny module `src/utils/paintKey.js` (it sits just before the sync engine so the engine's unit tests still load it). Every match uses it. `tests/load-engine.mjs` now starts its slice at that module. |
+| Photo Recipe, Palette from Photo and Palette Generator added a `paste` / `keydown` listener to `document` every time they opened. Closing without pasting leaked it; the generator could react twice to `Space` / `L`. | `addModalListener(rootId, target, type, handler)` in `store.js`. Listeners go when the modal closes (`closeModal`), when another modal replaces it (`showModal`), or when the same modal opens again. |
+| Photo labels were put into the Before / After `<option>`s without escaping. | `esc()`. |
+| Service worker: with no cached copy and a network that hangs (rather than fails), the page never loaded. | After 3 s with no cache it keeps waiting, but gives up at 30 s (`NO_CACHE_GIVE_UP_MS`) and shows the offline page. |
+| `window.__pwDebug` (test hook) and `window.__queueDeskSel` (queue multi-select) were globals. | The hook is `pwDebug` on the photoRecipe module; the selection is a module `Set` in `queueView.js`. |
+
+### 2. Dead code removed
+
+- **Voice control** in Focus: `toggleVoiceCommands`, `stopVoiceIfRunning`, `handleVoicePhrase`, `speechRecognizer`, `store.deskState.voiceActive`, `parseSpokenMinutes` (+ `SPOKEN_ONES` / `SPOKEN_TENS`), `describeTimeLeft`.
+- **Old time-box / quick session planner**: `openTimeBoxModal`, `startQuickSession`, `QUICK_SESSION_CHOICES`, `renderQuickSessionCard`, the generic "Session Plan" bar in Focus and its `desk-clear-plan-btn` handler, `clearActivePlan`, `generateQuickPlan`, `generateRankedPlans`, `scorePlan`, `DEFAULT_BUFFER_MIN`, the `desk-qs-bar` update in `timer.js`, and the `openTimeBoxModal` import in `app.js`. Every session now comes from the Start session wizard; a saved older plan still shows, as the wizard's session card.
+- `resumeQuickSession` and `finishQuickSession` are **kept**: Home and the timers use them for wizard sessions.
+- **Batch matrix leftovers**: `recordBatchTick` (and its test). The demo seed's Ultramarines job no longer carries partial per-model ticks the UI can't produce. `batchMatrix` itself stays: finishing a step still fills it, and old sync files still merge.
+- **Wizard helpers**: `lengthLabel`, `lengthLong`, `isWizardOpen` and the unused `groupRunsForPlan` / `JOB_COLORS` exports.
+- **Test-only helpers**: `growRegion` and `estimateJobStepTotal` (thin wrappers over live code; `growRegion` now lives in `tests/photo-palette.test.mjs`, built from the same live functions), and `cropImageRgba` (unused). **This reverses the "kept on purpose" note in part 2 of 2026-12-10**, at the owner's request. The audit called `cropImageRgba` a duplicate of `cropFromRgba`; it wasn't (one slices pixels, the other finds phone-screenshot borders).
+- **Unused CSS**: the old planner's `.qs-*` rules (the `.qs-home-*` Home button rules stay), `.nav-badge`, `.desk-thumb-btn.on-sky`, `.swatch-strip` / `.swatch-chip` / `.swatch-chip-dot` / `.swatch-arrow`.
+- **Already gone**: the audit's "dead Focus countdown row" (`#desk-countdown-row`) was removed in #50.
+
+### 3. Duplicates merged
+
+- **Colour wheel (Palette Generator vs Scheme Planner).** The audit said these were copied verbatim. They weren't: the two RYB wheel tables differed (the generator put blue at Lab hue 240, a cyan-blue). Measured against the Master Catalog (median Lab hue of paints named red / orange / yellow / green / blue / purple), the Scheme Planner's table was off by 7 degrees on average, the generator's by 14. Both tools now use the Scheme Planner's table and `lchToHex` from `paletteEngine.js`. **Visible change:** Palette Generator harmonies shift a little, mostly around blue.
+- `linToLab`: one copy in `color.js` (used by `hexToLab`, `pigmentMix.js`, `photoPalette.js`).
+- `stepPaintIds` and `round1`: one copy each in `stepProfile.js`. The planner now reads a step's paints from its components first, like the queue (the step's own `paintId` mirrors `components[0]`).
+- Photo intake: `photoFileToDataUrl`, `pastedImageFile` and `preparePhotoPixels` in `photoViewport.js`, used by both photo tools.
+- `visibilitychange`: one handler (`onAppVisible` in `app.js`) instead of three (timer, sync watchers, wake lock).
+- `.cv-row` CSS merged into one rule. The other top-level "repeats" the audit counted are media-query overrides or a shared group rule followed by a one-off override; they were left alone.
+
+### 4. Exports trimmed
+
+50 names removed from module `return { ... }` blocks because nothing outside the module (app or tests) used them; every one is still used inside its module, so no code was deleted. A module now exports only what other modules or tests use.
+
+### 5. Error handling
+
+- The three loaders that parse and normalise saved settings (Smart Queue, Session tools, pulled paints) now `console.warn` with the error before falling back to defaults, so a real bug there is visible instead of silently resetting the user's settings.
+- Every other empty `catch {}` (localStorage writes in private mode, blocked audio / notifications, drag images, offline cache) now says why it is safe to ignore.
+
+### 6. Tests and CI
+
+- `tests/run-tests.mjs` finds the test files: `node run-tests.mjs unit|e2e|all`. `npm test`, `npm run test:e2e` and `npm run test:all` use it, and CI runs it in two steps (unit, then Playwright). A new `*.test.mjs` can no longer be skipped by a forgotten list.
+- New: sync test that a standard and an Air paint with the same name stay separate.
+- New: the palette tools E2E test counts `keydown` / `paste` listeners on `document` across open, close and reopen of the Palette Generator (it fails on the base commit: 4 listeners left after closing instead of 3).
+- The photo recipe E2E test now always checks the outline (it used to skip when the window hook was missing) and that no debug hook is on `window`.
+
+### Not done (left for separate, focused PRs)
+
+Splitting `index.html` into source files with a build step, breaking up the 200+ line functions, replacing inline styles, and moving views to delegated listeners. These are large, risky rewrites with no bug behind them.

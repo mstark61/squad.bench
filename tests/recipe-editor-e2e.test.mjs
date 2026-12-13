@@ -169,15 +169,26 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
 }
 
 test('Technique dropdowns in a recipe card include Primer and save it on a step', async () => {
-  const { context, page, errors } = await openRecipes({ width: 1280, height: 900 });
-  const id = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.recipes[0].id);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+
+  await page.locator('[data-nav-tab="recipes"]:visible').first().click();
+  const card = page.locator('[data-select-recipe]').first();
+  await card.waitFor();
+  const id = await card.getAttribute('data-select-recipe');
+  await card.click();
+  await page.locator('#studio-back').waitFor();
 
   // Quick-add technique dropdown includes Primer
   assert.equal(await page.locator('[data-qa-tech="0"] option[value="Primer"]').count(), 1);
 
   // Expand the first step and change its Technique to Primer
-  await page.locator('[data-rec-step-toggle="0:0"]').click();
-  const techSel = page.locator('[data-studio-step-tech="0:0"]');
+  await page.locator('[data-studio-step-toggle]').first().click();
+  const techSel = page.locator('[data-studio-tech="0:0"]');
   await techSel.waitFor();
   assert.equal(await techSel.locator('option[value="Primer"]').count(), 1);
   await techSel.selectOption('Primer');
@@ -186,8 +197,9 @@ test('Technique dropdowns in a recipe card include Primer and save it on a step'
     window.__modules['src/state/store.js'].store.state.recipes.find(r => r.id === rid).sections[0].steps[0].technique === 'Primer',
     id
   );
-  assert.equal(await page.locator('.rec-step-row[data-step-key="0:0"] .rec-step-tech').textContent(), 'Primer');
+  assert.equal(await page.locator('.rec-step-row .rec-step-tech').first().textContent(), 'Primer');
   assert.deepEqual(errors, []);
   await context.close();
 });
+
 

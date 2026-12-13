@@ -66,7 +66,7 @@ test('Tools › Read me: renders the feature list, searches, jumps from Contents
   assert.ok(await page.locator('#readme-doc table').count() >= 1);
 
   // Search narrows to matching sections and highlights the hits.
-  await page.locator('#readme-search').fill('wet-palette');
+  await page.locator('#readme-search').fill('music-box');
   await page.waitForFunction(() => document.querySelector('#readme-doc mark.rm-hit'));
   const visible = await page.locator('#readme-doc .rm-section:not([hidden])').count();
   assert.ok(visible >= 1 && visible < 5, `few sections match: ${visible}`);

@@ -141,8 +141,8 @@ test('Design A1 Phone: Jobs | Up Next toggle and Discard Time from End modal', a
   assert.ok(await page.locator('#home-queue-sidekick').isVisible(), 'Up Next visible on phone when toggled');
   await page.locator('[data-home-sub="jobs"]').click();
 
-  // Open Plan Session, pick Open-ended, start, then Discard Time
-  await page.locator('#btn-open-desk-top').click();
+  // Open Plan Session from the phone bottom nav, pick Open-ended, start, then Discard Time
+  await page.locator('#btn-open-desk-mobile').click();
   await page.locator('[data-sw-len="open"]').click();
   await page.locator('#sw-start').click();
   await page.locator('#desk-rec-box').waitFor();

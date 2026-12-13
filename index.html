@@ -2608,7 +2608,7 @@ body.ra-open { overflow: hidden; }
       </div>
 
       <div class="header-actions">
-        <button id="btn-open-desk-top" type="button" class="btn btn-sm btn-primary" title="Plan Session &amp; paint At the Desk (Press S)">
+        <button id="btn-open-desk-top" type="button" class="btn btn-sm btn-primary hide-xs" title="Plan Session &amp; paint At the Desk (Press S)">
           <span>▶ Plan Session</span>
         </button>
         <div id="view-actions" class="view-actions"></div>
@@ -27218,7 +27218,7 @@ const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint jobs', body: 'Tap + New Job for each unit or model, apply a recipe, and move it from Box to Done as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-top'], title: 'Plan a session', body: 'Stage jobs in your Up Next Queue, then tap ▶ Plan Session. Pick By Time or By Job and enter At the Desk on the first paint run.' },
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage jobs in your Up Next Queue, then tap ▶ Plan Session. Pick By Time or By Job and enter At the Desk on the first paint run.' },
   { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
 ];
 
@@ -28400,8 +28400,8 @@ function bindGlobalEvents() {
   document.getElementById('btn-open-data')?.addEventListener('click', openBackupSyncModal);
   // Stats left the bottom nav to make room for Tools: the trophy opens it.
   document.getElementById('btn-achievements')?.addEventListener('click', () => switchTab('stats'));
-  document.getElementById('btn-open-desk-top')?.addEventListener('click', () => openSessionWizard());
-  document.getElementById('btn-open-desk-mobile')?.addEventListener('click', () => openSessionWizard());
+  document.getElementById('btn-open-desk-top')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
+  document.getElementById('btn-open-desk-mobile')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
 
   document.getElementById('global-timer-stop')?.addEventListener('click', () => {
     const t = __modules['src/state/timer.js'];

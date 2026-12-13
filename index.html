@@ -2435,8 +2435,8 @@ body.ra-open { overflow: hidden; }
       background: transparent; color: var(--text-muted); cursor: pointer;
     }
     .home-phone-seg button.on { background: var(--bg-elevated); color: var(--accent-text); }
-    .home-split { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
-    .home-jobs-col, .home-queue-sidekick { display: none; }
+    .home-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+    .home-jobs-col, .home-queue-sidekick { display: none; min-width: 0; }
     .home-jobs-col.mobile-show, .home-queue-sidekick.mobile-show { display: flex; flex-direction: column; }
     .home-queue-sidekick {
       gap: 12px; padding: 14px; border-radius: 16px;
@@ -2512,7 +2512,8 @@ body.ra-open { overflow: hidden; }
     }
     .desk-btn-danger:hover { background: rgba(244, 63, 94, 0.24); }
 
-    .desk-a1-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; flex: 1; }
+    .desk-a1-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; flex: 1; }
+    .desk-a1-main, .desk-runs-panel { min-width: 0; }
     @media (min-width: 820px) {
       .desk-a1-grid { grid-template-columns: minmax(0, 7fr) minmax(260px, 5fr); gap: 16px; }
     }

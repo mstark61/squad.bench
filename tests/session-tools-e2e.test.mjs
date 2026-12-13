@@ -72,11 +72,19 @@ test('Design A1 Desktop: Sidekick Queue, 1-Sheet Plan Session (By Time & By Job)
   await page.locator('[data-sw-job]').first().waitFor();
   await page.locator('[data-sw-mode="time"]').click();
 
-  // Start Session enters At the Desk directly
+  // Start Session enters At the Desk directly as a full-screen fixed overlay
   await page.locator('#sw-start').click();
   await page.locator('#desk-rec-box').waitFor();
   await page.locator('#desk-paint-runs-panel').waitFor();
   await page.locator('.desk-hero-model-title').waitFor();
+  const overlayGeo = await page.evaluate(() => {
+    const el = document.querySelector('.desk-overlay');
+    const r = el.getBoundingClientRect();
+    return { pos: getComputedStyle(el).position, top: Math.round(r.top), height: Math.round(r.height), vh: window.innerHeight };
+  });
+  assert.equal(overlayGeo.pos, 'fixed', 'At the Desk overlay must be position: fixed');
+  assert.equal(overlayGeo.top, 0, 'At the Desk overlay must start at top of viewport');
+  assert.ok(overlayGeo.height >= overlayGeo.vh - 2, 'At the Desk overlay must fill the viewport');
 
   const st = await planState(page);
   assert.equal(st.running, true);

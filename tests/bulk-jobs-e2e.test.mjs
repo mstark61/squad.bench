@@ -307,15 +307,38 @@ test('Mass Add recipe picker puts the chosen recipe and its paints on every job'
   await context.close();
 });
 
-test('Bulk select "No Recipe" removes attached recipes from selected jobs and supports undo', async () => {
+test('Bulk select "No Recipe" removes attached recipes and unlinks their paints with undo', async () => {
   const { context, page, errors } = await openApp();
 
-  // Seed state has jobs with appliedRecipeIds; enter bulk select mode
-  const initialRecipes = await page.evaluate(() =>
-    window.__modules['src/state/store.js'].store.state.jobs.map(j => ({ id: j.id, recipes: [...(j.appliedRecipeIds || [])] }))
-  );
-  const withRecCount = initialRecipes.filter(j => j.recipes.length > 0).length;
+  // Add one extra manually-linked paint (not in the attached recipe) to the first recipe job
+  const setup = await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    const rec = store.state.recipes[0];
+    const recPaints = new Set();
+    (rec.sections || []).forEach(s => (s.steps || []).forEach(st => {
+      if (st.paintId) recPaints.add(st.paintId);
+      (st.components || []).forEach(c => c.paintId && recPaints.add(c.paintId));
+    }));
+    const manualPaint = store.state.paints.find(p => !recPaints.has(p.id));
+    const firstWithRec = store.state.jobs.find(j => (j.appliedRecipeIds || []).includes(rec.id));
+    if (manualPaint && firstWithRec && !firstWithRec.paintIds.includes(manualPaint.id)) {
+      firstWithRec.paintIds.push(manualPaint.id);
+      await store.persist();
+    }
+    return {
+      recPaints: [...recPaints],
+      manualJobId: firstWithRec?.id,
+      manualPaintId: manualPaint?.id,
+      initial: store.state.jobs.map(j => ({
+        id: j.id,
+        recipes: [...(j.appliedRecipeIds || [])],
+        paints: [...(j.paintIds || [])]
+      }))
+    };
+  });
+  const withRecCount = setup.initial.filter(j => j.recipes.length > 0).length;
   assert.ok(withRecCount > 0, 'seed data has at least one job with an attached recipe');
+  assert.ok(setup.recPaints.length > 0, 'seed recipe has paints');
 
   await page.locator('#btn-bulk-select').click();
   await page.locator('#bulk-select-bar').waitFor();
@@ -330,7 +353,7 @@ test('Bulk select "No Recipe" removes attached recipes from selected jobs and su
   assert.equal(await page.locator('#bulk-recipe-sel').inputValue(), '__none__');
   assert.equal((await page.locator('#bulk-apply-recipe').textContent()).trim(), 'Remove Recipe');
 
-  // Applying "No Recipe" clears appliedRecipeIds on all selected jobs
+  // Applying "No Recipe" clears appliedRecipeIds and unlinks recipe paints on all selected jobs
   await page.locator('#bulk-apply-recipe').click();
   await page.waitForSelector(`.toast-item:has-text("Removed recipes from ${withRecCount} job(s)")`);
 
@@ -339,23 +362,37 @@ test('Bulk select "No Recipe" removes attached recipes from selected jobs and su
     const { loadPersistedState } = window.__modules['src/db/storage.js'];
     const saved = await loadPersistedState();
     return {
-      mem: store.state.jobs.map(j => j.appliedRecipeIds || []),
-      saved: saved.state.jobs.map(j => j.appliedRecipeIds || [])
+      mem: store.state.jobs.map(j => ({ id: j.id, recipes: j.appliedRecipeIds || [], paints: j.paintIds || [] })),
+      saved: saved.state.jobs.map(j => ({ id: j.id, recipes: j.appliedRecipeIds || [], paints: j.paintIds || [] }))
     };
   });
-  assert.ok(afterClear.mem.every(r => r.length === 0), 'all jobs cleared in memory');
-  assert.ok(afterClear.saved.every(r => r.length === 0), 'all jobs cleared in persisted state');
+  for (const snapshot of [afterClear.mem, afterClear.saved]) {
+    assert.ok(snapshot.every(j => j.recipes.length === 0), 'all recipes cleared');
+    for (const j of snapshot) {
+      for (const pid of setup.recPaints) {
+        assert.ok(!j.paints.includes(pid), `recipe paint ${pid} unlinked from ${j.id}`);
+      }
+    }
+    if (setup.manualJobId && setup.manualPaintId) {
+      const mj = snapshot.find(j => j.id === setup.manualJobId);
+      assert.ok(mj.paints.includes(setup.manualPaintId), 'manually linked non-recipe paint is kept');
+    }
+  }
 
   // Re-applying when none have recipes shows an info toast
   await page.locator('#bulk-apply-recipe').click();
   await page.waitForSelector('.toast-item:has-text("Selected job(s) have no attached recipes")');
 
-  // Undo restores the removed recipes
+  // Undo restores both the removed recipes and their linked paints
   await page.evaluate(() => window.__modules['src/state/store.js'].store.popUndo());
   const afterUndo = await page.evaluate(() =>
-    window.__modules['src/state/store.js'].store.state.jobs.map(j => ({ id: j.id, recipes: [...(j.appliedRecipeIds || [])] }))
+    window.__modules['src/state/store.js'].store.state.jobs.map(j => ({
+      id: j.id,
+      recipes: [...(j.appliedRecipeIds || [])],
+      paints: [...(j.paintIds || [])]
+    }))
   );
-  assert.deepEqual(afterUndo, initialRecipes);
+  assert.deepEqual(afterUndo, setup.initial);
   assert.deepEqual(errors, []);
   await context.close();
 });

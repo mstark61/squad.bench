@@ -194,7 +194,8 @@ test('Technique dropdowns in a recipe card include Primer and save it on a step'
   await techSel.selectOption('Primer');
 
   await page.waitForFunction(rid =>
-    window.__modules['src/state/store.js'].store.state.recipes.find(r => r.id === rid).sections[0].steps[0].technique === 'Primer',
+    window.__modules['src/state/store.js'].store.state.recipes.find(r => r.id === rid).sections[0].steps[0].technique === 'Primer'
+    && document.querySelector('.rec-step-row .rec-step-tech')?.textContent === 'Primer',
     id
   );
   assert.equal(await page.locator('.rec-step-row .rec-step-tech').first().textContent(), 'Primer');

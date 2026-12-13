@@ -24,7 +24,7 @@ function loadModules(names) {
 }
 
 const mods = loadModules(['src/state/stepProfile.js', 'src/state/sessionPlanner.js']);
-const { generateSessionPlan, previewPaletteUnlocks, rankPalettePaints, groupPaintRuns, SESSION_BUFFER_MIN } = mods['src/state/sessionPlanner.js'];
+const { generateSessionPlan, previewPaletteUnlocks, rankPalettePaints, groupPaintRuns, buildSmartPool, SESSION_BUFFER_MIN } = mods['src/state/sessionPlanner.js'];
 
 const step = (id, paintId, technique = 'Layer', dryMinutes = 0) => ({ id, paintId, components: [{ paintId, parts: 1 }], technique, dryMinutes });
 
@@ -187,3 +187,37 @@ test('By Time short sessions prioritize lower model-count squads near completion
   assert.match(longPlan.strategyNote, /larger model batches/);
 });
 
+
+test('queue as is: walks the queue job by job and step by step, never skipping ahead', () => {
+  const state = makeState();
+  const plan = generateSessionPlan(state, { ...OPTS, mode: 'asis', minutes: 'open' });
+  const order = plan.items.map(it => `${it.jobId}:${it.stepKey}`);
+  assert.deepEqual(order.slice(0, 5), ['j_marine:m1', 'j_marine:m2', 'j_marine:m3', 'j_marine:m4', 'j_marine:m5']);
+  assert.deepEqual([...new Set(plan.items.map(it => it.jobId))], ['j_marine', 'j_captain', 'j_bug', 'j_ork']);
+  // A short window stops inside the first job rather than jumping to a later one.
+  const short = generateSessionPlan(state, { ...OPTS, mode: 'asis', minutes: 15 });
+  assert.ok(short.items.length >= 1);
+  assert.ok(short.items.every(it => it.jobId === 'j_marine'));
+});
+
+test('smart queue pool: jobs sharing a top-3 paint within two steps, at most 10, picks drive the plan', () => {
+  const state = makeState();
+  // Ten more queued jobs on the Bug recipe (black, wash) behind the top three.
+  for (let i = 0; i < 12; i++) {
+    state.jobs.push({ id: `j_extra${i}`, title: `Extra ${i}`, modelCount: 1, status: 'built', inQueue: true, queueOrder: 10 + i, appliedRecipeIds: ['r_bug'], completedSteps: [], batchMatrix: {}, stepSamples: [] });
+  }
+  const { pool, anchorIds } = buildSmartPool(state);
+  assert.deepEqual(anchorIds, ['j_marine', 'j_captain', 'j_bug']);
+  assert.ok(pool.length <= 10, 'never more than 10 suggestions');
+  const extra = pool.find(x => x.jobId === 'j_extra0');
+  assert.ok(extra, 'a job sharing Abaddon Black with the Captain/Bug is suggested');
+  assert.ok(extra.shared.some(sh => sh.paintId === 'black' && sh.kind === 'exact'));
+  assert.ok(!pool.some(x => x.jobId === 'j_shelf'), 'jobs off the queue are never suggested');
+
+  const ids = ['j_bug', 'j_extra0', 'j_extra1'];
+  const plan = generateSessionPlan(state, { ...OPTS, mode: 'smart', jobIds: ids, minutes: 'open' });
+  assert.deepEqual([...new Set(plan.items.map(it => it.jobId))].sort(), [...ids].sort());
+  // The three Abaddon Black basecoats are batched into one paint run.
+  assert.equal(plan.runs[0].paintId, 'black');
+  assert.equal(plan.runs[0].itemIdxs.length, 3);
+});

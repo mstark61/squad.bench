@@ -1,5 +1,6 @@
-// Playwright E2E: Plan Session with a long Up Next queue (87 mass-added jobs),
-// queued jobs without a recipe, pinning a job, and the phone header button.
+// Playwright E2E: Plan Session with a long Up Next queue (87 mass-added jobs):
+// Queue as is, the Smart queue pool, queued jobs without a recipe, the time-up
+// prompt, pinning a job, and the phone header button.
 // Run: cd tests && node --test planner-queue-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,7 +43,7 @@ async function seedQueue(page, { withRecipeEvery = 1 } = {}) {
   }, withRecipeEvery);
 }
 
-test('By Time lists the whole queue, pinning a job leads the session, recipe-less jobs can get a recipe in one tap', async () => {
+test('Queue as is lists the whole queue in order; Smart queue offers a pool of up to 10; recipe-less jobs get a recipe in one tap', async () => {
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
   const page = await context.newPage();
   const errors = [];
@@ -59,21 +60,65 @@ test('By Time lists the whole queue, pinning a job leads the session, recipe-les
   await plan.click();
 
   await page.locator('#session-wizard[data-step="sheet"]').waitFor();
-  await page.locator('[data-sw-mode="time"]').click();
+  await page.locator('[data-sw-mode="asis"]').click();
   await page.locator('[data-sw-len="60"]').click();
   const note = await page.locator('#sw-queue-note').innerText();
   assert.match(note, /90 queued/);
   assert.match(note, /79 ready to plan/);
-  assert.equal(await page.locator('.sw-queue-all .sw-needs-row').count(), 79, 'every ready queued job is listed under By Time');
+  assert.equal(await page.locator('.sw-asis-list .sw-needs-row').count(), 79, 'every ready queued job is listed');
+  assert.ok(await page.locator('.sw-asis-list .sw-needs-row.in-plan').first().isVisible(), 'jobs this session reaches are marked');
 
-  await page.locator('.sw-queue-all summary').click();
-  await page.locator('[data-sw-pin="job_q40"]').click();
-  assert.match((await page.locator('.sw-model-chip').first().innerText()), /Squad 40/, 'pinned job leads the session');
+  // Smart queue: a pool of at most 10, with the first 3 preselected; toggling one changes the plan.
+  await page.locator('[data-sw-mode="smart"]').click();
+  const pool = page.locator('[data-sw-pool]');
+  const n = await pool.count();
+  assert.ok(n >= 3 && n <= 10, `pool has ${n} jobs`);
+  assert.equal(await page.locator('[data-sw-pool]:checked').count(), 3, 'top 3 of the pool preselected');
+  await pool.nth(3).check();
+  assert.equal(await page.locator('[data-sw-pool]:checked').count(), 4);
+  await page.locator('#sw-similar').check();
+  assert.ok(await page.locator('[data-sw-pool]').count() <= 10);
 
   // Ten recipe-less jobs: attach the recipe to all of them at once.
-  await page.locator('details.sw-needs:not(.sw-queue-all) summary').click();
+  await page.locator('details.sw-needs summary').click();
   await page.locator('#sw-bulk-apply').click();
   await page.waitForFunction(() => /90 ready to plan/.test(document.getElementById('sw-queue-note')?.innerText || ''));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('time up: timer pauses and a prompt offers more time or wrapping up', async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL + '?welcome=0');
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.locator('#btn-open-desk-top').click();
+  await page.locator('[data-sw-len="15"]').click();
+  await page.locator('[data-sw-mode="asis"]').click();
+  await page.locator('[data-sw-len="open"]').click();
+  await page.locator('#sw-start').click();
+  await page.locator('#desk-rec-box').waitFor();
+  // Pretend a 15-minute window just ended.
+  await page.evaluate(async () => {
+    const t = window.__modules['src/state/timer.js'];
+    t.startFixedCountdown(15, 'test');
+    const cd = t.getSessionToolsState().countdown;
+    cd.endsAt = Date.now() - 1000;
+    await t.checkSessionTimers(Date.now());
+  });
+  await page.locator('#timeup-prompt').waitFor();
+  assert.ok(await page.evaluate(() => Boolean(window.__modules['src/state/store.js'].store.state.activeTimer?.pausedAt)), 'timer paused');
+  await page.locator('[data-timeup-extend="15"]').click();
+  const st = await page.evaluate(() => {
+    const t = window.__modules['src/state/timer.js'];
+    const s = window.__modules['src/state/store.js'].store;
+    return { paused: Boolean(s.state.activeTimer?.pausedAt), rem: t.getCountdownRemainingMs(), running: t.isQuickSessionRunning() };
+  });
+  assert.equal(st.paused, false, 'timer resumed');
+  assert.ok(st.rem > 14 * 60000, 'countdown extended');
+  assert.ok(st.running, 'session keeps going');
   assert.deepEqual(errors, []);
   await context.close();
 });

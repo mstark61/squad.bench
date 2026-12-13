@@ -58,21 +58,21 @@ test('Design A1 Desktop: Sidekick Queue, 1-Sheet Plan Session (By Time & By Job)
   // Single ▶ Plan Session button opens the 1-Sheet Plan Session modal (By Time & By Job only)
   await page.locator('#btn-open-desk-top').click();
   await page.locator('#session-wizard[data-step="sheet"]').waitFor();
-  assert.equal(await page.locator('[data-sw-mode]').count(), 2, 'only By Time and By Job modes');
-  assert.equal(await page.locator('[data-sw-mode="paint"]').count(), 0, 'By Paint removed');
+  assert.equal(await page.locator('[data-sw-mode]').count(), 2, 'Queue as is and Smart queue');
+  assert.equal(await page.locator('[data-sw-mode="time"], [data-sw-mode="job"], [data-sw-mode="paint"]').count(), 0, 'old modes removed');
   assert.equal(await page.locator('[data-sw-len]').count(), 5, '15/30/45/60/open length pills');
 
   // Toggle 60 min and verify Paint Runs preview updates live on the same sheet
   await page.locator('[data-sw-len="60"]').click();
+  await page.locator('[data-sw-mode="asis"]').click();
   await page.locator('.sw-run-compact').first().waitFor();
-  assert.ok(await page.locator('.sw-model-chip').count() >= 1, 'Selected Models chips visible');
+  assert.ok(await page.locator('.sw-asis-list .sw-needs-row').count() >= 2, 'Up Next queue listed');
 
-  // Switch to By Job and back to By Time
-  await page.locator('[data-sw-mode="job"]').click();
-  await page.locator('[data-sw-job]').first().waitFor();
-  await page.locator('[data-sw-mode="time"]').click();
+  // Switch to Smart queue (pool with checkboxes) and back
+  await page.locator('[data-sw-mode="smart"]').click();
+  await page.locator('#sw-similar').waitFor();
+  await page.locator('[data-sw-mode="asis"]').click();
 
-  // Start Session enters At the Desk directly as a full-screen fixed overlay
   await page.locator('#sw-start').click();
   await page.locator('#desk-rec-box').waitFor();
   await page.locator('#desk-paint-runs-panel').waitFor();

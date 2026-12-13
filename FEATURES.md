@@ -164,7 +164,7 @@ Every job has one of 11 stages:
 - Pills: model count, ⚔ points, ⏱ time logged, and ⚠ N Out (the tooltip lists the missing paints).
 - Recipe progress bar showing done/total steps. It turns green at 100%.
 - Up to 7 paint swatch dots, then "+N".
-- Buttons: Details, ✓ Queue / + Queue, Focus, ▶ (shows Pause while timing). ▶ opens the Start session wizard with that job pinned first. The ✓ Queue toggle decides which jobs the wizard offers.
+- Buttons: Details, ✓ Queue / + Queue, Focus, ▶ (shows Pause while timing). ▶ opens Plan Session with that job pinned first. The ✓ Queue toggle decides which jobs the planner offers.
 
 **Start session and On the desk**
 - **Jobs + Sidekick Up Next Queue**: On desktop, your **Up Next Queue** sits docked beside your Jobs grid with ↑ / ↓ priority reordering and remove controls. On phones, a top **Jobs | Up Next** segmented switch toggles between them.
@@ -399,34 +399,14 @@ A full-screen view for hands-free painting.
 
 ### Start session wizard
 
-Opens as a sheet titled "Start a session", from Home's **Start session** button, a job card's ▶, or `S` / `T`. A stepper shows four steps: **Plan → Build → Review → Pull**.
+Opens as the **Plan Session** sheet from the header's **▶ Plan** button, the bottom bar's **Plan**, a job card's ▶, or `S` / `T`. One planner, on one sheet:
 
-**Plan**
-- Three choices:
-  - **By paint**: pick the paints going on the palette. The queue is built from steps that share them.
-  - **By time**: say how long. It builds the most efficient queue that fits.
-  - **By job**: choose up to 3 jobs in the order you want.
-- **Repeat last session** repeats the last session and goes straight to Review. "Always start with my last choice" opens straight on Build next time.
-- Your choices are remembered on this device.
-
-**Build**
-- **By paint**:
-  - A wet-palette grid of the paints your queued jobs use most, ranked by jobs then steps, with Low / Out flags and "Show all N paints".
-  - An **Unlocks N steps across N jobs** list, per job: step numbers and minutes, or "none yet: needs <paint>" with **Add**.
-  - A step counts only if every earlier step in its part is also covered, so recipe order is kept.
-- **By time**:
-  - Lengths: 15 / 30 / 45 / 60 / Open-ended.
-  - Toggles: Prefer Up Next job, Fewest palette changes, Skip steps with out-of-stock paint.
-  - A live timeline preview.
-- **By job**:
-  - Length pills, then the queued jobs with checkboxes (up to 3) and ↑ / ↓ buttons that reorder the real queue.
-  - Each job shows how many steps fit, with Low / Out badges.
-- **Rules for every mode**:
-  - Only queued jobs are used, plus a job pinned from a card's ▶.
-  - At most 3 jobs.
-  - Recipe order is never broken.
-  - Out-of-stock steps are skipped, and they block the later steps in their part.
-  - A timed session keeps the last **5 minutes for clean-up**, and the plan fills the rest. Open-ended sessions have no countdown or clean-up block.
+- **How long?** 15 / 30 / 45 / 60 min or Open-ended.
+- **Queue as is** paints your Up Next list in order: the first job's next steps, then the next job. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the jobs this session reaches are marked.
+- **Smart queue** looks at the top 3 queued jobs, takes the paints of each one's next three due steps, and suggests up to **10** queued jobs that use the same paint within two steps. A top-3 job that shares nothing can be pushed out of the pool. The first 3 suggestions start ticked; tick or untick any to change the session. **Include similar paints** also counts close colours of the same kind of paint (CIEDE2000 ≤ 8). The ticked jobs are batched into shared-paint runs.
+- The sheet shows queued / ready to plan / in this session counts. Queued jobs with no recipe (or every step done) are listed with **Attach to all N** to add a recipe in one tap.
+- **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged, as before.
+- Rules: only queued jobs are used, plus a job pinned from a card's ▶ (it goes first). Recipe order is never broken. A timed session keeps the last **5 minutes for clean-up**. Drying time is not planned for.
 
 **Review**
 - A summary line: length · steps · jobs · palette changes. Below it: "Built by <mode> · Edit".

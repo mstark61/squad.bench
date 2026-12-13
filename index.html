@@ -2535,6 +2535,22 @@ body.ra-open { overflow: hidden; }
     .sw-needs-row > .sw-muted { grid-column: 1; font-size: 11px; }
     .sw-needs-row > .btn { grid-column: 2; grid-row: 1 / span 2; }
     .sw-in-plan { color: #6ee7b7; font-weight: 700; }
+    .timeup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .timeup-actions .btn { min-height: 48px; }
+    .timeup-actions #timeup-end { grid-column: 1 / -1; }
+    .sw-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .sw-asis-list { max-height: 320px; }
+    .sw-asis-list .sw-needs-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .sw-row-btns { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 4px; }
+    .sw-row-btns .icon-btn { width: 36px; min-width: 36px; min-height: 36px; }
+    .sw-check { display: flex; align-items: center; gap: 10px; font-size: 13px; min-height: 40px; cursor: pointer; }
+    .sw-check input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex: none; }
+    .sw-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 2px; vertical-align: -1px; border: 1px solid rgba(255,255,255,0.18); }
+    .sw-pool-title { display: block; font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+    .sw-pool-title .sw-muted { font-weight: 500; font-size: 12px; }
+    .sw-pool-title .sw-badge { margin-left: 4px; }
+    .sw-badge.top { background: rgba(96, 165, 250, 0.16); color: #93c5fd; }
+    .sw-jobs { max-height: 380px; overflow-y: auto; }
 
     /* At the Desk (Design A1) */
     .desk-a1-shell {
@@ -10759,8 +10775,173 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
   return { items, totalEstMin: Math.round(cursor * 10) / 10, paletteChanges };
 }
 
+// "Queue as is": walk the Up Next list in order, job by job and recipe step by
+// step, until the window is full. A step that only partly fits is done for
+// the models that fit; the plan never skips ahead past a step.
+function buildQueueAsIsPlan(candidates, usableMin, opts = {}) {
+  const items = [];
+  let cursor = 0;
+  const maxItems = Number(opts.maxItems) > 0 ? Number(opts.maxItems) : 40;
+  for (const c of candidates) {
+    if (items.length >= maxItems) break;
+    const remBudget = usableMin - cursor;
+    if (remBudget < 0.5) break;
+    const fullMin = c.perModelMin * c.remModels;
+    let modelsToDo = c.remModels;
+    let estMin = Math.round(fullMin * 10) / 10;
+    let finishesStep = true;
+    if (fullMin > remBudget + 0.01) {
+      modelsToDo = Math.floor((remBudget + 0.01) / c.perModelMin);
+      if (modelsToDo < 1) break;
+      estMin = Math.round(modelsToDo * c.perModelMin * 10) / 10;
+      finishesStep = false;
+    }
+    items.push(makePlanItem(c, cursor, modelsToDo, estMin, finishesStep));
+    cursor = Math.round((cursor + estMin) * 10) / 10;
+    if (!finishesStep) break;
+  }
+  return { items, totalEstMin: cursor, paletteChanges: 0 };
+}
+
+function makePlanItem(c, startOffsetMin, modelsToDo, estMin, finishesStep) {
+  const modelStart = c.tickedCount + 1;
+  const modelEnd = c.tickedCount + modelsToDo;
+  return {
+    jobId: c.jobId, jobTitle: c.jobTitle, queueRank: c.queueRank,
+    recipeId: c.recipeId, sectionId: c.sectionId, partName: c.partName,
+    stepKey: c.stepKey, stepLabel: c.stepLabel, technique: c.technique,
+    paintType: c.paintType, paintIds: c.paintIds,
+    modelStart, modelEnd, modelsCount: modelsToDo,
+    modelRange: c.modelCount === 1 ? '1 model' : modelStart === modelEnd ? `M${modelStart} of ${c.modelCount}` : `M${modelStart}–M${modelEnd} of ${c.modelCount}`,
+    startOffsetMin: Math.round(startOffsetMin * 10) / 10,
+    estMin, dryAfterMin: c.dryAfterMin,
+    lowConfidence: c.lowConfidence, confidenceLabel: c.confidenceLabel,
+    finishesStep, finishesJob: finishesStep && c.isLastRemainingOnJob
+  };
+}
+
+// --------------------------------------------------------------------------
+// Smart queue pool: looks at the top 3 queued jobs, takes the paints of each
+// one's next few due steps, and finds other queued jobs that use the same
+// paint (or, optionally, a similar one) within two steps of where they are.
+// --------------------------------------------------------------------------
+const SMART_POOL_MAX = 10;
+const SMART_ANCHORS = 3;
+const SMART_STEP_WINDOW = 3; // the next due step plus the two after it
+const SIMILAR_PAINT_DE = 8;  // CIEDE2000 distance that still reads as "the same colour"
+
+function paintFamily(p) {
+  const t = String(p?.paintType || 'Base');
+  return ['Base', 'Layer', 'Air', 'Dry'].includes(t) ? 'Opaque' : t;
+}
+
+function makePaintMatcher(state, includeSimilar) {
+  const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
+  const color = __modules['src/utils/color.js'];
+  const labCache = new Map();
+  const lab = p => {
+    if (!labCache.has(p.id)) {
+      let v = null;
+      try { v = p.hex && color ? color.hexToLab(p.hex) : null; } catch { v = null; }
+      labCache.set(p.id, v);
+    }
+    return labCache.get(p.id);
+  };
+  return (a, b) => {
+    if (a === b) return 'exact';
+    if (!includeSimilar || !color) return null;
+    const pa = paintsById.get(a);
+    const pb = paintsById.get(b);
+    if (!pa || !pb || paintFamily(pa) !== paintFamily(pb)) return null;
+    const la = lab(pa);
+    const lb = lab(pb);
+    if (!la || !lb) return null;
+    return color.deltaE2000(la, lb) <= SIMILAR_PAINT_DE ? 'similar' : null;
+  };
+}
+
+function jobStepWindow(state, job, recipesById) {
+  const done = new Set(job.completedSteps || []);
+  const out = [];
+  for (const rid of (job.appliedRecipeIds || [])) {
+    const rec = recipesById.get(rid);
+    if (!rec) continue;
+    for (const sec of (rec.sections || [])) {
+      for (const st of (sec.steps || [])) {
+        if (done.has(st.id)) continue;
+        out.push({ offset: out.length, paintIds: stepPaintIds(st) });
+        if (out.length >= SMART_STEP_WINDOW) return out;
+      }
+    }
+  }
+  return out;
+}
+
+function buildSmartPool(state, opts = {}) {
+  const recipesById = new Map((state?.recipes || []).map(r => [r.id, r]));
+  const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
+  const match = makePaintMatcher(state, Boolean(opts.includeSimilar));
+  const queued = (state?.jobs || [])
+    .filter(j => j.status !== 'done' && j.inQueue !== false)
+    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999))
+    .map((job, rank) => ({ job, rank, win: jobStepWindow(state, job, recipesById) }))
+    .filter(x => x.win.length);
+  const anchors = queued.slice(0, SMART_ANCHORS);
+  const anchorIds = new Set(anchors.map(a => a.job.id));
+  const entries = new Map(queued.map(x => [x.job.id, { ...x, shared: new Map(), links: new Set() }]));
+
+  for (const x of queued) {
+    const e = entries.get(x.job.id);
+    for (const a of anchors) {
+      if (a.job.id === x.job.id) continue;
+      for (const s of x.win) {
+        for (const pid of s.paintIds) {
+          for (const as of a.win) {
+            if (Math.abs(as.offset - s.offset) > 2) continue;
+            for (const apid of as.paintIds) {
+              const kind = match(pid, apid);
+              if (!kind) continue;
+              const prev = e.shared.get(apid);
+              const better = !prev || (prev.kind === 'similar' && kind === 'exact') || (prev.kind === kind && s.offset < prev.offset);
+              if (better) e.shared.set(apid, { paintId: apid, ownPaintId: pid, kind, offset: s.offset });
+              e.links.add(a.job.id);
+              entries.get(a.job.id).links.add(x.job.id);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const scored = [...entries.values()].map(e => {
+    let score = 0;
+    for (const sh of e.shared.values()) score += (sh.kind === 'exact' ? 2 : 1) - sh.offset * 0.25;
+    // A top-3 job that shares paint with many others stays near the top; one
+    // that shares nothing can be pushed out by jobs that do.
+    if (anchorIds.has(e.job.id)) score = 2 + Math.min(10, e.links.size) * 0.6 + score * 0.25;
+    return { e, score };
+  }).filter(x => x.score > 0);
+
+  scored.sort((a, b) => b.score - a.score || a.e.rank - b.e.rank);
+  const pool = scored.slice(0, Math.max(1, Number(opts.max) || SMART_POOL_MAX)).map(({ e, score }) => ({
+    jobId: e.job.id,
+    title: e.job.title,
+    modelCount: Math.max(1, Number(e.job.modelCount) || 1),
+    queueRank: e.rank,
+    isTop: anchorIds.has(e.job.id),
+    score: Math.round(score * 100) / 100,
+    shared: [...e.shared.values()].map(sh => {
+      const p = paintsById.get(sh.paintId);
+      return { ...sh, name: p?.name || 'Paint', hex: p?.hex || null };
+    }),
+    linkCount: e.links.size
+  }));
+  return { pool, anchorIds: [...anchorIds], queuedCount: queued.length };
+}
+
 const SESSION_BUFFER_MIN = 5;
 const SESSION_MAX_JOBS = 3;
+const SMART_MAX_JOBS = SMART_POOL_MAX;
 const OPEN_SESSION_MIN = 120; // planning horizon for an open-ended session
 
 function candidateMinutes(c) {
@@ -10860,12 +11041,13 @@ function groupPaintRuns(items, paintsById = new Map()) {
 }
 
 function generateSessionPlan(state, opts = {}) {
-  const mode = ['paint', 'time', 'job'].includes(opts.mode) ? opts.mode : 'time';
+  const mode = ['paint', 'time', 'job', 'asis', 'smart'].includes(opts.mode) ? opts.mode : 'time';
   const openEnded = opts.minutes == null || opts.minutes === 'open';
   const target = openEnded ? OPEN_SESSION_MIN : Math.max(5, Math.min(480, Math.round(Number(opts.minutes) || 45)));
   const bufferMin = openEnded ? 0 : (opts.bufferMin != null ? Number(opts.bufferMin) : (target > 10 ? SESSION_BUFFER_MIN : 1));
   const usableMin = Math.max(1, target - bufferMin);
-  const maxJobs = Math.max(1, Math.min(SESSION_MAX_JOBS, Number(opts.maxJobs) || SESSION_MAX_JOBS));
+  const jobCap = mode === 'smart' ? SMART_MAX_JOBS : SESSION_MAX_JOBS;
+  const maxJobs = Math.max(1, Math.min(jobCap, Number(opts.maxJobs) || jobCap));
   const prefs = { preferUpNext: true, minimizePalette: true, skipOut: true, ...(opts.prefs || {}) };
   const pinned = opts.pinnedJobId || null;
   const profiles = opts.profiles || buildStepTimeProfiles(state);
@@ -10892,13 +11074,17 @@ function generateSessionPlan(state, opts = {}) {
   let allow = null;
   let strategy;
   let strategyNote = '';
-  if (mode === 'job') {
+  if (mode === 'asis') {
+    strategy = { label: 'Queue as is' };
+    strategyNote = 'Following your Up Next queue: job by job, recipe step by step';
+  } else if (mode === 'job' || mode === 'smart') {
     const ids = [...new Set(opts.jobIds || [])].slice(0, maxJobs);
     ids.forEach((id, i) => jobRank.set(id, i));
     const set = new Set(ids);
     allow = c => set.has(c.jobId);
     strategy = { label: 'Your jobs', wQueue: 4.0, wPulled: 0, wPalette: prefs.minimizePalette ? 1.8 : 0, wFinish: 0.4, wConfidence: 0, wFill: 0.4, wDryAvoid: 0.6, paintJobFreq };
     strategyNote = `Batching ${ids.length} selected job${ids.length === 1 ? '' : 's'} by shared paint`;
+    if (mode === 'smart') Object.assign(strategy, { label: 'Smart queue', wQueue: 0.6, wPalette: 2.5, wFinish: 2.2, wFill: 0.3, wDryAvoid: 0 });
   } else if (mode === 'paint') {
     const palette = new Set(opts.paintIds || []);
     allow = c => c.paintIds.length > 0 && c.paintIds.every(pid => palette.has(pid));
@@ -10923,7 +11109,7 @@ function generateSessionPlan(state, opts = {}) {
       ? `Short session (${target}m): prioritizing lower model-count squads near completion + shared paints`
       : `${openEnded ? 'Open-ended' : target + 'm'} session: tackling larger model batches + maximizing shared-paint runs`;
   }
-  if (pinned && mode !== 'job') {
+  if (pinned && mode !== 'job' && mode !== 'smart' && mode !== 'asis') {
     // A session started from a job card's ▶ always includes that job, first.
     jobRank.set(pinned, -2);
     strategy.wQueue = Math.max(strategy.wQueue, 2.5);
@@ -10935,8 +11121,17 @@ function generateSessionPlan(state, opts = {}) {
     skipOut: prefs.skipOut, maxItems: openEnded ? 40 : 24
   });
 
-  let built = buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy);
-  if (!built.items.length && strategy.skipOut) built = buildPlanWithStrategy(candidates, usableMin, pulledSet, { ...strategy, skipOut: false });
+  let built;
+  if (mode === 'asis') {
+    // A job pinned from its card goes first; everything else keeps queue order.
+    const ordered = pinned
+      ? [...candidates.filter(c => c.jobId === pinned), ...candidates.filter(c => c.jobId !== pinned)]
+      : candidates;
+    built = buildQueueAsIsPlan(ordered, usableMin, { maxItems: openEnded ? 40 : 24 });
+  } else {
+    built = buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy);
+  }
+  if (mode !== 'asis' && !built.items.length && strategy.skipOut) built = buildPlanWithStrategy(candidates, usableMin, pulledSet, { ...strategy, skipOut: false });
   // The pinned job's next step may not fit the window at all; plan without
   // forcing it first rather than offering an empty session.
   if (!built.items.length && strategy.forceFirstJobId) {
@@ -10976,6 +11171,9 @@ function generateSessionPlan(state, opts = {}) {
 return {
   SESSION_BUFFER_MIN,
   SESSION_MAX_JOBS,
+  SMART_POOL_MAX,
+  SMART_MAX_JOBS,
+  buildSmartPool,
   rankPalettePaints,
   previewPaletteUnlocks,
   groupPaintRuns,
@@ -12698,6 +12896,28 @@ function playSessionChime(kind = 'countdown') {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     const ctx = new AC();
+    if (kind === 'cozy') {
+      // Session time's up: a soft music-box arpeggio (C E G C), played three
+      // times with rests, quiet enough not to startle.
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      for (let r = 0; r < 3; r++) {
+        notes.forEach((freq, i) => {
+          const t = ctx.currentTime + r * 1.6 + i * 0.22;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.07, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.95);
+        });
+      }
+      return;
+    }
     const tones = {
       countdown: [523.25, 783.99],     // C5 -> G5 (distinct from 660/880 dry chime)
       warning: [587.33, 440]           // D5 -> A4 (gentle 5-min reminder)
@@ -12867,10 +13087,17 @@ async function checkSessionTimers(now = Date.now()) {
         cd.chimedEnd = true;
         cd.active = false;
         saveSessionTools();
-        playSessionChime('countdown');
         if (sessionTools.activePlan && sessionTools.activePlan.kind === 'quick') {
-          await finishQuickSession('timeup', cd.endsAt);
+          // Ran out while the app was closed: log just the window, as before.
+          // Otherwise pause, play the cozy alarm and ask what to do.
+          if (now - cd.endsAt > 2 * 60000) {
+            playSessionChime('countdown');
+            await finishQuickSession('timeup', cd.endsAt);
+          } else {
+            await onSessionTimeUp();
+          }
         } else {
+          playSessionChime('countdown');
           notifyOrToast('Session window complete', 'Time is up — wrap up and rinse your brush.', 'success');
         }
         changed = true;
@@ -13076,6 +13303,57 @@ async function finishQuickSession(reason = 'manual', endedAt = Date.now()) {
   return { minutes, stepsDone, jobIds };
 }
 
+// Session window over: pause the timer, play the cozy alarm and let the
+// painter choose to keep going or wrap up.
+async function onSessionTimeUp() {
+  playSessionChime('cozy');
+  await pauseTimer({ silent: true });
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) {
+      new Notification('Time\u2019s up', { body: 'Your session timer is paused. Keep going or wrap up?' });
+    }
+  } catch { /* notifications unavailable */ }
+  showTimeUpPrompt();
+}
+
+function showTimeUpPrompt() {
+  const { showModal, closeModal } = __modules['src/state/store.js'];
+  const plan = sessionTools.activePlan;
+  if (!plan || plan.kind !== 'quick') return;
+  const done = new Set(plan.startedDone || []);
+  const stepsDone = plan.items.filter(it => {
+    const job = store.state.jobs.find(j => j.id === it.jobId);
+    return job && (job.completedSteps || []).includes(it.stepKey) && !done.has(`${it.jobId}::${it.stepKey}`);
+  }).length;
+  const html = `
+    <div class="stack-md" id="timeup-prompt">
+      <p style="font-size:14px; color:var(--text-secondary);">Your ${plan.targetMinutes ? `${plan.targetMinutes}-minute ` : ''}session is up and the timer is <strong>paused</strong>. ${stepsDone} of ${plan.items.length} planned step${plan.items.length === 1 ? '' : 's'} done.</p>
+      <p style="font-size:13px; color:var(--text-muted);">What would you like to do?</p>
+      <div class="timeup-actions">
+        <button type="button" class="btn btn-secondary" data-timeup-extend="5">+5 min</button>
+        <button type="button" class="btn btn-secondary" data-timeup-extend="15">+15 min</button>
+        <button type="button" class="btn btn-secondary" id="timeup-open">Keep going, no timer</button>
+        <button type="button" class="btn btn-emerald" id="timeup-end">End &amp; log session</button>
+      </div>
+    </div>`;
+  showModal('Time\u2019s up', html);
+  const root = document.getElementById('modal-body');
+  const keepGoing = async (mins) => {
+    closeModal();
+    if (mins) startFixedCountdown(mins, `+${mins} min`);
+    else cancelFixedCountdown({ silent: true });
+    await resumeTimer({ silent: true });
+    toast(mins ? `Added ${mins} minutes` : 'Keep going: no countdown', 'success');
+    if (store.deskState?.open) __modules['src/views/deskMode.js']?.renderDeskOverlay?.();
+  };
+  root?.querySelectorAll('[data-timeup-extend]').forEach(b => b.addEventListener('click', () => keepGoing(Number(b.dataset.timeupExtend))));
+  root?.querySelector('#timeup-open')?.addEventListener('click', () => keepGoing(0));
+  root?.querySelector('#timeup-end')?.addEventListener('click', async () => {
+    closeModal();
+    await finishQuickSession('manual');
+  });
+}
+
 async function discardQuickSession() {
   sessionTools.activePlan = null;
   sessionTools.countdown = null;
@@ -13105,6 +13383,8 @@ async function discardQuickSession() {
     setActivePlan,
     finishQuickSession,
     discardQuickSession,
+    onSessionTimeUp,
+    playSessionChime,
     isQuickSessionRunning,
     setActivePlanIndex,
     checkSessionTimers,
@@ -17063,13 +17343,12 @@ function renderSessionRunsCard(plan, job, current) {
 // --- Module: src/views/sessionWizard.js ---
 __modules['src/views/sessionWizard.js'] = (function () {
 // ==========================================================================
-// 1-Sheet Plan Session Modal (Design A1)
-// Two modes on one unified sheet:
-//   - By Time (Smart): evaluates all queued jobs; short sessions (<=30m)
-//     prioritize lower model-count squads near completion + shared paints,
-//     while longer sessions tackle larger batches + shared paints.
-//   - By Job: pick up to 3 queued jobs (and reorder queue) with auto-grouped
-//     paint runs.
+// 1-Sheet Plan Session Modal
+// One planner: pick a length, then how to fill it:
+//   - Queue as is: the Up Next list in order, job by job, step by step.
+//   - Smart queue: up to 10 suggested jobs that share paint with the top 3
+//     queued jobs within two steps (exact paints, or similar ones when
+//     ticked). The user ticks which suggestions go in.
 // Start launches directly into "At the Desk" with the live session timer.
 // ==========================================================================
 const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
@@ -17079,7 +17358,6 @@ const timer = __modules['src/state/timer.js'];
 
 const WIZARD_LS_KEY = 'squadbench_session_wizard_v1';
 const LENGTHS = [15, 30, 45, 60, 'open'];
-const JOB_COLORS = ['#60a5fa', '#f59e0b', '#c084fc'];
 
 function loadSaved() {
   try {
@@ -17101,12 +17379,16 @@ function plannerOpts() {
   return { profiles: store.getStepTimeProfiles(), velocityPerModel: overallAvg, pulledPaintIds: [...pulled] };
 }
 
+function smartPool() {
+  return planner.buildSmartPool(store.state, { includeSimilar: wz.includeSimilar });
+}
+
 function computePlan() {
   return planner.generateSessionPlan(store.state, {
     ...plannerOpts(),
     mode: wz.mode,
     minutes: wz.minutes,
-    jobIds: wz.jobIds,
+    jobIds: wz.mode === 'smart' ? wz.smartIds : [],
     prefs: wz.prefs,
     pinnedJobId: wz.pinnedJobId
   });
@@ -17144,27 +17426,29 @@ function availableJobs() {
   return queueBreakdown().ready;
 }
 
-function jobColor(jobId, plan) {
-  const ids = plan?.jobIds?.length ? plan.jobIds : wz.jobIds;
-  const i = ids.indexOf(jobId);
-  return JOB_COLORS[i >= 0 ? i % JOB_COLORS.length : 0];
-}
-
 function openSessionWizard(opts = {}) {
   const saved = loadSaved();
   const pinnedJobId = opts.jobId || null;
-  const savedMode = saved.lastMode === 'job' ? 'job' : 'time';
+  // One planner with two ways to fill it. Older saves said time / job.
+  const savedMode = saved.lastMode === 'smart' ? 'smart' : 'asis';
   wz = {
-    mode: opts.mode === 'job' ? 'job' : savedMode,
+    mode: opts.mode === 'smart' || opts.mode === 'asis' ? opts.mode : savedMode,
     minutes: LENGTHS.includes(saved.lastMinutes) ? saved.lastMinutes : 30,
     prefs: { preferUpNext: false, minimizePalette: true, skipOut: true, ...(saved.lastPrefs || {}) },
-    jobIds: [],
+    includeSimilar: Boolean(saved.includeSimilar),
+    smartIds: [],
     pinnedJobId
   };
-  const avail = availableJobs().map(j => j.id);
-  const lastJobs = (saved.lastJobIds || []).filter(id => avail.includes(id));
-  wz.jobIds = [...new Set([...(pinnedJobId ? [pinnedJobId] : []), ...(lastJobs.length ? lastJobs : avail.slice(0, 2))])].slice(0, planner.SESSION_MAX_JOBS);
+  wz.smartIds = defaultSmartIds(saved.lastSmartIds || []);
   render();
+}
+
+// Keep earlier picks that are still in the pool; otherwise preselect the
+// pool's first three so the plan starts with something.
+function defaultSmartIds(prev) {
+  const pool = smartPool().pool.map(x => x.jobId);
+  const kept = prev.filter(id => pool.includes(id));
+  return kept.length ? kept : pool.slice(0, 3);
 }
 
 function emptyStateHtml(bd) {
@@ -17247,12 +17531,8 @@ function queueCoverageHtml(bd, plan) {
   const q = bd.queued.length;
   const r = bd.ready.length;
   const using = plan.jobIds.length;
-  const parts = [`<strong>${q}</strong> queued`, `<strong>${r}</strong> ready to plan`];
-  if (wz.mode === 'time') parts.push(`this session uses <strong>${using}</strong>`);
-  const hint = wz.mode === 'time' && r > using
-    ? `<span class="sw-muted">A session batches up to ${planner.SESSION_MAX_JOBS} jobs. Pick a longer length or switch to By Job to choose which ones.</span>`
-    : '';
-  return `<div class="sw-queue-note" id="sw-queue-note"><span>${parts.join(' · ')}</span>${hint}</div>`;
+  const parts = [`<strong>${q}</strong> queued`, `<strong>${r}</strong> ready to plan`, `this session uses <strong>${using}</strong>`];
+  return `<div class="sw-queue-note" id="sw-queue-note"><span>${parts.join(' · ')}</span></div>`;
 }
 
 function runsPreviewHtml(plan) {
@@ -17282,104 +17562,106 @@ function runsPreviewHtml(plan) {
     </div>`;
 }
 
-// By Time picks jobs for you, so list the whole ready queue under it: every
-// queued job stays visible, and any one can be pinned to lead the session.
-function timeQueueListHtml(bd, plan) {
-  const inPlan = new Set(plan.jobIds);
+function swatch(hex) {
+  return `<span class="sw-swatch" style="background:${esc(hex || '#475569')}"></span>`;
+}
+
+// Queue as is: the Up Next list in order, with the jobs this session reaches
+// marked, and ↑ ↓ to reorder right here.
+function asIsListHtml(bd, plan) {
+  const inPlan = new Map();
+  for (const it of plan.items) inPlan.set(it.jobId, (inPlan.get(it.jobId) || 0) + 1);
   const shown = bd.ready.slice(0, 100);
   return `
-    <details class="sw-needs sw-queue-all" ${wz.queueListOpen ? 'open' : ''}>
-      <summary>All ${bd.ready.length} ready job${bd.ready.length === 1 ? '' : 's'} in your queue</summary>
-      <p class="sw-note" style="margin:4px 0 6px;">Tap <strong>Start with</strong> to make a job lead this session.</p>
-      <ul class="sw-needs-list">
-        ${shown.map((j, i) => {
-          const pinned = wz.pinnedJobId === j.id;
-          const mc = Math.max(1, Number(j.modelCount) || 1);
+    <div class="sw-list-head"><p class="sw-label" style="margin:0;">Up Next queue</p><span class="sw-muted">Job by job, step by step</span></div>
+    <ul class="sw-needs-list sw-asis-list" aria-label="Up Next queue">
+      ${shown.map((j, i) => {
+        const n = inPlan.get(j.id) || 0;
+        const mc = Math.max(1, Number(j.modelCount) || 1);
+        return `
+        <li class="sw-needs-row${n ? ' in-plan' : ''}">
+          <span class="sw-needs-title">${i + 1}. ${esc(j.title)}</span>
+          <span class="sw-muted">${mc} ${mc === 1 ? 'model' : 'models'} · ${stepsLeft(j)} steps left${n ? ` · <strong class="sw-in-plan">${n} step${n === 1 ? '' : 's'} this session</strong>` : ''}</span>
+          <span class="sw-row-btns">
+            <button type="button" class="btn btn-secondary icon-btn sw-move" data-sw-move="${esc(j.id)}" data-dir="-1" aria-label="Move ${esc(j.title)} up" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-secondary icon-btn sw-move" data-sw-move="${esc(j.id)}" data-dir="1" aria-label="Move ${esc(j.title)} down" ${i === bd.ready.length - 1 ? 'disabled' : ''}>↓</button>
+          </span>
+        </li>`;
+      }).join('')}
+      ${bd.ready.length > shown.length ? `<li class="sw-muted" style="padding:4px 2px;">…and ${bd.ready.length - shown.length} more</li>` : ''}
+    </ul>`;
+}
+
+// Smart queue: a pool of up to 10 jobs that share paint with the top 3 queued
+// jobs within two steps. Tap to put a job in or out of the session.
+function smartPoolHtml(plan) {
+  const { pool } = smartPool();
+  const picked = new Set(wz.smartIds);
+  const steps = new Map();
+  for (const it of plan.items) steps.set(it.jobId, (steps.get(it.jobId) || 0) + 1);
+  return `
+    <div class="sw-list-head">
+      <p class="sw-label" style="margin:0;">Suggested jobs (${pool.length})</p>
+      <span class="sw-muted">${picked.size} selected</span>
+    </div>
+    <label class="sw-check">
+      <input type="checkbox" id="sw-similar" ${wz.includeSimilar ? 'checked' : ''}>
+      <span>Include similar paints <span class="sw-muted">(close colour, same kind of paint)</span></span>
+    </label>
+    ${pool.length ? `
+      <div class="sw-jobs" role="group" aria-label="Suggested jobs">
+        ${pool.map(x => {
+          const on = picked.has(x.jobId);
+          const n = steps.get(x.jobId) || 0;
+          const shared = x.shared.slice(0, 4);
           return `
-          <li class="sw-needs-row${inPlan.has(j.id) ? ' in-plan' : ''}">
-            <span class="sw-needs-title">${i + 1}. ${esc(j.title)}</span>
-            <span class="sw-muted">${mc} ${mc === 1 ? 'model' : 'models'} · ${stepsLeft(j)} steps left${inPlan.has(j.id) ? ' · <strong class="sw-in-plan">In session</strong>' : ''}</span>
-            <button type="button" class="btn btn-sm ${pinned ? 'btn-soft' : 'btn-ghost'}" data-sw-pin="${esc(j.id)}" aria-pressed="${pinned}">${pinned ? '✓ Leading' : 'Start with'}</button>
-          </li>`;
+            <div class="sw-job ${on ? 'on' : ''}">
+              <label class="sw-job-main">
+                <input type="checkbox" data-sw-pool="${esc(x.jobId)}" ${on ? 'checked' : ''}>
+                <span class="sw-job-text">
+                  <span class="sw-pool-title">${esc(x.title)} <span class="sw-muted">(${x.modelCount} ${x.modelCount === 1 ? 'model' : 'models'})</span>${x.isTop ? ` <span class="sw-badge top">#${x.queueRank + 1} in queue</span>` : ''}</span>
+                  <span class="sw-job-sub">${shared.length
+                    ? `Shares ${shared.map(sh => `${swatch(sh.hex)}${esc(sh.name)}${sh.kind === 'similar' ? ' <span class="sw-muted">(similar)</span>' : ''}`).join(', ')}${x.shared.length > shared.length ? ` +${x.shared.length - shared.length}` : ''}`
+                    : 'Top of your queue'}${on ? (n ? ` · <strong class="sw-in-plan">${n} step${n === 1 ? '' : 's'}</strong>` : ' · no step fits') : ''}</span>
+                </span>
+              </label>
+            </div>`;
         }).join('')}
-        ${bd.ready.length > shown.length ? `<li class="sw-muted" style="padding:4px 2px;">…and ${bd.ready.length - shown.length} more</li>` : ''}
-      </ul>
-    </details>`;
+      </div>` : `<p class="sw-note">No queued jobs share paint with the top of your queue${wz.includeSimilar ? '' : ' yet. Try Include similar paints'}.</p>`}`;
 }
 
 function renderSheet(plan, bd) {
-  const jobs = bd.ready;
-  const picked = wz.jobIds.filter(id => jobs.some(j => j.id === id));
-  const full = picked.length >= planner.SESSION_MAX_JOBS;
-  const planJobs = plan.jobIds.map(id => store.state.jobs.find(j => j.id === id)).filter(Boolean);
-
-  const timeBody = `
+  const lengthPills = `
     <div class="sw-time-grid" role="radiogroup" aria-label="Session length">
       ${LENGTHS.map(m => {
         const on = wz.minutes === m;
-        const hint = m === 15 || m === 30 ? 'Small squads' : m === 'open' ? 'Full batch' : 'Larger batches';
         return `
           <button type="button" role="radio" aria-checked="${on}" data-sw-len="${m}" class="sw-pill sw-time-pill ${on ? 'on' : ''}">
             <strong>${m === 'open' ? 'Open-ended' : `${m} min`}</strong>
-            <span>${hint}</span>
           </button>`;
-      }).join('')}
-    </div>
-    ${plan.strategyNote ? `<div class="sw-strategy-callout">✨ ${esc(plan.strategyNote)}</div>` : ''}
-    ${timeQueueListHtml(bd, plan)}`;
-
-  const jobBody = `
-    <div class="sw-row-between" style="flex-wrap:wrap; gap:8px;">
-      <p class="sw-label" style="margin:0;">Pick up to 3 queued jobs (${picked.length} selected)</p>
-      <div class="sw-pills" role="radiogroup" aria-label="Session timer">
-        ${[30, 45, 60, 'open'].map(m => `<button type="button" role="radio" aria-checked="${wz.minutes === m}" data-sw-len="${m}" class="sw-pill ${wz.minutes === m ? 'on' : ''}">${m === 'open' ? 'Open' : `${m}m`}</button>`).join('')}
-      </div>
-    </div>
-    <div class="sw-jobs">
-      ${jobs.map((j, idx) => {
-        const on = picked.includes(j.id);
-        const mc = Math.max(1, Number(j.modelCount) || 1);
-        const inPlan = plan.items.filter(it => it.jobId === j.id);
-        const mins = inPlan.reduce((n, it) => n + (Number(it.estMin) || 0), 0);
-        const out = store.getJobReadiness(j).outPaints[0];
-        return `
-          <div class="sw-job ${on ? 'on' : ''}">
-            <label class="sw-job-main">
-              <input type="checkbox" data-sw-job="${esc(j.id)}" ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
-              <span class="sw-job-text">
-                <span class="sw-job-title">${on ? `<span class="sw-dot" style="background:${JOB_COLORS[picked.indexOf(j.id) % JOB_COLORS.length]}"></span>` : ''}${esc(j.title)} <span class="sw-muted">(${mc} ${mc === 1 ? 'model' : 'models'})</span></span>
-                <span class="sw-job-sub">${on ? (inPlan.length ? `${inPlan.length} step${inPlan.length === 1 ? '' : 's'} · ~${Math.round(mins)}m` : 'no step fits') : `${store.getFlattenedJobSteps(j).filter(s => !(j.completedSteps || []).includes(s.stepKey)).length} steps left`}${out ? ` <span class="sw-badge out">${esc(out.name)} out</span>` : ''}</span>
-              </span>
-            </label>
-            <button type="button" class="btn btn-secondary icon-btn sw-move" data-sw-move="${esc(j.id)}" data-dir="-1" aria-label="Move ${esc(j.title)} up" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button type="button" class="btn btn-secondary icon-btn sw-move" data-sw-move="${esc(j.id)}" data-dir="1" aria-label="Move ${esc(j.title)} down" ${idx === jobs.length - 1 ? 'disabled' : ''}>↓</button>
-          </div>`;
       }).join('')}
     </div>`;
 
   return `
     <div class="sw-body">
-      <div class="sw-seg" role="tablist" aria-label="Planning mode">
-        <button type="button" role="tab" aria-selected="${wz.mode === 'time'}" data-sw-mode="time" class="${wz.mode === 'time' ? 'on' : ''}">⏱ By Time (Smart)</button>
-        <button type="button" role="tab" aria-selected="${wz.mode === 'job'}" data-sw-mode="job" class="${wz.mode === 'job' ? 'on' : ''}">📦 By Job</button>
+      <div>
+        <p class="sw-label" style="margin:0 0 6px;">How long?</p>
+        ${lengthPills}
       </div>
+
+      <div class="sw-seg" role="radiogroup" aria-label="How to fill the session">
+        <button type="button" role="radio" aria-checked="${wz.mode === 'asis'}" data-sw-mode="asis" class="${wz.mode === 'asis' ? 'on' : ''}">☰ Queue as is</button>
+        <button type="button" role="radio" aria-checked="${wz.mode === 'smart'}" data-sw-mode="smart" class="${wz.mode === 'smart' ? 'on' : ''}">✨ Smart queue</button>
+      </div>
+      <p class="sw-note" style="margin-top:-4px;">${wz.mode === 'asis'
+        ? 'Paints your Up Next list in order: the first job\'s next steps, then the next job.'
+        : 'Looks at your top 3 queued jobs and suggests up to 10 jobs that use the same paints within two steps, so you can paint them in one run.'}</p>
 
       ${queueCoverageHtml(bd, plan)}
 
-      ${wz.mode === 'time' ? timeBody : jobBody}
+      ${wz.mode === 'asis' ? asIsListHtml(bd, plan) : smartPoolHtml(plan)}
 
       ${needsRecipeHtml(bd)}
-
-      ${planJobs.length ? `
-        <div class="sw-selected-models">
-          <p class="sw-label" style="margin:0 0 6px;">${wz.mode === 'time' ? 'In this session' : 'Selected Models'}</p>
-          <div class="sw-model-chips">
-            ${planJobs.map(j => {
-              const mc = Math.max(1, Number(j.modelCount) || 1);
-              return `<span class="sw-model-chip"><span class="sw-dot" style="background:${jobColor(j.id, plan)}"></span><strong>${esc(j.title)}</strong><span class="sw-tag">${mc} ${mc === 1 ? 'model' : 'models'}</span></span>`;
-            }).join('')}
-          </div>
-        </div>` : ''}
 
       <div class="sw-runs-section">
         <p class="sw-label" style="margin:0 0 6px;">Paint Runs</p>
@@ -17417,7 +17699,7 @@ function render() {
 }
 
 function rememberChoices() {
-  saveSaved({ lastMode: wz.mode, lastMinutes: wz.minutes, lastPrefs: wz.prefs, lastJobIds: wz.jobIds });
+  saveSaved({ lastMode: wz.mode, lastMinutes: wz.minutes, lastPrefs: wz.prefs, includeSimilar: wz.includeSimilar, lastSmartIds: wz.smartIds });
 }
 
 async function moveJob(jobId, dir) {
@@ -17429,8 +17711,6 @@ async function moveJob(jobId, dir) {
   store.pushUndo();
   [list[i], list[k]] = [list[k], list[i]];
   list.forEach((j, idx) => { j.queueOrder = idx + 1; j.updatedAt = Date.now(); });
-  const order = new Map(list.map((j, idx) => [j.id, idx]));
-  wz.jobIds.sort((a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99));
   await store.persist();
   store.notify();
 }
@@ -17440,8 +17720,9 @@ function wire() {
   if (!root) return;
   root.querySelector('#sw-close')?.addEventListener('click', closeModal);
   root.querySelectorAll('[data-sw-mode]').forEach(b => b.addEventListener('click', () => {
-    wz.mode = b.dataset.swMode === 'job' ? 'job' : 'time';
+    wz.mode = b.dataset.swMode === 'smart' ? 'smart' : 'asis';
     render();
+    document.querySelector(`[data-sw-mode="${wz.mode}"]`)?.focus();
   }));
   root.querySelectorAll('[data-sw-len]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.swLen;
@@ -17449,18 +17730,27 @@ function wire() {
     render();
     document.querySelector(`[data-sw-len="${v}"]`)?.focus();
   }));
-  root.querySelectorAll('[data-sw-job]').forEach(cb => cb.addEventListener('change', () => {
-    const id = cb.dataset.swJob;
+  root.querySelectorAll('[data-sw-pool]').forEach(cb => cb.addEventListener('change', () => {
+    const id = cb.dataset.swPool;
     if (cb.checked) {
-      if (wz.jobIds.length < planner.SESSION_MAX_JOBS && !wz.jobIds.includes(id)) wz.jobIds.push(id);
-      const order = new Map(availableJobs().map((j, idx) => [j.id, idx]));
-      wz.jobIds.sort((a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99));
+      if (!wz.smartIds.includes(id) && wz.smartIds.length < planner.SMART_MAX_JOBS) wz.smartIds.push(id);
+      const order = new Map(smartPool().pool.map((x, idx) => [x.jobId, idx]));
+      wz.smartIds.sort((a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99));
     } else {
-      wz.jobIds = wz.jobIds.filter(x => x !== id);
+      wz.smartIds = wz.smartIds.filter(x => x !== id);
     }
     render();
-    document.querySelector(`[data-sw-job="${CSS.escape(id)}"]`)?.focus();
+    document.querySelector(`[data-sw-pool="${CSS.escape(id)}"]`)?.focus();
   }));
+  root.querySelector('#sw-similar')?.addEventListener('change', e => {
+    wz.includeSimilar = e.target.checked;
+    // Keep the picks; new suggestions show up unticked.
+    const pool = smartPool().pool.map(x => x.jobId);
+    wz.smartIds = wz.smartIds.filter(id => pool.includes(id));
+    if (!wz.smartIds.length) wz.smartIds = pool.slice(0, 3);
+    render();
+    document.getElementById('sw-similar')?.focus();
+  });
   root.querySelectorAll('[data-sw-move]').forEach(b => b.addEventListener('click', async () => {
     await moveJob(b.dataset.swMove, Number(b.dataset.dir));
     render();
@@ -17470,18 +17760,9 @@ function wire() {
     const rid = root.querySelector('#sw-bulk-recipe')?.value;
     const targets = queueBreakdown().noRecipe;
     await attachRecipeToJobs(rid, targets);
-    // Newly planable jobs join the By Job picks when there is room.
-    const avail = availableJobs().map(j => j.id);
-    if (!wz.jobIds.length) wz.jobIds = avail.slice(0, 2);
+    if (!wz.smartIds.length) wz.smartIds = defaultSmartIds([]);
     render();
   });
-  root.querySelector('.sw-queue-all')?.addEventListener('toggle', e => { wz.queueListOpen = e.target.open; });
-  root.querySelectorAll('[data-sw-pin]').forEach(b => b.addEventListener('click', () => {
-    const id = b.dataset.swPin;
-    wz.pinnedJobId = wz.pinnedJobId === id ? null : id;
-    render();
-    document.querySelector(`[data-sw-pin="${CSS.escape(id)}"]`)?.focus();
-  }));
   root.querySelectorAll('[data-sw-open-job]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.swOpenJob;
     closeModal();
@@ -27469,7 +27750,7 @@ const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint jobs', body: 'Tap + New Job for each unit or model, apply a recipe, and move it from Box to Done as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage jobs in your Up Next Queue, then tap ▶ Plan Session. Pick By Time or By Job and enter At the Desk on the first paint run.' },
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage jobs in your Up Next Queue, then tap ▶ Plan Session. Pick a length, then Queue as is (your list in order) or Smart queue (jobs that share paints), and enter At the Desk on the first paint run.' },
   { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
 ];
 

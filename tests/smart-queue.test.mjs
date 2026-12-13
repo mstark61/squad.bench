@@ -28,10 +28,6 @@ const mods = loadModules([
   'src/state/smartQueue.js'
 ]);
 const {
-  DEFAULT_DRY_MINUTES,
-  percentile,
-  learnDryTimeProfiles,
-  resolveStepDryMinutes,
   rankNextSteps,
   findColorRunSteps,
   optimizeSessionOrder
@@ -87,62 +83,25 @@ function makeSmartState() {
   };
 }
 
-test('dry-time learning math: 25th percentile, 3-virtual-sample blending, and 0.5x-4x clamp', () => {
-  assert.equal(percentile([10, 20, 30, 40, 50], 0.25), 20);
-
-  const MIN = 60_000;
-  const t0 = 1_000_000;
-  const state = makeSmartState();
-  // Create 5 jobs with observed Shade->next gaps: [2, 2, 2, 2, 2] min (very small -> tests 0.5x clamp: 0.5 * 15 = 7.5)
-  state.jobs = Array.from({ length: 5 }, (_, i) => ({
-    id: `j_fast_${i}`, title: `Fast ${i}`, modelCount: 1, status: 'base', queueOrder: i + 1,
-    appliedRecipeIds: ['rec_1'], completedSteps: ['s1', 's2', 's3'], batchMatrix: {},
-    stepDoneAt: { s1: t0, s2: t0 + 10 * MIN, s3: t0 + 12 * MIN }, // s2 (shade) -> s3 gap = 2m
-    batchDoneAt: {}, stepSamples: []
-  }));
-  const fastLearned = learnDryTimeProfiles(state);
-  const shadeFast = fastLearned.byCategory.get('shade');
-  assert.ok(shadeFast);
-  // Blended = (3*15 + 5*2)/(3+5) = 55/8 = 6.875 -> clamped to 0.5*15 = 7.5
-  assert.equal(shadeFast.minutes, 7.5, 'clamps to 0.5x default');
-
-  // Very long gaps (120m for Layer/Base where default = 3 -> blended > 4x = 12 -> clamped to 12)
-  state.jobs = Array.from({ length: 6 }, (_, i) => ({
-    id: `j_slow_${i}`, title: `Slow ${i}`, modelCount: 1, status: 'base', queueOrder: i + 1,
-    appliedRecipeIds: ['rec_1'], completedSteps: ['s1', 's2'], batchMatrix: {},
-    stepDoneAt: { s1: t0, s2: t0 + 120 * MIN }, // s1 (base, default 3m) -> s2 gap = 120m
-    batchDoneAt: {}, stepSamples: []
-  }));
-  const slowLearned = learnDryTimeProfiles(state);
-  const baseSlow = slowLearned.byCategory.get('base');
-  assert.equal(baseSlow.minutes, 12, 'clamps to 4x default (4 * 3 = 12)');
-
-  // Per-step dryMinutes override takes precedence over learned & default
-  const ov = resolveStepDryMinutes({ technique: 'All-Over Wash', dryMinutes: 22 }, 'Shade', fastLearned);
-  assert.equal(ov.minutes, 22);
-  assert.equal(ov.source, 'override');
-  assert.equal(DEFAULT_DRY_MINUTES.contrast, 20);
-  assert.equal(DEFAULT_DRY_MINUTES.varnish, 120);
-});
-
-test('next-step ranking excludes drying parts and prioritizes dry-window fit, palette, and queue order', () => {
+test('next-step ranking prioritizes palette, continuity, and queue order, and honors the excluded step', () => {
   const state = makeSmartState();
   const now = 5_000_000;
-  // Blood Angels Armor (sec_a) is drying for 15m
-  const dryTimers = [{ id: 'job_1::sec_a', jobId: 'job_1', sectionId: 'sec_a', endsAt: now + 15 * 60000 }];
   // p_ochre is on the active palette
   const ranked = rankNextSteps(state, ['job_1', 'job_2'], {
     now,
-    dryTimers,
     activePalette: new Set(['p_ochre']),
     lastUsedPaintIds: ['p_ochre']
   });
   assert.ok(ranked.length > 0);
-  // job_1::sec_a must NOT appear because it is drying
-  assert.ok(!ranked.some(r => r.jobId === 'job_1' && r.sectionId === 'sec_a'), 'excludes drying part');
-  // job_2::sec_a (s3 using p_ochre, on palette + continuity + fits dry window) should rank #1
+  // The first unfinished step of every part is offered, including job_1::sec_a
+  assert.ok(ranked.some(r => r.jobId === 'job_1' && r.sectionId === 'sec_a'), 'offers job_1 Armor');
+  // job_2::sec_a (s3 using p_ochre, on palette + continuity) should rank #1
   assert.equal(ranked[0].jobId, 'job_2');
   assert.equal(ranked[0].stepKey, 's3');
+  const without = rankNextSteps(state, ['job_1', 'job_2'], {
+    now, activePalette: new Set(['p_ochre']), lastUsedPaintIds: ['p_ochre'], excludeJobId: 'job_2', excludeStepKey: 's3'
+  });
+  assert.ok(!without.some(r => r.jobId === 'job_2' && r.stepKey === 's3'), 'excluded step is not offered');
 });
 
 test('color-run detection respects recipe step order and prioritizes loaded jobs before queued jobs', () => {

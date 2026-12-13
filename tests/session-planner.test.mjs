@@ -27,7 +27,7 @@ const mods = loadModules([
   'src/state/stepProfile.js',
   'src/state/sessionPlanner.js'
 ]);
-const { getStepDryMinutes, generateSessionPlan } = mods['src/state/sessionPlanner.js'];
+const { generateSessionPlan } = mods['src/state/sessionPlanner.js'];
 
 function makePlannerState() {
   return {
@@ -96,11 +96,6 @@ function makePlannerState() {
     ]
   };
 }
-
-test('dry-time hook assigns longer dry time to washes/shades than opaque basecoats', () => {
-  assert.ok(getStepDryMinutes({ technique: 'All-Over Wash' }, 'Shade') >= 10);
-  assert.ok(getStepDryMinutes({ technique: 'Basecoat' }, 'Base') <= 3);
-});
 
 test('low-confidence steps are flagged when sample count < 3 or default', () => {
   const state = makePlannerState();

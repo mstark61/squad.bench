@@ -32,6 +32,8 @@ const SAMPLE_RACK = [
 ];
 
 test('inferTechniqueFromPaint uses explicit hints first, then paintType, then position', () => {
+  assert.equal(inferTechniqueFromPaint({ paintType: 'Primer' }, 0, ''), 'Primer');
+  assert.equal(inferTechniqueFromPaint({ paintType: 'Base' }, 0, 'primer'), 'Primer');
   assert.equal(inferTechniqueFromPaint({ paintType: 'Base' }, 0, ''), 'Basecoat');
   assert.equal(inferTechniqueFromPaint({ paintType: 'Layer' }, 1, ''), 'Layer');
   assert.equal(inferTechniqueFromPaint({ paintType: 'Shade' }, 1, ''), 'All-Over Wash');

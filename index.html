@@ -10861,7 +10861,7 @@ function dryCategoryForStep(step, paintType = 'Base') {
   if (tech.includes('wash') || tech.includes('shade') || pt === 'shade') return 'shade';
   if (tech.includes('glaze')) return 'glaze';
   if (tech.includes('weathering') || tech.includes('enamel') || pt === 'technical' || pt === 'pigment') return 'technical';
-  if (pt === 'primer') return 'primer';
+  if (tech.includes('primer') || pt === 'primer') return 'primer';
   if (pt === 'metallic') return 'metallic';
   if (tech.includes('layer') || tech.includes('edge') || pt === 'layer') return 'layer';
   return 'base';
@@ -11470,6 +11470,7 @@ const STOCK_LABELS = {
 };
 
 const TECHNIQUES = [
+  'Primer',
   'Basecoat',
   'Layer',
   'Recess Shade',
@@ -20337,7 +20338,8 @@ const TECHNIQUE_PATTERNS = [
   { re: /\b(?:wet\s*blend(?:ed|ing)?|blend(?:ed|ing)?)\b/i, tech: 'Wet Blend' },
   { re: /\b(?:stippl(?:e|ed|ing)|sponge(?:d|ing)?)\b/i, tech: 'Stipple / Sponge' },
   { re: /\b(?:weather(?:ed|ing)?|enamel|oil\s*wash|streaking|pigment)\b/i, tech: 'Weathering / Enamel' },
-  { re: /\b(?:base\s*coat(?:ed|ing)?|base|prime(?:d|r)?|undercoat)\b/i, tech: 'Basecoat' },
+  { re: /\b(?:prime(?:d|r)?|undercoat)\b/i, tech: 'Primer' },
+  { re: /\b(?:base\s*coat(?:ed|ing)?|base)\b/i, tech: 'Basecoat' },
   { re: /\b(?:layer(?:ed|ing)?|highlight(?:s|ed|ing)?|midtone)\b/i, tech: 'Layer' }
 ];
 
@@ -20358,6 +20360,7 @@ function inferTechniqueFromPaint(paint, stepIndex = 0, explicitHint = '') {
     }
   }
   const pType = String(paint?.paintType || '').toLowerCase();
+  if (pType === 'primer') return 'Primer';
   if (pType === 'shade') return 'All-Over Wash';
   if (pType === 'contrast') return 'Contrast / Speedpaint';
   if (pType === 'dry') return 'Drybrush';

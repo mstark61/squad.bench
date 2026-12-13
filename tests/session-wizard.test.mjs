@@ -171,3 +171,19 @@ test('groupPaintRuns joins consecutive steps that share a paint', () => {
   assert.deepEqual(runs.map(r => r.itemIdxs), [[0, 1], [2, 3], [4]]);
   assert.equal(runs[1].estMin, 9);
 });
+
+test('By Time short sessions prioritize lower model-count squads near completion; longer sessions favor larger batches', () => {
+  const s = makeState();
+  s.jobs = [
+    { id: 'big', title: 'Big Squad', modelCount: 10, status: 'primed', inQueue: true, queueOrder: 1, appliedRecipeIds: ['r_marine'], completedSteps: [], batchMatrix: {}, stepSamples: [] },
+    { id: 'hero', title: 'Hero', modelCount: 1, status: 'wip', inQueue: true, queueOrder: 4, appliedRecipeIds: ['r_marine'], completedSteps: ['m1', 'm2'], batchMatrix: {}, stepSamples: [] }
+  ];
+  const shortPlan = generateSessionPlan(s, { ...OPTS, mode: 'time', minutes: 15, maxJobs: 1 });
+  assert.equal(shortPlan.jobIds[0], 'hero', '15m short session picks the 1-model job near completion');
+  assert.match(shortPlan.strategyNote, /Short session/);
+
+  const longPlan = generateSessionPlan(s, { ...OPTS, mode: 'time', minutes: 60, maxJobs: 1 });
+  assert.equal(longPlan.jobIds[0], 'big', '60m long session tackles the 10-model batch');
+  assert.match(longPlan.strategyNote, /larger model batches/);
+});
+

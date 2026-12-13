@@ -167,12 +167,8 @@ Every job has one of 11 stages:
 - Buttons: Details, ✓ Queue / + Queue, Focus, ▶ (shows Pause while timing). ▶ opens the Start session wizard with that job pinned first. The ✓ Queue toggle decides which jobs the wizard offers.
 
 **Start session and On the desk**
-- A **Start session** button sits at the top of Home. It shows once an unfinished job has a recipe, and opens the Start session wizard (see §8). It is hidden while a session runs, because the On the desk card replaces it.
-- While a session runs, or a timer is going, an **On the desk** card shows the current job and step: swatch, technique · paint, part, and "step N of M".
-  - A live chip shows session time left, or the running timer.
-  - **✓ Done** marks that step done without opening Focus, with Undo, and moves to the next open step.
-  - **Open Focus** opens Focus.
-  - During a session, **End** ends it.
+- **Jobs + Sidekick Up Next Queue**: On desktop, your **Up Next Queue** sits docked beside your Jobs grid with ↑ / ↓ priority reordering and remove controls. On phones, a top **Jobs | Up Next** segmented switch toggles between them.
+- **▶ Plan Session** in the header is the single primary entry point to plan a session and enter **At the Desk**.
 
 **Bulk select mode**
 - Tap cards to select them. "Select All (N visible)" and "Clear Visible" are available.

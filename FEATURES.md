@@ -178,7 +178,7 @@ Every job has one of 11 stages:
 - Tap cards to select them. "Select All (N visible)" and "Clear Visible" are available.
 - Bulk actions on the selected jobs:
   - **Set Status**
-  - **Attach Recipe**
+  - **Attach Recipe** (or choose **No Recipe** to remove attached recipes)
   - **Move** to a folder
   - **+ Queue** / **− Queue**
 - Each bulk action can be undone.

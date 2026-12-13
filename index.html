@@ -897,26 +897,7 @@ button:disabled {
 /* ============================
    Queue Drag & Drop
    ============================ */
-.queue-row {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 10px 10px 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: border-color 0.15s, background-color 0.15s, opacity 0.15s;
-}
-.queue-row:has(.menu-wrap.open) { position: relative; z-index: 6; }
-.queue-row-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.queue-row-bottom { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-left: 64px; }
-.queue-row-reorder { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.queue-row-reorder .btn:disabled { opacity: 0.35; }
-.queue-sel { accent-color: var(--accent); width: 18px; height: 18px; flex-shrink: 0; }
-.queue-pos { width: 26px; height: 26px; border-radius: 8px; background: var(--bg-elevated); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .drag-handle svg { width: 16px; height: 16px; }
-.queue-title { font-size: 15px; font-weight: 700; line-height: 1.25; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-@media (min-width: 601px) { .queue-row-bottom { padding-left: 92px; } }
 .spotlight-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .spotlight-actions .spotlight-main { grid-column: 1 / -1; min-height: 48px; font-size: 15px; }
 @media (min-width: 820px) {
@@ -924,15 +905,7 @@ button:disabled {
   .spotlight-actions .spotlight-main { order: 4; min-height: 40px; font-size: 13px; }
 }
 
-.queue-row.dragging {
-  opacity: 0.45;
-  border-color: var(--accent);
-}
 
-.queue-row.drag-over {
-  border-color: var(--accent-hover);
-  background: rgba(245, 158, 11, 0.08);
-}
 
 .drag-handle {
   cursor: grab;
@@ -2701,7 +2674,6 @@ body.ra-open { overflow: hidden; }
   <!-- Main Workspace -->
   <main class="app-main">
     <section id="view-catalog"></section>
-    <section id="view-queue" class="hidden"></section>
     <section id="view-recipes" class="hidden"></section>
     <section id="view-paints" class="hidden"></section>
     <section id="view-tools" class="hidden"></section>
@@ -11881,7 +11853,6 @@ const store = {
   activeJobId: null,
 
   catalogFilters: { search: '', folder: 'all', status: 'all', readiness: 'all' },
-  queueFilters: { folder: 'all', showDone: false },
   recipesFilters: { subtab: 'recipes', search: '', folder: 'all' },
   paintsFilters: { subtab: 'rack', search: '', brand: 'all', stock: 'all', paintType: 'all' },
 
@@ -16505,7 +16476,7 @@ async function renderDeskOverlay() {
             </div>
             <div class="desk-end-actions">
               <button id="desk-end-save" type="button" class="btn btn-emerald" style="width:100%;">✓ End &amp; Log Time</button>
-              <button id="desk-end-discard" type="button" class="btn desk-btn-danger" style="width:100%;">Discard Time</button>
+              <button id="desk-end-discard" type="button" class="btn desk-btn-danger" style="width:100%;">End &amp; Discard Time</button>
               <button id="desk-end-keep" type="button" class="btn btn-secondary" style="width:100%;">Keep Painting</button>
             </div>
           </div>
@@ -22863,15 +22834,10 @@ function handleSingleRecipeImport(e) {
 // --- Module: src/views/queueView.js ---
 __modules['src/views/queueView.js'] = (function () {
 // ==========================================================================
-// Smart Painting Queue View:
-// Drag-and-Drop Priority Reordering, Velocity ETA Forecasting,
-// Paint Readiness Warnings, and "Up Next" Desk Spotlight
+// Up Next queue helpers (the queue itself lives on Home; the old Painting
+// Queue screen was removed).
 // ==========================================================================
-const { store, STATUS_FLOW, STATUS_LABELS, formatMinutes, esc, toast, showModal, closeModal, menuHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
-let draggedJobId = null;
-
-// Jobs ticked in the queue for a multi-job Focus session (up to 3).
-const queueDeskSel = new Set();
+const { store, toast } = __modules['src/state/store.js'];
 
 function isJobInQueue(job) {
   return Boolean(job) && job.inQueue !== false;
@@ -22890,7 +22856,7 @@ async function setJobInQueue(jobId, inQueue) {
   await store.persist();
   store.notify();
   toast(
-    job.inQueue ? `Added "${job.title}" to Painting Queue` : `Removed "${job.title}" from Painting Queue`,
+    job.inQueue ? `Added "${job.title}" to Up Next queue` : `Removed "${job.title}" from Up Next queue`,
     job.inQueue ? 'success' : 'info',
     { undoable: true }
   );
@@ -22900,321 +22866,6 @@ async function toggleJobInQueue(jobId) {
   const job = store.state.jobs.find(j => j.id === jobId);
   if (!job) return;
   await setJobInQueue(jobId, !isJobInQueue(job));
-}
-
-function openAddToQueueModal() {
-  function render() {
-    const available = store.state.jobs
-      .filter(j => j.status !== 'done' && !isJobInQueue(j))
-      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-
-    showModal('Add Jobs to Painting Queue', `
-      <div class="stack-md">
-        ${available.length ? `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <p style="font-size:12px; color:var(--text-muted);">${available.length} active job(s) not currently in your queue.</p>
-            <button id="q-add-all-btn" type="button" class="btn btn-sm btn-soft">+ Add All (${available.length})</button>
-          </div>
-          <div class="stack-sm" style="max-height:380px; overflow-y:auto;">
-            ${available.map(j => `
-              <div class="card" style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                <div style="min-width:0;">
-                  <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-                    <strong class="truncate" style="font-size:13.5px;">${esc(j.title)}</strong>
-                    <span class="badge status-${j.status}">${STATUS_LABELS[j.status]}</span>
-                  </div>
-                  <p class="truncate" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
-                    ${esc(store.getFolderName(j.folderId))} · ${j.modelCount || 1} model(s)${j.points > 0 ? ` · ${j.points} pts` : ''}
-                  </p>
-                </div>
-                <button type="button" data-q-add-one="${esc(j.id)}" class="btn btn-sm btn-primary" style="flex-shrink:0;">+ Queue</button>
-              </div>
-            `).join('')}
-          </div>
-        ` : `
-          <div class="empty-state stack-sm">
-            <p style="font-weight:700;">All active jobs are already in your queue!</p>
-            <p style="font-size:12px; color:var(--text-muted);">Create a new paint job or remove items from the queue to manage what's on deck.</p>
-          </div>
-        `}
-        <div style="display:flex; justify-content:flex-end;">
-          <button id="q-add-close" type="button" class="btn btn-sm btn-secondary">Done</button>
-        </div>
-      </div>
-    `);
-
-    document.getElementById('q-add-close')?.addEventListener('click', closeModal);
-    document.getElementById('q-add-all-btn')?.addEventListener('click', async () => {
-      store.pushUndo();
-      let maxOrder = store.state.jobs.reduce((m, j) => Math.max(m, Number(j.queueOrder) || 0), 0);
-      for (const j of available) {
-        j.inQueue = true;
-        j.queueOrder = ++maxOrder;
-        j.updatedAt = Date.now();
-      }
-      await store.persist();
-      store.notify();
-      toast(`Added ${available.length} job(s) to Painting Queue`, 'success', { undoable: true });
-      closeModal();
-    });
-    document.getElementById('modal-body')?.querySelectorAll('[data-q-add-one]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        await setJobInQueue(btn.dataset.qAddOne, true);
-        render();
-      });
-    });
-  }
-  render();
-}
-
-const QUEUE_ICONS = {
-  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',
-  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
-  grip: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'
-};
-
-function openQueueFilterSheet() {
-  const qf = store.queueFilters;
-  showModal('Filter queue', `
-    <div class="stack-md">
-      <div class="filter-sheet-group">
-        <label class="filter-sheet-label" for="queue-folder-sel">Folder</label>
-        <select id="queue-folder-sel" class="select">
-          <option value="all">All folders</option>
-          ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${qf.folder === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
-        </select>
-      </div>
-      <label class="filter-sheet-group" style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; font-weight:600;">
-        <input id="queue-show-done-chk" type="checkbox" ${qf.showDone ? 'checked' : ''} style="accent-color:var(--accent); width:18px; height:18px;" />
-        Show finished jobs
-      </label>
-      <div style="display:flex; justify-content:flex-end;"><button id="queue-filter-done" type="button" class="btn btn-primary">Done</button></div>
-    </div>
-  `);
-  document.getElementById('queue-folder-sel').addEventListener('change', e => { store.queueFilters.folder = e.target.value; renderQueueView(); });
-  document.getElementById('queue-show-done-chk').addEventListener('change', e => { store.queueFilters.showDone = e.target.checked; renderQueueView(); });
-  document.getElementById('queue-filter-done').addEventListener('click', closeModal);
-}
-
-function renderQueueView() {
-  const root = document.getElementById('view-queue');
-  if (!root) return;
-
-  const qf = store.queueFilters;
-  const queued = store.state.jobs
-    .filter(j => isJobInQueue(j) && (qf.showDone || j.status !== 'done') && (qf.folder === 'all' || j.folderId === qf.folder))
-    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
-
-  const unqueuedCount = store.state.jobs.filter(j => j.status !== 'done' && !isJobInQueue(j)).length;
-  const activeJobs = queued.filter(j => j.status !== 'done');
-  const activeModels = activeJobs.reduce((s, j) => s + (Number(j.modelCount) || 1), 0);
-  const stepProfiles = store.getStepTimeProfiles();
-  const estTotalRemaining = activeJobs.reduce((s, j) => s + store.estimateJobRemainingMinutes(j, stepProfiles), 0);
-  const upNext = activeJobs[0] || null;
-
-  let spotlightHtml = '';
-  if (upNext) {
-    const isTiming = store.state.activeTimer && store.state.activeTimer.jobId === upNext.id;
-    const readiness = store.getJobReadiness(upNext);
-    const estJobInfo = store.estimateJobRemainingInfo(upNext, stepProfiles);
-    const estJob = estJobInfo.minutes;
-
-    spotlightHtml = `
-      <div class="spotlight-card">
-        <div class="stack-sm" style="min-width:220px; flex:1;">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent-hover);">Up Next</span>
-            <span class="badge status-${upNext.status}">${STATUS_LABELS[upNext.status]}</span>
-            ${!readiness.ready
-              ? `<button type="button" data-equiv-paint="${esc(readiness.outPaints[0].id)}" class="badge stock-out">⚠ ${esc(readiness.outPaints[0].name)} Out · ⇄ Sub</button>`
-              : `<span class="badge stock-in_stock">✓ Paints Ready</span>`
-            }
-          </div>
-          <h3 style="font-size:19px; font-weight:800; cursor:pointer;" data-open-job="${esc(upNext.id)}">${esc(upNext.title)}</h3>
-          <p style="font-size:12.5px; color:var(--text-secondary);">
-            ${esc(store.getFolderName(upNext.folderId))} · ${upNext.modelCount || 1} model(s)
-            ${upNext.points > 0 ? ` · ${upNext.points} pts` : ''}
-            · Logged: <strong>${formatMinutes(store.jobTotalMinutes(upNext))}</strong> · Est. Left: <strong title="${estJobInfo.source === 'steps' ? `Per-step estimate (${estJobInfo.confidenceLabel})` : 'Velocity forecast (default)'}">~${formatMinutes(estJob)}</strong> <span style="font-size:11px; color:var(--text-muted);">(${esc(estJobInfo.confidenceLabel)})</span>
-          </p>
-        </div>
-        <div class="spotlight-actions">
-          ${isTiming
-            ? `<button type="button" data-stop-timer="1" class="btn btn-primary spotlight-main">Stop & Log</button>`
-            : `<button type="button" data-start-timer="${esc(upNext.id)}" class="btn btn-primary spotlight-main">▶ Start Painting</button>`
-          }
-          <button type="button" data-launch-desk="${esc(upNext.id)}" class="btn btn-soft">Focus</button>
-          <button type="button" data-open-job="${esc(upNext.id)}" class="btn btn-secondary">Details</button>
-        </div>
-      </div>
-    `;
-  }
-
-  setViewActions('queue', `<button id="btn-queue-add" type="button" class="btn btn-sm btn-primary header-icon-btn" title="${unqueuedCount > 0 ? `${unqueuedCount} unfinished job(s) not in the queue yet` : 'Add jobs to the queue'}">+ Add</button>`);
-  const qChips = [];
-  if (qf.folder !== 'all') qChips.push({ key: 'folder', label: store.getFolderName(qf.folder) });
-  if (qf.showDone) qChips.push({ key: 'showDone', label: 'Showing finished' });
-
-  root.innerHTML = `
-    <div class="stack-md">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <p style="font-size:13px; color:#94a3b8; min-width:0;">
-          ${activeJobs.length} job(s) · ${activeModels} model(s) · <strong style="color:var(--text-secondary);">~${formatMinutes(estTotalRemaining)}</strong> to clear
-        </p>
-        ${filterButtonHtml('queue-filter-btn', qChips.length)}
-      </div>
-      ${qChips.length ? filterChipsHtml(qChips) : ''}
-
-      ${spotlightHtml}
-
-      ${queued.length ? (() => {
-        const sq = __modules['src/state/smartQueue.js'];
-        const selIds = queueDeskSel;
-        // Drop any selected IDs that are no longer active
-        for (const id of [...selIds]) {
-          if (!activeJobs.some(j => j.id === id)) selIds.delete(id);
-        }
-        return `
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-          <p style="font-size:12px; color:#94a3b8;">Use <strong>↑ / ↓</strong> (or drag on desktop) to reorder · Tick 2–3 jobs to paint them together in Focus.</p>
-          ${selIds.size >= 2 ? `
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button id="btn-queue-launch-multi" type="button" class="btn btn-sm btn-primary">Focus on ${selIds.size} jobs</button>
-              <button id="btn-queue-clear-sel" type="button" class="btn btn-sm btn-ghost">Clear</button>
-            </div>
-          ` : selIds.size === 1 ? `<span class="pill-meta" style="font-size:11px;">Select 1–3 more jobs to paint them together in Focus</span>` : ''}
-        </div>
-        <div id="queue-rows-container" class="stack-sm">
-          ${queued.map((job, idx) => {
-            const nextStatus = STATUS_FLOW[Math.min(STATUS_FLOW.length - 1, STATUS_FLOW.indexOf(job.status) + 1)];
-            const canAdvance = job.status !== 'done';
-            const readiness = store.getJobReadiness(job);
-            const estRem = store.estimateJobRemainingMinutes(job, stepProfiles);
-            const isSel = selIds.has(job.id);
-
-            return `
-              <div class="queue-row" draggable="true" data-queue-row="${esc(job.id)}">
-                <div class="queue-row-top">
-                  ${canAdvance
-                    ? `<input type="checkbox" data-q-desk-sel="${esc(job.id)}" ${isSel ? 'checked' : ''} aria-label="Paint ${esc(job.title)} together with other jobs at the Desk" title="Select for a multi-job Desk session (2–3 jobs)" class="queue-sel" />`
-                    : '<span class="queue-sel" aria-hidden="true"></span>'}
-                  <span class="drag-handle hide-xs" title="Drag to reorder">${QUEUE_ICONS.grip}</span>
-                  <span class="queue-pos">${idx + 1}</span>
-                  <div style="min-width:0; flex:1;">
-                    <h4 class="queue-title" data-open-job="${esc(job.id)}">${esc(job.title)}</h4>
-                    <p class="truncate" style="font-size:12px; color:#94a3b8; margin-top:1px; cursor:pointer;" data-open-job="${esc(job.id)}">
-                      ${esc(store.getFolderName(job.folderId))} · ${job.modelCount || 1} model(s)${canAdvance ? ` · ~${formatMinutes(estRem)} left` : ''}
-                    </p>
-                  </div>
-                  <div class="queue-row-reorder">
-                    <button type="button" data-move-job="${esc(job.id)}" data-dir="-1" aria-label="Move ${esc(job.title)} up" title="Move up" class="btn btn-sm btn-secondary row-menu-btn" ${idx === 0 ? 'disabled' : ''}>${QUEUE_ICONS.up}</button>
-                    <button type="button" data-move-job="${esc(job.id)}" data-dir="1" aria-label="Move ${esc(job.title)} down" title="Move down" class="btn btn-sm btn-secondary row-menu-btn" ${idx === queued.length - 1 ? 'disabled' : ''}>${QUEUE_ICONS.down}</button>
-                    ${menuHtml({ ariaLabel: `More actions for ${job.title}`, btnClass: 'btn btn-sm btn-ghost row-menu-btn', items: [
-                      { label: 'Open in Focus', desc: 'Paint this job one step at a time', attrs: `data-launch-desk="${esc(job.id)}"` },
-                      ...(idx > 0 ? [{ label: 'Move to top', desc: 'Make it Up Next', attrs: `data-move-job-top="${esc(job.id)}"` }] : []),
-                      { label: 'Details', attrs: `data-open-job="${esc(job.id)}"` },
-                      { sep: true },
-                      { label: 'Remove from queue', danger: true, attrs: `data-toggle-queue="${esc(job.id)}"` }
-                    ] })}
-                  </div>
-                </div>
-                <div class="queue-row-bottom">
-                  <select class="status-select-pill status-${job.status}" data-set-job-status="${esc(job.id)}" aria-label="Stage for ${esc(job.title)}" title="Change stage">
-                    ${STATUS_FLOW.map(s => `<option value="${s}" ${job.status === s ? 'selected' : ''}>${STATUS_LABELS[s]}</option>`).join('')}
-                  </select>
-                  ${canAdvance
-                    ? `<button type="button" data-advance-job="${esc(job.id)}" class="btn btn-sm btn-emerald" title="Move to the next stage">→ ${STATUS_LABELS[nextStatus]}</button>`
-                    : ''
-                  }
-                  ${!readiness.ready && job.status !== 'done'
-                    ? `<button type="button" data-equiv-paint="${esc(readiness.outPaints[0].id)}" class="badge stock-out" title="Find an in-stock substitute">${esc(readiness.outPaints[0].name)} out · Sub</button>`
-                    : ''
-                  }
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-      })() : `
-        <div class="empty-state stack-sm">
-          <p style="font-weight:600;">Your painting queue is clear!</p>
-          <p style="font-size:12.5px; color:var(--text-muted);">Tap <strong>+ Add to Queue</strong> to pull jobs from your catalog, or add a new project.</p>
-        </div>
-      `}
-    </div>
-  `;
-
-  document.getElementById('btn-queue-add')?.addEventListener('click', openAddToQueueModal);
-
-  root.querySelectorAll('[data-q-desk-sel]').forEach(chk => {
-    chk.addEventListener('change', () => {
-      const selIds = queueDeskSel;
-      const id = chk.dataset.qDeskSel;
-      if (chk.checked) {
-        if (selIds.size >= 3) {
-          chk.checked = false;
-          return toast('Focus supports up to 3 jobs at once', 'error');
-        }
-        selIds.add(id);
-      } else {
-        selIds.delete(id);
-      }
-      renderQueueView();
-    });
-  });
-
-  document.getElementById('btn-queue-clear-sel')?.addEventListener('click', () => {
-    queueDeskSel.clear();
-    renderQueueView();
-  });
-
-  document.getElementById('btn-queue-launch-multi')?.addEventListener('click', () => {
-    const ids = [...queueDeskSel];
-    if (ids.length < 2) return;
-    __modules['src/state/smartQueue.js'].setDeskSessionJobs(ids);
-    __modules['src/views/deskMode.js'].openDeskMode(ids[0], { multiJobIds: ids });
-    queueDeskSel.clear();
-  });
-
-  document.getElementById('queue-filter-btn').addEventListener('click', openQueueFilterSheet);
-  root.querySelectorAll('[data-clear-filter]').forEach(btn => btn.addEventListener('click', () => {
-    if (btn.dataset.clearFilter === 'showDone') store.queueFilters.showDone = false;
-    else store.queueFilters.folder = 'all';
-    renderQueueView();
-  }));
-
-  // Bind HTML5 Drag-and-Drop Reordering
-  const listEl = document.getElementById('queue-rows-container');
-  if (listEl) {
-    listEl.querySelectorAll('[data-queue-row]').forEach(row => {
-      row.addEventListener('dragstart', e => {
-        draggedJobId = row.dataset.queueRow;
-        row.classList.add('dragging');
-        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-      });
-      row.addEventListener('dragend', () => {
-        draggedJobId = null;
-        row.classList.remove('dragging');
-        listEl.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-      });
-      row.addEventListener('dragover', e => {
-        e.preventDefault();
-        if (row.dataset.queueRow !== draggedJobId) {
-          row.classList.add('drag-over');
-        }
-      });
-      row.addEventListener('dragleave', () => {
-        row.classList.remove('drag-over');
-      });
-      row.addEventListener('drop', async e => {
-        e.preventDefault();
-        row.classList.remove('drag-over');
-        const targetId = row.dataset.queueRow;
-        if (!draggedJobId || draggedJobId === targetId) return;
-        await reorderJobBeforeTarget(draggedJobId, targetId);
-      });
-    });
-  }
 }
 
 async function moveJobInQueue(jobId, dir) {
@@ -23242,20 +22893,7 @@ async function moveJobToTopInQueue(jobId) {
   toast(`Moved "${moved.title}" to top of queue`, 'success');
 }
 
-async function reorderJobBeforeTarget(sourceId, targetId) {
-  const sorted = store.state.jobs.filter(j => isJobInQueue(j) && j.status !== 'done').sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
-  const fromIdx = sorted.findIndex(j => j.id === sourceId);
-  const toIdx = sorted.findIndex(j => j.id === targetId);
-  if (fromIdx < 0 || toIdx < 0) return;
-  const [moved] = sorted.splice(fromIdx, 1);
-  sorted.splice(toIdx, 0, moved);
-  sorted.forEach((j, i) => { j.queueOrder = i + 1; });
-  await store.persist();
-  store.notify();
-}
-
-
-  return { renderQueueView, moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue };
+  return { moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue };
 })();
 
 // --- Module: src/views/bulkJobs.js ---
@@ -23472,7 +23110,7 @@ function openMassAddModal() {
       <div class="bulk-row-wrap">
         <label class="bulk-check">
           <input type="checkbox" name="inQueue" ${prefs.inQueue === false ? '' : 'checked'} />
-          <span>Add to Painting Queue</span>
+          <span>Add to Up Next queue</span>
         </label>
         <label class="bulk-check">
           <input type="checkbox" name="skipDupes" ${prefs.skipDupes === false ? '' : 'checked'} />
@@ -24682,7 +24320,7 @@ function renderJobCardHtml(job) {
         <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <button type="button" data-open-job="${esc(job.id)}" class="btn btn-sm btn-secondary" style="flex:1;">Details</button>
           ${job.status !== 'done'
-            ? `<button type="button" data-toggle-queue="${esc(job.id)}" class="btn btn-sm ${job.inQueue !== false ? 'btn-soft' : 'btn-secondary'}" title="${job.inQueue !== false ? 'Remove from Painting Queue' : 'Add to Painting Queue'}">${job.inQueue !== false ? '✓ Queue' : '+ Queue'}</button>`
+            ? `<button type="button" data-toggle-queue="${esc(job.id)}" class="btn btn-sm ${job.inQueue !== false ? 'btn-soft' : 'btn-secondary'}" title="${job.inQueue !== false ? 'Remove from Up Next queue' : 'Add to Up Next queue'}">${job.inQueue !== false ? '✓ Queue' : '+ Queue'}</button>`
             : ''
           }
           <button type="button" data-launch-desk="${esc(job.id)}" class="btn btn-sm btn-soft" title="Open Hands-Free Focus">Focus</button>
@@ -24760,7 +24398,7 @@ function openNewJobModal() {
 
       <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-secondary); cursor:pointer;">
         <input type="checkbox" name="inQueue" checked style="accent-color:var(--accent); width:16px; height:16px;" />
-        <span>Add to Painting Queue right away</span>
+        <span>Add to Up Next queue right away</span>
       </label>
 
       <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:6px;">
@@ -26284,7 +25922,7 @@ const ACHIEVEMENTS = [
   { id: 'varnish_10',    cat: 'jobs',    tier: 'silver', icon: '✨', name: 'Matte Coat Veteran',   desc: 'Have 10 paint jobs reach the Varnished stage.',                        target: 10,  value: c => c.varnishedJobs },
   { id: 'juggler_2',     cat: 'jobs',    tier: 'bronze', icon: '🤹', name: 'Juggler',              desc: 'Log painting time on 2 or more different jobs in one day.',            target: 2,   value: c => c.maxJobsInOneDay },
   { id: 'juggler_4',     cat: 'jobs',    tier: 'gold',   icon: '🎪', name: 'Master Juggler',       desc: 'Log painting time on 4 or more different jobs in one day.',            target: 4,   value: c => c.maxJobsInOneDay, secret: true },
-  { id: 'queue_5',       cat: 'jobs',    tier: 'bronze', icon: '📋', name: 'Queue Planner',        desc: 'Line up 5 or more active jobs in your Painting Queue.',                target: 5,   value: c => c.queuedActive },
+  { id: 'queue_5',       cat: 'jobs',    tier: 'bronze', icon: '📋', name: 'Queue Planner',        desc: 'Line up 5 or more active jobs in your Up Next queue.',                target: 5,   value: c => c.queuedActive },
   { id: 'color_runner',  cat: 'color',   tier: 'silver', icon: '🎨', name: 'Color Runner',         desc: 'Use the same paint across 5 or more different jobs.',                  target: 5,   value: c => c.maxJobsPerPaint },
   { id: 'photo_crop',    cat: 'photos',  tier: 'bronze', icon: '✂️', name: 'Close-Up Specialist',  desc: 'Crop a photo before analysis in Recipe or Palette from Photo.',        target: 1,   value: c => c.croppedSources },
   { id: 'pal_first',     cat: 'color',   tier: 'bronze', icon: '🎨', name: 'Palette Collector',    desc: 'Save your first color palette.',                                       target: 1,   value: c => c.paletteCount },
@@ -27675,9 +27313,6 @@ const TOOL_ICONS = {
 
 // tint: [background, icon colour]
 const TOOL_SECTIONS = [
-  { label: 'Plan sessions', tools: [
-    { id: 'tool-queue', name: 'Painting queue', desc: 'Order your queued jobs. The top job is Up Next in every session.', icon: 'queue', tint: ['rgba(96,165,250,0.14)', '#93c5fd'] }
-  ] },
   { label: 'Plan a palette', tools: [
     { id: 'tool-palette-photo', name: 'Palette from Photo', desc: 'Pull 3–6 paint colors out of any photo or artwork.', icon: 'photo', tint: ['rgba(56,189,248,0.14)', '#7dd3fc'] },
     { id: 'tool-palette-gen', name: 'Palette Generator', desc: 'Roll color-theory palettes and remix them with your paints.', icon: 'dice', tint: ['rgba(192,132,252,0.14)', '#d8b4fe'] }
@@ -27732,7 +27367,6 @@ function renderToolsView() {
   on('tool-rack-map', () => __modules['src/views/rackMap.js'].openRackMapModal());
   on('tool-rack-audit', () => __modules['src/views/rackAudit.js'].openRackAudit());
   on('tool-tour', () => __modules['src/views/welcomeTour.js'].startTour());
-  on('tool-queue', () => store.navigate?.('queue'));
   on('tool-readme', () => __modules['src/views/readMe.js'].openReadMe());
 }
 
@@ -27750,13 +27384,13 @@ const { store, createSeedState, STATUS_FLOW, STATUS_LABELS, esc, toast, showModa
 const { renderToolsView } = __modules['src/views/toolsView.js'];
 const { startTimerForJob, stopAndLogTimer, syncTimerLoop, cancelFixedCountdown, checkSessionTimers, updateLiveTimerClocks } = __modules['src/state/timer.js'];
 const { renderCatalogView, openNewJobModal, openJobModal, detachRecipesFromJob } = __modules['src/views/catalogView.js'];
-const { renderQueueView, moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue } = __modules['src/views/queueView.js'];
+const { moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue } = __modules['src/views/queueView.js'];
 const { renderRecipesView, openApplyRecipeModal } = __modules['src/views/recipesView.js'];
 const { refreshPaintsView, notePaintsViewHidden, openPaintModal, openEquivalenceModal } = __modules['src/views/paintsView.js'];
 const { renderStatsView } = __modules['src/views/statsView.js'];
 const { initAchievements } = __modules['src/views/achievementsView.js'];
 const { openDeskMode, closeDeskMode, renderDeskOverlay, reacquireDeskWakeLock } = __modules['src/views/deskMode.js'];
-const VIEW_TITLES = { catalog: 'My Jobs', queue: 'Queue', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats' };
+const VIEW_TITLES = { catalog: 'My Jobs', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats' };
 
 function switchTab(tab) {
   store.navigate = switchTab;
@@ -27767,7 +27401,7 @@ function switchTab(tab) {
   // Each view fills the header's action slot with its own buttons when it renders.
   const slot = document.getElementById('view-actions');
   if (slot) slot.innerHTML = '';
-  ['catalog', 'queue', 'recipes', 'paints', 'tools', 'stats'].forEach(t => {
+  ['catalog', 'recipes', 'paints', 'tools', 'stats'].forEach(t => {
     const sec = document.getElementById(`view-${t}`);
     if (sec) sec.classList.toggle('hidden', t !== tab);
   });
@@ -27814,7 +27448,6 @@ function updateHeaderAndNavBadges() {
 function renderActiveView() {
   updateHeaderAndNavBadges();
   if (store.activeTab === 'catalog') renderCatalogView();
-  else if (store.activeTab === 'queue') renderQueueView();
   else if (store.activeTab === 'recipes') renderRecipesView();
   else if (store.activeTab === 'paints') refreshPaintsView();
   else if (store.activeTab === 'tools') renderToolsView();

@@ -135,7 +135,7 @@ test('Design A1 Desktop: Sidekick Queue, 1-Sheet Plan Session (By Time & By Job)
   await context.close();
 });
 
-test('Design A1 Phone: Jobs | Up Next toggle and Discard Time from End modal', async () => {
+test('Design A1 Phone: Jobs | Up Next toggle and End & Discard Time from End modal', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const errors = [];
@@ -149,7 +149,7 @@ test('Design A1 Phone: Jobs | Up Next toggle and Discard Time from End modal', a
   assert.ok(await page.locator('#home-queue-sidekick').isVisible(), 'Up Next visible on phone when toggled');
   await page.locator('[data-home-sub="jobs"]').click();
 
-  // Open Plan Session from the phone bottom nav, pick Open-ended, start, then Discard Time
+  // Open Plan Session from the phone bottom nav, pick Open-ended, start, then End & Discard Time
   await page.locator('#btn-open-desk-mobile').click();
   await page.locator('[data-sw-len="open"]').click();
   await page.locator('#sw-start').click();
@@ -159,12 +159,13 @@ test('Design A1 Phone: Jobs | Up Next toggle and Discard Time from End modal', a
     window.__modules['src/state/store.js'].store.state.jobs.reduce((n, j) => n + (j.timeLogs || []).length, 0)
   );
   await page.locator('#desk-end-btn').click();
+  assert.equal((await page.locator('#desk-end-discard').innerText()).trim(), 'End & Discard Time');
   await page.locator('#desk-end-discard').click();
   await page.waitForFunction(() => !window.__modules['src/state/store.js'].store.deskState.open);
   const logsAfter = await page.evaluate(() =>
     window.__modules['src/state/store.js'].store.state.jobs.reduce((n, j) => n + (j.timeLogs || []).length, 0)
   );
-  assert.equal(logsAfter, logsBefore, 'Discard Time does not log a session');
+  assert.equal(logsAfter, logsBefore, 'End & Discard Time does not log a session');
   assert.equal((await planState(page)).running, false);
 
   assert.deepEqual(errors, []);

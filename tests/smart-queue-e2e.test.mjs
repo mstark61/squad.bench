@@ -33,13 +33,12 @@ test('multi-job Desk tray from Queue, Color-Run banner, Suggested Order, and no 
   await page.goto(APP_URL);
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
 
-  // Open the queue (Tools › Painting queue; it left the nav), select 2 jobs
-  // (job_1 and job_2), and launch Multi-Job Desk
+  // The old Painting queue screen is gone from Tools; the multi-job desk tray
+  // still opens for two jobs.
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
-  await page.locator('#tool-queue').click();
-  await page.locator('[data-q-desk-sel="job_1"]').check();
-  await page.locator('[data-q-desk-sel="job_2"]').check();
-  await page.locator('#btn-queue-launch-multi').click();
+  await page.locator('#tool-readme').waitFor();
+  assert.equal(await page.locator('#tool-queue').count(), 0, 'Painting queue removed from Tools');
+  await page.evaluate(() => window.__modules['src/views/deskMode.js'].openDeskMode('job_1', { multiJobIds: ['job_1', 'job_2'] }));
 
   // Verify Desk Mode Multi-Job Tray has 2 jobs and Suggested Order card is present
   await page.locator('#desk-multi-job-tray').waitFor();
@@ -70,7 +69,7 @@ test('multi-job Desk tray from Queue, Color-Run banner, Suggested Order, and no 
 
   // The Dry Times tool is gone from the Tools tab
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
-  await page.locator('#tool-queue').waitFor();
+  await page.locator('#tool-readme').waitFor();
   assert.equal(await page.locator('#tool-dry-times').count(), 0);
 
   assert.deepEqual(errors, []);

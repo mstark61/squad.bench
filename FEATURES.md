@@ -11,7 +11,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 3. [Home: paint jobs](#3-home-paint-jobs)
 4. [Job Detail Studio](#4-job-detail-studio)
 5. [Photos: Photo Studio, Before/After](#5-photos)
-6. [Painting Queue](#6-painting-queue)
+6. [Up Next Queue](#6-up-next-queue)
 7. ["At the Desk" Focus Mode](#7-at-the-desk-focus-mode)
 8. [Session timer & time tracking](#8-session-timer--time-tracking)
    - [Start session wizard](#start-session-wizard)
@@ -75,7 +75,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 **Main views**
 - Home, Recipes & Mixes, Paint Rack, Tools, and Stats & Momentum.
 - On desktop (820 px and wider) the tabs are Home, Recipes & Mixes, Paint Rack, Tools, Stats & Momentum. On phones there is a fixed bottom bar with five slots: Home, **Focus**, Recipes, Paints, **Tools**. Stats is not in the phone bar; open it with the 🏆 button in the header.
-- The Queue is not a tab. The queue view still exists and opens from **Tools › Plan sessions › Painting queue**.
+- The Queue is not a tab. It lives on Home as the **Up Next** queue.
 
 **Header**
 - SB logo and title. On phones the title is the current screen's name (My Jobs, Recipes, Paints, Tools or Stats) instead of "Squad Bench". It shows "Queue" while the queue is open from Tools.
@@ -189,7 +189,7 @@ Every job has one of 11 stages:
   - Optional recipe (remembered for next time)
   - Tags
   - Notes
-- "Add to Painting Queue right away" is on by default.
+- "Add to Up Next queue right away" is on by default.
 - After you create a job, its Job Detail Studio opens.
 
 **⚡ Mass Add**
@@ -306,21 +306,11 @@ Seven view modes:
 **Before / After slider**
 - Choose any two photos. Drag, click or use the range slider to wipe between them.
 
-## 6. Painting Queue
+## 6. Up Next Queue
 
-- The Queue is not a nav tab. Open it from **Tools › Plan sessions › Painting queue**.
-- Summary line: active jobs, total models, and a **velocity forecast** of how long the whole queue will take. A **Filter** button sits beside it.
-- The top job is Up Next in every session.
-- **Up Next on the Desk** spotlight card:
-  - Shows status, ✓ Paints Ready or a "⚠ X Out · ⇄ Sub" button, logged time and estimated time left (with confidence label).
-  - A full-width **▶ Start Painting** button (Stop & Log while timing), with Focus and Details below it. On wide screens they sit in one row.
-- Queue rows (two lines, built to fit a phone):
-  - Top line: multi-select checkbox (tick 2–3 jobs, then **Focus on N jobs** opens them together in Focus; **Clear** drops the selection), drag handle (desktop only), rank number, title (wraps to two lines), and folder · models · time left.
-  - Top line, right side: **↑ / ↓** reorder buttons (disabled at the ends) and a **⋯** menu with Paint at Desk, Move to top, Details and Remove from queue (the job is not deleted).
-  - Bottom line: inline stage dropdown, **→ next stage** button, and an out-of-stock "X out · Sub" button.
-- **Drag-and-drop** reordering on desktop. The order applies across all folders even while a folder filter is on.
-- **Filter** sheet: folder, and a "Show finished jobs" toggle. Active filters appear as removable chips.
-- **+ Add** in the header opens the Add to Queue modal: add jobs one at a time, or **+ Add All**.
+- The queue lives on **Home**: beside the jobs on desktop, and under the **Up Next** switch on phones. The old Painting queue screen in Tools was removed.
+- **↑ / ↓** reorder, **✕** removes a job from the queue (the job is not deleted). **+ Queue / ✓ Queue** on job cards and **+ Queue / − Queue** in bulk select add and remove jobs.
+- The summary shows how many queued jobs are ready to plan. Plan Session's **Queue as is** follows this order.
 
 ## 7. "At the Desk" Focus Mode
 
@@ -333,7 +323,7 @@ A full-screen view for hands-free painting.
 **Top bar & Multi-Job Desk Tray**
 - A compact top bar: a FOCUS label, the job name as a dropdown (job switcher), the stage pill, "Step X of Y", and a ✕ icon to exit.
 - A timer chip in the top bar shows session time left, or the running timer.
-- **Multi-Job Desk Tray (up to 3 jobs)**, labelled just "Tray": load multiple jobs from the Queue or add jobs directly from Desk Mode. Each job remembers its current step, and switching jobs automatically logs the prior job's elapsed timer so time splits accurately across jobs.
+- **Multi-Job Desk Tray (up to 3 jobs)**, labelled just "Tray": add jobs directly from Desk Mode. Each job remembers its current step, and switching jobs automatically logs the prior job's elapsed timer so time splits accurately across jobs.
 
 **Bottom thumb bar**
 - **Skip** and a big **Done · Next** button. The button reads "Mark Done" when Auto-next is off, and "✓ Step Done" when the step is already done.
@@ -494,7 +484,6 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 
 | Group | Cards |
 |---|---|
-| Plan sessions | Painting queue |
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |
 | Your rack | Rack Map, Rack Audit |

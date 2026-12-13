@@ -2425,6 +2425,156 @@ body.ra-open { overflow: hidden; }
     .tool-name { font-size: 15px; font-weight: 700; }
     .tool-desc { font-size: 13px; color: #94a3b8; margin-top: 2px; line-height: 1.4; }
     .tool-chev { margin-left: auto; color: var(--text-muted); flex-shrink: 0; }
+    /* ---- Design A1: Home Sidekick Queue, 1-Sheet Plan Session & At the Desk ---- */
+    .home-phone-seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+      border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--border-subtle);
+    }
+    .home-phone-seg button {
+      border: 0; border-radius: 9px; padding: 8px 10px; font-size: 13px; font-weight: 700;
+      background: transparent; color: var(--text-muted); cursor: pointer;
+    }
+    .home-phone-seg button.on { background: var(--bg-elevated); color: var(--accent-text); }
+    .home-split { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    .home-jobs-col, .home-queue-sidekick { display: none; }
+    .home-jobs-col.mobile-show, .home-queue-sidekick.mobile-show { display: flex; flex-direction: column; }
+    .home-queue-sidekick {
+      gap: 12px; padding: 14px; border-radius: 16px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    }
+    @media (min-width: 860px) {
+      .home-phone-seg { display: none; }
+      .home-split { grid-template-columns: minmax(0, 1fr) 330px; }
+      .home-jobs-col, .home-queue-sidekick { display: flex; flex-direction: column; }
+      .home-queue-sidekick { position: sticky; top: 108px; }
+    }
+    .hq-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--accent-text); }
+    .hq-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .hq-list { display: flex; flex-direction: column; gap: 6px; }
+    .hq-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 11px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+    }
+    .hq-item-main { min-width: 0; flex: 1; cursor: pointer; }
+    .hq-item-title { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hq-item-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .hq-item-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .hq-act { min-height: 26px !important; padding: 0 6px !important; font-size: 12px !important; }
+    .hq-summary {
+      padding: 11px 12px; border-radius: 12px;
+      background: var(--bg-inset); border: 1px solid var(--border-subtle);
+    }
+    .hq-summary-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .hq-summary-note { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
+
+    /* 1-Sheet Plan Session additions */
+    .sw-time-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sw-time-pill { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 12px !important; text-align: left; }
+    .sw-time-pill strong { font-size: 13px; line-height: 1.1; }
+    .sw-time-pill span { font-size: 10.5px; opacity: 0.72; font-weight: 500; }
+    .sw-strategy-callout {
+      padding: 9px 12px; border-radius: 11px; font-size: 12px; line-height: 1.4;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #a7f3d0;
+    }
+    .sw-model-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sw-model-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 10px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle); font-size: 12px;
+    }
+    .sw-runs-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .sw-run-compact {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 11px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+    }
+    .sw-run-compact-body { min-width: 0; flex: 1; }
+    .sw-run-compact .sw-run-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sw-run-compact .sw-run-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* At the Desk (Design A1) */
+    .desk-a1-overlay { position: relative; display: flex; flex-direction: column; min-height: 100%; padding: 12px 14px 86px; gap: 14px; max-width: 1120px; margin: 0 auto; width: 100%; }
+    .desk-rec-box {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 14px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    }
+    .desk-rec-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .desk-rec-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--text-muted); flex-shrink: 0; }
+    .desk-rec-dot.live { background: #f43f5e; box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.25); animation: deskRecPulse 1.6s ease-in-out infinite; }
+    @keyframes deskRecPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .desk-rec-time { font-size: 13.5px; font-weight: 800; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+    .desk-rec-subtime { font-family: inherit; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .desk-rec-job { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+    .desk-rec-job strong { color: var(--text-primary); }
+    .desk-rec-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .desk-btn-danger {
+      background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.42);
+    }
+    .desk-btn-danger:hover { background: rgba(244, 63, 94, 0.24); }
+
+    .desk-a1-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; flex: 1; }
+    @media (min-width: 820px) {
+      .desk-a1-grid { grid-template-columns: minmax(0, 7fr) minmax(260px, 5fr); gap: 16px; }
+    }
+    .desk-hero-card {
+      border-radius: 16px; overflow: hidden;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    }
+    .desk-hero-model-band {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 16px; background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle);
+    }
+    .desk-hero-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
+    .desk-hero-model-title { font-size: 17px; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+    .desk-hero-paint-band { display: flex; align-items: center; gap: 16px; padding: 16px; }
+    .desk-next-cue {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 12px; font-size: 12.5px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    }
+    .desk-next-cue.same-paint {
+      background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35);
+    }
+    .desk-next-cue.same-paint strong { color: #6ee7b7; }
+
+    .desk-runs-panel {
+      display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    }
+    .desk-runs-head { display: flex; align-items: center; justify-content: space-between; }
+    .desk-runs-title { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--text-muted); }
+    .desk-runs-list { display: flex; flex-direction: column; gap: 7px; }
+    .desk-run-card {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);
+    }
+    .desk-run-card.active { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.5); }
+    .desk-run-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .desk-run-card-paint { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; min-width: 0; }
+    .desk-run-card-meta { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .desk-run-card.active .desk-run-card-meta { color: var(--accent-text); }
+    .desk-run-card-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+    .desk-a1-thumbbar { grid-template-columns: 1fr !important; max-width: 1120px; margin: 0 auto; left: 0; right: 0; }
+
+    /* 3-Button End At the Desk Session Modal */
+    .desk-end-backdrop {
+      position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(4, 7, 14, 0.84); backdrop-filter: blur(4px);
+    }
+    .desk-end-card {
+      width: 100%; max-width: 380px; padding: 18px; border-radius: 16px;
+      background: var(--bg-surface); border: 1px solid rgba(245, 158, 11, 0.42);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .desk-end-breakdown {
+      padding: 11px 12px; border-radius: 12px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .desk-end-kicker { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .desk-end-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+    .desk-end-actions { display: flex; flex-direction: column; gap: 8px; }
   </style>
 </head>
 <body>
@@ -2458,8 +2608,8 @@ body.ra-open { overflow: hidden; }
       </div>
 
       <div class="header-actions">
-        <button id="btn-open-desk-top" type="button" class="btn btn-sm btn-soft hide-xs" title="Hands-Free Focus (Press D)">
-          <span>Focus</span>
+        <button id="btn-open-desk-top" type="button" class="btn btn-sm btn-primary" title="Plan Session &amp; paint At the Desk (Press S)">
+          <span>▶ Plan Session</span>
         </button>
         <div id="view-actions" class="view-actions"></div>
         <button id="btn-achievements" type="button" class="btn btn-sm btn-ghost ach-header-btn" title="Stats &amp; achievements" aria-label="Stats and achievements">
@@ -2483,7 +2633,7 @@ body.ra-open { overflow: hidden; }
           <button type="button" data-nav-tab="tools" class="nav-tab">Tools</button>
           <button type="button" data-nav-tab="stats" class="nav-tab">Stats &amp; Momentum</button>
         </div>
-        <span style="font-size:11px; color:var(--text-muted);" class="mono">Shortcuts: [/] Search · [N] New · [D] Focus · [S] Start session</span>
+        <span style="font-size:11px; color:var(--text-muted);" class="mono">Shortcuts: [/] Search · [N] New · [S] Plan Session</span>
       </div>
     </nav>
   </header>
@@ -2498,8 +2648,7 @@ body.ra-open { overflow: hidden; }
     <section id="view-stats" class="hidden"></section>
   </main>
 
-  <!-- Mobile Bottom Navigation (5 slots, with Focus). The queue lives in the
-       session wizard and on Tools → Painting queue. -->
+  <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav">
     <div class="mobile-nav-grid">
       <button type="button" data-nav-tab="catalog" class="mobile-nav-btn active">
@@ -2507,8 +2656,8 @@ body.ra-open { overflow: hidden; }
         <span>Home</span>
       </button>
       <button id="btn-open-desk-mobile" type="button" class="mobile-nav-btn">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>Focus</span>
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span>Plan</span>
       </button>
       <button type="button" data-nav-tab="recipes" class="mobile-nav-btn">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
@@ -10382,6 +10531,7 @@ function collectCandidateSteps(state, profiles, velocityPerModel = 45, opts = {}
         lowConfidence: est.source === 'default' || est.samples < 3,
         confidenceLabel: est.confidenceLabel,
         dryAfterMin,
+        pctDone: flat.length ? (flat.length - remainingStepKeys.length) / flat.length : 0,
         isLastRemainingOnJob: remainingStepKeys.length === 1 && remainingStepKeys[0] === st.id
       });
     });
@@ -10458,13 +10608,23 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
       const pulledOverlap = c.paintIds.filter(pid => pulledSet.has(pid)).length;
       const prevOverlap = c.paintIds.filter(pid => lastPaintSet.has(pid)).length;
       const newPaints = c.paintIds.length - prevOverlap;
+      const sharedBoost = strategy.paintJobFreq
+        ? c.paintIds.reduce((acc, pid) => acc + Math.max(0, (strategy.paintJobFreq.get(pid) || 1) - 1), 0)
+        : 0;
 
       let val = 0;
       val += (100 - Math.min(90, rankOf(c) * 18)) * strategy.wQueue;
       val += (pulledOverlap * 28) * strategy.wPulled;
-      val += (prevOverlap * 22 - newPaints * 12) * strategy.wPalette;
+      val += (prevOverlap * 22 - newPaints * 12 + sharedBoost * 14) * strategy.wPalette;
       val += (finishesStep ? 30 : 5) * strategy.wFinish;
       val += (finishesStep && c.isLastRemainingOnJob ? 45 : 0) * strategy.wFinish;
+      if (strategy.wSize) {
+        const capped = Math.min(10, c.modelCount || 1);
+        const sizeTerm = strategy.sizePref === 'small'
+          ? (12 - capped) * 8 + (c.pctDone || 0) * 40
+          : capped * 9;
+        val += sizeTerm * strategy.wSize;
+      }
       val += (!c.lowConfidence ? 25 : (c.samples > 0 ? 10 : 0)) * strategy.wConfidence;
       val += (estMin / Math.max(1, usableMin)) * 20 * strategy.wFill;
       val -= waitMin * 8 * strategy.wDryAvoid;
@@ -10655,21 +10815,54 @@ function generateSessionPlan(state, opts = {}) {
   const includeJobIds = [...(opts.jobIds || []), ...(pinned ? [pinned] : [])];
   const candidates = collectCandidateSteps(state, profiles, velocityPerModel, { queuedOnly: true, includeJobIds });
 
+  // Count how many distinct queued jobs share each open paint
+  const paintJobFreq = new Map();
+  const seenJobPaints = new Map();
+  for (const c of candidates) {
+    let set = seenJobPaints.get(c.jobId);
+    if (!set) { set = new Set(); seenJobPaints.set(c.jobId, set); }
+    for (const pid of c.paintIds || []) {
+      if (!set.has(pid)) {
+        set.add(pid);
+        paintJobFreq.set(pid, (paintJobFreq.get(pid) || 0) + 1);
+      }
+    }
+  }
+
   const jobRank = new Map();
   let allow = null;
   let strategy;
+  let strategyNote = '';
   if (mode === 'job') {
     const ids = [...new Set(opts.jobIds || [])].slice(0, maxJobs);
     ids.forEach((id, i) => jobRank.set(id, i));
     const set = new Set(ids);
     allow = c => set.has(c.jobId);
-    strategy = { label: 'Your jobs', wQueue: 10, wPulled: 0, wPalette: prefs.minimizePalette ? 0.4 : 0, wFinish: 0.4, wConfidence: 0, wFill: 0.4, wDryAvoid: 0.6 };
+    strategy = { label: 'Your jobs', wQueue: 4.0, wPulled: 0, wPalette: prefs.minimizePalette ? 1.8 : 0, wFinish: 0.4, wConfidence: 0, wFill: 0.4, wDryAvoid: 0.6, paintJobFreq };
+    strategyNote = `Batching ${ids.length} selected job${ids.length === 1 ? '' : 's'} by shared paint`;
   } else if (mode === 'paint') {
     const palette = new Set(opts.paintIds || []);
     allow = c => c.paintIds.length > 0 && c.paintIds.every(pid => palette.has(pid));
-    strategy = { label: 'Shared paints', wQueue: prefs.preferUpNext ? 0.7 : 0.3, wPulled: 0.5, wPalette: 2.6, wFinish: 0.8, wConfidence: 0.4, wFill: 1.2, wDryAvoid: 1.0 };
+    strategy = { label: 'Shared paints', wQueue: prefs.preferUpNext ? 0.7 : 0.3, wPulled: 0.5, wPalette: 2.6, wFinish: 0.8, wConfidence: 0.4, wFill: 1.2, wDryAvoid: 1.0, paintJobFreq };
+    strategyNote = 'Grouping steps that share your chosen paints';
   } else {
-    strategy = { label: 'Best fit', wQueue: prefs.preferUpNext ? 1.6 : 0.5, wPulled: 0.8, wPalette: prefs.minimizePalette ? 2.2 : 0.6, wFinish: 1.0, wConfidence: 0.6, wFill: 1.3, wDryAvoid: 1.2 };
+    const isShort = !openEnded && target <= 30;
+    strategy = {
+      label: isShort ? 'Quick finish' : 'Batch efficiency',
+      wQueue: 0.35,
+      wPulled: 0.8,
+      wPalette: prefs.minimizePalette ? 2.5 : 0.8,
+      wFinish: isShort ? 1.6 : 0.9,
+      wSize: 1.4,
+      sizePref: isShort ? 'small' : 'large',
+      wConfidence: 0.4,
+      wFill: 1.1,
+      wDryAvoid: 1.1,
+      paintJobFreq
+    };
+    strategyNote = isShort
+      ? `Short session (${target}m): prioritizing lower model-count squads near completion + shared paints`
+      : `${openEnded ? 'Open-ended' : target + 'm'} session: tackling larger model batches + maximizing shared-paint runs`;
   }
   if (pinned && mode !== 'job') {
     // A session started from a job card's ▶ always includes that job, first.
@@ -10687,15 +10880,19 @@ function generateSessionPlan(state, opts = {}) {
 
   const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
   const items = built.items;
+  const runs = groupPaintRuns(items, paintsById);
   const jobIds = [...new Set(items.map(it => it.jobId))];
   const paintIds = [...new Set(items.flatMap(it => it.paintIds || []))];
   const availableJobIds = [...new Set(candidates.map(c => c.jobId))];
+  const rinsesSaved = Math.max(0, Math.max(0, items.length - 1) - Math.max(0, runs.length - 1));
   return {
     id: 'session',
     kind: 'quick',
     mode,
     openEnded,
     strategyLabel: strategy.label,
+    strategyNote,
+    rinsesSaved,
     targetMinutes: openEnded ? null : target,
     bufferMin,
     usableMin,
@@ -10706,7 +10903,7 @@ function generateSessionPlan(state, opts = {}) {
     paletteChanges: built.paletteChanges,
     candidateCount: candidates.length,
     availableJobIds,
-    runs: groupPaintRuns(items, paintsById),
+    runs,
     items
   };
 }
@@ -12810,6 +13007,19 @@ async function finishQuickSession(reason = 'manual', endedAt = Date.now()) {
   return { minutes, stepsDone, jobIds };
 }
 
+async function discardQuickSession() {
+  sessionTools.activePlan = null;
+  sessionTools.countdown = null;
+  saveSessionTools();
+  store.state.activeTimer = null;
+  await store.persist();
+  syncTimerLoop();
+  if (store.deskState?.open) await __modules['src/views/deskMode.js']?.closeDeskMode?.();
+  store.navigate?.('catalog');
+  store.notify();
+  toast('Session discarded (no time logged)', 'info');
+}
+
   return {
     syncTimerLoop,
     updateLiveTimerClocks,
@@ -12825,6 +13035,7 @@ async function finishQuickSession(reason = 'manual', endedAt = Date.now()) {
     getCountdownRemainingMs,
     setActivePlan,
     finishQuickSession,
+    discardQuickSession,
     isQuickSessionRunning,
     setActivePlanIndex,
     checkSessionTimers,
@@ -15824,12 +16035,13 @@ const { uid } = __modules['src/db/storage.js'];
 const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, formatHMS, formatMinutes, esc, toast } = __modules['src/state/store.js'];
 const {
   getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer,
-  getSessionToolsState, setActivePlanIndex, formatCountdownMMSS, finishQuickSession,
-  isQuickSessionRunning
+  discardTimer, getSessionToolsState, setActivePlanIndex, formatCountdownMMSS,
+  finishQuickSession, discardQuickSession, isQuickSessionRunning
 } = __modules['src/state/timer.js'];
 const { recordStepCompletion, formatStepMin } = __modules['src/state/stepProfile.js'];
 let wakeLockSentinel = null;
 let dryTimerInterval = null;
+let showEndSessionModal = false;
 
 function formatMMSS(ms) {
   const totalSec = Math.max(0, Math.ceil(ms / 1000));
@@ -16234,143 +16446,217 @@ async function renderDeskOverlay() {
   const allStepsDone = steps.length > 0 && doneStepsCount === steps.length;
   const activePhoto = (job.photos || [])[0] || null;
   const dryRem = ds.dryEndsAt ? Math.max(0, ds.dryEndsAt - Date.now()) : 0;
+  const stTools = getSessionToolsState();
+  const quickPlan = stTools.activePlan && stTools.activePlan.kind === 'quick' && stTools.activePlan.items?.length ? stTools.activePlan : null;
+  const qcd = quickPlan && !quickPlan.openEnded && stTools.countdown && stTools.countdown.active ? stTools.countdown : null;
+  const activeTimer = store.state.activeTimer;
+  const isPaused = Boolean(activeTimer && activeTimer.pausedAt);
+  const elapsedMs = activeTimer ? getActiveTimerElapsedMs(activeTimer) : 0;
+
+  // Build persistent Paint Runs list (from active quick plan, or on-the-fly from current job)
+  const paintsById = new Map(store.state.paints.map(p => [p.id, p]));
+  const isStepDone = (jid, skey) => (store.state.jobs.find(j => j.id === jid)?.completedSteps || []).includes(skey);
+  let persistentRuns = [];
+  let remainingStepsTotal = 0;
+  let nextItem = null;
+
+  if (quickPlan) {
+    const planner = __modules['src/state/sessionPlanner.js'];
+    const rawRuns = quickPlan.runs?.length ? quickPlan.runs : planner.groupPaintRuns(quickPlan.items, paintsById);
+    const openFlat = [];
+    for (const run of rawRuns) {
+      const openEntries = run.itemIdxs
+        .map(idx => ({ idx, it: quickPlan.items[idx] }))
+        .filter(({ it }) => it && !isStepDone(it.jobId, it.stepKey));
+      if (!openEntries.length) continue;
+      openEntries.forEach(e => openFlat.push({ ...e, paintId: run.paintId, paintName: run.paintName, hex: run.hex }));
+      const isActiveRun = openEntries.some(({ it }) => it.jobId === job.id && current && it.stepKey === current.stepKey);
+      persistentRuns.push({
+        paintId: run.paintId,
+        paintName: run.paintName,
+        hex: run.hex || '#475569',
+        firstIdx: openEntries[0].idx,
+        count: openEntries.length,
+        estMin: Math.round(openEntries.reduce((s, e) => s + (Number(e.it.estMin) || 0), 0)),
+        summary: openEntries.map(({ it }) => `${it.jobTitle} (${it.partName})`).join(' · '),
+        isActive: isActiveRun
+      });
+    }
+    remainingStepsTotal = openFlat.length;
+    const curFlatIdx = openFlat.findIndex(e => e.it.jobId === job.id && current && e.it.stepKey === current.stepKey);
+    if (curFlatIdx >= 0 && curFlatIdx + 1 < openFlat.length) nextItem = openFlat[curFlatIdx + 1];
+    else if (curFlatIdx < 0 && openFlat.length > 1) nextItem = openFlat[1];
+  } else {
+    const openJobSteps = steps
+      .map((s, idx) => ({ s, idx }))
+      .filter(({ s }) => !(job.completedSteps || []).includes(s.stepKey));
+    remainingStepsTotal = openJobSteps.length;
+    const byPaint = new Map();
+    for (const { s, idx } of openJobSteps) {
+      const pid = s.info.detailed[0]?.paint?.id || s.info.label || 'step';
+      const pName = s.info.detailed[0]?.paint?.name || s.info.label || 'Step';
+      const hex = s.info.swatchHex || '#475569';
+      if (!byPaint.has(pid)) byPaint.set(pid, { paintId: pid, paintName: pName, hex, entries: [] });
+      byPaint.get(pid).entries.push({ s, idx });
+    }
+    for (const g of byPaint.values()) {
+      persistentRuns.push({
+        paintId: g.paintId,
+        paintName: g.paintName,
+        hex: g.hex,
+        firstStepIdx: g.entries[0].idx,
+        count: g.entries.length,
+        estMin: null,
+        summary: g.entries.map(({ s }) => `${job.title} (${s.partName})`).join(' · '),
+        isActive: g.entries.some(({ idx }) => idx === ds.stepIdx)
+      });
+    }
+    const curPos = openJobSteps.findIndex(({ idx }) => idx === ds.stepIdx);
+    if (curPos >= 0 && curPos + 1 < openJobSteps.length) {
+      const nxt = openJobSteps[curPos + 1].s;
+      nextItem = {
+        it: { jobId: job.id, jobTitle: job.title, partName: nxt.partName, paintIds: nxt.info.detailed.map(d => d.paint.id) },
+        paintId: nxt.info.detailed[0]?.paint?.id || null,
+        paintName: nxt.info.label,
+        hex: nxt.info.swatchHex || '#475569'
+      };
+    }
+  }
+
+  const curPaintId = current?.info?.detailed?.[0]?.paint?.id || null;
+  const samePaintNext = Boolean(nextItem && curPaintId && (nextItem.paintId === curPaintId || (nextItem.it?.paintIds || []).includes(curPaintId)));
+
+  // Per-job time breakdown for the 3-button End At the Desk Session modal
+  const buildEndBreakdown = () => {
+    const map = new Map();
+    const startedAt = quickPlan?.startedAt || activeTimer?.startedAt || Date.now();
+    // Include logs recorded during this session (e.g. from job switches)
+    for (const j of store.state.jobs) {
+      for (const tl of (j.timeLogs || [])) {
+        if (tl.startedAt && tl.startedAt >= startedAt - 2000) {
+          map.set(j.id, (map.get(j.id) || 0) + (Number(tl.minutes) || 0) * 60000);
+        }
+      }
+    }
+    // Add currently running timer
+    if (activeTimer && activeTimer.jobId) {
+      map.set(activeTimer.jobId, (map.get(activeTimer.jobId) || 0) + getActiveTimerElapsedMs(activeTimer));
+    }
+    return [...map.entries()]
+      .map(([jid, ms]) => ({ job: store.state.jobs.find(x => x.id === jid), minutes: Math.max(1, Math.round(ms / 60000)) }))
+      .filter(x => x.job);
+  };
+  const endBreakdown = showEndSessionModal ? buildEndBreakdown() : [];
+  const startedDoneSet = new Set(quickPlan?.startedDone || []);
+  const sessionStepsDone = quickPlan
+    ? quickPlan.items.filter(it => isStepDone(it.jobId, it.stepKey) && !startedDoneSet.has(`${it.jobId}::${it.stepKey}`)).length
+    : doneStepsCount;
+
+  // Legacy smart-queue tray/dry-chip helpers (only when launched from Tools > Queue multi-select without a session plan)
+  const sq = __modules['src/state/smartQueue.js'];
+  const sqSt = sq.getSmartQueueState();
+  const loadedIds = getLoadedDeskJobIds(job.id);
+  const loadedJobs = loadedIds.map(id => store.state.jobs.find(j => j.id === id)).filter(Boolean);
+  const showLegacyTray = !quickPlan && loadedJobs.length > 1;
+  const now = Date.now();
+  const dryTimers = sqSt.dryTimers || [];
+  const pulled = __modules['src/views/sessionPrep.js']?.getPulledPaintIds?.() || new Set();
+  const activePalette = sq.getActivePalettePaints(sqSt.palettePaints, pulled, sqSt.paletteIdleMin, now);
+  const curDryingMs = current && showLegacyTray ? sq.isPartDrying(dryTimers, job.id, current.sectionId, now) : 0;
+  const rankedAlts = curDryingMs > 0
+    ? sq.rankNextSteps(store.state, loadedIds, {
+        now, dryTimers, activePalette, lastUsedPaintIds: lastCompletedPaints,
+        excludeJobId: job.id, excludeStepKey: current?.stepKey
+      })
+    : [];
+  const alt = rankedAlts.length ? rankedAlts[switchAltIdx % rankedAlts.length] : null;
 
   root.innerHTML = `
-    <div class="desk-overlay">
-      <!-- Top Bar -->
-      <div class="desk-topbar" style="flex-wrap:nowrap; padding:10px 14px;">
-        <div style="min-width:0; flex:1;">
-          <p style="font-size:11px; font-weight:700; letter-spacing:0.08em; color:var(--accent-text);">FOCUS</p>
-          <label for="desk-job-select" class="hidden">Job</label>
-          <select id="desk-job-select" class="desk-title-select" aria-label="Switch job">
-            ${store.state.jobs.map(j => `<option value="${esc(j.id)}" ${j.id === job.id ? 'selected' : ''}>${esc(j.title)}</option>`).join('')}
-          </select>
-          <div style="display:flex; align-items:center; gap:8px; margin-top:2px; flex-wrap:wrap;">
-            <select id="desk-status-select" class="status-select-pill status-${job.status}" aria-label="Job stage" title="Change job stage">
-              ${STATUS_FLOW.map(s => `<option value="${s}" ${job.status === s ? 'selected' : ''}>${STATUS_LABELS[s]}</option>`).join('')}
-            </select>
-            ${steps.length ? `<span style="font-size:12.5px; color:#94a3b8;">Step ${ds.stepIdx + 1} of ${steps.length}</span>` : ''}
+    <div class="desk-overlay desk-a1-overlay">
+      <!-- 3-Button End At the Desk Session Modal -->
+      ${showEndSessionModal ? `
+        <div id="desk-end-modal" class="desk-end-backdrop" role="dialog" aria-modal="true" aria-labelledby="desk-end-title">
+          <div class="desk-end-card">
+            <div>
+              <h3 id="desk-end-title" style="font-size:16px; font-weight:800;">End At the Desk Session?</h3>
+              <p style="font-size:12.5px; color:var(--text-muted); margin-top:3px;">
+                Total tracked: <strong class="mono" style="color:var(--text-primary);">${formatHMS(elapsedMs)}</strong> · ${sessionStepsDone} step${sessionStepsDone === 1 ? '' : 's'} done
+              </p>
+            </div>
+            <div class="desk-end-breakdown">
+              <p class="desk-end-kicker">Time will be logged to:</p>
+              ${endBreakdown.length ? endBreakdown.map(e => `
+                <div class="desk-end-row">
+                  <span class="truncate" style="font-weight:600;">${esc(e.job.title)}</span>
+                  <span class="mono" style="color:#6ee7b7; font-weight:700;">+${e.minutes}m</span>
+                </div>`).join('') : `<p style="font-size:12px; color:var(--text-muted);">No active timer running yet</p>`}
+            </div>
+            <div class="desk-end-actions">
+              <button id="desk-end-save" type="button" class="btn btn-emerald" style="width:100%;">✓ End &amp; Log Time</button>
+              <button id="desk-end-discard" type="button" class="btn desk-btn-danger" style="width:100%;">Discard Time</button>
+              <button id="desk-end-keep" type="button" class="btn btn-secondary" style="width:100%;">Keep Painting</button>
+            </div>
           </div>
         </div>
-        ${(() => {
-          const st = getSessionToolsState();
-          const qcd = isQuickSessionRunning() && st.countdown && st.countdown.active ? st.countdown : null;
-          if (qcd) return `<span class="desk-home-chip desk-top-chip" title="Time left in this session"><span id="desk-top-clock">${formatCountdownMMSS(qcd.endsAt - Date.now())}</span></span>`;
-          if (isTiming) return `<span class="desk-home-chip desk-top-chip" title="Timer"><span id="desk-top-clock">${formatHMS(getActiveTimerElapsedMs())}</span></span>`;
-          return '';
-        })()}
-        <button id="desk-exit-btn" type="button" class="btn btn-secondary icon-btn" aria-label="Exit Focus" title="Exit Focus">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
+      ` : ''}
+
+      <!-- Top Recording Box (Red Pulsing Dot + Live Timer + Pause + End & Log) -->
+      <div id="desk-rec-box" class="desk-rec-box">
+        <div class="desk-rec-left">
+          <span class="desk-rec-dot ${activeTimer && !isPaused ? 'live' : ''}" aria-hidden="true"></span>
+          <div style="min-width:0;">
+            <div class="desk-rec-time mono">
+              <span id="desk-live-clock">${formatHMS(elapsedMs)}</span>
+              <span class="desk-rec-subtime">
+                ${qcd
+                  ? `/ ${quickPlan.targetMinutes}m (<span id="desk-top-clock">${formatCountdownMMSS(qcd.endsAt - now)}</span> left)`
+                  : (quickPlan?.openEnded ? 'elapsed · Open' : (activeTimer ? (isPaused ? 'paused' : 'elapsed') : 'timer off'))}
+              </span>
+            </div>
+            <div class="desk-rec-job truncate">
+              ${isPaused ? 'Paused ·' : 'Auto-logging to:'} <strong>${esc(job.title)}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="desk-rec-actions">
+          ${activeTimer
+            ? (isPaused
+                ? `<button id="desk-timer-resume" type="button" class="btn btn-sm btn-secondary">▶ Resume</button>`
+                : `<button id="desk-timer-pause" type="button" class="btn btn-sm btn-secondary">❚❚ Pause</button>`)
+            : `<button id="desk-timer-start" type="button" class="btn btn-sm btn-secondary">▶ Start Timer</button>`}
+          <button id="desk-end-btn" type="button" class="btn btn-sm desk-btn-danger">⏹ End &amp; Log</button>
+        </div>
       </div>
 
-      ${(() => {
-        const plan = getSessionToolsState().activePlan;
-        if (!plan || !plan.items || !plan.items.length) return '';
-        // Every session comes from the Start session wizard; an older saved
-        // plan without runs still shows as one run.
-        return plan.kind === 'quick' ? renderSessionRunsCard(plan, job, current) : '';
-      })()}
-
-      ${(() => {
-        const sq = __modules['src/state/smartQueue.js'];
-        const sqSt = sq.getSmartQueueState();
-        const loadedIds = getLoadedDeskJobIds(job.id);
-        const loadedJobs = loadedIds.map(id => store.state.jobs.find(j => j.id === id)).filter(Boolean);
-        const addableJobs = store.state.jobs.filter(j => j.status !== 'done' && !loadedIds.includes(j.id));
-        const now = Date.now();
-        const dryTimers = sqSt.dryTimers || [];
-        const pulled = __modules['src/views/sessionPrep.js']?.getPulledPaintIds?.() || new Set();
-        const activePalette = sq.getActivePalettePaints(sqSt.palettePaints, pulled, sqSt.paletteIdleMin, now);
-
-        // Switch banner: if current job/part is drying, rank next unblocked steps
-        const curDryingMs = current ? sq.isPartDrying(dryTimers, job.id, current.sectionId, now) : 0;
-        const rankedAlts = curDryingMs > 0
-          ? sq.rankNextSteps(store.state, loadedIds, {
-              now, dryTimers, activePalette, lastUsedPaintIds: lastCompletedPaints,
-              excludeJobId: job.id, excludeStepKey: current?.stepKey
-            })
-          : [];
-        const alt = rankedAlts.length ? rankedAlts[switchAltIdx % rankedAlts.length] : null;
-
-        return `
-          <!-- Multi-Job Desk Session Tray (2-4 jobs) -->
-          <div id="desk-multi-job-tray" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:10px 16px;">
-            <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:#94a3b8; letter-spacing:0.05em;" title="Up to 3 jobs on the desk at once">Tray</span>
-            ${loadedJobs.map(lj => {
-              const isActive = lj.id === job.id;
-              const jDry = dryTimers.some(t => t.jobId === lj.id && t.endsAt > now);
-              return `
-                <div style="display:inline-flex; align-items:center; border-radius:999px; border:1px solid ${isActive ? 'var(--accent)' : 'var(--border-subtle)'}; background:${isActive ? 'rgba(245,158,11,0.16)' : 'var(--bg-surface)'};">
-                  <button type="button" data-desk-tray-job="${esc(lj.id)}" class="btn btn-sm btn-ghost" style="min-height:30px; padding:0 10px; font-size:12px; font-weight:${isActive ? '800' : '600'}; color:${isActive ? 'var(--accent-text)' : 'var(--text-primary)'};">
-                    ${jDry ? '💧 ' : ''}${esc(lj.title)}
-                  </button>
-                  ${loadedJobs.length > 1 ? `<button type="button" data-desk-tray-remove="${esc(lj.id)}" class="btn btn-sm btn-ghost" style="min-height:28px; padding:0 6px; font-size:11px; color:var(--text-muted);" title="Remove from Desk tray">✕</button>` : ''}
-                </div>
-              `;
+      ${showLegacyTray ? `
+        <div id="desk-multi-job-tray" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 16px;">
+          <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:#94a3b8; letter-spacing:0.05em;">Tray</span>
+          ${loadedJobs.map(lj => {
+            const isActive = lj.id === job.id;
+            return `<button type="button" data-desk-tray-job="${esc(lj.id)}" class="btn btn-sm ${isActive ? 'btn-soft' : 'btn-secondary'}" style="min-height:30px;">${esc(lj.title)}</button>`;
+          }).join('')}
+        </div>
+        ${dryTimers.length ? `
+          <div id="desk-part-dry-chips" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:0 16px 8px;">
+            ${dryTimers.map(dt => {
+              const ready = dt.endsAt <= now;
+              return `<span class="badge ${ready ? 'stock-in_stock' : 'status-primed'}" data-part-dry-chip="${esc(dt.id)}" style="display:inline-flex; align-items:center; gap:6px; padding:4px 9px; font-size:11.5px;">
+                <span>${ready ? '✓' : '💧'} ${esc(dt.jobTitle)} · ${esc(dt.partName)}</span>
+                <strong class="mono" data-part-dry-clock="${esc(dt.id)}">${ready ? '✓ Ready' : formatCountdownMMSS(dt.endsAt - now)}</strong>
+                <button type="button" data-dismiss-part-dry="${esc(dt.id)}" style="background:none; border:none; color:inherit; cursor:pointer; padding:0 2px;">✕</button>
+              </span>`;
             }).join('')}
-            ${loadedJobs.length < 3 && addableJobs.length ? `
-              <select id="desk-tray-add-sel" class="select select-sm" style="width:auto; min-width:150px; min-height:30px; font-size:12px;" aria-label="Add job to Desk session">
-                <option value="">+ Add Job to Tray…</option>
-                ${addableJobs.map(aj => `<option value="${esc(aj.id)}">${esc(aj.title)}</option>`).join('')}
-              </select>
-            ` : ''}
-          </div>
+          </div>` : ''}
+        ${curDryingMs > 0 && alt ? `
+          <div id="desk-switch-banner" class="card card-pad" style="margin:0 16px 8px; padding:10px 14px; border-color:rgba(56,189,248,0.45); background:rgba(14,165,233,0.1); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="font-size:13px;"><strong style="color:var(--sky);">${esc(job.title)} drying ${Math.ceil(curDryingMs / 60000)}m.</strong> Next: <strong>${esc(alt.stepLabel)}</strong> on <strong>${esc(alt.jobTitle)}</strong></div>
+            <button id="desk-switch-go" type="button" data-switch-job="${esc(alt.jobId)}" data-switch-step="${esc(alt.stepKey)}" class="btn btn-sm btn-primary">Switch</button>
+          </div>` : ''}
+      ` : ''}
 
-          <!-- Concurrent Part Dry Timer Chips -->
-          ${dryTimers.length ? `
-            <div id="desk-part-dry-chips" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:0 16px 10px;">
-              ${dryTimers.map(dt => {
-                const ready = dt.endsAt <= now;
-                return `
-                  <span class="badge ${ready ? 'stock-in_stock' : 'status-primed'}" data-part-dry-chip="${esc(dt.id)}" style="display:inline-flex; align-items:center; gap:6px; padding:4px 9px; font-size:11.5px;">
-                    <span>${ready ? '✓' : '💧'} ${esc(dt.jobTitle)} · ${esc(dt.partName)}</span>
-                    <strong class="mono" data-part-dry-clock="${esc(dt.id)}">${ready ? '✓ Ready' : formatCountdownMMSS(dt.endsAt - now)}</strong>
-                    <button type="button" data-dismiss-part-dry="${esc(dt.id)}" style="background:none; border:none; color:inherit; cursor:pointer; padding:0 2px; font-size:11px;" title="Dismiss dry chip">✕</button>
-                  </span>
-                `;
-              }).join('')}
-            </div>
-          ` : ''}
-
-          <!-- Switch Banner when current part is drying -->
-          ${curDryingMs > 0 && alt ? `
-            <div id="desk-switch-banner" class="card card-pad" style="margin:0 16px 10px; padding:10px 14px; border-color:rgba(56,189,248,0.45); background:rgba(14,165,233,0.1); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-              <div style="font-size:13px;">
-                <strong style="color:var(--sky);">${esc(job.title)} drying ${Math.ceil(curDryingMs / 60000)}m.</strong>
-                Next: <strong>${esc(alt.stepLabel)}</strong> on <strong>${esc(alt.jobTitle)}</strong> (~${esc(formatStepMin(alt.estMin))})
-              </div>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <button id="desk-switch-go" type="button" data-switch-job="${esc(alt.jobId)}" data-switch-step="${esc(alt.stepKey)}" class="btn btn-sm btn-primary">Switch</button>
-                ${rankedAlts.length > 1 ? `<button id="desk-switch-next-alt" type="button" class="btn btn-sm btn-secondary" title="Next alternative (${(switchAltIdx % rankedAlts.length) + 1}/${rankedAlts.length})">▸</button>` : ''}
-              </div>
-            </div>
-          ` : ''}
-
-          <!-- Color Run Banner -->
-          ${activeColorRun && activeColorRun.allMatches.length ? `
-            <div class="card card-pad" style="margin:0 16px 10px; padding:10px 14px; border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.1); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-              <div style="display:flex; align-items:center; gap:8px; font-size:13px;">
-                <span class="swatch-dot" style="background:${esc(activeColorRun.paintHex)}; width:14px; height:14px;"></span>
-                <span>
-                  <strong>${esc(activeColorRun.paintName)}</strong> is on your palette.
-                  <strong>${activeColorRun.otherJobCount}</strong> job${activeColorRun.otherJobCount === 1 ? '' : 's'} (${activeColorRun.allMatches.length} step${activeColorRun.allMatches.length === 1 ? '' : 's'}) can use it now.
-                </span>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                ${activeColorRun.queuedMatches.length ? `<button id="desk-color-run-add" type="button" class="btn btn-sm btn-secondary">Add to session</button>` : ''}
-                <button id="desk-color-run-now" type="button" class="btn btn-sm btn-emerald">Run them now</button>
-                <button id="desk-color-run-dismiss" type="button" class="btn btn-sm btn-ghost" style="color:var(--text-muted);">✕</button>
-              </div>
-            </div>
-          ` : ''}
-        `;
-      })()}
-
-      <!-- Main Split Studio -->
-      <div class="desk-grid">
-        <!-- Left Column: Active Step & Batch Progress -->
-        <div class="desk-col stack-md">
+      <!-- Main Design A1 Split Grid: Model-First Hero Card (Left) + Persistent Paint Runs (Right) -->
+      <div class="desk-a1-grid">
+        <div class="desk-a1-main stack-md">
           ${allStepsDone && job.status !== 'done' ? `
             <div class="desk-done-banner">
               <div>
@@ -16382,285 +16668,176 @@ async function renderDeskOverlay() {
           ` : ''}
 
           ${current ? `
-            <div class="desk-step-hero stack-md">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <div>
-                  <p style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent-text);">
-                    ${esc(current.recipeName)} · ${esc(current.partName)}
-                  </p>
-                  <p style="font-size:12px; color:var(--text-muted);">Step ${ds.stepIdx + 1} of ${steps.length} (${pct}% scheme complete)</p>
+            <div class="desk-hero-card">
+              <!-- Prominent Model / Job Identity Header Band -->
+              <div class="desk-hero-model-band">
+                <div style="min-width:0; flex:1;">
+                  <p class="desk-hero-kicker">PAINTING MODEL</p>
+                  <h2 class="desk-hero-model-title truncate">${esc(job.title)}</h2>
                 </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-secondary); cursor:pointer;" title="Automatically jump to the next incomplete step when you mark a step done">
-                    <input id="desk-auto-advance" type="checkbox" ${ds.autoAdvance ? 'checked' : ''} style="accent-color:var(--accent); width:14px; height:14px;" />
-                    <span>Auto-next</span>
-                  </label>
-                  <span class="badge ${(job.completedSteps || []).includes(current.stepKey) ? 'status-done' : 'status-unbuilt'}" style="font-size:12px; padding:4px 12px;">
-                    ${(job.completedSteps || []).includes(current.stepKey) ? '✓ Completed' : 'In Progress'}
-                  </span>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex-shrink:0;">
+                  <span class="pill-meta">${modelCount} ${modelCount === 1 ? 'model' : 'models'}</span>
+                  <span class="badge status-primed">${esc(current.partName)}</span>
                 </div>
               </div>
 
-              <div style="display:flex; align-items:center; gap:16px;">
-                <div class="swatch-box" style="width:68px; height:68px; border-radius:16px; background:${esc(current.info.swatchHex)};"></div>
+              <!-- Paint Swatch + Technique Band -->
+              <div class="desk-hero-paint-band" style="background:linear-gradient(120deg, ${esc(current.info.swatchHex)}38 0%, var(--bg-surface) 60%);">
+                <div class="swatch-box" style="width:68px; height:68px; border-radius:16px; background:${esc(current.info.swatchHex)}; flex-shrink:0;"></div>
                 <div style="min-width:0; flex:1;">
-                  <h2 style="font-size:22px; font-weight:800; line-height:1.2;">${esc(current.info.label)}</h2>
-                  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-                    ${current.step.technique ? `<span class="badge status-primed" style="font-size:13.5px; padding:4px 12px;">${esc(current.step.technique)}</span>` : ''}
-                    ${current.step.medium ? `<span class="badge status-based" style="font-size:13.5px; padding:4px 12px;">💧 ${esc(current.step.medium)}</span>` : ''}
-                    <span class="pill-meta mono">${esc(current.info.swatchHex)}</span>
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:4px;">
+                    ${current.step.technique ? `<span class="badge status-primed" style="font-size:12.5px; padding:3px 10px;">${esc(current.step.technique)}</span>` : ''}
+                    ${current.step.medium ? `<span class="badge status-based" style="font-size:12px;">💧 ${esc(current.step.medium)}</span>` : ''}
+                    <span class="pill-meta mono">Step ${ds.stepIdx + 1}/${steps.length}</span>
                   </div>
+                  <h3 style="font-size:21px; font-weight:800; line-height:1.2;">${esc(current.info.label)}</h3>
+                  ${current.info.detailed[0]?.paint ? `
+                    <p style="font-size:12.5px; color:var(--text-muted); margin-top:3px;">
+                      ${esc(current.info.detailed[0].paint.brand)}${current.info.detailed[0].paint.paintType ? ` · ${esc(current.info.detailed[0].paint.paintType)}` : ''}
+                    </p>` : ''}
                 </div>
               </div>
 
               ${current.info.isMix ? `
-                <div class="panel-inset stack-sm">
-                  <p style="font-size:11.5px; font-weight:700; color:var(--text-secondary); text-transform:uppercase;">Mix Formula Breakdown · Tap stock to flag Low/Out</p>
-                  <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                    ${current.info.detailed.map(d => `
-                      <div style="display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:8px; background:var(--bg-surface); border:1px solid var(--border-subtle);">
-                        <span class="swatch-dot" style="background:${esc(d.paint.hex)};"></span>
-                        <span style="font-size:13px;"><strong>${d.parts} pt</strong> ${esc(d.paint.name)} <span style="color:var(--text-muted); font-size:11px;">(${esc(d.paint.brand)})</span></span>
-                        <button type="button" data-desk-cycle-stock="${esc(d.paint.id)}" class="badge stock-${d.paint.stock}" title="Tap to cycle stock (In Stock → Low → Out)" style="cursor:pointer;">${STOCK_LABELS[d.paint.stock]}</button>
-                      </div>
-                    `).join('')}
+                <div style="padding:0 16px 12px;">
+                  <div class="panel-inset stack-sm">
+                    <p style="font-size:11px; font-weight:700; color:var(--text-secondary); text-transform:uppercase;">Mix Formula</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                      ${current.info.detailed.map(d => `
+                        <div style="display:flex; align-items:center; gap:7px; padding:5px 9px; border-radius:8px; background:var(--bg-surface); border:1px solid var(--border-subtle);">
+                          <span class="swatch-dot" style="background:${esc(d.paint.hex)};"></span>
+                          <span style="font-size:12.5px;"><strong>${d.parts} pt</strong> ${esc(d.paint.name)}</span>
+                        </div>`).join('')}
+                    </div>
                   </div>
-                </div>
-              ` : current.info.detailed[0]?.paint ? `
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                  <p style="font-size:13px; color:var(--text-secondary);">
-                    Brand: <strong>${esc(current.info.detailed[0].paint.brand)}</strong>
-                    ${current.info.detailed[0].paint.productNumber ? ` · SKU <span class="mono">${esc(current.info.detailed[0].paint.productNumber)}</span>` : ''}
-                  </p>
-                  <button type="button" data-desk-cycle-stock="${esc(current.info.detailed[0].paint.id)}" class="badge stock-${current.info.detailed[0].paint.stock}" title="Tap to cycle bottle stock (In Stock → Low → Out)" style="cursor:pointer;">
-                    Bottle: ${STOCK_LABELS[current.info.detailed[0].paint.stock]}
-                  </button>
-                </div>
-              ` : ''}
+                </div>` : ''}
 
               ${current.step.note ? `
-                <div class="panel-inset" style="font-size:15px; color:var(--text-primary); border-left:3px solid var(--accent);">
-                  ${esc(current.step.note)}
+                <div style="padding:0 16px 16px;">
+                  <div class="panel-inset" style="font-size:14.5px; color:var(--text-primary); border-left:3px solid var(--accent);">
+                    ${esc(current.step.note)}
+                  </div>
+                </div>` : ''}
+
+              ${subBannerHtml ? `<div style="padding:0 16px 16px;">${subBannerHtml}</div>` : ''}
+            </div>
+
+            <!-- Quiet Next-Up Cue -->
+            ${nextItem ? `
+              <div class="desk-next-cue ${samePaintNext ? 'same-paint' : ''}">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                  <span class="swatch-dot" style="background:${esc(nextItem.hex || '#475569')}; width:12px; height:12px; flex-shrink:0;"></span>
+                  <span class="truncate">
+                    <strong>${samePaintNext ? 'Same paint next →' : 'Rinse next →'}</strong>
+                    ${esc(nextItem.it.jobTitle)} · ${esc(nextItem.it.partName)}
+                  </span>
                 </div>
-              ` : ''}
-
-              ${subBannerHtml}
-
-              <!-- Giant Hands-Friendly Controls -->
-              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; padding-top:4px;">
-                <button id="desk-prev-step" type="button" class="btn btn-secondary" ${ds.stepIdx <= 0 ? 'disabled' : ''}>← Prev step</button>
-                <button id="desk-next-step" type="button" class="btn btn-secondary" ${ds.stepIdx >= steps.length - 1 ? 'disabled' : ''}>Skip to next →</button>
-              </div>
-            </div>
-
-            <!-- Step Jump List -->
-            <div class="card card-pad stack-sm">
-              <p style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">All Steps in Scheme</p>
-              <div class="stack-sm" style="max-height:220px; overflow-y:auto;">
-                ${steps.map((s, idx) => {
-                  const done = (job.completedSteps || []).includes(s.stepKey);
-                  const active = idx === ds.stepIdx;
-                  return `
-                    <button type="button" data-desk-jump="${idx}" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border-radius:10px; background:${active ? 'var(--accent-soft)' : 'var(--bg-inset)'}; border:1px solid ${active ? 'var(--accent)' : 'var(--border-subtle)'};">
-                      <span style="display:flex; align-items:center; gap:9px; min-width:0;">
-                        <span class="swatch-dot" style="background:${esc(s.info.swatchHex)};"></span>
-                        <span class="truncate" style="font-size:13px; font-weight:${active ? '700' : '500'}; ${done ? 'text-decoration:line-through; opacity:0.7;' : ''}">
-                          ${esc(s.partName)}: ${esc(s.info.label)}
-                        </span>
-                      </span>
-                      <span style="font-size:12px; font-weight:700; color:${done ? '#6ee7b7' : 'var(--text-muted)'};">${done ? '✓' : `#${idx + 1}`}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
+                ${nextItem.it.estMin ? `<span class="mono" style="font-size:11.5px; color:var(--text-muted); flex-shrink:0;">${formatStepMin(nextItem.it.estMin)}</span>` : ''}
+              </div>` : ''}
           ` : `
-            <div class="desk-step-hero stack-md" style="text-align:center; padding:36px 20px;">
-              <h3 style="font-size:18px; font-weight:700;">No Recipe Attached to "${esc(job.title)}" Yet</h3>
-              <p style="font-size:13px; color:var(--text-muted);">Attach a saved recipe below to get step-by-step mixes and batch model tracking at the desk, or use the live timer & reference viewer on the right.</p>
+            <div class="desk-hero-card" style="text-align:center; padding:36px 20px;">
+              <h3 style="font-size:18px; font-weight:700;">No Recipe Attached to "${esc(job.title)}"</h3>
+              <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">Attach a recipe below to step through mixes at the desk.</p>
               ${store.state.recipes.length ? `
-                <div style="display:flex; justify-content:center; gap:8px; max-width:420px; margin:0 auto;">
-                  <select id="desk-quick-rec" class="select">
-                    ${store.state.recipes.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}
-                  </select>
+                <div style="display:flex; justify-content:center; gap:8px; max-width:420px; margin:14px auto 0;">
+                  <select id="desk-quick-rec" class="select">${store.state.recipes.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select>
                   <button id="desk-apply-rec-btn" type="button" class="btn btn-primary">Attach Recipe</button>
-                </div>
-              ` : ''}
+                </div>` : ''}
             </div>
           `}
         </div>
 
-        <!-- Right Column: Live Timer + Reference & Value Inspector -->
-        <div class="desk-col stack-md">
-          <div class="card card-pad">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
-              <div>
-                <p style="font-size:11.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Live Session Timer · Total Logged: ${formatMinutes(store.jobTotalMinutes(job))}</p>
-                <p id="desk-live-clock" class="mono" style="font-size:32px; font-weight:800; letter-spacing:0.03em; margin-top:2px;">
-                  ${isTiming ? `${formatHMS(getActiveTimerElapsedMs())}${store.state.activeTimer.pausedAt ? ' (Paused)' : ''}` : '00:00:00'}
-                </p>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                ${isTiming
-                  ? (store.state.activeTimer.pausedAt
-                      ? `<button id="desk-timer-resume" type="button" class="btn btn-lg btn-primary">▶ Resume</button>
-                         <button id="desk-timer-stop" type="button" class="btn btn-lg btn-secondary">Stop & Log</button>`
-                      : `<button id="desk-timer-pause" type="button" class="btn btn-lg btn-secondary">⏸ Pause</button>
-                         <button id="desk-timer-stop" type="button" class="btn btn-lg btn-primary">Stop & Log</button>`)
-                  : `<button id="desk-timer-start" type="button" class="btn btn-lg btn-primary">▶ Start Timer</button>`
-                }
-              </div>
-            </div>
-            <div class="dry-timer-row">
-              <span style="font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Dry Timer (Wash / Varnish)</span>
-              ${dryRem > 0 ? `
-                <div class="dry-timer-active">
-                  <span>⏳</span>
-                  <span id="desk-dry-clock" class="mono">${formatMMSS(dryRem)}</span>
-                  <button id="desk-dry-cancel" type="button" class="btn btn-sm btn-ghost" style="min-height:22px; padding:0 6px; font-size:11px; color:inherit;">✕</button>
-                </div>
-              ` : `
-                <div style="display:flex; gap:6px;">
-                  <button type="button" data-desk-dry="5" class="btn btn-sm btn-secondary" style="min-height:28px; padding:0 10px;">5m</button>
-                  <button type="button" data-desk-dry="10" class="btn btn-sm btn-secondary" style="min-height:28px; padding:0 10px;">10m</button>
-                  <button type="button" data-desk-dry="15" class="btn btn-sm btn-secondary" style="min-height:28px; padding:0 10px;">15m</button>
-                </div>
-              `}
-            </div>
-
+        <!-- Persistent Paint Runs Panel (Always Visible — No Pull Paints / Dry Timer Popup, No Bottom Toggle!) -->
+        <aside id="desk-paint-runs-panel" class="desk-runs-panel" aria-label="Paint Runs">
+          <div class="desk-runs-head">
+            <span class="desk-runs-title">PAINT RUNS (${persistentRuns.length})</span>
+            <span class="mono" style="font-size:11.5px; color:var(--text-muted);">${remainingStepsTotal} step${remainingStepsTotal === 1 ? '' : 's'} left</span>
           </div>
+          ${persistentRuns.length ? `
+            <div class="desk-runs-list">
+              ${persistentRuns.map((r, ri) => `
+                <button type="button"
+                  ${quickPlan ? `data-desk-plan-idx="${r.firstIdx}"` : `data-desk-jump="${r.firstStepIdx}"`}
+                  class="desk-run-card ${r.isActive ? 'active' : ''}">
+                  <div class="desk-run-card-top">
+                    <span class="desk-run-card-paint">
+                      <span class="swatch-dot" style="background:${esc(r.hex)}; width:13px; height:13px; flex-shrink:0;"></span>
+                      <span class="truncate">${esc(r.paintName)}</span>
+                    </span>
+                    <span class="mono desk-run-card-meta">${r.count}×${r.estMin ? ` · ${r.estMin}m` : ''}</span>
+                  </div>
+                  <div class="desk-run-card-sub truncate">${esc(r.summary)}</div>
+                </button>`).join('')}
+            </div>` : `
+            <div class="empty-state" style="padding:20px 12px;">
+              <p style="font-size:13px; font-weight:700; color:#6ee7b7;">All Paint Runs Complete!</p>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Tap <strong>⏹ End &amp; Log</strong> above to save your session time.</p>
+            </div>`}
 
-          ${(() => {
-            const sq = __modules['src/state/smartQueue.js'];
-            const sqSt = sq.getSmartQueueState();
-            const loadedIds = getLoadedDeskJobIds(job.id);
-            const pulled = __modules['src/views/sessionPrep.js']?.getPulledPaintIds?.() || new Set();
+          ${showLegacyTray ? (() => {
             const opt = sq.optimizeSessionOrder(store.state, loadedIds, { pulledSet: pulled });
             if (!opt.orderedSteps.length) return '';
-            const useOpt = Boolean(sqSt.useSuggestedOrder);
-            return `
-              <div id="desk-suggested-order-card" class="card card-pad stack-sm">
-                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-                  <div>
-                    <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-secondary);">Suggested Order</span>
-                    <span class="pill-meta" style="margin-left:6px; font-size:11px;">
-                      ${opt.savedChanges > 0 ? `Saves ~${opt.savedChanges} paint change${opt.savedChanges === 1 ? '' : 's'}` : `${opt.optimizedChanges} paint change${opt.optimizedChanges === 1 ? '' : 's'}`}
-                    </span>
-                  </div>
-                  <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; cursor:pointer;">
-                    <input id="desk-use-suggested-order" type="checkbox" ${useOpt ? 'checked' : ''} style="accent-color:var(--accent); width:16px; height:16px;" />
-                    <span>Use this order</span>
-                  </label>
-                </div>
-                <div class="stack-sm" style="max-height:170px; overflow-y:auto;">
-                  ${opt.orderedSteps.slice(0, 12).map((node, i) => {
-                    const isCur = node.jobId === job.id && current && node.stepKey === current.stepKey;
-                    return `
-                      <button type="button" data-opt-jump="${esc(node.jobId)}::${esc(node.stepKey)}" class="btn btn-sm ${isCur ? 'btn-primary' : 'btn-secondary'}" style="justify-content:space-between; text-align:left; min-height:34px; padding:4px 10px;">
-                        <span class="truncate" style="font-size:12px;">
-                          <strong>${i + 1}.</strong> ${loadedIds.length > 1 ? `${esc(node.jobTitle)} · ` : ''}${esc(node.stepLabel)} <span style="opacity:0.7;">(${esc(node.partName)})</span>
-                        </span>
-                        <span class="mono" style="font-size:11px; opacity:0.85; flex-shrink:0;">~${esc(formatStepMin(node.estMin))}</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            `;
-          })()}
-
-          <!-- Reference / WIP Photo + Zenithal Value Filter -->
-          <div class="card card-pad stack-sm">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-              <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-secondary);">Reference & Value Check</span>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                <button type="button" data-desk-filter="original" class="btn btn-sm ${ds.photoFilter === 'original' ? 'btn-soft' : 'btn-secondary'}">Color</button>
-                <button type="button" data-desk-filter="grayscale" class="btn btn-sm ${ds.photoFilter === 'grayscale' ? 'btn-soft' : 'btn-secondary'}">Luminance</button>
-                <button type="button" data-desk-filter="posterize" class="btn btn-sm ${ds.photoFilter === 'posterize' ? 'btn-soft' : 'btn-secondary'}">5-Band Value</button>
-                <label class="btn btn-sm btn-secondary" style="cursor:pointer;" title="Snap photo with device camera">
-                  <span>📷 Snap</span>
-                  <input id="desk-camera-upload" type="file" accept="image/*" capture="environment" class="hidden" />
-                </label>
-                <label class="btn btn-sm btn-secondary" style="cursor:pointer;">
-                  <span>+ Photo</span>
-                  <input id="desk-photo-upload" type="file" accept="image/*" class="hidden" />
-                </label>
-              </div>
-            </div>
-
-            ${activePhoto ? `
-              <div class="studio-stage" style="min-height:240px; max-height:42vh;">
-                <div class="studio-canvas-wrap">
-                  <canvas id="desk-photo-canvas"></canvas>
-                  ${(activePhoto.pins || []).map((pin, idx) => `
-                    <button type="button" data-desk-pin="${esc(pin.sectionId || '')}" class="pin-marker" style="left:${pin.x * 100}%; top:${pin.y * 100}%;" title="${esc(pin.label || 'Pin ' + (idx + 1))}">
-                      ${idx + 1}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            ` : `
-              <div class="empty-state" style="padding:28px 14px;">
-                <p style="font-size:12.5px; color:var(--text-muted);">Upload box art or a zenithal WIP photo to inspect highlight values while you paint.</p>
-              </div>
-            `}
-          </div>
-
-          ${(job.subAssemblies || []).length ? `
-            <div class="card card-pad stack-sm">
-              <p style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-secondary);">Sub-Assemblies & Magnetization</p>
-              ${job.subAssemblies.map(sa => `
-                <label style="display:flex; align-items:center; gap:9px; font-size:13px; cursor:pointer;">
-                  <input type="checkbox" data-desk-sub="${esc(sa.id)}" ${sa.done ? 'checked' : ''} style="accent-color:var(--accent); width:17px; height:17px;" />
-                  <span style="${sa.done ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${esc(sa.label)}</span>
-                </label>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
+            return `<div id="desk-suggested-order-card" class="panel-inset" style="margin-top:8px; font-size:12px;">Suggested order: ${opt.orderedSteps.length} steps</div>`;
+          })() : ''}
+        </aside>
       </div>
 
-      <!-- Thumb bar: Skip and Done. Timer, pull paints and screen-awake moved
-           out of Focus: the session wizard starts the timer and pulls paints,
-           and the screen stays awake on its own while Focus is open. -->
-      <div class="desk-thumbbar">
-        <button id="desk-thumb-skip" type="button" class="desk-thumb-btn" ${!current || ds.stepIdx >= steps.length - 1 ? 'disabled' : ''} title="Skip to the next step">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6-6 6M14 6v12"/></svg>Skip</button>
+      <!-- Clean Bottom Action Bar: Single Full-Width Done · Next Step Button -->
+      <div class="desk-thumbbar desk-a1-thumbbar">
         ${current ? `
-          <button id="desk-check-step" type="button" class="btn ${(current && (job.completedSteps || []).includes(current.stepKey)) ? 'btn-emerald' : 'btn-primary'} desk-done-btn">
-            ${(current && (job.completedSteps || []).includes(current.stepKey)) ? '✓ Step Done' : (ds.autoAdvance ? 'Done · Next' : 'Mark Done')}
+          <button id="desk-check-step" type="button" class="btn btn-emerald desk-done-btn" style="width:100%;">
+            ${(job.completedSteps || []).includes(current.stepKey) ? '✓ Step Done' : '✓ Done · Next Step'}
           </button>
-        ` : '<span></span>'}
+        ` : `
+          <button id="desk-done-end-btn" type="button" class="btn btn-emerald desk-done-btn" style="width:100%;">⏹ End &amp; Log Session</button>
+        `}
       </div>
     </div>
   `;
 
-  // Render photo canvas with selected value filter
-  if (activePhoto) {
-    try {
-      const img = await loadImage(activePhoto.dataUrl);
-      const canvas = document.getElementById('desk-photo-canvas');
-      if (canvas) renderFilteredPhotoToCanvas(canvas, img, ds.photoFilter);
-    } catch { /* ignore */ }
-  }
-
-  // Bind Desk Mode events
-  document.getElementById('desk-exit-btn')?.addEventListener('click', closeDeskMode);
-  document.getElementById('desk-job-select')?.addEventListener('change', e => {
-    openDeskMode(e.target.value);
+  // Bind Design A1 At the Desk events
+  document.getElementById('desk-end-btn')?.addEventListener('click', () => {
+    showEndSessionModal = true;
+    renderDeskOverlay();
+  });
+  document.getElementById('desk-done-end-btn')?.addEventListener('click', () => {
+    showEndSessionModal = true;
+    renderDeskOverlay();
+  });
+  document.getElementById('desk-end-keep')?.addEventListener('click', () => {
+    showEndSessionModal = false;
+    renderDeskOverlay();
+  });
+  document.getElementById('desk-end-save')?.addEventListener('click', async () => {
+    showEndSessionModal = false;
+    if (isQuickSessionRunning()) {
+      await finishQuickSession('manual');
+    } else {
+      if (store.state.activeTimer) await stopAndLogTimer();
+      await closeDeskMode();
+    }
+  });
+  document.getElementById('desk-end-discard')?.addEventListener('click', async () => {
+    showEndSessionModal = false;
+    if (isQuickSessionRunning()) {
+      await discardQuickSession();
+    } else {
+      if (store.state.activeTimer) await discardTimer();
+      await closeDeskMode();
+    }
   });
 
-  document.getElementById('desk-status-select')?.addEventListener('change', async e => {
-    const nextStatus = e.target.value;
-    if (!STATUS_FLOW.includes(nextStatus)) return;
-    job.status = nextStatus;
-    if (nextStatus === 'done') job.completedAt = job.completedAt || new Date().toISOString().slice(0, 10);
-    else delete job.completedAt;
-    job.updatedAt = Date.now();
-    await store.persist();
-    store.notify();
+  document.getElementById('desk-timer-start')?.addEventListener('click', async () => {
+    await startTimerForJob(job.id);
     renderDeskOverlay();
-    toast(`${job.title} → ${STATUS_LABELS[nextStatus]}`, 'success');
+  });
+  document.getElementById('desk-timer-pause')?.addEventListener('click', async () => {
+    await pauseTimer();
+    renderDeskOverlay();
+  });
+  document.getElementById('desk-timer-resume')?.addEventListener('click', async () => {
+    await resumeTimer();
+    renderDeskOverlay();
   });
 
   document.getElementById('desk-mark-job-done')?.addEventListener('click', async () => {
@@ -16671,40 +16848,6 @@ async function renderDeskOverlay() {
     store.notify();
     renderDeskOverlay();
     toast(`${job.title} → ${STATUS_LABELS.done}`, 'success');
-  });
-
-  document.getElementById('desk-auto-advance')?.addEventListener('change', e => {
-    ds.autoAdvance = e.target.checked;
-    renderDeskOverlay(); // refresh the "Done · Next" / "Mark Done" label
-  });
-
-  root.querySelectorAll('[data-desk-cycle-stock]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const p = store.getPaint(btn.dataset.deskCycleStock);
-      if (!p) return;
-      const order = ['in_stock', 'low', 'out'];
-      p.stock = order[(order.indexOf(p.stock) + 1) % order.length];
-      await store.persist();
-      store.notify();
-      renderDeskOverlay();
-      toast(`${p.name} marked ${STOCK_LABELS[p.stock]}`, p.stock === 'out' ? 'info' : 'success');
-    });
-  });
-
-  root.querySelectorAll('[data-desk-dry]').forEach(btn => {
-    btn.addEventListener('click', () => startDryTimer(Number(btn.dataset.deskDry)));
-  });
-  document.getElementById('desk-dry-cancel')?.addEventListener('click', cancelDryTimer);
-  if (ds.dryEndsAt) syncDryTimerLoop();
-
-  document.getElementById('desk-prev-step')?.addEventListener('click', () => {
-    ds.stepIdx = Math.max(0, ds.stepIdx - 1);
-    renderDeskOverlay();
-  });
-
-  document.getElementById('desk-next-step')?.addEventListener('click', () => {
-    ds.stepIdx = Math.min(steps.length - 1, ds.stepIdx + 1);
-    renderDeskOverlay();
   });
 
   document.getElementById('desk-check-step')?.addEventListener('click', async () => {
@@ -16719,45 +16862,6 @@ async function renderDeskOverlay() {
     });
   });
 
-  root.querySelectorAll('[data-desk-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      ds.photoFilter = btn.dataset.deskFilter;
-      renderDeskOverlay();
-    });
-  });
-
-  root.querySelectorAll('[data-desk-pin]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const secId = btn.dataset.deskPin;
-      if (!secId) return;
-      const idx = steps.findIndex(s => s.sectionId === secId);
-      if (idx >= 0) {
-        ds.stepIdx = idx;
-        renderDeskOverlay();
-      }
-    });
-  });
-
-  document.getElementById('desk-timer-start')?.addEventListener('click', async () => {
-    await startTimerForJob(job.id);
-    renderDeskOverlay();
-  });
-
-  document.getElementById('desk-timer-pause')?.addEventListener('click', async () => {
-    await pauseTimer();
-    renderDeskOverlay();
-  });
-
-  document.getElementById('desk-timer-resume')?.addEventListener('click', async () => {
-    await resumeTimer();
-    renderDeskOverlay();
-  });
-
-  document.getElementById('desk-timer-stop')?.addEventListener('click', async () => {
-    await stopAndLogTimer();
-    renderDeskOverlay();
-  });
-
   document.getElementById('desk-apply-rec-btn')?.addEventListener('click', async () => {
     const rid = document.getElementById('desk-quick-rec')?.value;
     if (!rid) return;
@@ -16768,114 +16872,18 @@ async function renderDeskOverlay() {
     renderDeskOverlay();
   });
 
-  const handleDeskPhotoFile = async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const { dataUrl } = await compressImageFile(file);
-      job.photos = job.photos || [];
-      job.photos.unshift({ id: uid('ph'), label: 'wip', dataUrl, createdAt: Date.now(), pins: [] });
-      await store.persist();
-      store.notify();
-      renderDeskOverlay();
-      toast('Compressed & added photo!', 'success');
-    } catch {
-      toast('Could not load image', 'error');
-    }
-  };
-  document.getElementById('desk-photo-upload')?.addEventListener('change', handleDeskPhotoFile);
-  document.getElementById('desk-camera-upload')?.addEventListener('change', handleDeskPhotoFile);
-
-  document.getElementById('desk-thumb-skip')?.addEventListener('click', () => document.getElementById('desk-next-step')?.click());
-
   root.querySelectorAll('[data-desk-tray-job]').forEach(btn => {
     btn.addEventListener('click', () => switchDeskSessionJob(btn.dataset.deskTrayJob));
   });
-
-  root.querySelectorAll('[data-desk-tray-remove]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const sq = __modules['src/state/smartQueue.js'];
-      const remId = btn.dataset.deskTrayRemove;
-      const nextIds = sq.removeJobFromDeskSession(remId);
-      if (remId === job.id && nextIds.length) {
-        await switchDeskSessionJob(nextIds[0]);
-      } else {
-        renderDeskOverlay();
-      }
-    });
-  });
-
-  document.getElementById('desk-tray-add-sel')?.addEventListener('change', e => {
-    const addId = e.target.value;
-    if (!addId) return;
-    __modules['src/state/smartQueue.js'].addJobToDeskSession(addId);
-    renderDeskOverlay();
-  });
-
   root.querySelectorAll('[data-dismiss-part-dry]').forEach(btn => {
     btn.addEventListener('click', () => {
       __modules['src/state/smartQueue.js'].dismissPartDryTimer(btn.dataset.dismissPartDry);
       renderDeskOverlay();
     });
   });
-
   document.getElementById('desk-switch-go')?.addEventListener('click', () => {
     const btn = document.getElementById('desk-switch-go');
     if (btn) switchDeskSessionJob(btn.dataset.switchJob, btn.dataset.switchStep);
-  });
-
-  document.getElementById('desk-switch-next-alt')?.addEventListener('click', () => {
-    switchAltIdx++;
-    renderDeskOverlay();
-  });
-
-  document.getElementById('desk-color-run-add')?.addEventListener('click', () => {
-    if (!activeColorRun) return;
-    const sq = __modules['src/state/smartQueue.js'];
-    let added = 0;
-    for (const m of activeColorRun.queuedMatches) {
-      if (sq.getSmartQueueState().deskSessionJobs.length >= 3) break;
-      sq.addJobToDeskSession(m.jobId);
-      added++;
-    }
-    if (added) toast(`Added ${added} job${added === 1 ? '' : 's'} to the Focus tray`, 'success');
-    renderDeskOverlay();
-  });
-
-  document.getElementById('desk-color-run-now')?.addEventListener('click', async () => {
-    if (!activeColorRun || !activeColorRun.allMatches.length) return;
-    const first = activeColorRun.allMatches[0];
-    __modules['src/state/smartQueue.js'].addJobToDeskSession(first.jobId);
-    activeColorRun = null;
-    await switchDeskSessionJob(first.jobId, first.stepKey);
-  });
-
-  document.getElementById('desk-color-run-dismiss')?.addEventListener('click', () => {
-    activeColorRun = null;
-    renderDeskOverlay();
-  });
-
-  document.getElementById('desk-use-suggested-order')?.addEventListener('change', async e => {
-    const sq = __modules['src/state/smartQueue.js'];
-    sq.setUseSuggestedOrder(e.target.checked);
-    if (e.target.checked) {
-      const loadedIds = getLoadedDeskJobIds(job.id);
-      const pulled = __modules['src/views/sessionPrep.js']?.getPulledPaintIds?.() || new Set();
-      const opt = sq.optimizeSessionOrder(store.state, loadedIds, { pulledSet: pulled });
-      if (opt.orderedSteps.length) {
-        const first = opt.orderedSteps[0];
-        await switchDeskSessionJob(first.jobId, first.stepKey);
-        return;
-      }
-    }
-    renderDeskOverlay();
-  });
-
-  root.querySelectorAll('[data-opt-jump]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const [jid, skey] = btn.dataset.optJump.split('::');
-      switchDeskSessionJob(jid, skey);
-    });
   });
 
   root.querySelectorAll('[data-desk-plan-idx]').forEach(btn => {
@@ -16895,20 +16903,6 @@ async function renderDeskOverlay() {
       const sIdx = tSteps.findIndex(s => s.stepKey === item.stepKey);
       ds.stepIdx = sIdx >= 0 ? sIdx : 0;
       renderDeskOverlay();
-    });
-  });
-
-  document.getElementById('desk-qs-end')?.addEventListener('click', () => finishQuickSession('manual'));
-  document.getElementById('desk-session-toggle')?.addEventListener('click', () => { sessionCardOpen = !sessionCardOpen; renderDeskOverlay(); });
-
-  root.querySelectorAll('[data-desk-sub]').forEach(chk => {
-    chk.addEventListener('change', async () => {
-      const sa = (job.subAssemblies || []).find(x => x.id === chk.dataset.deskSub);
-      if (sa) {
-        sa.done = chk.checked;
-        await store.persist();
-        renderDeskOverlay();
-      }
     });
   });
 }
@@ -16974,15 +16968,14 @@ function renderSessionRunsCard(plan, job, current) {
 // --- Module: src/views/sessionWizard.js ---
 __modules['src/views/sessionWizard.js'] = (function () {
 // ==========================================================================
-// Start a session: a four-step wizard, Plan → Build → Review → Pull.
-//   Plan:   choose how to build tonight's session: by paint, by time or by job.
-//   Build:  one screen per choice (wet palette / length & priorities / jobs).
-//   Review: the plan as paint runs, or as a timeline.
-//   Pull:   tick the bottles onto the desk, swap anything that is out, Start.
-// Start arms the countdown (5 min kept back to clean up), starts the timer,
-// loads the session's jobs (at most 3) into Focus and opens the first step.
-// Only queued jobs are offered: the Queue toggle on a job card decides what is
-// available. The last session's choices are remembered on this device.
+// 1-Sheet Plan Session Modal (Design A1)
+// Two modes on one unified sheet:
+//   - By Time (Smart): evaluates all queued jobs; short sessions (<=30m)
+//     prioritize lower model-count squads near completion + shared paints,
+//     while longer sessions tackle larger batches + shared paints.
+//   - By Job: pick up to 3 queued jobs (and reorder queue) with auto-grouped
+//     paint runs.
+// Start launches directly into "At the Desk" with the live session timer.
 // ==========================================================================
 const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
 const planner = __modules['src/state/sessionPlanner.js'];
@@ -16992,10 +16985,6 @@ const timer = __modules['src/state/timer.js'];
 const WIZARD_LS_KEY = 'squadbench_session_wizard_v1';
 const LENGTHS = [15, 30, 45, 60, 'open'];
 const JOB_COLORS = ['#60a5fa', '#f59e0b', '#c084fc'];
-const STEPS = ['plan', 'build', 'review', 'pull'];
-const STEP_LABELS = { plan: 'Plan', build: 'Build', review: 'Review', pull: 'Pull' };
-const MODE_LABELS = { paint: 'By paint', time: 'By time', job: 'By job' };
-const PALETTE_SHOWN = 9;
 
 function loadSaved() {
   try {
@@ -17005,12 +16994,11 @@ function loadSaved() {
 }
 function saveSaved(patch) {
   const next = { ...loadSaved(), ...patch };
-  try { localStorage.setItem(WIZARD_LS_KEY, JSON.stringify(next)); } catch { /* storage full or blocked (private mode) */ }
+  try { localStorage.setItem(WIZARD_LS_KEY, JSON.stringify(next)); } catch { /* storage full or blocked */ }
   return next;
 }
 
 let wz = null;
-
 
 function plannerOpts() {
   const pulled = __modules['src/views/sessionPrep.js']?.getPulledPaintIds?.() || new Set();
@@ -17024,13 +17012,11 @@ function computePlan() {
     mode: wz.mode,
     minutes: wz.minutes,
     jobIds: wz.jobIds,
-    paintIds: [...wz.paintIds],
     prefs: wz.prefs,
     pinnedJobId: wz.pinnedJobId
   });
 }
 
-// Queued, unfinished jobs that still have recipe steps left, in queue order.
 function availableJobs() {
   const pinned = wz?.pinnedJobId;
   return store.state.jobs
@@ -17051,418 +17037,161 @@ function jobColor(jobId, plan) {
 function openSessionWizard(opts = {}) {
   const saved = loadSaved();
   const pinnedJobId = opts.jobId || null;
-  const queuedIds = () => availableJobs().map(j => j.id);
+  const savedMode = saved.lastMode === 'job' ? 'job' : 'time';
   wz = {
-    step: 'plan',
-    mode: saved.lastMode || 'paint',
-    minutes: LENGTHS.includes(saved.lastMinutes) ? saved.lastMinutes : 45,
-    prefs: { preferUpNext: true, minimizePalette: true, skipOut: true, ...(saved.lastPrefs || {}) },
-    paintIds: new Set(),
+    mode: opts.mode === 'job' ? 'job' : savedMode,
+    minutes: LENGTHS.includes(saved.lastMinutes) ? saved.lastMinutes : 30,
+    prefs: { preferUpNext: false, minimizePalette: true, skipOut: true, ...(saved.lastPrefs || {}) },
     jobIds: [],
-    pinnedJobId,
-    view: 'runs',
-    showAllPaints: false,
-    always: Boolean(saved.alwaysMode)
+    pinnedJobId
   };
-  const avail = queuedIds();
-  // Jobs: the pinned job first, then last session's jobs that are still queued.
+  const avail = availableJobs().map(j => j.id);
   const lastJobs = (saved.lastJobIds || []).filter(id => avail.includes(id));
   wz.jobIds = [...new Set([...(pinnedJobId ? [pinnedJobId] : []), ...(lastJobs.length ? lastJobs : avail.slice(0, 2))])].slice(0, planner.SESSION_MAX_JOBS);
-  // Palette: last session's paints that are still needed, else the 3 most shared.
-  const ranked = planner.rankPalettePaints(store.state, { ...plannerOpts(), includeJobIds: pinnedJobId ? [pinnedJobId] : [] });
-  const rankedIds = new Set(ranked.map(r => r.paintId));
-  const lastPaints = (saved.lastPaintIds || []).filter(id => rankedIds.has(id));
-  wz.paintIds = new Set(lastPaints.length ? lastPaints : ranked.slice(0, 3).map(r => r.paintId));
-  if (wz.always && saved.lastMode) wz.step = 'build';
   render();
-}
-
-// ---- Shared chrome ---------------------------------------------------------
-function stepperHtml() {
-  const cur = STEPS.indexOf(wz.step);
-  return `
-    <ol class="sw-stepper" aria-label="Session setup progress">
-      ${STEPS.map((s, i) => `<li class="${i < cur ? 'done' : i === cur ? 'now' : ''}" ${i === cur ? 'aria-current="step"' : ''}><span class="sw-stepper-bar" aria-hidden="true"></span>${i + 1} ${STEP_LABELS[s]}</li>`).join('')}
-    </ol>`;
-}
-
-function lengthPillsHtml(big = false) {
-  return `
-    <div class="sw-pills${big ? ' big' : ''}" role="radiogroup" aria-label="Session length">
-      ${LENGTHS.map(m => `<button type="button" role="radio" aria-checked="${wz.minutes === m}" data-sw-len="${m}" class="sw-pill ${wz.minutes === m ? 'on' : ''}">${m === 'open' ? (big ? 'Open-ended' : 'Open') : `${m}${big ? '<small>min</small>' : ''}`}</button>`).join('')}
-    </div>`;
-}
-
-function footerHtml({ back = null, nextId, nextLabel, nextDisabled = false, caption = '' }) {
-  return `
-    <div class="sw-foot">
-      <div class="sw-foot-row">
-        ${back ? `<button type="button" class="btn btn-secondary sw-back" data-sw-go="${back}">Back</button>` : ''}
-        <button type="button" id="${nextId}" class="btn btn-primary sw-next" ${nextDisabled ? 'disabled' : ''}>${nextLabel}</button>
-      </div>
-      ${caption ? `<p class="sw-caption">${caption}</p>` : ''}
-    </div>`;
 }
 
 function emptyStateHtml() {
   return `
     <div class="sw-empty">
       <p><strong>Nothing queued to paint.</strong></p>
-      <p>Tick <strong>✓ Queue</strong> on a job card that has a recipe, then start a session.</p>
+      <p>Add a job with a recipe to your <strong>Up Next Queue</strong> on Home, then open Plan Session.</p>
       <button type="button" class="btn btn-secondary" id="sw-close">Close</button>
     </div>`;
 }
 
-// ---- Step 1: Plan ----------------------------------------------------------
-const MODE_ICONS = {
-  paint: `<span class="sw-mode-art paint" aria-hidden="true"><i style="background:#3f6fb5;left:9px;top:12px"></i><i style="background:#f8fafc;left:28px;top:9px"></i><i style="background:#c9a54a;left:19px;top:30px"></i></span>`,
-  time: `<span class="sw-mode-art time" aria-hidden="true"><i style="width:100%;background:#60a5fa"></i><i style="width:70%;background:#f59e0b"></i><i style="width:85%;background:#60a5fa"></i><i style="width:45%" class="dash"></i></span>`,
-  job: `<span class="sw-mode-art job" aria-hidden="true"><b><i class="tick"></i><i style="background:#60a5fa"></i></b><b><i class="tick"></i><i style="background:#f59e0b"></i></b><b><i class="box"></i><i style="background:#3b4c66"></i></b></span>`
-};
-const MODE_DESC = {
-  paint: 'Pick the paints for your palette. The queue is built from steps that share them.',
-  time: 'Say how long you have. It builds the most efficient queue that fits.',
-  job: 'Choose up to 3 jobs yourself, in the order you want.'
-};
-
-function renderPlanStep() {
-  const saved = loadSaved();
-  const pinned = wz.pinnedJobId ? store.state.jobs.find(j => j.id === wz.pinnedJobId) : null;
-  const last = saved.lastSummary;
+function runsPreviewHtml(plan) {
+  if (!plan.items.length) {
+    return '<p class="sw-note">Nothing fits this session yet. Try a longer duration or select another job.</p>';
+  }
+  const paints = new Map(store.state.paints.map(p => [p.id, p]));
   return `
-    ${stepperHtml()}
-    <div class="sw-body">
-      <p class="sw-h">How do you want to plan tonight?</p>
-      ${pinned ? `<p class="sw-sub">Starting with <strong>${esc(pinned.title)}</strong>.</p>` : ''}
-      <div class="sw-modes">
-        ${['paint', 'time', 'job'].map(m => `
-          <button type="button" class="sw-mode ${saved.lastMode === m ? 'last' : ''}" data-sw-mode="${m}">
-            ${MODE_ICONS[m]}
-            <span class="sw-mode-text">
-              <span class="sw-mode-title">${MODE_LABELS[m]}${saved.lastMode === m ? ' <span class="sw-tag">Last used</span>' : ''}</span>
-              <span class="sw-mode-desc">${MODE_DESC[m]}</span>
-            </span>
-            <svg class="sw-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-          </button>`).join('')}
-      </div>
-      <label class="sw-check"><input type="checkbox" id="sw-always" ${wz.always ? 'checked' : ''}> Always start with my last choice</label>
+    <div class="sw-runs-meta">
+      <span><strong>${plan.items.length} step${plan.items.length === 1 ? '' : 's'}</strong> · ~${Math.round(plan.totalEstMin)}m${plan.openEnded ? '' : ` (+${plan.bufferMin}m cleanup)`}</span>
+      ${plan.rinsesSaved > 0 ? `<span class="badge status-done" style="font-size:11px;">Saves ${plan.rinsesSaved} brush rinse${plan.rinsesSaved === 1 ? '' : 's'}</span>` : ''}
     </div>
-    ${last ? `
-      <div class="sw-foot">
-        <button type="button" id="sw-repeat" class="btn btn-secondary sw-repeat">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>Repeat last session
-        </button>
-        <p class="sw-caption">${esc(last)}</p>
-      </div>` : ''}`;
+    <div class="sw-runs">
+      ${plan.runs.map((run, ri) => {
+        const items = run.itemIdxs.map(i => plan.items[i]);
+        const summary = items.map(it => `${it.jobTitle} (${it.partName})`).join(' · ');
+        return `
+          <div class="sw-run-compact">
+            <span class="sw-run-swatch" style="background:${esc(run.hex || '#475569')}"></span>
+            <div class="sw-run-compact-body">
+              <div class="sw-run-name">Run ${ri + 1}: ${esc(run.paintName)}</div>
+              <div class="sw-run-sub">${esc(summary)}</div>
+            </div>
+            <span class="sw-mins mono">${items.length}× · ${formatStepMin(run.estMin)}</span>
+          </div>`;
+      }).join('')}
+    </div>`;
 }
 
-// ---- Step 2: Build ---------------------------------------------------------
-function renderBuildPaint(plan) {
-  const ranked = planner.rankPalettePaints(store.state, { ...plannerOpts(), includeJobIds: wz.pinnedJobId ? [wz.pinnedJobId] : [] });
-  const shown = wz.showAllPaints ? ranked : ranked.slice(0, PALETTE_SHOWN);
-  // keep selected paints visible even when they rank low
-  for (const r of ranked) if (wz.paintIds.has(r.paintId) && !shown.includes(r)) shown.push(r);
-  const unlocks = planner.previewPaletteUnlocks(store.state, [...wz.paintIds], { ...plannerOpts(), includeJobIds: wz.pinnedJobId ? [wz.pinnedJobId] : [] });
-  const paintName = id => store.getPaint(id)?.name || 'a paint';
-  const unlockRows = unlocks.jobs.slice(0, 5).map(j => {
-    const inPlan = plan.jobIds.includes(j.jobId);
-    const color = inPlan ? jobColor(j.jobId, plan) : '#7c8da6';
-    return `
-      <div class="sw-unlock ${j.stepCount ? '' : 'none'}">
-        <span class="sw-dot" style="background:${color}"></span>
-        <span class="sw-unlock-text">
-          <span class="sw-unlock-title">${esc(j.jobTitle)}</span>
-          <span class="sw-unlock-sub">${j.stepCount
-            ? `step${j.stepCount === 1 ? '' : 's'} ${j.stepNums.join(', ')} · ~${Math.round(j.estMin)}m${inPlan ? '' : ' · not in this session'}`
-            : (j.missingPaintId ? `none yet: needs ${esc(paintName(j.missingPaintId))}` : 'none yet')}</span>
-        </span>
-        ${!j.stepCount && j.missingPaintId ? `<button type="button" class="btn btn-sm btn-secondary" data-sw-paint="${esc(j.missingPaintId)}">Add</button>` : ''}
-      </div>`;
-  }).join('');
-  return `
-    ${stepperHtml()}
-    <div class="sw-body">
-      <p class="sw-label">How long?</p>
-      ${lengthPillsHtml()}
-      <div class="sw-row-between"><p class="sw-label">Which paints are going on the palette?</p><span class="sw-tag">Max 3 jobs</span></div>
-      ${ranked.length ? `
-        <div class="sw-palette" role="group" aria-label="Wet palette">
-          ${shown.map(r => {
-            const on = wz.paintIds.has(r.paintId);
-            const p = r.paint;
-            return `
-              <button type="button" class="sw-blob ${on ? 'on' : ''}" aria-pressed="${on}" data-sw-paint="${esc(p.id)}" title="${esc(p.name)}: used by ${r.stepCount} step${r.stepCount === 1 ? '' : 's'} in ${r.jobCount} job${r.jobCount === 1 ? '' : 's'}">
-                <span class="sw-blob-dot" style="background:${esc(p.hex)}">${on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>' : ''}</span>
-                ${p.stock === 'low' ? '<span class="sw-blob-flag low">Low</span>' : p.stock === 'out' ? '<span class="sw-blob-flag out">Out</span>' : ''}
-                <span class="sw-blob-name">${esc(p.name)}</span>
-              </button>`;
-          }).join('')}
-        </div>
-        ${ranked.length > PALETTE_SHOWN ? `<button type="button" class="sw-link" id="sw-more-paints">${wz.showAllPaints ? 'Show fewer paints' : `Show all ${ranked.length} paints`}</button>` : ''}
-        <p class="sw-h2">Unlocks ${unlocks.totalSteps} step${unlocks.totalSteps === 1 ? '' : 's'} across ${unlocks.jobCount} job${unlocks.jobCount === 1 ? '' : 's'}</p>
-        <div class="sw-unlocks">${unlockRows}</div>
-        <p class="sw-note">Paints are ordered by how many of your queued jobs share them.</p>
-      ` : '<p class="sw-note">Your queued jobs have no paints left to use.</p>'}
-    </div>
-    ${footerHtml({ back: 'plan', nextId: 'sw-to-review', nextLabel: `Review plan · ${plan.items.length} step${plan.items.length === 1 ? '' : 's'}`, nextDisabled: !plan.items.length })}`;
-}
-
-function renderBuildTime(plan) {
-  const usable = plan.openEnded ? null : plan.usableMin;
-  return `
-    ${stepperHtml()}
-    <div class="sw-body">
-      <p class="sw-label">How long?</p>
-      ${lengthPillsHtml(true)}
-      <p class="sw-sub">${usable
-        ? `Fills <strong>${usable} min</strong> + ${plan.bufferMin} min clean-up with the fewest palette changes, from your queued jobs (up to 3).`
-        : 'No countdown: the timer just runs. Planned from your queued jobs (up to 3).'}</p>
-      <div class="sw-prefs">
-        <label class="sw-check chip-like"><input type="checkbox" data-sw-pref="preferUpNext" ${wz.prefs.preferUpNext ? 'checked' : ''}> Prefer Up Next job</label>
-        <label class="sw-check chip-like"><input type="checkbox" data-sw-pref="minimizePalette" ${wz.prefs.minimizePalette ? 'checked' : ''}> Fewest palette changes</label>
-        <label class="sw-check chip-like"><input type="checkbox" data-sw-pref="skipOut" ${wz.prefs.skipOut ? 'checked' : ''}> Skip steps with out-of-stock paint</label>
-      </div>
-      ${plan.items.length ? timelineHtml(plan, { compact: true }) : '<p class="sw-note">Nothing fits. Try a longer session.</p>'}
-    </div>
-    ${footerHtml({ back: 'plan', nextId: 'sw-to-review', nextLabel: `Review plan · ${plan.items.length} step${plan.items.length === 1 ? '' : 's'}`, nextDisabled: !plan.items.length })}`;
-}
-
-function renderBuildJob(plan) {
+function renderSheet(plan) {
   const jobs = availableJobs();
   const picked = wz.jobIds.filter(id => jobs.some(j => j.id === id));
   const full = picked.length >= planner.SESSION_MAX_JOBS;
-  const rows = jobs.map((j, idx) => {
-    const on = picked.includes(j.id);
-    const inPlan = plan.items.filter(it => it.jobId === j.id);
-    const mins = inPlan.reduce((n, it) => n + (Number(it.estMin) || 0), 0);
-    const done = new Set(j.completedSteps || []);
-    const left = store.getFlattenedJobSteps(j).filter(s => !done.has(s.stepKey)).length;
-    const out = store.getJobReadiness(j).outPaints[0];
-    const sub = on
-      ? (inPlan.length ? `${inPlan.length} step${inPlan.length === 1 ? '' : 's'} fit · ~${Math.round(mins)}m` : 'no step fits this session')
-      : `${left} step${left === 1 ? '' : 's'} left`;
-    return `
-      <div class="sw-job ${on ? 'on' : ''}">
-        <label class="sw-job-main">
-          <input type="checkbox" data-sw-job="${esc(j.id)}" ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
-          <span class="sw-job-text">
-            <span class="sw-job-title">${on ? `<span class="sw-dot" style="background:${JOB_COLORS[picked.indexOf(j.id) % JOB_COLORS.length]}"></span>` : ''}${esc(j.title)}</span>
-            <span class="sw-job-sub">${sub}${out ? ` <span class="sw-badge out">${esc(out.name)} out</span>` : ''}</span>
-          </span>
-        </label>
-        <button type="button" class="btn btn-secondary icon-btn sw-move" data-sw-move="${esc(j.id)}" data-dir="-1" aria-label="Move ${esc(j.title)} up" ${idx === 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-        <button type="button" class="btn btn-secondary icon-btn sw-move" data-sw-move="${esc(j.id)}" data-dir="1" aria-label="Move ${esc(j.title)} down" ${idx === jobs.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button>
-      </div>`;
-  }).join('');
-  return `
-    ${stepperHtml()}
-    <div class="sw-body">
-      <p class="sw-label">How long?</p>
-      ${lengthPillsHtml()}
-      <p class="sw-label">Which jobs · up to 3 · ${picked.length} picked</p>
-      <div class="sw-jobs">${rows}</div>
-      <p class="sw-note">↑ / ↓ reorder your queue. Only queued jobs are listed: use ✓ Queue on a job card to add one.</p>
-      ${plan.items.length ? `<p class="sw-summary"><strong>Plan:</strong> ${plan.items.length} step${plan.items.length === 1 ? '' : 's'} · ${Math.round(plan.totalEstMin)} min${plan.openEnded ? '' : ` · ${plan.bufferMin} min clean-up`}</p>` : ''}
-    </div>
-    ${footerHtml({ back: 'plan', nextId: 'sw-to-review', nextLabel: `Review plan · ${plan.items.length} step${plan.items.length === 1 ? '' : 's'}`, nextDisabled: !plan.items.length })}`;
-}
+  const planJobs = plan.jobIds.map(id => store.state.jobs.find(j => j.id === id)).filter(Boolean);
 
-// ---- Plan views: paint runs & timeline ------------------------------------
-function stepRowText(it) {
-  const job = store.state.jobs.find(j => j.id === it.jobId);
-  const steps = job ? store.getFlattenedJobSteps(job) : [];
-  const n = steps.findIndex(s => s.stepKey === it.stepKey) + 1;
-  const label = it.technique || it.stepLabel;
-  return { n, label };
-}
-
-function runsHtml(plan) {
-  const paints = new Map(store.state.paints.map(p => [p.id, p]));
-  return `<div class="sw-runs">${plan.runs.map((run, ri) => `
-    ${ri ? '<div class="sw-rinse" aria-hidden="true">rinse brush</div>' : ''}
-    <section class="sw-run" aria-label="Paint run ${ri + 1}: ${esc(run.paintName)}">
-      <div class="sw-run-head">
-        <span class="sw-run-swatch" style="background:${esc(run.hex || '#475569')}"></span>
-        <span><span class="sw-run-name">${esc(run.paintName)}</span><span class="sw-run-sub">run ${ri + 1} of ${plan.runs.length} · ${formatStepMin(run.estMin)}</span></span>
-      </div>
-      ${run.itemIdxs.map(i => {
-        const it = plan.items[i];
-        const { n, label } = stepRowText(it);
-        const extra = (it.paintIds || []).filter(pid => pid !== run.paintId).map(pid => paints.get(pid)?.name).filter(Boolean);
+  const timeBody = `
+    <div class="sw-time-grid" role="radiogroup" aria-label="Session length">
+      ${LENGTHS.map(m => {
+        const on = wz.minutes === m;
+        const hint = m === 15 || m === 30 ? 'Small squads' : m === 'open' ? 'Full batch' : 'Larger batches';
         return `
-          <div class="sw-run-step">
-            <span class="sw-dot" style="background:${jobColor(it.jobId, plan)}"></span>
-            <span class="sw-run-step-text"><strong>${esc(it.jobTitle)}</strong> Step ${n} ${esc(label)}${extra.length ? ` <span class="sw-muted">+ ${esc(extra.join(', '))}</span>` : ''}${it.modelRange && it.modelRange !== '1 model' ? ` <span class="sw-muted">${esc(it.modelRange)}</span>` : ''}</span>
-            <span class="sw-mins">${formatStepMin(it.estMin)}</span>
+          <button type="button" role="radio" aria-checked="${on}" data-sw-len="${m}" class="sw-pill sw-time-pill ${on ? 'on' : ''}">
+            <strong>${m === 'open' ? 'Open-ended' : `${m} min`}</strong>
+            <span>${hint}</span>
+          </button>`;
+      }).join('')}
+    </div>
+    ${plan.strategyNote ? `<div class="sw-strategy-callout">✨ ${esc(plan.strategyNote)}</div>` : ''}`;
+
+  const jobBody = `
+    <div class="sw-row-between" style="flex-wrap:wrap; gap:8px;">
+      <p class="sw-label" style="margin:0;">Pick up to 3 queued jobs (${picked.length} selected)</p>
+      <div class="sw-pills" role="radiogroup" aria-label="Session timer">
+        ${[30, 45, 60, 'open'].map(m => `<button type="button" role="radio" aria-checked="${wz.minutes === m}" data-sw-len="${m}" class="sw-pill ${wz.minutes === m ? 'on' : ''}">${m === 'open' ? 'Open' : `${m}m`}</button>`).join('')}
+      </div>
+    </div>
+    <div class="sw-jobs">
+      ${jobs.map((j, idx) => {
+        const on = picked.includes(j.id);
+        const mc = Math.max(1, Number(j.modelCount) || 1);
+        const inPlan = plan.items.filter(it => it.jobId === j.id);
+        const mins = inPlan.reduce((n, it) => n + (Number(it.estMin) || 0), 0);
+        const out = store.getJobReadiness(j).outPaints[0];
+        return `
+          <div class="sw-job ${on ? 'on' : ''}">
+            <label class="sw-job-main">
+              <input type="checkbox" data-sw-job="${esc(j.id)}" ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''}>
+              <span class="sw-job-text">
+                <span class="sw-job-title">${on ? `<span class="sw-dot" style="background:${JOB_COLORS[picked.indexOf(j.id) % JOB_COLORS.length]}"></span>` : ''}${esc(j.title)} <span class="sw-muted">(${mc} ${mc === 1 ? 'model' : 'models'})</span></span>
+                <span class="sw-job-sub">${on ? (inPlan.length ? `${inPlan.length} step${inPlan.length === 1 ? '' : 's'} · ~${Math.round(mins)}m` : 'no step fits') : `${store.getFlattenedJobSteps(j).filter(s => !(j.completedSteps || []).includes(s.stepKey)).length} steps left`}${out ? ` <span class="sw-badge out">${esc(out.name)} out</span>` : ''}</span>
+              </span>
+            </label>
+            <button type="button" class="btn btn-secondary icon-btn sw-move" data-sw-move="${esc(j.id)}" data-dir="-1" aria-label="Move ${esc(j.title)} up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-secondary icon-btn sw-move" data-sw-move="${esc(j.id)}" data-dir="1" aria-label="Move ${esc(j.title)} down" ${idx === jobs.length - 1 ? 'disabled' : ''}>↓</button>
           </div>`;
       }).join('')}
-    </section>`).join('')}</div>`;
-}
+    </div>`;
 
-function timelineHtml(plan, opts = {}) {
-  const total = Math.max(1, plan.totalEstMin + (plan.openEnded ? 0 : plan.bufferMin));
-  const height = opts.compact ? 300 : 420;
-  // Proportional, but never so tall that one long step fills the screen.
-  const pxPerMin = Math.min(height / total, opts.compact ? 3 : 5);
-  const minH = 30;
-  let y = 0;
-  const blocks = [];
-  plan.items.forEach((it, i) => {
-    const h = Math.max(minH, it.estMin * pxPerMin);
-    const prev = plan.items[i - 1];
-    const marker = prev ? ((it.paintIds || []).some(p => (prev.paintIds || []).includes(p)) ? 'same' : 'change') : null;
-    const paint = store.getPaint((it.paintIds || [])[0]);
-    const color = jobColor(it.jobId, plan);
-    const { n, label } = stepRowText(it);
-    blocks.push(`
-      ${marker ? `<span class="sw-tl-marker ${marker}">${marker === 'same' ? 'same paint' : 'palette change'}</span>` : ''}
-      <div class="sw-tl-block" style="min-height:${h.toFixed(0)}px; --job:${color}">
-        <span class="sw-dot" style="background:${color}"></span>
-        <span class="sw-tl-swatch" style="background:${esc(paint?.hex || '#475569')}"></span>
-        <span class="sw-tl-text"><strong>${esc(label)}</strong><span>${esc(it.jobTitle)} · step ${n}${paint ? ` · ${esc(paint.name)}` : ''}</span></span>
-        <span class="sw-mins">${formatStepMin(it.estMin)}</span>
-      </div>`);
-    y += h;
-  });
-  if (!plan.openEnded && plan.bufferMin) {
-    blocks.push(`<div class="sw-tl-block cleanup" style="min-height:${Math.max(26, plan.bufferMin * pxPerMin).toFixed(0)}px"><span class="sw-tl-text"><strong>${plan.bufferMin} min clean-up</strong></span></div>`);
-  }
-  return `<div class="sw-timeline" aria-label="Session timeline">${blocks.join('')}</div>`;
-}
-
-// ---- Step 3: Review --------------------------------------------------------
-function renderReview(plan) {
-  const len = plan.openEnded ? 'Open-ended' : `${plan.targetMinutes} min`;
   return `
-    ${stepperHtml()}
     <div class="sw-body">
-      <p class="sw-summary mono">${len} · ${plan.items.length} step${plan.items.length === 1 ? '' : 's'} · ${plan.jobsCount} job${plan.jobsCount === 1 ? '' : 's'} · ${plan.paletteChanges} palette change${plan.paletteChanges === 1 ? '' : 's'}</p>
-      <div class="sw-row-between">
-        <span class="sw-chip">Built ${esc(MODE_LABELS[wz.mode].toLowerCase())} <button type="button" class="sw-link" data-sw-go="plan">Edit</button></span>
-        <span class="sw-muted">~${Math.round(plan.totalEstMin)} min painting</span>
+      <div class="sw-seg" role="tablist" aria-label="Planning mode">
+        <button type="button" role="tab" aria-selected="${wz.mode === 'time'}" data-sw-mode="time" class="${wz.mode === 'time' ? 'on' : ''}">⏱ By Time (Smart)</button>
+        <button type="button" role="tab" aria-selected="${wz.mode === 'job'}" data-sw-mode="job" class="${wz.mode === 'job' ? 'on' : ''}">📦 By Job</button>
       </div>
-      <div class="sw-seg" role="group" aria-label="Plan view">
-        <button type="button" data-sw-view="runs" aria-pressed="${wz.view === 'runs'}" class="${wz.view === 'runs' ? 'on' : ''}">Paint runs</button>
-        <button type="button" data-sw-view="timeline" aria-pressed="${wz.view === 'timeline'}" class="${wz.view === 'timeline' ? 'on' : ''}">Timeline</button>
+
+      ${wz.mode === 'time' ? timeBody : jobBody}
+
+      ${planJobs.length ? `
+        <div class="sw-selected-models">
+          <p class="sw-label" style="margin:0 0 6px;">Selected Models</p>
+          <div class="sw-model-chips">
+            ${planJobs.map(j => {
+              const mc = Math.max(1, Number(j.modelCount) || 1);
+              return `<span class="sw-model-chip"><span class="sw-dot" style="background:${jobColor(j.id, plan)}"></span><strong>${esc(j.title)}</strong><span class="sw-tag">${mc} ${mc === 1 ? 'model' : 'models'}</span></span>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
+
+      <div class="sw-runs-section">
+        <p class="sw-label" style="margin:0 0 6px;">Paint Runs</p>
+        ${runsPreviewHtml(plan)}
       </div>
-      ${plan.items.length ? (wz.view === 'runs' ? runsHtml(plan) : timelineHtml(plan)) : '<p class="sw-note">Nothing fits. Go back and try a longer session or more paints.</p>'}
     </div>
-    ${footerHtml({ back: 'build', nextId: 'sw-to-pull', nextLabel: `Pull ${plan.paintIds.length} paint${plan.paintIds.length === 1 ? '' : 's'}`, nextDisabled: !plan.items.length })}`;
-}
-
-// ---- Step 4: Pull ----------------------------------------------------------
-function pullItems(plan) {
-  const prep = __modules['src/views/sessionPrep.js'];
-  const { findClosestPaints } = __modules['src/utils/color.js'];
-  const groups = [];
-  const seen = new Set();
-  for (const jobId of plan.jobIds) {
-    const job = store.state.jobs.find(j => j.id === jobId);
-    if (!job) continue;
-    const rows = [];
-    for (const it of plan.items.filter(x => x.jobId === jobId)) {
-      const { n, label } = stepRowText(it);
-      for (const pid of it.paintIds || []) {
-        const paint = store.getPaint(pid);
-        if (!paint) continue;
-        let row = rows.find(r => r.paint.id === pid);
-        if (!row && seen.has(pid)) {
-          // already listed under an earlier job: just note the step there
-          const owner = groups.flatMap(g => g.rows).find(r => r.paint.id === pid);
-          if (owner && !owner.uses.includes(`${job.title} ${n}`)) owner.uses.push(`${job.title} ${n}`);
-          continue;
-        }
-        if (!row) {
-          row = { paint, uses: [], jobId, substitute: null };
-          if (paint.stock === 'out' || paint.stock === 'low') {
-            row.substitute = findClosestPaints(paint.hex, store.state.paints, { limit: 1, excludeId: paint.id, onlyInStock: true, preferredType: paint.paintType })[0] || null;
-          }
-          rows.push(row);
-          seen.add(pid);
-        }
-        const use = `Step ${n} · ${label}`;
-        if (!row.uses.includes(use)) row.uses.push(use);
-      }
-    }
-    if (rows.length) groups.push({ job, rows });
-  }
-  const pulled = prep?.getPulledPaintIds?.() || new Set();
-  return { groups, pulled };
-}
-
-function renderPull(plan) {
-  const { groups, pulled } = pullItems(plan);
-  const all = groups.flatMap(g => g.rows);
-  const onDesk = all.filter(r => pulled.has(r.paint.id)).length;
-  const first = plan.items[0];
-  const firstStep = first ? stepRowText(first) : null;
-  return `
-    ${stepperHtml()}
-    <div class="sw-body">
-      <div class="sw-row-between">
-        <p class="sw-h2" style="margin:0">Pull these paints</p>
-        <span class="sw-ondesk">On desk <strong>${onDesk}</strong> / ${all.length} <button type="button" class="sw-link" id="sw-pull-reset">Reset</button></span>
+    <div class="sw-foot">
+      <div class="sw-foot-row">
+        <button type="button" id="sw-close" class="btn btn-secondary sw-back">Cancel</button>
+        <button type="button" id="sw-start" class="btn btn-emerald sw-next" ${!plan.items.length ? 'disabled' : ''}>
+          ▶ Start Session (${plan.items.length} step${plan.items.length === 1 ? '' : 's'})
+        </button>
       </div>
-      ${groups.map(g => `
-        <p class="sw-label">For ${esc(g.job.title)}</p>
-        <div class="sw-pull-list">
-          ${g.rows.map(r => {
-            const on = pulled.has(r.paint.id);
-            const stock = r.paint.stock;
-            return `
-              <div class="sw-pull ${stock === 'out' ? 'out' : ''}">
-                <label class="sw-pull-main">
-                  <span class="sw-pull-swatch" style="background:${esc(r.paint.hex)}"></span>
-                  <span class="sw-pull-text"><span class="sw-pull-name">${esc(r.paint.name)}${stock === 'low' ? ' <span class="sw-badge low">Low</span>' : stock === 'out' ? ' <span class="sw-badge out">Out</span>' : ''}</span><span class="sw-pull-sub">${esc(r.uses.join(' · '))}</span></span>
-                  <input type="checkbox" data-sw-pulled="${esc(r.paint.id)}" data-job="${esc(r.jobId)}" ${on ? 'checked' : ''} aria-label="${esc(r.paint.name)} is on the desk">
-                </label>
-                ${r.substitute && (stock === 'out' || stock === 'low') ? `<button type="button" class="btn btn-sm sw-swap" data-sw-swap="${esc(r.paint.id)}" data-to="${esc(r.substitute.paint.id)}">⇄ Swap to ${esc(r.substitute.paint.name)}</button>` : ''}
-              </div>`;
-          }).join('')}
-        </div>`).join('')}
-    </div>
-    ${footerHtml({
-      back: 'review', nextId: 'sw-start',
-      nextLabel: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Start · ${plan.openEnded ? 'open-ended' : `${plan.targetMinutes} min`}`,
-      nextDisabled: !plan.items.length,
-      caption: firstStep ? `Starts the timer and opens Focus on ${esc(first.jobTitle)}, step ${firstStep.n}` : ''
-    })}`;
+    </div>`;
 }
 
-// ---- Render & wire ---------------------------------------------------------
 function render() {
   if (!wz) return;
   const body = document.getElementById('modal-body');
   const keepScroll = body && document.querySelector('#modal-body .sw-root') ? body.scrollTop : 0;
   const avail = availableJobs();
   let html;
-  let plan = null;
   if (!avail.length) {
     html = `<div class="sw-root">${emptyStateHtml()}</div>`;
   } else {
-    plan = wz.step === 'plan' ? null : computePlan();
+    const plan = computePlan();
     wz.plan = plan;
-    let inner;
-    if (wz.step === 'plan') inner = renderPlanStep();
-    else if (wz.step === 'build') inner = wz.mode === 'paint' ? renderBuildPaint(plan) : wz.mode === 'job' ? renderBuildJob(plan) : renderBuildTime(plan);
-    else if (wz.step === 'review') inner = renderReview(plan);
-    else inner = renderPull(plan);
-    html = `<div class="sw-root" id="session-wizard" data-step="${wz.step}" data-mode="${wz.mode}">${inner}</div>`;
+    html = `<div class="sw-root" id="session-wizard" data-step="sheet" data-mode="${wz.mode}">${renderSheet(plan)}</div>`;
   }
-  showModal('Start a session', html);
+  showModal('Plan Session', html);
   const nb = document.getElementById('modal-body');
   if (nb && keepScroll) nb.scrollTop = keepScroll;
   wire();
 }
 
-function go(step) {
-  wz.step = step;
-  render();
-  document.getElementById('modal-body')?.scrollTo?.(0, 0);
-}
-
 function rememberChoices() {
-  saveSaved({ lastMode: wz.mode, lastMinutes: wz.minutes, lastPrefs: wz.prefs, lastPaintIds: [...wz.paintIds], lastJobIds: wz.jobIds, alwaysMode: wz.always });
+  saveSaved({ lastMode: wz.mode, lastMinutes: wz.minutes, lastPrefs: wz.prefs, lastJobIds: wz.jobIds });
 }
 
 async function moveJob(jobId, dir) {
@@ -17474,7 +17203,6 @@ async function moveJob(jobId, dir) {
   store.pushUndo();
   [list[i], list[k]] = [list[k], list[i]];
   list.forEach((j, idx) => { j.queueOrder = idx + 1; j.updatedAt = Date.now(); });
-  // keep the picked jobs in queue order
   const order = new Map(list.map((j, idx) => [j.id, idx]));
   wz.jobIds.sort((a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99));
   await store.persist();
@@ -17485,28 +17213,16 @@ function wire() {
   const root = document.getElementById('modal-body');
   if (!root) return;
   root.querySelector('#sw-close')?.addEventListener('click', closeModal);
-  root.querySelectorAll('[data-sw-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.swGo)));
   root.querySelectorAll('[data-sw-mode]').forEach(b => b.addEventListener('click', () => {
-    wz.mode = b.dataset.swMode;
-    saveSaved({ alwaysMode: wz.always });
-    go('build');
+    wz.mode = b.dataset.swMode === 'job' ? 'job' : 'time';
+    render();
   }));
-  root.querySelector('#sw-always')?.addEventListener('change', e => { wz.always = e.target.checked; saveSaved({ alwaysMode: wz.always }); });
-  root.querySelector('#sw-repeat')?.addEventListener('click', () => go('review'));
   root.querySelectorAll('[data-sw-len]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.swLen;
     wz.minutes = v === 'open' ? 'open' : Number(v);
     render();
     document.querySelector(`[data-sw-len="${v}"]`)?.focus();
   }));
-  root.querySelectorAll('[data-sw-paint]').forEach(b => b.addEventListener('click', () => {
-    const id = b.dataset.swPaint;
-    if (wz.paintIds.has(id)) wz.paintIds.delete(id); else wz.paintIds.add(id);
-    render();
-    document.querySelector(`.sw-blob[data-sw-paint="${CSS.escape(id)}"]`)?.focus();
-  }));
-  root.querySelector('#sw-more-paints')?.addEventListener('click', () => { wz.showAllPaints = !wz.showAllPaints; render(); });
-  root.querySelectorAll('[data-sw-pref]').forEach(cb => cb.addEventListener('change', () => { wz.prefs[cb.dataset.swPref] = cb.checked; render(); }));
   root.querySelectorAll('[data-sw-job]').forEach(cb => cb.addEventListener('change', () => {
     const id = cb.dataset.swJob;
     if (cb.checked) {
@@ -17523,51 +17239,20 @@ function wire() {
     await moveJob(b.dataset.swMove, Number(b.dataset.dir));
     render();
   }));
-  root.querySelector('#sw-to-review')?.addEventListener('click', () => go('review'));
-  root.querySelectorAll('[data-sw-view]').forEach(b => b.addEventListener('click', () => { wz.view = b.dataset.swView; render(); }));
-  root.querySelector('#sw-to-pull')?.addEventListener('click', () => go('pull'));
-  root.querySelectorAll('[data-sw-pulled]').forEach(cb => cb.addEventListener('change', () => {
-    __modules['src/views/sessionPrep.js']?.setPulled?.(cb.dataset.job, cb.dataset.swPulled, cb.checked);
-    render();
-  }));
-  root.querySelector('#sw-pull-reset')?.addEventListener('click', () => {
-    const prep = __modules['src/views/sessionPrep.js'];
-    for (const jid of wz.plan?.jobIds || []) prep?.clearPulled?.(jid);
-    render();
-  });
-  root.querySelectorAll('[data-sw-swap]').forEach(b => b.addEventListener('click', async () => {
-    const prep = __modules['src/views/sessionPrep.js'];
-    const from = b.dataset.swSwap;
-    const to = b.dataset.to;
-    let n = 0;
-    for (const jid of wz.plan?.jobIds || []) {
-      const job = store.state.jobs.find(j => j.id === jid);
-      if (job) n += await prep.swapPaintInJob(job, from, to);
-    }
-    if (wz.paintIds.has(from)) { wz.paintIds.delete(from); wz.paintIds.add(to); }
-    toast(n ? `Swapped to ${store.getPaint(to)?.name || 'the substitute'}` : 'Nothing to swap', n ? 'success' : 'info', n ? { onUndo: () => store.popUndo() } : {});
-    render();
-  }));
   root.querySelector('#sw-start')?.addEventListener('click', () => startSession(wz.plan));
-}
-
-function summaryText(plan) {
-  const titles = plan.jobIds.map(id => store.state.jobs.find(j => j.id === id)?.title).filter(Boolean);
-  const names = titles.length > 2 ? `${titles.slice(0, 2).join(' + ')} + ${titles.length - 2} more` : titles.join(' + ');
-  return `${names} · ${plan.openEnded ? 'open-ended' : `${plan.targetMinutes} min`} · ${MODE_LABELS[plan.mode].toLowerCase()}`;
 }
 
 async function startSession(plan) {
   if (!plan || !plan.items.length) return;
   rememberChoices();
-  saveSaved({ lastSummary: summaryText(plan) });
   const desk = __modules['src/views/deskMode.js'];
   const first = plan.items[0];
   const startedDone = plan.items
     .filter(it => (store.state.jobs.find(j => j.id === it.jobId)?.completedSteps || []).includes(it.stepKey))
     .map(it => `${it.jobId}::${it.stepKey}`);
-  timer.setActivePlan({ ...plan, kind: 'quick', startedAt: Date.now(), startedDone });
+  timer.setActivePlan({ ...plan, kind: 'quick', startedAt: Date.now(), startedDone, jobTimesSec: {} });
   if (!plan.openEnded) timer.startFixedCountdown(plan.targetMinutes, `${plan.targetMinutes}-min session`);
+  else timer.cancelFixedCountdown({ silent: true });
   closeModal();
   wz = null;
   await desk.openDeskMode(first.jobId, { multiJobIds: plan.jobIds });
@@ -24473,6 +24158,7 @@ let bulkSelectMode = false;
 const bulkSelectedIds = new Set();
 const BULK_NO_RECIPE = '__none__';
 let bulkRecipeChoice = '';
+let homePhoneSub = 'jobs'; // 'jobs' | 'queue'
 let lastUsedFolderId = '';
 let lastUsedRecipeId = '';
 
@@ -24530,125 +24216,139 @@ function renderCatalogView() {
   if (cf.folder !== 'all') filterChips.push({ key: 'folder', label: store.getFolderName(cf.folder) });
   if (cf.readiness === 'ready') filterChips.push({ key: 'readiness', label: 'All paints on hand' });
 
-  // Start session opens the wizard (Plan → Build → Review → Pull). While a
-  // session runs, or a timer is going, an "On the desk" card shows the step
-  // you are on with Done and Focus, so Home can drive a session without Focus.
-  const timerMod = __modules['src/state/timer.js'];
-  const deskMod = __modules['src/views/deskMode.js'];
-  const quickPlan = timerMod.getSessionToolsState().activePlan;
-  const sessionRunning = timerMod.isQuickSessionRunning();
-  const canStart = sessionRunning || store.state.jobs.some(j => j.status !== 'done' && (j.appliedRecipeIds || []).length);
-  const deskJobId = store.state.activeTimer?.jobId
-    || (sessionRunning ? (quickPlan.items[quickPlan.currentIdx || 0] || quickPlan.items[0])?.jobId : null);
-  const deskInfo = deskJobId ? deskMod.getDeskStepInfo(deskJobId) : null;
-  const sessionCd = sessionRunning && !quickPlan.openEnded ? timerMod.getSessionToolsState().countdown : null;
-  const deskCard = deskInfo ? (() => {
-    const { job, steps, step, doneCount } = deskInfo;
-    const isTiming = store.state.activeTimer?.jobId === job.id;
-    const chip = sessionCd
-      ? `<span id="home-desk-clock" class="mono">${formatCountdownMMSS(sessionCd.endsAt - Date.now())}</span>&nbsp;left`
-      : isTiming ? `<span id="home-desk-clock" class="mono">${formatHMS(timerMod.getActiveTimerElapsedMs())}</span>` : 'Paused';
-    return `
-      <section id="home-desk-card" class="desk-home-card" aria-label="On the desk">
-        <div class="desk-home-top">
-          <p class="desk-home-kicker">${sessionRunning ? 'Session' : 'On the desk'} · ${esc(job.title)}</p>
-          <span class="desk-home-chip">${chip}</span>
+  // Build the Up Next Queue list (always visible sidekick on Desktop; segmented toggle on Phone)
+  const queuedJobs = store.state.jobs
+    .filter(j => j.status !== 'done' && j.inQueue !== false)
+    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
+  const plannerMod = __modules['src/state/sessionPlanner.js'];
+  const queuedRunCount = queuedJobs.length && plannerMod
+    ? plannerMod.generateSessionPlan(store.state, { mode: 'time', minutes: 45 }).runs.length
+    : 0;
+
+  const sidekickQueueHtml = `
+    <aside id="home-queue-sidekick" class="home-queue-sidekick ${homePhoneSub === 'queue' ? 'mobile-show' : ''}" aria-label="Up Next Queue">
+      <div class="hq-head">
+        <div>
+          <p class="hq-kicker">UP NEXT QUEUE (${queuedJobs.length})</p>
+          <p class="hq-sub">Order your priority — Plan Session draws from all queued jobs</p>
         </div>
-        ${step ? `
-          <div class="desk-home-step">
-            <span class="desk-home-swatch" style="background:${esc(step.info.swatchHex || '#475569')}"></span>
-            <span class="desk-home-step-text">
-              <strong>${esc(step.step.technique || 'Step')} · ${esc(step.info.label)}</strong>
-              <span>${esc(step.partName || '')} · step ${deskInfo.idx + 1} of ${steps.length}</span>
-            </span>
-          </div>` : `<p class="desk-home-step-text"><strong>All ${steps.length} steps done</strong></p>`}
-        <div class="desk-home-actions">
-          ${step ? `<button id="home-desk-done" type="button" class="btn btn-emerald" data-job="${esc(job.id)}">✓ Done</button>` : ''}
-          <button type="button" class="btn btn-soft" data-launch-desk="${esc(job.id)}">Open Focus</button>
-          ${sessionRunning ? '<button id="home-session-end" type="button" class="btn btn-secondary">End</button>' : ''}
+      </div>
+      ${queuedJobs.length ? `
+        <div class="hq-list">
+          ${queuedJobs.map((j, idx) => {
+            const steps = store.getFlattenedJobSteps(j);
+            const done = steps.filter(s => (j.completedSteps || []).includes(s.stepKey)).length;
+            const mc = Math.max(1, Number(j.modelCount) || 1);
+            return `
+              <div class="hq-item">
+                <div class="hq-item-main" data-open-job="${esc(j.id)}">
+                  <div class="hq-item-title">${idx + 1}. ${esc(j.title)}</div>
+                  <div class="hq-item-sub">${mc} ${mc === 1 ? 'model' : 'models'}${steps.length ? ` · ${done}/${steps.length} steps` : ' · No recipe'}</div>
+                </div>
+                <div class="hq-item-actions">
+                  <button type="button" data-hq-move="${esc(j.id)}" data-dir="-1" class="btn btn-sm btn-ghost hq-act" aria-label="Move ${esc(j.title)} up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" data-hq-move="${esc(j.id)}" data-dir="1" class="btn btn-sm btn-ghost hq-act" aria-label="Move ${esc(j.title)} down" ${idx === queuedJobs.length - 1 ? 'disabled' : ''}>↓</button>
+                  <button type="button" data-hq-rem="${esc(j.id)}" class="btn btn-sm btn-ghost hq-act" aria-label="Remove ${esc(j.title)} from queue" title="Remove from queue">✕</button>
+                </div>
+              </div>`;
+          }).join('')}
         </div>
-      </section>`;
-  })() : '';
-  // While a session runs the desk card already has Open Focus and End.
-  const quickCard = sessionRunning && deskCard ? deskCard : canStart ? `
-      ${deskCard}
-      <button id="btn-start-session" type="button" class="qs-home-btn${sessionRunning ? ' running' : ''}">
-        <span class="qs-home-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${sessionRunning ? '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>' : '<path d="M7 5v14l12-7z"/>'}</svg></span>
-        <span class="qs-home-text">
-          <span class="qs-home-title">${sessionRunning ? 'Session running' : 'Start session'}</span>
-          <span class="qs-home-sub">${sessionRunning ? 'Back to Focus' : 'Plan by paint, time or job · pull paints · go'}</span>
-        </span>
-        <svg class="qs-home-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-      </button>` : '';
+        <div class="hq-summary">
+          <div class="hq-summary-top">
+            <span>READY TO PAINT</span>
+            <strong style="color:#6ee7b7;">${queuedRunCount} shared paint run${queuedRunCount === 1 ? '' : 's'}</strong>
+          </div>
+          <p class="hq-summary-note">Tap <strong>▶ Plan Session</strong> in the header to pick your session length or models and enter At the Desk.</p>
+        </div>
+      ` : `
+        <div class="empty-state" style="padding:20px 12px;">
+          <p style="font-weight:600; font-size:13px;">Up Next Queue is empty</p>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Tap <strong>+ Queue</strong> on any job card to stage it for your next session.</p>
+        </div>
+      `}
+    </aside>`;
 
   root.innerHTML = `
     <div class="stack-md">
-      ${quickCard}
-      <!-- Search, Filter & Select -->
-      <div class="search-row">
-        <div class="search-wrap">
-          ${UI_ICONS.search}
-          <input id="cat-search-in" type="search" value="${esc(cf.search)}" placeholder="Search jobs, tags, notes" class="input" aria-label="Search jobs (press /)" />
-        </div>
-        ${filterButtonHtml('cat-filter-btn', filterChips.length)}
-        <button id="btn-bulk-select" type="button" class="btn ${bulkSelectMode ? 'btn-primary' : 'btn-secondary'} icon-btn" aria-pressed="${bulkSelectMode}" aria-label="${bulkSelectMode ? 'Stop selecting jobs' : 'Select several jobs'}" title="Select multiple jobs to update status, recipe, folder, or queue at once">${UI_ICONS.select}</button>
-      </div>
-      ${filterChips.length ? filterChipsHtml(filterChips) : ''}
-
-      <!-- Status Chips -->
-      <div class="chips-fade">
-        <div class="chips-row" style="padding-right:28px;">
-          <button type="button" data-cat-status="all" class="chip ${cf.status === 'all' && cf.readiness !== 'blocked' ? 'active' : ''}">All</button>
-          ${missingCount || cf.readiness === 'blocked' ? `<button type="button" id="cat-missing-chip" class="chip warn ${cf.readiness === 'blocked' ? 'active' : ''}" aria-pressed="${cf.readiness === 'blocked'}">Missing paint ${missingCount}</button>` : ''}
-          ${STATUS_FLOW.map(s => `<button type="button" data-cat-status="${s}" class="chip ${cf.status === s ? 'active' : ''}">${STATUS_LABELS[s]}</button>`).join('')}
-        </div>
+      <!-- Phone Segmented Toggle: Jobs | Up Next -->
+      <div class="home-phone-seg" role="tablist" aria-label="Home view">
+        <button type="button" role="tab" aria-selected="${homePhoneSub === 'jobs'}" data-home-sub="jobs" class="${homePhoneSub === 'jobs' ? 'on' : ''}">Jobs (${filtered.length})</button>
+        <button type="button" role="tab" aria-selected="${homePhoneSub === 'queue'}" data-home-sub="queue" class="${homePhoneSub === 'queue' ? 'on' : ''}">Up Next (${queuedJobs.length})</button>
       </div>
 
-      ${bulkSelectMode ? `
-        <div id="bulk-select-bar" class="bulk-select-bar">
-          <div class="bulk-select-controls">
-            <strong style="font-size:13px; color:var(--accent-text);">${selectedCount} selected</strong>
-            <button id="bulk-toggle-all" type="button" class="btn btn-sm btn-secondary">
-              ${allVisibleSelected ? 'Clear Visible' : `Select All (${filtered.length})`}
-            </button>
+      <div class="home-split">
+        <!-- Main Column: Search, Filters & Jobs Grid -->
+        <div class="home-jobs-col stack-md ${homePhoneSub === 'jobs' ? 'mobile-show' : ''}">
+          <!-- Search, Filter & Select -->
+          <div class="search-row">
+            <div class="search-wrap">
+              ${UI_ICONS.search}
+              <input id="cat-search-in" type="search" value="${esc(cf.search)}" placeholder="Search jobs, tags, notes" class="input" aria-label="Search jobs (press /)" />
+            </div>
+            ${filterButtonHtml('cat-filter-btn', filterChips.length)}
+            <button id="btn-bulk-select" type="button" class="btn ${bulkSelectMode ? 'btn-primary' : 'btn-secondary'} icon-btn" aria-pressed="${bulkSelectMode}" aria-label="${bulkSelectMode ? 'Stop selecting jobs' : 'Select several jobs'}" title="Select multiple jobs to update status, recipe, folder, or queue at once">${UI_ICONS.select}</button>
           </div>
-          <div class="bulk-select-controls">
-            <select id="bulk-status-sel" class="select select-sm" style="width:auto;" aria-label="Bulk status">
-              ${STATUS_FLOW.map(s => `<option value="${s}">${STATUS_LABELS[s]}</option>`).join('')}
-            </select>
-            <button id="bulk-apply-status" type="button" class="btn btn-sm btn-emerald" ${!selectedCount ? 'disabled' : ''}>Set Status</button>
+          ${filterChips.length ? filterChipsHtml(filterChips) : ''}
 
-            ${showBulkRecipe ? `
-              <select id="bulk-recipe-sel" class="select select-sm" style="width:auto; max-width:170px;" aria-label="Bulk recipe">
-                <option value="${BULK_NO_RECIPE}" ${selectedBulkRecipe === BULK_NO_RECIPE ? 'selected' : ''}>No Recipe</option>
-                ${store.state.recipes.map(r => `<option value="${esc(r.id)}" ${selectedBulkRecipe === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
-              </select>
-              <button id="bulk-apply-recipe" type="button" class="btn btn-sm btn-soft" ${!selectedCount ? 'disabled' : ''}>${selectedBulkRecipe === BULK_NO_RECIPE ? 'Remove Recipe' : 'Attach Recipe'}</button>
-            ` : ''}
-
-            <select id="bulk-folder-sel" class="select select-sm" style="width:auto; max-width:150px;" aria-label="Bulk folder">
-              ${store.state.folders.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}
-            </select>
-            <button id="bulk-apply-folder" type="button" class="btn btn-sm btn-secondary" ${!selectedCount ? 'disabled' : ''}>Move</button>
-
-            <button id="bulk-queue-add" type="button" class="btn btn-sm btn-soft" ${!selectedCount ? 'disabled' : ''}>+ Queue</button>
-            <button id="bulk-queue-rem" type="button" class="btn btn-sm btn-ghost" ${!selectedCount ? 'disabled' : ''}>− Queue</button>
-            <button id="bulk-exit" type="button" class="btn btn-sm btn-secondary">Done</button>
+          <!-- Status Chips -->
+          <div class="chips-fade">
+            <div class="chips-row" style="padding-right:28px;">
+              <button type="button" data-cat-status="all" class="chip ${cf.status === 'all' && cf.readiness !== 'blocked' ? 'active' : ''}">All</button>
+              ${missingCount || cf.readiness === 'blocked' ? `<button type="button" id="cat-missing-chip" class="chip warn ${cf.readiness === 'blocked' ? 'active' : ''}" aria-pressed="${cf.readiness === 'blocked'}">Missing paint ${missingCount}</button>` : ''}
+              ${STATUS_FLOW.map(s => `<button type="button" data-cat-status="${s}" class="chip ${cf.status === s ? 'active' : ''}">${STATUS_LABELS[s]}</button>`).join('')}
+            </div>
           </div>
-        </div>
-      ` : ''}
 
-      <!-- Job Cards Grid -->
-      ${filtered.length ? `
-        <div class="grid-cards">
-          ${filtered.map(job => renderJobCardHtml(job)).join('')}
+          ${bulkSelectMode ? `
+            <div id="bulk-select-bar" class="bulk-select-bar">
+              <div class="bulk-select-controls">
+                <strong style="font-size:13px; color:var(--accent-text);">${selectedCount} selected</strong>
+                <button id="bulk-toggle-all" type="button" class="btn btn-sm btn-secondary">
+                  ${allVisibleSelected ? 'Clear Visible' : `Select All (${filtered.length})`}
+                </button>
+              </div>
+              <div class="bulk-select-controls">
+                <select id="bulk-status-sel" class="select select-sm" style="width:auto;" aria-label="Bulk status">
+                  ${STATUS_FLOW.map(s => `<option value="${s}">${STATUS_LABELS[s]}</option>`).join('')}
+                </select>
+                <button id="bulk-apply-status" type="button" class="btn btn-sm btn-emerald" ${!selectedCount ? 'disabled' : ''}>Set Status</button>
+
+                ${showBulkRecipe ? `
+                  <select id="bulk-recipe-sel" class="select select-sm" style="width:auto; max-width:170px;" aria-label="Bulk recipe">
+                    <option value="${BULK_NO_RECIPE}" ${selectedBulkRecipe === BULK_NO_RECIPE ? 'selected' : ''}>No Recipe</option>
+                    ${store.state.recipes.map(r => `<option value="${esc(r.id)}" ${selectedBulkRecipe === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
+                  </select>
+                  <button id="bulk-apply-recipe" type="button" class="btn btn-sm btn-soft" ${!selectedCount ? 'disabled' : ''}>${selectedBulkRecipe === BULK_NO_RECIPE ? 'Remove Recipe' : 'Attach Recipe'}</button>
+                ` : ''}
+
+                <select id="bulk-folder-sel" class="select select-sm" style="width:auto; max-width:150px;" aria-label="Bulk folder">
+                  ${store.state.folders.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}
+                </select>
+                <button id="bulk-apply-folder" type="button" class="btn btn-sm btn-secondary" ${!selectedCount ? 'disabled' : ''}>Move</button>
+
+                <button id="bulk-queue-add" type="button" class="btn btn-sm btn-soft" ${!selectedCount ? 'disabled' : ''}>+ Queue</button>
+                <button id="bulk-queue-rem" type="button" class="btn btn-sm btn-ghost" ${!selectedCount ? 'disabled' : ''}>− Queue</button>
+                <button id="bulk-exit" type="button" class="btn btn-sm btn-secondary">Done</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Job Cards Grid -->
+          ${filtered.length ? `
+            <div class="grid-cards">
+              ${filtered.map(job => renderJobCardHtml(job)).join('')}
+            </div>
+          ` : `
+            <div class="empty-state stack-sm">
+              <p style="font-weight:600;">No matching paint jobs found</p>
+              <p style="font-size:12.5px; color:var(--text-muted);">Adjust your filters, or tap <strong>+ New Job</strong> in the header. Its ▾ menu has <strong>Mass Add</strong> for a whole list at once.</p>
+            </div>
+          `}
         </div>
-      ` : `
-        <div class="empty-state stack-sm">
-          <p style="font-weight:600;">No matching paint jobs found</p>
-          <p style="font-size:12.5px; color:var(--text-muted);">Adjust your filters, or tap <strong>+ New Job</strong> in the header. Its ▾ menu has <strong>Mass Add</strong> for a whole list at once.</p>
-        </div>
-      `}
+
+        <!-- Sidekick Column: Up Next Queue -->
+        ${sidekickQueueHtml}
+      </div>
     </div>
   `;
 
@@ -24666,15 +24366,34 @@ function renderCatalogView() {
   document.getElementById('btn-mass-add')?.addEventListener('click', openMassAddModal);
   document.getElementById('btn-jobs-csv')?.addEventListener('click', openCsvModal);
   document.getElementById('cat-filter-btn').addEventListener('click', openCatalogFilterSheet);
-  document.getElementById('btn-start-session')?.addEventListener('click', () => {
-    const desk = __modules['src/views/deskMode.js'];
-    if (!desk.resumeQuickSession()) __modules['src/views/sessionWizard.js'].openSessionWizard();
-  });
-  document.getElementById('home-desk-done')?.addEventListener('click', async e => {
-    const ok = await __modules['src/views/deskMode.js'].completeDeskStepFromHome(e.currentTarget.dataset.job);
-    if (ok) toast('Step done', 'success', { onUndo: () => store.popUndo() });
-  });
-  document.getElementById('home-session-end')?.addEventListener('click', () => __modules['src/state/timer.js'].finishQuickSession('manual'));
+  root.querySelectorAll('[data-home-sub]').forEach(btn => btn.addEventListener('click', () => {
+    homePhoneSub = btn.dataset.homeSub === 'queue' ? 'queue' : 'jobs';
+    renderCatalogView();
+  }));
+  root.querySelectorAll('[data-hq-move]').forEach(btn => btn.addEventListener('click', async () => {
+    const id = btn.dataset.hqMove;
+    const dir = Number(btn.dataset.dir);
+    const list = store.state.jobs.filter(j => j.status !== 'done' && j.inQueue !== false)
+      .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
+    const i = list.findIndex(j => j.id === id);
+    const k = i + dir;
+    if (i < 0 || k < 0 || k >= list.length) return;
+    store.pushUndo('Reordered Up Next queue');
+    [list[i], list[k]] = [list[k], list[i]];
+    list.forEach((j, idx) => { j.queueOrder = idx + 1; j.updatedAt = Date.now(); });
+    await store.persist();
+    store.notify();
+  }));
+  root.querySelectorAll('[data-hq-rem]').forEach(btn => btn.addEventListener('click', async () => {
+    const j = store.state.jobs.find(x => x.id === btn.dataset.hqRem);
+    if (!j) return;
+    store.pushUndo(`Removed ${j.title} from queue`);
+    j.inQueue = false;
+    j.updatedAt = Date.now();
+    await store.persist();
+    store.notify();
+    toast(`Removed "${j.title}" from Up Next Queue`, 'info', { onUndo: () => store.popUndo() });
+  }));
   root.querySelectorAll('[data-clear-filter]').forEach(btn => btn.addEventListener('click', () => {
     store.catalogFilters[btn.dataset.clearFilter] = 'all';
     renderCatalogView();
@@ -27499,8 +27218,8 @@ const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint jobs', body: 'Tap + New Job for each unit or model, apply a recipe, and move it from Box to Done as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-start-session'], title: 'Start a session', body: 'Tick ✓ Queue on the jobs you want available, then tap Start session. Plan by paint, by time or by job, pull the paints, and Focus opens on the first step.' },
-  { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Paint in Focus', body: 'Focus shows one step at a time with a timer. Tap Done · Next to move on, and dry-time alerts tell you when a layer is ready.' }
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-top'], title: 'Plan a session', body: 'Stage jobs in your Up Next Queue, then tap ▶ Plan Session. Pick By Time or By Job and enter At the Desk on the first paint run.' },
+  { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
 ];
 
 // ---------------------------------------------------------------- Welcome
@@ -28681,8 +28400,8 @@ function bindGlobalEvents() {
   document.getElementById('btn-open-data')?.addEventListener('click', openBackupSyncModal);
   // Stats left the bottom nav to make room for Tools: the trophy opens it.
   document.getElementById('btn-achievements')?.addEventListener('click', () => switchTab('stats'));
-  document.getElementById('btn-open-desk-top')?.addEventListener('click', () => openDeskMode());
-  document.getElementById('btn-open-desk-mobile')?.addEventListener('click', () => openDeskMode());
+  document.getElementById('btn-open-desk-top')?.addEventListener('click', () => openSessionWizard());
+  document.getElementById('btn-open-desk-mobile')?.addEventListener('click', () => openSessionWizard());
 
   document.getElementById('global-timer-stop')?.addEventListener('click', () => {
     const t = __modules['src/state/timer.js'];

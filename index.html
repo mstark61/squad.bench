@@ -2492,7 +2492,12 @@ body.ra-open { overflow: hidden; }
     .sw-run-compact .sw-run-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* At the Desk (Design A1) */
-    .desk-a1-overlay { position: relative; display: flex; flex-direction: column; min-height: 100%; padding: 12px 14px 86px; gap: 14px; max-width: 1120px; margin: 0 auto; width: 100%; }
+    .desk-a1-shell {
+      flex: 1; min-height: 0; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px;
+      width: 100%; max-width: 1120px; margin: 0 auto;
+      padding: 12px 14px 88px;
+    }
     .desk-rec-box {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 14px; border-radius: 14px;
@@ -16573,7 +16578,7 @@ async function renderDeskOverlay() {
   const alt = rankedAlts.length ? rankedAlts[switchAltIdx % rankedAlts.length] : null;
 
   root.innerHTML = `
-    <div class="desk-overlay desk-a1-overlay">
+    <div class="desk-overlay">
       <!-- 3-Button End At the Desk Session Modal -->
       ${showEndSessionModal ? `
         <div id="desk-end-modal" class="desk-end-backdrop" role="dialog" aria-modal="true" aria-labelledby="desk-end-title">
@@ -16601,6 +16606,7 @@ async function renderDeskOverlay() {
         </div>
       ` : ''}
 
+      <div class="desk-a1-shell">
       <!-- Top Recording Box (Red Pulsing Dot + Live Timer + Pause + End & Log) -->
       <div id="desk-rec-box" class="desk-rec-box">
         <div class="desk-rec-left">
@@ -16781,6 +16787,7 @@ async function renderDeskOverlay() {
             return `<div id="desk-suggested-order-card" class="panel-inset" style="margin-top:8px; font-size:12px;">Suggested order: ${opt.orderedSteps.length} steps</div>`;
           })() : ''}
         </aside>
+      </div>
       </div>
 
       <!-- Clean Bottom Action Bar: Single Full-Width Done · Next Step Button -->

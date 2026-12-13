@@ -82,7 +82,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 - Storage/sync status text line. The line shows the linked file name and messages such as "Synced 5m ago", "Unsynced changes", "Changes to review" or "Tap Sync to reconnect". It is hidden on phones and still shown on desktop.
 - A live timer pill appears while a timer runs: "Job · HH:MM:SS", with Focus and Log buttons.
 - During a timed session the pill shows time left and **End**.
-- Global buttons: Focus (Desk Mode), 🏆 (opens the Stats screen, where the achievements summary has a **View all** button; shows an x/121 count), and Sync/Backup.
+- Global buttons: Focus (Desk Mode), 🏆 (opens the Stats screen, where the achievements summary has a **View all** button; shows an x/120 count), and Sync/Backup.
 - The Sync button is an icon. A dot on it means there are unsynced changes, and it lights up when something needs your attention.
 - Each screen adds its own buttons to the header:
   - **Home**: **+ New Job** with a ▾ menu (New Job, Mass Add, Import / export CSV).
@@ -340,9 +340,7 @@ A full-screen view for hands-free painting.
 - The screen stays awake automatically while Focus is open (Wake Lock). The lock is re-acquired when you come back to the app.
 - Voice control was removed from Focus.
 
-**Smart Queueing banners & Suggested Order**
-- **Concurrent part dry timers**: marking a step done whose learned or overridden dry time exceeds 2 minutes automatically starts a timestamped dry timer for that job and part. Multiple dry timers run simultaneously as countdown chips, survive reloads, and play a soft chime + change state when ready.
-- **Switch Banner**: when the current job's next step is blocked by drying, recommends the highest-ranked alternative step across your loaded jobs (ranking: not blocked by drying → fits remaining dry time → pulled/on-palette paints → palette continuity → queue priority). One tap switches; tap ▸ to cycle alternatives.
+**Smart Queueing: Color Runs & Suggested Order**
 - **Color Runs**: tracks paints currently "on palette" (used this session or ticked in Pull Paints, dropping off after a configurable idle window defaulting to 60 min). Completing a step checks for other unblocked steps (respecting recipe order) using the same paint in loaded jobs first, then queued jobs, offering **Add to session** or **Run them now**.
 - **Suggested Order (palette-change-minimizing)**: greedy + bounded local-search planner (<50 ms) that interleaves parts and jobs while strictly preserving within-part recipe order and sub-assembly constraints. Shows a "Saves ~N paint changes" summary, a **Use this order** toggle, and one-tap jumps.
 
@@ -364,7 +362,6 @@ A full-screen view for hands-free painting.
 
 **Side panel**
 - Live session timer (Start, Pause / Resume, Stop & Log).
-- **Dry timer**: 5, 10 or 15 minutes (in addition to automatic per-part dry timers). Plays a two-note chime when time is up.
 - A session's time left shows in the top-bar timer chip and the session card, not in the side panel.
 - **Reference & Value Check**: Color, Luminance or 5-Band view of the job photo. 📷 Snap and + Photo are available, and the photo shows its pins.
 - Sub-assembly checklist.
@@ -406,7 +403,7 @@ Opens as the **Plan Session** sheet from the header's **▶ Plan** button, the b
 - **Smart queue** looks at the top 3 queued jobs, takes the paints of each one's next three due steps, and suggests up to **10** queued jobs that use the same paint within two steps. A top-3 job that shares nothing can be pushed out of the pool. The first 3 suggestions start ticked; tick or untick any to change the session. **Include similar paints** also counts close colours of the same kind of paint (CIEDE2000 ≤ 8). The ticked jobs are batched into shared-paint runs.
 - The sheet shows queued / ready to plan / in this session counts. Queued jobs with no recipe (or every step done) are listed with **Attach to all N** to add a recipe in one tap.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged, as before.
-- Rules: only queued jobs are used, plus a job pinned from a card's ▶ (it goes first). Recipe order is never broken. A timed session keeps the last **5 minutes for clean-up**. Drying time is not planned for.
+- Rules: only queued jobs are used, plus a job pinned from a card's ▶ (it goes first). Recipe order is never broken. A timed session keeps the last **5 minutes for clean-up**.
 
 **Review**
 - A summary line: length · steps · jobs · palette changes. Below it: "Built by <mode> · Edit".
@@ -477,7 +474,6 @@ Opens as the **Plan Session** sheet from the header's **▶ Plan** button, the b
   - **+ Mix in a paint**, and **Swap for a substitute** when a paint is out.
   - Technique, and a full-width **Note** box (note, thinning, tips).
   - ↑ Up / ↓ Down to reorder, and Delete step.
-- There is no dry-time field on steps any more. Dry times come from Settings → Dry Times and what the app learns; a per-step dry time saved earlier still applies.
 
 **Paint picker popover**
 - Search, brand and type filters, and an "In Stock Only" toggle. Your filter choices are remembered.
@@ -502,12 +498,10 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |
 | Your rack | Rack Map, Rack Audit |
-| Settings | Dry Times |
 | Help | Read me, Take the tour |
 
 - 🎨 **Palette from Photo**: camera, gallery, paste, or job photo through the shared zoom/pan/crop viewport; k-means++ with white balance, glare removal, and backdrop exclusion; 3–6 paints with Complementary / Split-Complementary / Analogous / Triadic harmony labels, 60-30-10 roles, L* value check, owned-first `Owned` / `Mix` / `Buy?` badges, Save Palette, Make Recipe, + Shopping List, and Open in Generator.
 - 🎲 **Palette Generator**: from scratch or seeded from any saved palette or recipe; lock swatches with `L`, reroll unlocked with `Space`, apply Warmer / Cooler / Grimdark / Brighter / Higher Contrast variations, L* value check, owned-first matching, Save, Make Recipe, + Shopping List, and `#palette=` Link / QR sharing.
-- 💧 **Dry Times**: editable default dry minutes per paint type/technique, learned 25th-percentile times, and on-palette idle drop-off window.
 - 📖 **Read me**: this feature list (FEATURES.md) inside the app. It is fetched next to the app, falling back to the repository's copy. The last copy read is kept on the device, so it opens offline too (marked "Offline copy"). A search box narrows the sheet to the sections that match and highlights the hits, and the Contents links jump within the sheet.
 - 🧭 **Take the tour**: replays the 5-step guided tour (see Welcome & guided tour).
 - Saving a palette from Tools jumps to Recipes › Palettes. Saving a recipe from Mix Finder or Blend Ladder jumps to it in Recipes.
@@ -758,14 +752,14 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 16. Achievements
 
-- **121 achievements in 9 categories**:
+- **120 achievements in 9 categories**:
 
 | Category | Count |
 |---|---|
 | Minis Painted | 10 |
 | Paint Jobs | 19 |
 | Color & Paints | 17 |
-| Recipes & Mixes | 19 |
+| Recipes & Mixes | 18 |
 | Paint Rack | 11 |
 | Time at the Desk | 19 |
 | Streaks | 8 |
@@ -776,12 +770,12 @@ All recipe tools share an **owned-first matching engine**:
 
 | Tier | Points each | Achievements |
 |---|---|---|
-| Bronze | 10 | 43 |
+| Bronze | 10 | 42 |
 | Silver | 25 | 39 |
 | Gold | 50 | 26 |
 | Platinum | 100 | 13 |
 
-- The **Hobby Score** is the total of your unlocked points, out of a maximum of 4,005.
+- The **Hobby Score** is the total of your unlocked points, out of a maximum of 3,995.
 - Example achievements:
   - Fresh Paint up to Apocalypse (1 to 250 minis painted).
   - By the Book (every recipe step checked on a finished job).
@@ -942,10 +936,10 @@ All recipe tools share an **owned-first matching engine**:
   - Feature pack: contrast analysis, Rack Map, QR, link codec, backlog analytics.
   - Recipe parser.
   - Step time profile: pause subtraction, idle-gap exclusion, 4 profiles, 5-level fallback chain, edit/exclude overrides.
-  - Session planner: dry-time hook and low-confidence flags (window fit is covered by the session wizard tests).
+  - Session planner: low-confidence flags (window fit is covered by the session wizard tests).
   - `readme.test.mjs`: the Read me Markdown renderer (headings, nested lists, tables, escaping, safe links) and that every Contents link in FEATURES.md has a target.
   - `session-wizard.test.mjs`: time fit with 5-min clean-up and 3-job cap, queued-only, out-of-stock blocking, by job order, by paint palette-only, unlock preview, paint ranking, pinned job, paint runs grouping.
-  - Smart queueing: learned dry-time 25th-percentile blending & clamp, next-step ranking, color-run order preservation, and palette-change-minimizing optimizer (<50 ms for 4 jobs / ~40 steps).
+  - Smart queueing: next-step ranking, color-run order preservation, and palette-change-minimizing optimizer (<50 ms for 4 jobs / ~40 steps).
   - Palette tools: viewport zoom/pan coordinate inversion, crop aspect presets, harmony classification, 60-30-10 roles, L* value check, generator lock preservation & variations, and `#palette=` link/QR codec.
 - **End-to-end tests**:
   - Two-device sync.
@@ -967,6 +961,6 @@ All recipe tools share an **owned-first matching engine**:
   - Step time profile (timer pause/resume, sample recording, edit/exclude with Undo, Recipe/Job/Stats surfacing).
   - Read me (Tools › Read me renders FEATURES.md, search narrows and highlights, Contents links jump, offline copy).
   - Session wizard (by time Plan→Build→Review→Pull→Focus, plan-led Done, reload survival, Home desk card, time-up auto-log, remembered last session; Queue toggle limits jobs, card ▶ pins a job, open-ended session ended from Home with Done from Home; by paint uses only palette paints, Always start with last choice), old Pomodoro data ignored.
-  - Smart queueing (multi-job Desk tray from Queue, concurrent part dry timers surviving reload, Switch Banner, Color Run Banner, Suggested Order).
+  - Smart queueing (multi-job Desk tray from Queue, Color Run Banner, Suggested Order).
   - Palette tools (photo zoom/crop, Palette from Photo extraction & Save, Random Palette Generator `L` lock / `Space` reroll / variations, and `#palette=` share link import).
 - **CI**: GitHub Actions on Node 22 runs every unit test, then every Playwright E2E test, on every push to main and every pull request. `tests/run-tests.mjs` finds the `*.test.mjs` files itself, so a new test file can't be left out.

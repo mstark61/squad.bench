@@ -1,4 +1,4 @@
-// Playwright E2E tests for Phase 4: Multi-job Desk Mode, Concurrent Dry Timers across Reload, Switch & Color Run Banners, Suggested Order
+// Playwright E2E tests for Phase 4: Multi-job Desk Mode, Color Run Banners, Suggested Order, old saved dry data
 // Run: cd tests && node --test smart-queue-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-test('multi-job Desk tray from Queue, auto concurrent dry timers surviving reload, Switch/Color-Run banners, and Suggested Order', async () => {
+test('multi-job Desk tray from Queue, Color-Run banner, Suggested Order, and no leftover dry-time UI', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const errors = [];
@@ -46,42 +46,32 @@ test('multi-job Desk tray from Queue, auto concurrent dry timers surviving reloa
   assert.equal(await page.locator('#desk-multi-job-tray [data-desk-tray-job]').count(), 2);
   await page.locator('#desk-suggested-order-card').waitFor();
 
-  // Switch to job_2 (Captain, starts on st_u1 Airbrush -> dry time 10m > 2m) and mark step done
+  // Switch to job_2 and mark a step done: no dry timer chips or Switch banner appear any more
   await page.locator('[data-desk-tray-job="job_2"]').click();
   await page.locator('#desk-check-step').click();
+  await page.locator('#desk-multi-job-tray').waitFor();
+  assert.equal(await page.locator('#desk-part-dry-chips, [data-part-dry-chip], #desk-switch-banner').count(), 0);
+  await page.locator('#desk-suggested-order-card').waitFor();
 
-  // Concurrent dry timer chip should appear automatically for job_2 Power Armor!
-  await page.locator('#desk-part-dry-chips').waitFor();
-  const chips1 = await page.locator('[data-part-dry-chip]').count();
-  assert.ok(chips1 >= 1, 'auto-started part dry timer chip');
-
-  // Switch Banner should appear because job_2's next step is on Power Armor which is now drying!
-  await page.locator('#desk-switch-banner').waitFor();
-  const switchText = await page.locator('#desk-switch-banner').innerText();
-  assert.match(switchText, /drying/i);
-
-  // Switch to job_1 via the Switch Banner button, and mark a step done to start a SECOND concurrent dry timer
-  await page.locator('#desk-switch-go').click();
-  await page.locator('#desk-check-step').click();
-  await page.waitForFunction(() => document.querySelectorAll('[data-part-dry-chip]').length >= 2);
-
-  const chipsCount = await page.locator('[data-part-dry-chip]').count();
-  assert.ok(chipsCount >= 2, `expected >= 2 concurrent dry timers, got ${chipsCount}`);
-
-  // Reload page and verify multiple dry timers survive reload!
+  // Old saved smart-queue data with dry timers/defaults still loads; the dry keys are ignored
+  await page.evaluate(() => {
+    localStorage.setItem('squadbench_smart_queue_v1', JSON.stringify({
+      dryDefaults: { contrast: 99 },
+      dryTimers: [{ id: 'job_1::s', jobId: 'job_1', sectionId: 's', endsAt: Date.now() + 600000 }],
+      paletteIdleMin: 45, palettePaints: {}, deskSessionJobs: ['job_1'], deskStepByJob: {}, useSuggestedOrder: false
+    }));
+  });
   await page.reload();
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
-  const survived = await page.evaluate(() => {
-    const sq = window.__modules['src/state/smartQueue.js'];
-    return sq.getSmartQueueState().dryTimers.filter(t => t.endsAt > Date.now()).length;
-  });
-  assert.ok(survived >= 2, `expected >= 2 dry timers to survive reload, got ${survived}`);
+  const loaded = await page.evaluate(() => window.__modules['src/state/smartQueue.js'].getSmartQueueState());
+  assert.equal('dryTimers' in loaded, false);
+  assert.equal('dryDefaults' in loaded, false);
+  assert.equal(loaded.paletteIdleMin, 45);
 
-  // Check per-step dry override input & Dry Times settings modal in Recipes tab
+  // The Dry Times tool is gone from the Tools tab
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
-  await page.locator('#tool-dry-times').click();
-  await page.locator('#dry-settings-form').waitFor();
-  await page.locator('#dry-cancel-btn').click();
+  await page.locator('#tool-queue').waitFor();
+  assert.equal(await page.locator('#tool-dry-times').count(), 0);
 
   assert.deepEqual(errors, []);
   await context.close();

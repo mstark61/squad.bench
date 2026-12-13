@@ -111,7 +111,7 @@ Line numbers are from the base commit `9918bf2`.
 |---|---|
 | Countdown pill missing, stuck, or showing the wrong time | `updateLiveTimerClocks` in `src/state/timer.js` ("Update the Fixed-Window Countdown pill") |
 | Quick session not ending or logging when time is up | `checkSessionTimers` → "1. Fixed-window countdown check" → `finishQuickSession` |
-| Timer loop not ticking, e.g. dry timers frozen | `hasAnyRunningClock` / `syncTimerLoop` |
+| Timer loop not ticking, e.g. clocks frozen | `hasAnyRunningClock` / `syncTimerLoop` |
 | Focus timer card layout looks off | The `getSessionToolsState()` block in `renderDeskOverlay` (`src/views/deskMode.js`), where the panel call was removed |
 | A JavaScript error mentioning `Pomodoro` | A leftover call somewhere. `grep -n -i pomodoro index.html` should only find the one comment in `loadSessionTools` |
 

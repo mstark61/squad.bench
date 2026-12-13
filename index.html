@@ -2278,17 +2278,7 @@ body.ra-open { overflow: hidden; }
   width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0;
 }
 
-/* Focus Mode Drying Timer & All-Done Banner */
-.dry-timer-row {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border-subtle);
-}
-.dry-timer-active {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 4px 10px; border-radius: 999px;
-  background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #7dd3fc; font-size: 12.5px; font-weight: 700;
-}
+/* Focus Mode All-Done Banner */
 .desk-done-banner {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px 14px; border-radius: var(--radius-lg);
@@ -10511,26 +10501,9 @@ __modules['src/state/sessionPlanner.js'] = (function () {
 // ==========================================================================
 // Session Planner (used by the Start session wizard)
 // Fills a time window (with cleanup buffer) with queued steps, using step
-// time estimates and dry-time hooks, by paint, time or job.
+// time estimates, by paint, time or job.
 // ==========================================================================
 const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType, stepPaintIds } = __modules['src/state/stepProfile.js'];
-
-function getStepDryMinutes(step, paintType, learnedProfiles = null) {
-  const sq = __modules['src/state/smartQueue.js'];
-  if (sq && typeof sq.resolveStepDryMinutes === 'function') {
-    return sq.resolveStepDryMinutes(step, paintType, learnedProfiles).minutes;
-  }
-  if (step && Number.isFinite(Number(step.dryMinutes)) && Number(step.dryMinutes) >= 0) {
-    return Number(step.dryMinutes);
-  }
-  const tech = String(step?.technique || '').toLowerCase();
-  const pt = String(paintType || '').toLowerCase();
-  if (tech.includes('weathering') || tech.includes('enamel') || pt === 'technical') return 30;
-  if (tech.includes('wash') || tech.includes('shade') || pt === 'shade') return 15;
-  if (tech.includes('contrast') || tech.includes('speedpaint') || pt === 'contrast') return 20;
-  if (tech.includes('glaze')) return 5;
-  return 3;
-}
 
 function collectCandidateSteps(state, profiles, velocityPerModel = 45, opts = {}) {
   const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
@@ -10575,8 +10548,6 @@ function collectCandidateSteps(state, profiles, velocityPerModel = 45, opts = {}
       const stepLabel = primaryPaint
         ? `${st.technique || 'Step'}: ${primaryPaint.name}`
         : (st.technique || 'Step');
-      const dryAfterMin = getStepDryMinutes(st, paintType);
-
       candidates.push({
         candId: `${job.id}::${st.id}`,
         jobId: job.id,
@@ -10600,7 +10571,6 @@ function collectCandidateSteps(state, profiles, velocityPerModel = 45, opts = {}
         source: est.source,
         lowConfidence: est.source === 'default' || est.samples < 3,
         confidenceLabel: est.confidenceLabel,
-        dryAfterMin,
         pctDone: flat.length ? (flat.length - remainingStepKeys.length) / flat.length : 0,
         isLastRemainingOnJob: remainingStepKeys.length === 1 && remainingStepKeys[0] === st.id
       });
@@ -10614,7 +10584,6 @@ const SHARED_PAINT_BOOST_CAP = 4;
 
 function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
   const used = new Set();
-  const partReadyAt = new Map(); // `${jobId}::${sectionId}` -> minute offset when dry
   const items = [];
   let cursor = 0;
   let lastPaintSet = new Set(pulledSet);
@@ -10651,10 +10620,7 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
       if (usedJobs.size >= maxJobs && !usedJobs.has(c.jobId)) continue;
       if (strategy.strictOrder && (blockers.get(c.candId) || []).some(id => !used.has(id))) continue;
 
-      const partKey = `${c.jobId}::${c.sectionId}`;
-      const readyAt = partReadyAt.get(partKey) || 0;
-      const waitMin = Math.max(0, readyAt - cursor);
-      const remBudget = usableMin - (cursor + waitMin);
+      const remBudget = usableMin - cursor;
       if (remBudget < 0.5) continue;
 
       // Determine how many models fit in remaining budget
@@ -10675,7 +10641,7 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
         estMin = Math.round(fullMin * 10) / 10;
       }
 
-      if (cursor + waitMin + estMin > usableMin + 0.01) continue;
+      if (cursor + estMin > usableMin + 0.01) continue;
 
       // Compute heuristic priority for this candidate under the current strategy
       const pulledOverlap = c.paintIds.filter(pid => pulledSet.has(pid)).length;
@@ -10702,14 +10668,13 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
       }
       val += (!c.lowConfidence ? 25 : (c.samples > 0 ? 10 : 0)) * strategy.wConfidence;
       val += (estMin / Math.max(1, usableMin)) * 20 * strategy.wFill;
-      val -= waitMin * 8 * strategy.wDryAvoid;
       if (c.hasOutPaint) val -= 35;
       // Small deterministic tie-breaker by step order
       val -= c.stepIdx * 0.25;
 
       if (val > bestVal) {
         bestVal = val;
-        best = { c, waitMin, modelsToDo, estMin, finishesStep };
+        best = { c, modelsToDo, estMin, finishesStep };
       }
     }
     return best;
@@ -10719,11 +10684,11 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
   for (let guard = 0; guard < maxItems; guard++) {
     const chosen = pickNext(guard === 0);
     if (!chosen) break;
-    const { c, waitMin, modelsToDo, estMin, finishesStep } = chosen;
+    const { c, modelsToDo, estMin, finishesStep } = chosen;
     used.add(c.candId);
     usedJobs.add(c.jobId);
 
-    const startOffsetMin = Math.round((cursor + waitMin) * 10) / 10;
+    const startOffsetMin = Math.round(cursor * 10) / 10;
     const endOffsetMin = Math.round((startOffsetMin + estMin) * 10) / 10;
 
     if (items.length > 0) {
@@ -10731,9 +10696,6 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
       if (!hasShared && c.paintIds.length) paletteChanges++;
     }
     lastPaintSet = new Set([...lastPaintSet, ...c.paintIds]);
-
-    const partKey = `${c.jobId}::${c.sectionId}`;
-    partReadyAt.set(partKey, endOffsetMin + c.dryAfterMin);
 
     const modelStart = c.tickedCount + 1;
     const modelEnd = c.tickedCount + modelsToDo;
@@ -10761,7 +10723,6 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
       modelRange,
       startOffsetMin,
       estMin,
-      dryAfterMin: c.dryAfterMin,
       lowConfidence: c.lowConfidence,
       confidenceLabel: c.confidenceLabel,
       finishesStep,
@@ -10814,7 +10775,7 @@ function makePlanItem(c, startOffsetMin, modelsToDo, estMin, finishesStep) {
     modelStart, modelEnd, modelsCount: modelsToDo,
     modelRange: c.modelCount === 1 ? '1 model' : modelStart === modelEnd ? `M${modelStart} of ${c.modelCount}` : `M${modelStart}–M${modelEnd} of ${c.modelCount}`,
     startOffsetMin: Math.round(startOffsetMin * 10) / 10,
-    estMin, dryAfterMin: c.dryAfterMin,
+    estMin,
     lowConfidence: c.lowConfidence, confidenceLabel: c.confidenceLabel,
     finishesStep, finishesJob: finishesStep && c.isLastRemainingOnJob
   };
@@ -11082,13 +11043,13 @@ function generateSessionPlan(state, opts = {}) {
     ids.forEach((id, i) => jobRank.set(id, i));
     const set = new Set(ids);
     allow = c => set.has(c.jobId);
-    strategy = { label: 'Your jobs', wQueue: 4.0, wPulled: 0, wPalette: prefs.minimizePalette ? 1.8 : 0, wFinish: 0.4, wConfidence: 0, wFill: 0.4, wDryAvoid: 0.6, paintJobFreq };
+    strategy = { label: 'Your jobs', wQueue: 4.0, wPulled: 0, wPalette: prefs.minimizePalette ? 1.8 : 0, wFinish: 0.4, wConfidence: 0, wFill: 0.4, paintJobFreq };
     strategyNote = `Batching ${ids.length} selected job${ids.length === 1 ? '' : 's'} by shared paint`;
-    if (mode === 'smart') Object.assign(strategy, { label: 'Smart queue', wQueue: 0.6, wPalette: 2.5, wFinish: 2.2, wFill: 0.3, wDryAvoid: 0 });
+    if (mode === 'smart') Object.assign(strategy, { label: 'Smart queue', wQueue: 0.6, wPalette: 2.5, wFinish: 2.2, wFill: 0.3 });
   } else if (mode === 'paint') {
     const palette = new Set(opts.paintIds || []);
     allow = c => c.paintIds.length > 0 && c.paintIds.every(pid => palette.has(pid));
-    strategy = { label: 'Shared paints', wQueue: prefs.preferUpNext ? 0.7 : 0.3, wPulled: 0.5, wPalette: 2.6, wFinish: 0.8, wConfidence: 0.4, wFill: 1.2, wDryAvoid: 1.0, paintJobFreq };
+    strategy = { label: 'Shared paints', wQueue: prefs.preferUpNext ? 0.7 : 0.3, wPulled: 0.5, wPalette: 2.6, wFinish: 0.8, wConfidence: 0.4, wFill: 1.2, paintJobFreq };
     strategyNote = 'Grouping steps that share your chosen paints';
   } else {
     const isShort = !openEnded && target <= 30;
@@ -11102,7 +11063,6 @@ function generateSessionPlan(state, opts = {}) {
       sizePref: isShort ? 'small' : 'large',
       wConfidence: 0.4,
       wFill: 1.1,
-      wDryAvoid: 1.1,
       paintJobFreq
     };
     strategyNote = isShort
@@ -11177,8 +11137,7 @@ return {
   rankPalettePaints,
   previewPaletteUnlocks,
   groupPaintRuns,
-  generateSessionPlan,
-  getStepDryMinutes
+  generateSessionPlan
 };
 })();
 
@@ -11186,8 +11145,6 @@ return {
 __modules['src/state/smartQueue.js'] = (function () {
 // ==========================================================================
 // Smart Queueing Engine:
-// - Learned dry times (25th percentile blended with 3 virtual default samples, clamped 0.5x-4x)
-// - Concurrent per-(job, part) dry timers (timestamped for reload survival)
 // - Multi-job Desk Mode tray state (up to 3 jobs, per-job step memory)
 // - On-palette paint tracking & Color Run detection (respecting recipe order)
 // - Palette-change-minimizing order optimizer (greedy + bounded local search, <50ms)
@@ -11196,44 +11153,13 @@ const { buildStepTimeProfiles, estimateStepMinutes, resolveStepPaintType, round1
 
 const SMART_QUEUE_LS_KEY = 'squadbench_smart_queue_v1';
 const MAX_DESK_JOBS = 3;
-const DRY_VIRTUAL_PRIOR = 3;
-const DRY_MAX_GAP_MIN = 480;
-
-const DEFAULT_DRY_MINUTES = {
-  contrast: 20,
-  shade: 15,
-  layer: 3,
-  base: 3,
-  glaze: 5,
-  metallic: 5,
-  technical: 30,
-  primer: 60,
-  varnish: 120,
-  airbrush: 10
-};
-
-const DRY_CATEGORY_LABELS = {
-  contrast: 'Contrast / Speedpaint',
-  shade: 'Shade / Wash',
-  layer: 'Layer',
-  base: 'Base / Opaque',
-  glaze: 'Glaze',
-  metallic: 'Metallic',
-  technical: 'Technical / Weathering',
-  primer: 'Primer',
-  varnish: 'Varnish / Seal',
-  airbrush: 'Airbrush'
-};
-
 
 function defaultSmartQueueState() {
   return {
-    dryDefaults: { ...DEFAULT_DRY_MINUTES },
     paletteIdleMin: 60,
     palettePaints: {},
     deskSessionJobs: [],
     deskStepByJob: {},
-    dryTimers: [],
     useSuggestedOrder: false
   };
 }
@@ -11242,29 +11168,17 @@ function loadSmartQueueState() {
   try {
     const raw = JSON.parse(localStorage.getItem(SMART_QUEUE_LS_KEY) || 'null');
     if (raw && typeof raw === 'object') {
-      const def = { ...DEFAULT_DRY_MINUTES };
-      if (raw.dryDefaults && typeof raw.dryDefaults === 'object') {
-        for (const k of Object.keys(def)) {
-          const v = Number(raw.dryDefaults[k]);
-          if (Number.isFinite(v) && v >= 0 && v <= 480) def[k] = v;
-        }
-      }
       const palettePaints = {};
       if (raw.palettePaints && typeof raw.palettePaints === 'object') {
         for (const [k, v] of Object.entries(raw.palettePaints)) {
           if (Number.isFinite(Number(v)) && Number(v) > 0) palettePaints[k] = Number(v);
         }
       }
-      const dryTimers = Array.isArray(raw.dryTimers)
-        ? raw.dryTimers.filter(t => t && t.id && t.jobId && t.sectionId && Number.isFinite(Number(t.endsAt)))
-        : [];
       return {
-        dryDefaults: def,
         paletteIdleMin: Math.max(5, Math.min(480, Number(raw.paletteIdleMin) || 60)),
         palettePaints,
         deskSessionJobs: Array.isArray(raw.deskSessionJobs) ? raw.deskSessionJobs.slice(0, MAX_DESK_JOBS).map(String) : [],
         deskStepByJob: raw.deskStepByJob && typeof raw.deskStepByJob === 'object' ? raw.deskStepByJob : {},
-        dryTimers,
         useSuggestedOrder: Boolean(raw.useSuggestedOrder)
       };
     }
@@ -11284,180 +11198,6 @@ function saveSmartQueueState() {
 
 function getSmartQueueState() {
   return sqState;
-}
-
-function updateDryDefaults(patch, paletteIdleMin) {
-  if (patch && typeof patch === 'object') {
-    for (const k of Object.keys(DEFAULT_DRY_MINUTES)) {
-      if (k in patch) {
-        const v = Number(patch[k]);
-        if (Number.isFinite(v) && v >= 0 && v <= 480) sqState.dryDefaults[k] = v;
-      }
-    }
-  }
-  if (paletteIdleMin != null && Number.isFinite(Number(paletteIdleMin))) {
-    sqState.paletteIdleMin = Math.max(5, Math.min(480, Math.round(Number(paletteIdleMin))));
-  }
-  saveSmartQueueState();
-  return sqState;
-}
-
-function resetDryDefaults() {
-  sqState.dryDefaults = { ...DEFAULT_DRY_MINUTES };
-  sqState.paletteIdleMin = 60;
-  saveSmartQueueState();
-  return sqState;
-}
-
-// --- Learned Dry Times ---
-
-function dryCategoryForStep(step, paintType = 'Base') {
-  const tech = String(step?.technique || '').toLowerCase();
-  const note = String(step?.note || '').toLowerCase();
-  const pt = String(paintType || '').toLowerCase();
-  if (note.includes('varnish') || note.includes('seal') || tech.includes('varnish')) return 'varnish';
-  if (tech.includes('airbrush') || pt === 'air') return 'airbrush';
-  if (tech.includes('contrast') || tech.includes('speedpaint') || pt === 'contrast') return 'contrast';
-  if (tech.includes('wash') || tech.includes('shade') || pt === 'shade') return 'shade';
-  if (tech.includes('glaze')) return 'glaze';
-  if (tech.includes('weathering') || tech.includes('enamel') || pt === 'technical' || pt === 'pigment') return 'technical';
-  if (tech.includes('primer') || pt === 'primer') return 'primer';
-  if (pt === 'metallic') return 'metallic';
-  if (tech.includes('layer') || tech.includes('edge') || pt === 'layer') return 'layer';
-  return 'base';
-}
-
-function percentile(values, p = 0.25) {
-  const arr = (Array.isArray(values) ? values : [])
-    .map(Number)
-    .filter(v => Number.isFinite(v) && v > 0)
-    .sort((a, b) => a - b);
-  if (!arr.length) return null;
-  if (arr.length === 1) return round1(arr[0]);
-  const pos = (arr.length - 1) * Math.max(0, Math.min(1, p));
-  const lo = Math.floor(pos);
-  const hi = Math.ceil(pos);
-  const frac = pos - lo;
-  return round1(arr[lo] + (arr[hi] - arr[lo]) * frac);
-}
-
-// Learn upper-bound dry times from gaps between consecutive steps on the same part & model
-function learnDryTimeProfiles(state, customDefaults = sqState.dryDefaults) {
-  const defaults = { ...DEFAULT_DRY_MINUTES, ...(customDefaults || {}) };
-  const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
-  const recipesById = new Map((state?.recipes || []).map(r => [r.id, r]));
-  const buckets = new Map();
-
-  const pushGap = (cat, gapMin) => {
-    if (!(gapMin > 0) || gapMin > DRY_MAX_GAP_MIN) return;
-    if (!buckets.has(cat)) buckets.set(cat, []);
-    buckets.get(cat).push(gapMin);
-  };
-
-  for (const job of (state?.jobs || [])) {
-    const stepDoneAt = job.stepDoneAt || {};
-    const batchDoneAt = job.batchDoneAt || {};
-    const modelCount = Math.max(1, Number(job.modelCount) || 1);
-
-    for (const rid of (job.appliedRecipeIds || [])) {
-      const rec = recipesById.get(rid);
-      if (!rec) continue;
-      for (const sec of (rec.sections || [])) {
-        const steps = sec.steps || [];
-        for (let i = 0; i < steps.length - 1; i++) {
-          const stA = steps[i];
-          const stB = steps[i + 1];
-          const ptA = resolveStepPaintType(stA, paintsById);
-          const catA = dryCategoryForStep(stA, ptA);
-
-          let foundBatchGap = false;
-          if (modelCount > 1) {
-            for (let m = 0; m < modelCount; m++) {
-              const t1 = Number(batchDoneAt[`${stA.id}:${m}`]);
-              const t2 = Number(batchDoneAt[`${stB.id}:${m}`]);
-              if (t1 > 0 && t2 > t1) {
-                pushGap(catA, (t2 - t1) / 60000);
-                foundBatchGap = true;
-              }
-            }
-          }
-          if (!foundBatchGap) {
-            const t1 = Number(stepDoneAt[stA.id]);
-            const t2 = Number(stepDoneAt[stB.id]);
-            if (t1 > 0 && t2 > t1) {
-              pushGap(catA, (t2 - t1) / 60000);
-            }
-          }
-        }
-      }
-    }
-  }
-
-  const byCategory = new Map();
-  for (const [cat, gaps] of buckets.entries()) {
-    const def = defaults[cat] ?? 3;
-    const p25 = percentile(gaps, 0.25);
-    if (p25 == null) continue;
-    const n = gaps.length;
-    const blended = (DRY_VIRTUAL_PRIOR * def + n * p25) / (DRY_VIRTUAL_PRIOR + n);
-    const clamped = Math.max(0.5 * def, Math.min(4 * def, blended));
-    byCategory.set(cat, {
-      category: cat,
-      minutes: round1(clamped),
-      p25: round1(p25),
-      defaultMin: def,
-      samples: n
-    });
-  }
-
-  return { byCategory, defaults };
-}
-
-function resolveStepDryMinutes(step, paintType, learnedProfiles = null, customDefaults = sqState.dryDefaults) {
-  const category = dryCategoryForStep(step, paintType);
-  if (step && step.dryMinutes != null && step.dryMinutes !== '' && Number.isFinite(Number(step.dryMinutes)) && Number(step.dryMinutes) >= 0) {
-    return { minutes: Number(step.dryMinutes), source: 'override', samples: 0, category };
-  }
-  const hit = learnedProfiles?.byCategory?.get(category);
-  if (hit) {
-    return { minutes: hit.minutes, source: 'learned', samples: hit.samples, category };
-  }
-  const defaults = { ...DEFAULT_DRY_MINUTES, ...(customDefaults || {}) };
-  return { minutes: defaults[category] ?? 3, source: 'default', samples: 0, category };
-}
-
-// --- Concurrent Dry Timers ---
-
-function startPartDryTimer({ jobId, jobTitle, sectionId, partName, minutes, now = Date.now() }) {
-  const mins = Number(minutes) || 0;
-  if (!(mins > 0)) return null;
-  const id = `${jobId}::${sectionId}`;
-  const endsAt = now + Math.round(mins * 60000);
-  sqState.dryTimers = sqState.dryTimers.filter(t => t.id !== id);
-  const entry = {
-    id,
-    jobId,
-    jobTitle: jobTitle || '',
-    sectionId,
-    partName: partName || 'Part',
-    totalMin: round1(mins),
-    endsAt,
-    chimed: false
-  };
-  sqState.dryTimers.push(entry);
-  saveSmartQueueState();
-  return entry;
-}
-
-function dismissPartDryTimer(id) {
-  sqState.dryTimers = sqState.dryTimers.filter(t => t.id !== id);
-  saveSmartQueueState();
-}
-
-function isPartDrying(dryTimers, jobId, sectionId, now = Date.now()) {
-  const list = Array.isArray(dryTimers) ? dryTimers : sqState.dryTimers;
-  const hit = list.find(t => t.jobId === jobId && t.sectionId === sectionId && t.endsAt > now);
-  return hit ? Math.max(0, hit.endsAt - now) : 0;
 }
 
 // --- On-Palette Paint Tracking ---
@@ -11536,7 +11276,6 @@ function setUseSuggestedOrder(flag) {
 
 function collectNextAvailableSteps(state, jobIds, opts = {}) {
   const now = opts.now || Date.now();
-  const dryTimers = opts.dryTimers || sqState.dryTimers;
   const profiles = opts.profiles || buildStepTimeProfiles(state);
   const velocityPerModel = Number(opts.velocityPerModel) || 45;
   const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
@@ -11567,7 +11306,6 @@ function collectNextAvailableSteps(state, jobIds, opts = {}) {
           if (pickedFirstForSection || doneSet.has(st.id)) continue;
           pickedFirstForSection = true; // ONLY the next unfinished step in this part is unblocked!
 
-          const dryRemMs = isPartDrying(dryTimers, job.id, sec.id, now);
           const paintIds = stepPaintIds(st);
           const paintType = resolveStepPaintType(st, paintsById);
           const est = estimateStepMinutes(st, { recipeId: rec.id, sectionId: sec.id, paintType }, profiles, fallbackPerStep);
@@ -11591,8 +11329,7 @@ function collectNextAvailableSteps(state, jobIds, opts = {}) {
             paintType,
             paintIds,
             remModels,
-            estMin,
-            dryRemMs
+            estMin
           });
         }
       }
@@ -11603,46 +11340,37 @@ function collectNextAvailableSteps(state, jobIds, opts = {}) {
 
 // --- Next-Step Ranking (for Switch Banner) ---
 // Priority:
-// 1. Not blocked by drying
-// 2. Estimate fits remaining dry time on other jobs
-// 3. Paints already pulled or on palette
-// 4. Palette continuity (matches lastUsedPaintIds)
-// 5. Queue priority
+// 1. Paints already pulled or on palette
+// 2. Palette continuity (matches lastUsedPaintIds)
+// 3. Queue priority
 function rankNextSteps(state, loadedJobIds, opts = {}) {
   const now = opts.now || Date.now();
-  const dryTimers = opts.dryTimers || sqState.dryTimers;
   const activePalette = opts.activePalette || getActivePalettePaints(sqState.palettePaints, opts.pulledSet, sqState.paletteIdleMin, now);
   const lastPaintSet = new Set(opts.lastUsedPaintIds || []);
   const excludeKey = opts.excludeStepKey || '';
   const excludeJobId = opts.excludeJobId || '';
 
-  const allNext = collectNextAvailableSteps(state, loadedJobIds, { ...opts, now, dryTimers });
-  const activeDryMin = dryTimers
-    .filter(t => t.endsAt > now && loadedJobIds.includes(t.jobId))
-    .reduce((max, t) => Math.max(max, (t.endsAt - now) / 60000), 0);
+  const allNext = collectNextAvailableSteps(state, loadedJobIds, { ...opts, now });
 
-  const unblocked = allNext.filter(it => it.dryRemMs === 0 && !(it.jobId === excludeJobId && it.stepKey === excludeKey));
+  const unblocked = allNext.filter(it => !(it.jobId === excludeJobId && it.stepKey === excludeKey));
 
   const ranked = unblocked.map(it => {
-    const fitsDryWindow = activeDryMin > 0 && it.estMin <= activeDryMin + 1;
     const onPaletteCount = it.paintIds.filter(pid => activePalette.has(pid)).length;
     const continuityCount = it.paintIds.filter(pid => lastPaintSet.has(pid)).length;
-    let score = 1000; // unblocked base
-    if (fitsDryWindow) score += 200;
-    else if (activeDryMin > 0) score += Math.max(0, 80 - Math.abs(it.estMin - activeDryMin) * 4);
+    let score = 1000; // base
     score += onPaletteCount * 60;
     score += continuityCount * 40;
     score -= Math.min(50, it.queueOrder * 2);
-    return { ...it, fitsDryWindow, onPaletteCount, continuityCount, score: round1(score) };
+    return { ...it, onPaletteCount, continuityCount, score: round1(score) };
   });
 
   ranked.sort((a, b) => b.score - a.score || a.queueOrder - b.queueOrder || a.stepIdx - b.stepIdx);
   return ranked;
 }
 
-// --- Color Run Detection (respects recipe order & drying blocks) ---
+// --- Color Run Detection (respects recipe order) ---
 
-function findColorRunSteps(state, paintIds, loadedJobIds = [], dryTimers = sqState.dryTimers, now = Date.now()) {
+function findColorRunSteps(state, paintIds, loadedJobIds = [], now = Date.now()) {
   const targetPaints = new Set((paintIds || []).filter(Boolean));
   if (!targetPaints.size) return null;
   const loadedSet = new Set(loadedJobIds || []);
@@ -11652,8 +11380,8 @@ function findColorRunSteps(state, paintIds, loadedJobIds = [], dryTimers = sqSta
     .map(j => j.id);
 
   const orderedJobIds = [...loadedSet, ...queuedIds];
-  const candidates = collectNextAvailableSteps(state, orderedJobIds, { dryTimers, now })
-    .filter(it => it.dryRemMs === 0 && it.paintIds.some(pid => targetPaints.has(pid)));
+  const candidates = collectNextAvailableSteps(state, orderedJobIds, { now })
+    .filter(it => it.paintIds.some(pid => targetPaints.has(pid)));
 
   if (!candidates.length) return null;
 
@@ -11706,9 +11434,7 @@ function countPaintChanges(order) {
 function optimizeSessionOrder(state, jobIds, opts = {}) {
   const tStart = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
   const now = opts.now || Date.now();
-  const dryTimers = opts.dryTimers || sqState.dryTimers;
   const profiles = opts.profiles || buildStepTimeProfiles(state);
-  const learnedDry = opts.learnedDry || learnDryTimeProfiles(state);
   const activePalette = opts.activePalette || getActivePalettePaints(sqState.palettePaints, opts.pulledSet, sqState.paletteIdleMin, now);
   const velocityPerModel = Number(opts.velocityPerModel) || 45;
 
@@ -11748,7 +11474,6 @@ function optimizeSessionOrder(state, jobIds, opts = {}) {
           const paintIds = stepPaintIds(st);
           const paintType = resolveStepPaintType(st, paintsById);
           const est = estimateStepMinutes(st, { recipeId: rec.id, sectionId: sec.id, paintType }, profiles, fallbackPerStep);
-          const dry = resolveStepDryMinutes(st, paintType, learnedDry);
           const ticked = modelCount > 1 ? Math.min(modelCount, (job.batchMatrix?.[st.id] || []).length) : 0;
           const remModels = Math.max(1, modelCount - ticked);
           const primaryPaint = paintIds.length ? paintsById.get(paintIds[0]) : null;
@@ -11767,7 +11492,6 @@ function optimizeSessionOrder(state, jobIds, opts = {}) {
             remModels,
             modelCount,
             estMin: round1(est.perModelMin * remModels),
-            dryMin: dry.minutes,
             subBlocked
           };
           q.push(node);
@@ -11787,15 +11511,7 @@ function optimizeSessionOrder(state, jobIds, opts = {}) {
   }
 
   // Phase A: Greedy topological scheduler
-  const partReadyAt = new Map();
-  for (const dt of dryTimers) {
-    if (dt.endsAt > now) {
-      partReadyAt.set(`${dt.jobId}::${dt.sectionId}`, (dt.endsAt - now) / 60000);
-    }
-  }
-
   const ordered = [];
-  let simTime = 0;
   let curPaints = new Set(activePalette);
 
   const totalNodes = baselineOrder.length;
@@ -11806,16 +11522,13 @@ function optimizeSessionOrder(state, jobIds, opts = {}) {
     for (const q of queues) {
       if (q.cursor >= q.items.length) continue;
       const node = q.items[q.cursor];
-      const readyAt = partReadyAt.get(node.partKey) || 0;
-      const dryWait = Math.max(0, readyAt - simTime);
       const sharedPaint = node.paintIds.length === 0 || node.paintIds.some(pid => curPaints.has(pid));
       const paintPenalty = sharedPaint ? 0 : 100;
-      const dryPenalty = dryWait * 8;
       const queuePenalty = Math.min(30, node.queueOrder * 2);
       const batchBonus = node.modelCount > 1 ? -10 : 0;
       const subPenalty = node.subBlocked ? 45 : 0;
 
-      const cost = paintPenalty + dryPenalty + queuePenalty + batchBonus + subPenalty;
+      const cost = paintPenalty + queuePenalty + batchBonus + subPenalty;
       if (cost < bestCost) {
         bestCost = cost;
         bestQ = q;
@@ -11824,11 +11537,6 @@ function optimizeSessionOrder(state, jobIds, opts = {}) {
 
     if (!bestQ) break;
     const chosen = bestQ.items[bestQ.cursor++];
-    const readyAt = partReadyAt.get(chosen.partKey) || 0;
-    const startAt = Math.max(simTime, readyAt);
-    const endAt = startAt + chosen.estMin;
-    simTime = endAt;
-    partReadyAt.set(chosen.partKey, endAt + chosen.dryMin);
     if (chosen.paintIds.length) curPaints = new Set(chosen.paintIds);
     ordered.push(chosen);
   }
@@ -11866,18 +11574,8 @@ function optimizeSessionOrder(state, jobIds, opts = {}) {
 }
 
 return {
-  DEFAULT_DRY_MINUTES,
-  DRY_CATEGORY_LABELS,
   getSmartQueueState,
   saveSmartQueueState,
-  updateDryDefaults,
-  resetDryDefaults,
-  percentile,
-  learnDryTimeProfiles,
-  resolveStepDryMinutes,
-  startPartDryTimer,
-  dismissPartDryTimer,
-  isPartDrying,
   touchPalettePaints,
   getActivePalettePaints,
   setDeskSessionJobs,
@@ -12194,9 +11892,7 @@ const store = {
     stepIdx: 0,
     photoFilter: 'original',
     wakeLockActive: false,
-    autoAdvance: true,
-    dryEndsAt: null,
-    dryLabel: ''
+    autoAdvance: true
   },
 
   undoStack: [],
@@ -12919,7 +12615,7 @@ function playSessionChime(kind = 'countdown') {
       return;
     }
     const tones = {
-      countdown: [523.25, 783.99],     // C5 -> G5 (distinct from 660/880 dry chime)
+      countdown: [523.25, 783.99],     // C5 -> G5
       warning: [587.33, 440]           // D5 -> A4 (gentle 5-min reminder)
     }[kind] || [523.25, 783.99];
     tones.forEach((freq, i) => {
@@ -12962,9 +12658,7 @@ function hasAnyRunningClock() {
   const active = store.state.activeTimer;
   const liveRunning = Boolean(active && !active.pausedAt);
   const cdRunning = Boolean(sessionTools.countdown && sessionTools.countdown.active);
-  const sq = __modules['src/state/smartQueue.js'];
-  const dryRunning = Boolean(sq && sq.getSmartQueueState().dryTimers.some(t => !t.chimed));
-  return liveRunning || cdRunning || dryRunning;
+  return liveRunning || cdRunning;
 }
 
 function syncTimerLoop() {
@@ -13053,18 +12747,6 @@ function updateLiveTimerClocks() {
   if (deskCdClock && cd) {
     deskCdClock.textContent = formatCountdownMMSS(cd.endsAt - now);
   }
-
-  // Update concurrent part dry-timer chips
-  const sq = __modules['src/state/smartQueue.js'];
-  if (sq && typeof document !== 'undefined') {
-    const timers = sq.getSmartQueueState().dryTimers || [];
-    for (const dt of timers) {
-      const el = document.querySelector(`[data-part-dry-clock="${CSS.escape(dt.id)}"]`);
-      if (el) {
-        el.textContent = dt.endsAt > now ? formatCountdownMMSS(dt.endsAt - now) : '✓ Ready';
-      }
-    }
-  }
 }
 
 async function checkSessionTimers(now = Date.now()) {
@@ -13102,23 +12784,6 @@ async function checkSessionTimers(now = Date.now()) {
         }
         changed = true;
       }
-    }
-
-    // 2. Concurrent part dry timers expiry check
-    const sq = __modules['src/state/smartQueue.js'];
-    if (sq) {
-      const sqState = sq.getSmartQueueState();
-      let sqDirty = false;
-      for (const dt of (sqState.dryTimers || [])) {
-        if (!dt.chimed && now >= dt.endsAt) {
-          dt.chimed = true;
-          sqDirty = true;
-          changed = true;
-          playSessionChime('warning');
-          notifyOrToast('Dry timer ready', `${dt.jobTitle ? dt.jobTitle + ' · ' : ''}${dt.partName} is dry!`, 'success');
-        }
-      }
-      if (sqDirty) sq.saveSmartQueueState();
     }
 
     if (changed) {
@@ -16389,76 +16054,7 @@ const {
 } = __modules['src/state/timer.js'];
 const { recordStepCompletion, formatStepMin } = __modules['src/state/stepProfile.js'];
 let wakeLockSentinel = null;
-let dryTimerInterval = null;
 let showEndSessionModal = false;
-
-function formatMMSS(ms) {
-  const totalSec = Math.max(0, Math.ceil(ms / 1000));
-  const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
-  const s = String(totalSec % 60).padStart(2, '0');
-  return `${m}:${s}`;
-}
-
-function playDryChime() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    [660, 880].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.3);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.16);
-      osc.stop(ctx.currentTime + i * 0.16 + 0.32);
-    });
-  } catch { /* ignore audio block */ }
-}
-
-function syncDryTimerLoop() {
-  if (dryTimerInterval) {
-    clearInterval(dryTimerInterval);
-    dryTimerInterval = null;
-  }
-  const ds = store.deskState;
-  if (!ds.dryEndsAt) return;
-  const tick = () => {
-    const rem = ds.dryEndsAt - Date.now();
-    if (rem <= 0) {
-      const lbl = ds.dryLabel || 'Dry timer';
-      ds.dryEndsAt = null;
-      ds.dryLabel = '';
-      clearInterval(dryTimerInterval);
-      dryTimerInterval = null;
-      playDryChime();
-      toast(`${lbl} finished — ready for next coat!`, 'success');
-      if (ds.open) renderDeskOverlay();
-      return;
-    }
-    const el = document.getElementById('desk-dry-clock');
-    if (el) el.textContent = formatMMSS(rem);
-  };
-  tick();
-  dryTimerInterval = setInterval(tick, 500);
-}
-
-function startDryTimer(minutes) {
-  store.deskState.dryEndsAt = Date.now() + minutes * 60 * 1000;
-  store.deskState.dryLabel = `${minutes}m dry timer`;
-  syncDryTimerLoop();
-  renderDeskOverlay();
-}
-
-function cancelDryTimer() {
-  store.deskState.dryEndsAt = null;
-  store.deskState.dryLabel = '';
-  syncDryTimerLoop();
-  renderDeskOverlay();
-}
 
 async function acquireWakeLock() {
   if (!('wakeLock' in navigator)) {
@@ -16508,8 +16104,6 @@ function getDeskJob() {
 }
 
 let activeColorRun = null;
-let switchAltIdx = 0;
-let lastCompletedPaints = [];
 
 function getLoadedDeskJobIds(currentJobId) {
   const sq = __modules['src/state/smartQueue.js'];
@@ -16550,7 +16144,6 @@ async function switchDeskSessionJob(targetJobId, targetStepKey = null) {
       ds.stepIdx = firstUnchecked >= 0 ? firstUnchecked : 0;
     }
   }
-  switchAltIdx = 0;
   renderDeskOverlay();
 }
 
@@ -16563,31 +16156,12 @@ function onDeskStepCompleted(job, stepKey) {
   const paintIds = found.info?.detailed?.map(d => d.paintId).filter(Boolean) || [];
   if (paintIds.length) {
     sq.touchPalettePaints(paintIds);
-    lastCompletedPaints = paintIds;
-  }
-
-  const paintsById = new Map(store.state.paints.map(p => [p.id, p]));
-  const primaryPaint = paintIds.length ? paintsById.get(paintIds[0]) : null;
-  const paintType = primaryPaint?.paintType || 'Base';
-  const learnedDry = sq.learnDryTimeProfiles(store.state);
-  const dry = sq.resolveStepDryMinutes(found.step, paintType, learnedDry);
-
-  if (dry.minutes > 2) {
-    sq.startPartDryTimer({
-      jobId: job.id,
-      jobTitle: job.title,
-      sectionId: found.sectionId,
-      partName: found.partName,
-      minutes: dry.minutes
-    });
-    __modules['src/state/timer.js'].syncTimerLoop();
   }
 
   const loadedIds = getLoadedDeskJobIds(job.id);
   activeColorRun = paintIds.length
     ? sq.findColorRunSteps(store.state, paintIds, loadedIds)
     : null;
-  switchAltIdx = 0;
 }
 
 async function openDeskMode(jobId = null, opts = {}) {
@@ -16795,7 +16369,6 @@ async function renderDeskOverlay() {
   const pct = steps.length ? Math.round((doneStepsCount / steps.length) * 100) : 0;
   const allStepsDone = steps.length > 0 && doneStepsCount === steps.length;
   const activePhoto = (job.photos || [])[0] || null;
-  const dryRem = ds.dryEndsAt ? Math.max(0, ds.dryEndsAt - Date.now()) : 0;
   const stTools = getSessionToolsState();
   const quickPlan = stTools.activePlan && stTools.activePlan.kind === 'quick' && stTools.activePlan.items?.length ? stTools.activePlan : null;
   const qcd = quickPlan && !quickPlan.openEnded && stTools.countdown && stTools.countdown.active ? stTools.countdown : null;
@@ -16902,24 +16475,13 @@ async function renderDeskOverlay() {
     ? quickPlan.items.filter(it => isStepDone(it.jobId, it.stepKey) && !startedDoneSet.has(`${it.jobId}::${it.stepKey}`)).length
     : doneStepsCount;
 
-  // Legacy smart-queue tray/dry-chip helpers (only when launched from Tools > Queue multi-select without a session plan)
+  // Multi-job tray (only when launched from Tools > Queue multi-select without a session plan)
   const sq = __modules['src/state/smartQueue.js'];
-  const sqSt = sq.getSmartQueueState();
+  const pulled = __modules['src/views/sessionPrep.js']?.getPulledPaintIds?.() || new Set();
   const loadedIds = getLoadedDeskJobIds(job.id);
   const loadedJobs = loadedIds.map(id => store.state.jobs.find(j => j.id === id)).filter(Boolean);
   const showLegacyTray = !quickPlan && loadedJobs.length > 1;
   const now = Date.now();
-  const dryTimers = sqSt.dryTimers || [];
-  const pulled = __modules['src/views/sessionPrep.js']?.getPulledPaintIds?.() || new Set();
-  const activePalette = sq.getActivePalettePaints(sqSt.palettePaints, pulled, sqSt.paletteIdleMin, now);
-  const curDryingMs = current && showLegacyTray ? sq.isPartDrying(dryTimers, job.id, current.sectionId, now) : 0;
-  const rankedAlts = curDryingMs > 0
-    ? sq.rankNextSteps(store.state, loadedIds, {
-        now, dryTimers, activePalette, lastUsedPaintIds: lastCompletedPaints,
-        excludeJobId: job.id, excludeStepKey: current?.stepKey
-      })
-    : [];
-  const alt = rankedAlts.length ? rankedAlts[switchAltIdx % rankedAlts.length] : null;
 
   root.innerHTML = `
     <div class="desk-overlay">
@@ -16987,22 +16549,6 @@ async function renderDeskOverlay() {
             return `<button type="button" data-desk-tray-job="${esc(lj.id)}" class="btn btn-sm ${isActive ? 'btn-soft' : 'btn-secondary'}" style="min-height:30px;">${esc(lj.title)}</button>`;
           }).join('')}
         </div>
-        ${dryTimers.length ? `
-          <div id="desk-part-dry-chips" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:0 16px 8px;">
-            ${dryTimers.map(dt => {
-              const ready = dt.endsAt <= now;
-              return `<span class="badge ${ready ? 'stock-in_stock' : 'status-primed'}" data-part-dry-chip="${esc(dt.id)}" style="display:inline-flex; align-items:center; gap:6px; padding:4px 9px; font-size:11.5px;">
-                <span>${ready ? '✓' : '💧'} ${esc(dt.jobTitle)} · ${esc(dt.partName)}</span>
-                <strong class="mono" data-part-dry-clock="${esc(dt.id)}">${ready ? '✓ Ready' : formatCountdownMMSS(dt.endsAt - now)}</strong>
-                <button type="button" data-dismiss-part-dry="${esc(dt.id)}" style="background:none; border:none; color:inherit; cursor:pointer; padding:0 2px;">✕</button>
-              </span>`;
-            }).join('')}
-          </div>` : ''}
-        ${curDryingMs > 0 && alt ? `
-          <div id="desk-switch-banner" class="card card-pad" style="margin:0 16px 8px; padding:10px 14px; border-color:rgba(56,189,248,0.45); background:rgba(14,165,233,0.1); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-            <div style="font-size:13px;"><strong style="color:var(--sky);">${esc(job.title)} drying ${Math.ceil(curDryingMs / 60000)}m.</strong> Next: <strong>${esc(alt.stepLabel)}</strong> on <strong>${esc(alt.jobTitle)}</strong></div>
-            <button id="desk-switch-go" type="button" data-switch-job="${esc(alt.jobId)}" data-switch-step="${esc(alt.stepKey)}" class="btn btn-sm btn-primary">Switch</button>
-          </div>` : ''}
       ` : ''}
 
       <!-- Main Design A1 Split Grid: Model-First Hero Card (Left) + Persistent Paint Runs (Right) -->
@@ -17098,7 +16644,7 @@ async function renderDeskOverlay() {
           `}
         </div>
 
-        <!-- Persistent Paint Runs Panel (Always Visible — No Pull Paints / Dry Timer Popup, No Bottom Toggle!) -->
+        <!-- Persistent Paint Runs Panel (Always Visible — No Pull Paints Popup, No Bottom Toggle!) -->
         <aside id="desk-paint-runs-panel" class="desk-runs-panel" aria-label="Paint Runs">
           <div class="desk-runs-head">
             <span class="desk-runs-title">PAINT RUNS (${persistentRuns.length})</span>
@@ -17240,17 +16786,6 @@ async function renderDeskOverlay() {
   root.querySelectorAll('[data-desk-tray-job]').forEach(btn => {
     btn.addEventListener('click', () => switchDeskSessionJob(btn.dataset.deskTrayJob));
   });
-  root.querySelectorAll('[data-dismiss-part-dry]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      __modules['src/state/smartQueue.js'].dismissPartDryTimer(btn.dataset.dismissPartDry);
-      renderDeskOverlay();
-    });
-  });
-  document.getElementById('desk-switch-go')?.addEventListener('click', () => {
-    const btn = document.getElementById('desk-switch-go');
-    if (btn) switchDeskSessionJob(btn.dataset.switchJob, btn.dataset.switchStep);
-  });
-
   root.querySelectorAll('[data-desk-plan-idx]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const idx = Number(btn.dataset.deskPlanIdx);
@@ -21734,66 +21269,6 @@ function getRecipeReadiness(rec) {
   return { outCount, lowCount, swatches };
 }
 
-function openDryTimeSettingsModal() {
-  const sq = __modules['src/state/smartQueue.js'];
-  const st = sq.getSmartQueueState();
-  const learned = sq.learnDryTimeProfiles(store.state, st.dryDefaults);
-
-  showModal('⏱ Dry Times & Palette Settings', `
-    <form id="dry-settings-form" class="stack-md">
-      <p style="font-size:12.5px; color:var(--text-secondary);">
-        Default dry times (minutes) are blended with your observed 25th-percentile step gaps (clamped 0.5×–4×).
-      </p>
-      <div class="form-grid-2" style="gap:8px;">
-        ${Object.entries(sq.DRY_CATEGORY_LABELS).map(([key, label]) => {
-          const hit = learned.byCategory.get(key);
-          return `
-            <div class="panel-inset" style="padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <div style="min-width:0;">
-                <label for="dry-def-${key}" style="font-size:12px; font-weight:700; display:block;">${esc(label)}</label>
-                <span style="font-size:11px; color:var(--text-muted);">${hit ? `Learned: ${hit.minutes}m (n=${hit.samples})` : 'Using default'}</span>
-              </div>
-              <input id="dry-def-${key}" name="dry_${key}" type="number" min="0" max="480" value="${st.dryDefaults[key]}" class="input input-sm mono" style="width:74px; min-height:36px; font-size:16px;" />
-            </div>
-          `;
-        }).join('')}
-      </div>
-      <div class="panel-inset" style="padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <div>
-          <label for="dry-palette-idle" style="font-size:12.5px; font-weight:700; display:block;">On-Palette Drop-Off Time (min)</label>
-          <span style="font-size:11.5px; color:var(--text-muted);">Paints used in a session stay "on palette" for Color Runs until idle this long.</span>
-        </div>
-        <input id="dry-palette-idle" name="paletteIdleMin" type="number" min="5" max="480" value="${st.paletteIdleMin}" class="input input-sm mono" style="width:82px; min-height:40px; font-size:16px;" />
-      </div>
-      <div style="display:flex; justify-content:space-between; gap:8px; padding-top:4px;">
-        <button id="dry-reset-btn" type="button" class="btn btn-secondary">Reset Defaults</button>
-        <div style="display:flex; gap:8px;">
-          <button type="button" id="dry-cancel-btn" class="btn btn-ghost">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Settings</button>
-        </div>
-      </div>
-    </form>
-  `);
-
-  document.getElementById('dry-cancel-btn')?.addEventListener('click', closeModal);
-  document.getElementById('dry-reset-btn')?.addEventListener('click', () => {
-    sq.resetDryDefaults();
-    toast('Dry time defaults restored');
-    openDryTimeSettingsModal();
-  });
-  document.getElementById('dry-settings-form')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const patch = {};
-    for (const k of Object.keys(sq.DEFAULT_DRY_MINUTES)) {
-      patch[k] = Number(fd.get(`dry_${k}`));
-    }
-    sq.updateDryDefaults(patch, Number(fd.get('paletteIdleMin')));
-    closeModal();
-    toast('Dry time & palette settings saved', 'success');
-  });
-}
-
 function renderSavedPalettesHtml(palettes) {
   const PE = __modules['src/utils/paletteEngine.js'];
   if (!palettes.length) {
@@ -21876,7 +21351,7 @@ function renderRecipesView() {
     : null;
 
   // Header: one "+ New" with every way to start a recipe behind its ▾.
-  // The colour tools moved to the Tools tab; Dry Times lives there under Settings.
+  // The colour tools moved to the Tools tab.
   setViewActions('recipes', splitButtonHtml({
     id: 'btn-new-recipe', label: '+ New', title: 'New blank recipe', ariaLabel: 'More ways to create a recipe',
     items: [
@@ -23382,7 +22857,7 @@ function handleSingleRecipeImport(e) {
   // Show a recipe in the studio (used by the Tools tab after a tool saves one).
   function selectRecipe(id) { studioSelectedId = id; store.recipesFilters.subtab = 'recipes'; }
 
-  return { renderRecipesView, applyRecipeToJob, openApplyRecipeModal, openInventoryPaintPicker, openDryTimeSettingsModal, selectRecipe };
+  return { renderRecipesView, applyRecipeToJob, openApplyRecipeModal, openInventoryPaintPicker, selectRecipe };
 })();
 
 // --- Module: src/views/queueView.js ---
@@ -26807,7 +26282,6 @@ const ACHIEVEMENTS = [
   { id: 'mini_25',       cat: 'time',    tier: 'silver', icon: '🏃', name: 'Micro-Session Master', desc: 'Log 25 quick painting sessions of 25 minutes or less.',                target: 25,  value: c => c.shortSessions },
   { id: 'varnish_1',     cat: 'jobs',    tier: 'bronze', icon: '🛡️', name: 'Sealed & Protected',   desc: 'Reach the Varnished stage on a paint job.',                            target: 1,   value: c => c.varnishedJobs },
   { id: 'varnish_10',    cat: 'jobs',    tier: 'silver', icon: '✨', name: 'Matte Coat Veteran',   desc: 'Have 10 paint jobs reach the Varnished stage.',                        target: 10,  value: c => c.varnishedJobs },
-  { id: 'dry_override',  cat: 'recipes', tier: 'bronze', icon: '💧', name: 'Dry Time Tuner',       desc: 'Set a custom dry-time override on a recipe step.',                     target: 1,   value: c => c.dryOverrides },
   { id: 'juggler_2',     cat: 'jobs',    tier: 'bronze', icon: '🤹', name: 'Juggler',              desc: 'Log painting time on 2 or more different jobs in one day.',            target: 2,   value: c => c.maxJobsInOneDay },
   { id: 'juggler_4',     cat: 'jobs',    tier: 'gold',   icon: '🎪', name: 'Master Juggler',       desc: 'Log painting time on 4 or more different jobs in one day.',            target: 4,   value: c => c.maxJobsInOneDay, secret: true },
   { id: 'queue_5',       cat: 'jobs',    tier: 'bronze', icon: '📋', name: 'Queue Planner',        desc: 'Line up 5 or more active jobs in your Painting Queue.',                target: 5,   value: c => c.queuedActive },
@@ -27034,13 +26508,9 @@ function buildContext(state) {
   }
   c.maxJobsPerPaint = Math.max(0, ...paintJobCounts.values());
 
-  c.dryOverrides = 0;
   c.paletteRecipes = 0;
   let croppedCount = 0;
   for (const r of recipes) {
-    for (const st of recipeSteps(r)) {
-      if (st.dryMinutes != null && st.dryMinutes !== '' && Number.isFinite(Number(st.dryMinutes))) c.dryOverrides++;
-    }
     if (r.source && r.source.type === 'palette') c.paletteRecipes++;
     if (r.source && r.source.crop) croppedCount++;
   }
@@ -27787,7 +27257,7 @@ function openWelcome() {
         <div class="welcome-tile">${icon('jobs', '#fcd34d')}<strong>Jobs &amp; queue</strong><span>Follow each model from Box to Done and line up what’s next.</span></div>
         <div class="welcome-tile">${icon('recipes', '#6ee7b7')}<strong>Recipes</strong><span>Save step-by-step schemes, even from a forum post or photo.</span></div>
         <div class="welcome-tile">${icon('paints', '#7dd3fc')}<strong>Paint rack</strong><span>Know what you own. Missing paints land on your shopping list.</span></div>
-        <div class="welcome-tile">${icon('desk', '#fda4af')}<strong>Focus mode</strong><span>One step at a time, with a timer and dry-time alerts.</span></div>
+        <div class="welcome-tile">${icon('desk', '#fda4af')}<strong>Focus mode</strong><span>One step at a time, with a timer.</span></div>
       </div>
       <p class="welcome-fine">Works offline. Everything stays on this device unless you turn on sync.</p>
       <div class="welcome-sign"><span>Thanks and enjoy painting.</span><span class="welcome-signature">– Matthew</span></div>
@@ -28220,9 +27690,6 @@ const TOOL_SECTIONS = [
     { id: 'tool-rack-map', name: 'Rack Map', desc: 'See color coverage gaps and duplicate paints.', icon: 'grid', tint: ['rgba(16,185,129,0.14)', '#6ee7b7'] },
     { id: 'tool-rack-audit', name: 'Rack Audit', desc: 'Walk your shelf and confirm what you really own.', icon: 'check', tint: ['rgba(16,185,129,0.14)', '#6ee7b7'] }
   ] },
-  { label: 'Settings', tools: [
-    { id: 'tool-dry-times', name: 'Dry Times', desc: 'Default dry times between steps and the palette idle timeout.', icon: 'clock', tint: ['rgba(148,163,184,0.14)', '#cbd5e1'] }
-  ] },
   { label: 'Help', tools: [
     { id: 'tool-readme', name: 'Read me', desc: 'Everything Squad Bench does, feature by feature, with search.', icon: 'book', tint: ['rgba(96,165,250,0.14)', '#93c5fd'] },
     { id: 'tool-tour', name: 'Take the tour', desc: 'A quick 5-step walk through the app, from your paints to Focus.', icon: 'compass', tint: ['rgba(245,158,11,0.14)', '#fcd34d'] }
@@ -28264,7 +27731,6 @@ function renderToolsView() {
   on('tool-blend-ladder', () => __modules['src/views/schemeTools.js'].openBlendLadder({ onSaved: showSavedRecipe }));
   on('tool-rack-map', () => __modules['src/views/rackMap.js'].openRackMapModal());
   on('tool-rack-audit', () => __modules['src/views/rackAudit.js'].openRackAudit());
-  on('tool-dry-times', () => __modules['src/views/recipesView.js'].openDryTimeSettingsModal());
   on('tool-tour', () => __modules['src/views/welcomeTour.js'].startTour());
   on('tool-queue', () => store.navigate?.('queue'));
   on('tool-readme', () => __modules['src/views/readMe.js'].openReadMe());

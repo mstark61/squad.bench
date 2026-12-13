@@ -86,6 +86,7 @@ html, body {
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background-image:
@@ -2462,7 +2463,10 @@ body.ra-open { overflow: hidden; }
       .home-phone-seg { display: none; }
       .home-split { grid-template-columns: minmax(0, 1fr) 330px; }
       .home-jobs-col, .home-queue-sidekick { display: flex; flex-direction: column; }
-      .home-queue-sidekick { position: sticky; top: 108px; }
+      /* Capped so a long queue scrolls inside the panel instead of pushing
+         its bottom (and the summary) out of reach of the sticky panel. */
+      .home-queue-sidekick { position: sticky; top: 108px; max-height: calc(100vh - 124px); max-height: calc(100dvh - 124px); }
+      .home-queue-sidekick .hq-list { overflow-y: auto; min-height: 0; flex: 1 1 auto; }
     }
     .hq-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--accent-text); }
     .hq-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
@@ -2477,6 +2481,14 @@ body.ra-open { overflow: hidden; }
     .hq-item-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
     .hq-item-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
     .hq-act { min-height: 26px !important; padding: 0 6px !important; font-size: 12px !important; }
+    @media (pointer: coarse) {
+      .hq-act { min-height: 40px !important; min-width: 40px; font-size: 14px !important; }
+      .hq-item-actions { gap: 4px; }
+    }
+    /* iOS Safari zooms the page into any focused field under 16px. */
+    @media (hover: none) and (pointer: coarse) {
+      .input, .select, .textarea, .input-sm, .select-sm { font-size: 16px; }
+    }
     .hq-summary {
       padding: 11px 12px; border-radius: 12px;
       background: var(--bg-inset); border: 1px solid var(--border-subtle);
@@ -2594,6 +2606,8 @@ body.ra-open { overflow: hidden; }
     .desk-run-card.active .desk-run-card-meta { color: var(--accent-text); }
     .desk-run-card-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
 
+    .desk-a1-thumbbar.has-step-nav { grid-template-columns: auto minmax(0, 1fr) auto !important; gap: 8px; }
+    .desk-step-nav { min-width: 48px; min-height: 48px; font-size: 22px; font-weight: 700; padding: 0 !important; }
     .desk-a1-thumbbar { grid-template-columns: 1fr !important; max-width: 1120px; margin: 0 auto; left: 0; right: 0; }
 
     /* 3-Button End At the Desk Session Modal */
@@ -2604,6 +2618,7 @@ body.ra-open { overflow: hidden; }
     .desk-end-card {
       width: 100%; max-width: 380px; padding: 18px; border-radius: 16px;
       background: var(--bg-surface); border: 1px solid rgba(245, 158, 11, 0.42);
+      max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto;
       display: flex; flex-direction: column; gap: 14px;
     }
     .desk-end-breakdown {
@@ -16207,7 +16222,7 @@ function getDeskJob() {
   }
   const queued = store.state.jobs
     .filter(j => j.status !== 'done')
-    .sort((a, b) => a.queueOrder - b.queueOrder)[0] || store.state.jobs[0] || null;
+    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999))[0] || store.state.jobs[0] || null;
   if (queued) ds.jobId = queued.id;
   return queued;
 }
@@ -16330,6 +16345,7 @@ async function reacquireDeskWakeLock() {
 }
 
 async function closeDeskMode() {
+  showEndSessionModal = false;
   const sq = __modules['src/state/smartQueue.js'];
   if (store.deskState.jobId) sq.setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
   store.deskState.open = false;
@@ -16569,7 +16585,7 @@ async function renderDeskOverlay() {
     if (curPos >= 0 && curPos + 1 < openJobSteps.length) {
       const nxt = openJobSteps[curPos + 1].s;
       nextItem = {
-        it: { jobId: job.id, jobTitle: job.title, partName: nxt.partName, paintIds: nxt.info.detailed.map(d => d.paint.id) },
+        it: { jobId: job.id, jobTitle: job.title, partName: nxt.partName, paintIds: nxt.info.detailed.map(d => d.paint?.id || d.paintId).filter(Boolean) },
         paintId: nxt.info.detailed[0]?.paint?.id || null,
         paintName: nxt.info.label,
         hex: nxt.info.swatchHex || '#475569'
@@ -16839,11 +16855,13 @@ async function renderDeskOverlay() {
       </div>
 
       <!-- Clean Bottom Action Bar: Single Full-Width Done · Next Step Button -->
-      <div class="desk-thumbbar desk-a1-thumbbar">
+      <div class="desk-thumbbar desk-a1-thumbbar${current ? ' has-step-nav' : ''}">
         ${current ? `
-          <button id="desk-check-step" type="button" class="btn btn-emerald desk-done-btn" style="width:100%;">
-            ${(job.completedSteps || []).includes(current.stepKey) ? '✓ Step Done' : '✓ Done · Next Step'}
-          </button>
+          <button id="desk-prev-step" type="button" class="btn btn-secondary desk-step-nav" aria-label="Previous step" title="Previous step (←)" ${ds.stepIdx <= 0 ? 'disabled' : ''}>‹</button>
+          ${(job.completedSteps || []).includes(current.stepKey)
+            ? '<button id="desk-check-step" type="button" class="btn btn-secondary desk-done-btn" style="width:100%;" title="This step is done. Tap to mark it not done.">↺ Done · Mark Not Done</button>'
+            : '<button id="desk-check-step" type="button" class="btn btn-emerald desk-done-btn" style="width:100%;">✓ Done · Next Step</button>'}
+          <button id="desk-next-step" type="button" class="btn btn-secondary desk-step-nav" aria-label="Next step" title="Next step (→)" ${ds.stepIdx >= steps.length - 1 ? 'disabled' : ''}>›</button>
         ` : `
           <button id="desk-done-end-btn" type="button" class="btn btn-emerald desk-done-btn" style="width:100%;">⏹ End &amp; Log Session</button>
         `}
@@ -16908,7 +16926,18 @@ async function renderDeskOverlay() {
 
   document.getElementById('desk-check-step')?.addEventListener('click', async () => {
     if (!current) return;
+    const wasDone = (job.completedSteps || []).includes(current.stepKey);
+    store.pushUndo(wasDone ? 'Marked step not done' : 'Step done');
     await toggleDeskStepComplete(job, current.stepKey);
+    toast(wasDone ? 'Step marked not done' : 'Step done', wasDone ? 'info' : 'success', { onUndo: async () => { await store.popUndo(); renderDeskOverlay(); } });
+  });
+  document.getElementById('desk-prev-step')?.addEventListener('click', () => {
+    ds.stepIdx = Math.max(0, ds.stepIdx - 1);
+    renderDeskOverlay();
+  });
+  document.getElementById('desk-next-step')?.addEventListener('click', () => {
+    ds.stepIdx = Math.min(steps.length - 1, ds.stepIdx + 1);
+    renderDeskOverlay();
   });
 
   root.querySelectorAll('[data-desk-jump]').forEach(btn => {
@@ -16969,7 +16998,17 @@ function resumeQuickSession() {
   if (!plan || plan.kind !== 'quick') return false;
   const item = plan.items[plan.currentIdx || 0] || plan.items[0];
   const jobId = store.state.activeTimer?.jobId || item.jobId;
-  openDeskMode(jobId);
+  openDeskMode(jobId).then(() => {
+    // Land on the step the plan is on, not just the job's first open step.
+    if (item && item.jobId === store.deskState.jobId) {
+      const job = store.state.jobs.find(j => j.id === item.jobId);
+      const sIdx = job ? store.getFlattenedJobSteps(job).findIndex(s => s.stepKey === item.stepKey) : -1;
+      if (sIdx >= 0 && !(job.completedSteps || []).includes(item.stepKey)) {
+        store.deskState.stepIdx = sIdx;
+        renderDeskOverlay();
+      }
+    }
+  });
   return true;
 }
 
@@ -23208,7 +23247,7 @@ function renderQueueView() {
   const qf = store.queueFilters;
   const queued = store.state.jobs
     .filter(j => isJobInQueue(j) && (qf.showDone || j.status !== 'done') && (qf.folder === 'all' || j.folderId === qf.folder))
-    .sort((a, b) => a.queueOrder - b.queueOrder);
+    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
 
   const unqueuedCount = store.state.jobs.filter(j => j.status !== 'done' && !isJobInQueue(j)).length;
   const activeJobs = queued.filter(j => j.status !== 'done');
@@ -23423,7 +23462,7 @@ function renderQueueView() {
 }
 
 async function moveJobInQueue(jobId, dir) {
-  const sorted = store.state.jobs.filter(j => isJobInQueue(j)).sort((a, b) => a.queueOrder - b.queueOrder);
+  const sorted = store.state.jobs.filter(j => isJobInQueue(j) && j.status !== 'done').sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
   const idx = sorted.findIndex(j => j.id === jobId);
   const targetIdx = idx + dir;
   if (idx < 0 || targetIdx < 0 || targetIdx >= sorted.length) return;
@@ -23436,7 +23475,7 @@ async function moveJobInQueue(jobId, dir) {
 }
 
 async function moveJobToTopInQueue(jobId) {
-  const sorted = store.state.jobs.filter(j => isJobInQueue(j)).sort((a, b) => a.queueOrder - b.queueOrder);
+  const sorted = store.state.jobs.filter(j => isJobInQueue(j) && j.status !== 'done').sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
   const idx = sorted.findIndex(j => j.id === jobId);
   if (idx <= 0) return;
   const [moved] = sorted.splice(idx, 1);
@@ -23448,7 +23487,7 @@ async function moveJobToTopInQueue(jobId) {
 }
 
 async function reorderJobBeforeTarget(sourceId, targetId) {
-  const sorted = store.state.jobs.filter(j => isJobInQueue(j)).sort((a, b) => a.queueOrder - b.queueOrder);
+  const sorted = store.state.jobs.filter(j => isJobInQueue(j) && j.status !== 'done').sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
   const fromIdx = sorted.findIndex(j => j.id === sourceId);
   const toIdx = sorted.findIndex(j => j.id === targetId);
   if (fromIdx < 0 || toIdx < 0) return;
@@ -24399,7 +24438,7 @@ function renderCatalogView() {
       }
       return true;
     })
-    .sort((a, b) => a.queueOrder - b.queueOrder);
+    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
 
   const selectedCount = bulkSelectedIds.size;
   const allVisibleSelected = filtered.length > 0 && filtered.every(j => bulkSelectedIds.has(j.id));
@@ -28647,13 +28686,19 @@ function bindGlobalEvents() {
         return;
       }
       if (store.deskState.open) {
-        closeDeskMode();
+        // Escape backs out of the End Session dialog before leaving the desk.
+        const keep = document.getElementById('desk-end-keep');
+        if (keep) keep.click();
+        else closeDeskMode();
         return;
       }
       return;
     }
 
     if (isTyping) return;
+    // Cmd/Ctrl/Alt combos (copy, save, browser shortcuts) are not ours.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (store.deskState.open && document.getElementById('desk-end-keep')) return;
 
     if (store.deskState.open) {
       if (e.key === 'ArrowRight') {

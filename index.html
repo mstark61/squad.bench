@@ -24749,7 +24749,7 @@ function renderCatalogView() {
         store.pushUndo('Bulk remove recipes');
         const now = Date.now();
         for (const j of withRecipes) {
-          j.appliedRecipeIds = [];
+          detachRecipesFromJob(j, j.appliedRecipeIds);
           j.updatedAt = now;
         }
         await store.persist();
@@ -25724,6 +25724,24 @@ function recipePaintIdSet(recipes) {
   return ids;
 }
 
+function detachRecipesFromJob(job, recipeIdsToRemove) {
+  const removeSet = new Set(recipeIdsToRemove || []);
+  const current = job.appliedRecipeIds || [];
+  const removedRecs = current
+    .filter(id => removeSet.has(id))
+    .map(id => store.state.recipes.find(r => r.id === id))
+    .filter(Boolean);
+  job.appliedRecipeIds = current.filter(id => !removeSet.has(id));
+  if (removedRecs.length) {
+    const remainingRecs = job.appliedRecipeIds
+      .map(id => store.state.recipes.find(r => r.id === id))
+      .filter(Boolean);
+    const keepPaintIds = recipePaintIdSet(remainingRecs);
+    const dropPaintIds = recipePaintIdSet(removedRecs);
+    job.paintIds = (job.paintIds || []).filter(pid => !dropPaintIds.has(pid) || keepPaintIds.has(pid));
+  }
+}
+
 // Build a recipe holding the given paints in the order given: one "Palette"
 // section, one step per paint. Techniques stay at the app default for the
 // painter to set in the recipe editor; nothing is guessed from the paint.
@@ -26373,7 +26391,7 @@ function openFoldersModal() {
 }
 
 
-  return { renderCatalogView, openNewJobModal, openJobModal, openPhotoStudioModal, openFoldersModal };
+  return { renderCatalogView, openNewJobModal, openJobModal, openPhotoStudioModal, openFoldersModal, detachRecipesFromJob };
 })();
 
 // --- Module: src/views/achievementsView.js ---
@@ -28014,7 +28032,7 @@ const { uid, migrateStateToV2, mergeStates, adoptSyncedState, saveSnapshot, list
 const { store, createSeedState, STATUS_FLOW, STATUS_LABELS, esc, toast, showModal, closeModal, confirmDialog, downloadFile, bindMenuEvents, closeAllMenus } = __modules['src/state/store.js'];
 const { renderToolsView } = __modules['src/views/toolsView.js'];
 const { startTimerForJob, stopAndLogTimer, syncTimerLoop, cancelFixedCountdown, checkSessionTimers, updateLiveTimerClocks } = __modules['src/state/timer.js'];
-const { renderCatalogView, openNewJobModal, openJobModal } = __modules['src/views/catalogView.js'];
+const { renderCatalogView, openNewJobModal, openJobModal, detachRecipesFromJob } = __modules['src/views/catalogView.js'];
 const { renderQueueView, moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue } = __modules['src/views/queueView.js'];
 const { renderRecipesView, openApplyRecipeModal } = __modules['src/views/recipesView.js'];
 const { refreshPaintsView, notePaintsViewHidden, openPaintModal, openEquivalenceModal } = __modules['src/views/paintsView.js'];
@@ -28911,7 +28929,11 @@ function bindGlobalEvents() {
     if (remJr && store.activeJobId) {
       const job = store.state.jobs.find(j => j.id === store.activeJobId);
       if (job) {
-        job.appliedRecipeIds = job.appliedRecipeIds.filter(id => id !== remJr.dataset.removeJobRecipe);
+        const rid = remJr.dataset.removeJobRecipe;
+        const rec = store.state.recipes.find(r => r.id === rid);
+        store.pushUndo(`Removed recipe ${rec ? rec.name : ''}`.trim());
+        detachRecipesFromJob(job, [rid]);
+        job.updatedAt = Date.now();
         await store.persist();
         store.notify();
         openJobModal(store.activeJobId);

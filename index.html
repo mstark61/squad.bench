@@ -2364,6 +2364,22 @@ body.ra-open { overflow: hidden; }
     .icon-btn { width: 40px; min-width: 40px; padding: 0 !important; justify-content: center; }
     .icon-btn svg { width: 18px; height: 18px; }
     .header-icon-btn { min-height: 40px; }
+    /* Plan Session stays in the header on phones too (it used to be hidden
+       below 600px, so iPhones only showed it after rotating to landscape). */
+    .header-plan-btn { gap: 6px; flex-shrink: 0; white-space: nowrap; }
+    @media (max-width: 600px) { .header-plan-btn { min-height: 40px; padding: 0 10px; } }
+    @media (max-width: 380px) { .header-plan-short { display: none !important; } .header-plan-btn { width: 40px; padding: 0; justify-content: center; } }
+    /* Let the title give way (ellipsis) instead of wrapping the header onto a
+       second row when a tab has wide header actions. */
+    @media (max-width: 600px) {
+      .header-inner > .brand-mark { flex: 1 1 0; min-width: 0; }
+      .brand-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+    @media (max-width: 380px) {
+      .header-inner { padding-left: 10px; padding-right: 10px; gap: 6px; }
+      .header-inner .brand-logo { display: none; }
+      .header-actions, .view-actions { gap: 6px; }
+    }
 
     .menu-wrap { position: relative; display: inline-flex; }
     .menu-pop {
@@ -2491,6 +2507,23 @@ body.ra-open { overflow: hidden; }
     .sw-run-compact .sw-run-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sw-run-compact .sw-run-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    .sw-queue-note {
+      display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--text-secondary);
+      padding: 8px 11px; border-radius: 11px; background: var(--bg-inset); border: 1px solid var(--border-subtle);
+    }
+    .sw-queue-note .sw-muted { font-size: 11.5px; }
+    .sw-needs { border-radius: 11px; background: var(--bg-inset); border: 1px solid var(--border-subtle); padding: 8px 11px; }
+    .sw-needs > summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--accent-text); min-height: 28px; display: list-item; }
+    .sw-needs-bulk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+    .sw-needs-bulk .select { flex: 1 1 160px; width: auto; min-width: 0; }
+    .sw-needs-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+    .sw-needs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 6px 8px; border-radius: 9px; background: var(--bg-elevated); font-size: 12.5px; }
+    .sw-needs-row.in-plan { border: 1px solid rgba(16, 185, 129, 0.35); }
+    .sw-needs-title { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; grid-column: 1; }
+    .sw-needs-row > .sw-muted { grid-column: 1; font-size: 11px; }
+    .sw-needs-row > .btn { grid-column: 2; grid-row: 1 / span 2; }
+    .sw-in-plan { color: #6ee7b7; font-weight: 700; }
+
     /* At the Desk (Design A1) */
     .desk-a1-shell {
       flex: 1; min-height: 0; overflow-y: auto;
@@ -2614,8 +2647,8 @@ body.ra-open { overflow: hidden; }
       </div>
 
       <div class="header-actions">
-        <button id="btn-open-desk-top" type="button" class="btn btn-sm btn-primary hide-xs" title="Plan Session &amp; paint At the Desk (Press S)">
-          <span>▶ Plan Session</span>
+        <button id="btn-open-desk-top" type="button" class="btn btn-sm btn-primary header-plan-btn" title="Plan Session &amp; paint At the Desk (Press S)" aria-label="Plan Session">
+          <span aria-hidden="true">▶</span><span class="hide-xs" aria-hidden="true">Plan Session</span><span class="show-xs header-plan-short" aria-hidden="true">Plan</span>
         </button>
         <div id="view-actions" class="view-actions"></div>
         <button id="btn-achievements" type="button" class="btn btn-sm btn-ghost ach-header-btn" title="Stats &amp; achievements" aria-label="Stats and achievements">
@@ -10546,6 +10579,8 @@ function collectCandidateSteps(state, profiles, velocityPerModel = 45, opts = {}
   return candidates;
 }
 
+const SHARED_PAINT_BOOST_CAP = 4;
+
 function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
   const used = new Set();
   const partReadyAt = new Map(); // `${jobId}::${sectionId}` -> minute offset when dry
@@ -10580,6 +10615,7 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
       if (used.has(c.candId)) continue;
       if (strategy.skipOut && c.hasOutPaint) continue;
       if (isFirst && strategy.forceFirstId && c.candId !== strategy.forceFirstId) continue;
+      if (isFirst && strategy.forceFirstJobId && c.jobId !== strategy.forceFirstJobId) continue;
       if (strategy.allow && !strategy.allow(c)) continue;
       if (usedJobs.size >= maxJobs && !usedJobs.has(c.jobId)) continue;
       if (strategy.strictOrder && (blockers.get(c.candId) || []).some(id => !used.has(id))) continue;
@@ -10614,8 +10650,10 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
       const pulledOverlap = c.paintIds.filter(pid => pulledSet.has(pid)).length;
       const prevOverlap = c.paintIds.filter(pid => lastPaintSet.has(pid)).length;
       const newPaints = c.paintIds.length - prevOverlap;
+      // Capped per paint: with a long queue (dozens of jobs on one recipe) an
+      // uncapped count drowns out queue order, pins and everything else.
       const sharedBoost = strategy.paintJobFreq
-        ? c.paintIds.reduce((acc, pid) => acc + Math.max(0, (strategy.paintJobFreq.get(pid) || 1) - 1), 0)
+        ? c.paintIds.reduce((acc, pid) => acc + Math.min(SHARED_PAINT_BOOST_CAP, Math.max(0, (strategy.paintJobFreq.get(pid) || 1) - 1)), 0)
         : 0;
 
       let val = 0;
@@ -10874,6 +10912,7 @@ function generateSessionPlan(state, opts = {}) {
     // A session started from a job card's ▶ always includes that job, first.
     jobRank.set(pinned, -2);
     strategy.wQueue = Math.max(strategy.wQueue, 2.5);
+    strategy.forceFirstJobId = pinned;
   }
   if (jobRank.size) strategy.jobRank = jobRank;
   Object.assign(strategy, {
@@ -10883,6 +10922,11 @@ function generateSessionPlan(state, opts = {}) {
 
   let built = buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy);
   if (!built.items.length && strategy.skipOut) built = buildPlanWithStrategy(candidates, usableMin, pulledSet, { ...strategy, skipOut: false });
+  // The pinned job's next step may not fit the window at all; plan without
+  // forcing it first rather than offering an empty session.
+  if (!built.items.length && strategy.forceFirstJobId) {
+    built = buildPlanWithStrategy(candidates, usableMin, pulledSet, { ...strategy, forceFirstJobId: null });
+  }
 
   const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
   const items = built.items;
@@ -12496,9 +12540,13 @@ function menuHtml({ items, label = '', ariaLabel = 'More actions', btnClass = 'b
 }
 
 // A primary button with a ▾ that opens more ways to do the same thing.
-function splitButtonHtml({ id, label, title = '', items, ariaLabel = 'More options' }) {
+function splitButtonHtml({ id, label, shortLabel = '', title = '', items, ariaLabel = 'More options' }) {
+  // shortLabel: what phones show, so the header stays on one row.
+  const text = shortLabel && shortLabel !== label
+    ? `<span class="hide-xs">${esc(label)}</span><span class="show-xs" aria-hidden="true">${esc(shortLabel)}</span>`
+    : esc(label);
   return `<div class="split-btn">
-    <button id="${esc(id)}" type="button" class="btn btn-sm btn-primary header-icon-btn"${title ? ` title="${esc(title)}"` : ''}>${esc(label)}</button>
+    <button id="${esc(id)}" type="button" class="btn btn-sm btn-primary header-icon-btn"${title ? ` title="${esc(title)}"` : ''}${text !== esc(label) ? ` aria-label="${esc(label)}"` : ''}>${text}</button>
     ${menuHtml({ items, ariaLabel, btnClass: 'btn btn-sm btn-primary header-icon-btn', icon: 'chevron' })}
   </div>`;
 }
@@ -17025,15 +17073,36 @@ function computePlan() {
   });
 }
 
-function availableJobs() {
+// Every unfinished job in the Up Next queue (plus a job pinned from its card).
+function queuedJobs() {
   const pinned = wz?.pinnedJobId;
   return store.state.jobs
     .filter(j => j.status !== 'done' && (j.inQueue !== false || j.id === pinned))
-    .filter(j => {
-      const done = new Set(j.completedSteps || []);
-      return store.getFlattenedJobSteps(j).some(s => !done.has(s.stepKey));
-    })
     .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
+}
+
+function stepsLeft(job) {
+  const done = new Set(job.completedSteps || []);
+  return store.getFlattenedJobSteps(job).filter(s => !done.has(s.stepKey)).length;
+}
+
+// Splits the queue into jobs the planner can use and the ones it can't, so the
+// sheet can say why a queued job is missing instead of silently dropping it.
+function queueBreakdown() {
+  const queued = queuedJobs();
+  const ready = [];
+  const noRecipe = [];
+  const allDone = [];
+  for (const j of queued) {
+    if (!store.getFlattenedJobSteps(j).length) noRecipe.push(j);
+    else if (!stepsLeft(j)) allDone.push(j);
+    else ready.push(j);
+  }
+  return { queued, ready, noRecipe, allDone };
+}
+
+function availableJobs() {
+  return queueBreakdown().ready;
 }
 
 function jobColor(jobId, plan) {
@@ -17059,13 +17128,92 @@ function openSessionWizard(opts = {}) {
   render();
 }
 
-function emptyStateHtml() {
-  return `
+function emptyStateHtml(bd) {
+  if (!bd.queued.length) {
+    return `
     <div class="sw-empty">
       <p><strong>Nothing queued to paint.</strong></p>
       <p>Add a job with a recipe to your <strong>Up Next Queue</strong> on Home, then open Plan Session.</p>
       <button type="button" class="btn btn-secondary" id="sw-close">Close</button>
     </div>`;
+  }
+  const n = bd.queued.length;
+  return `
+    <div class="sw-empty">
+      <p><strong>${n} queued job${n === 1 ? '' : 's'}, but no recipe steps to plan yet.</strong></p>
+      <p>Plan Session builds paint runs from recipe steps. Attach a recipe to your queued jobs and they show up here.</p>
+    </div>
+    ${needsRecipeHtml(bd, { open: true })}
+    <div class="sw-foot"><div class="sw-foot-row"><button type="button" class="btn btn-secondary sw-back" id="sw-close">Close</button></div></div>`;
+}
+
+// Lists queued jobs the planner can't use yet, with a one-tap fix for the
+// common case of a mass-added batch that never got a recipe.
+function needsRecipeHtml(bd, { open = false } = {}) {
+  const { noRecipe, allDone } = bd;
+  if (!noRecipe.length && !allDone.length) return '';
+  const recipes = store.state.recipes;
+  const shown = noRecipe.slice(0, 60);
+  const row = (j, note) => `
+    <li class="sw-needs-row">
+      <span class="sw-needs-title">${esc(j.title)}</span>
+      <span class="sw-muted">${note}</span>
+      <button type="button" class="btn btn-sm btn-ghost" data-sw-open-job="${esc(j.id)}">Open</button>
+    </li>`;
+  return `
+    <details class="sw-needs" ${open ? 'open' : ''}>
+      <summary>${[
+        noRecipe.length ? `${noRecipe.length} queued job${noRecipe.length === 1 ? ' has' : 's have'} no recipe` : '',
+        allDone.length ? `${allDone.length} ha${allDone.length === 1 ? 's' : 've'} every step checked off` : ''
+      ].filter(Boolean).join(' · ')}</summary>
+      ${noRecipe.length ? (recipes.length ? `
+        <div class="sw-needs-bulk">
+          <label class="sr-only" for="sw-bulk-recipe">Recipe to attach</label>
+          <select id="sw-bulk-recipe" class="select select-sm">
+            ${recipes.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}
+          </select>
+          <button type="button" id="sw-bulk-apply" class="btn btn-sm btn-primary">Attach to ${noRecipe.length === 1 ? 'it' : `all ${noRecipe.length}`}</button>
+        </div>` : '<p class="sw-note">Create a recipe on the <strong>Recipes &amp; Mixes</strong> tab first, then attach it here.</p>') : ''}
+      <ul class="sw-needs-list">
+        ${shown.map(j => row(j, 'No recipe')).join('')}
+        ${noRecipe.length > shown.length ? `<li class="sw-muted" style="padding:4px 2px;">…and ${noRecipe.length - shown.length} more</li>` : ''}
+        ${allDone.map(j => row(j, 'All steps done')).join('')}
+      </ul>
+    </details>`;
+}
+
+async function attachRecipeToJobs(recipeId, jobs) {
+  const rec = store.state.recipes.find(r => r.id === recipeId);
+  if (!rec || !jobs.length) return;
+  const paintIds = new Set();
+  for (const sec of rec.sections || []) {
+    for (const st of sec.steps || []) {
+      if (st.paintId) paintIds.add(st.paintId);
+      for (const c of st.components || []) if (c.paintId) paintIds.add(c.paintId);
+    }
+  }
+  store.pushUndo(`Attached ${rec.name} to ${jobs.length} job${jobs.length === 1 ? '' : 's'}`);
+  const now = Date.now();
+  for (const j of jobs) {
+    j.appliedRecipeIds = [...new Set([...(j.appliedRecipeIds || []), rec.id])];
+    j.paintIds = [...new Set([...(j.paintIds || []), ...paintIds])];
+    j.updatedAt = now;
+  }
+  await store.persist();
+  store.notify();
+  toast(`Attached "${rec.name}" to ${jobs.length} queued job${jobs.length === 1 ? '' : 's'}`, 'success', { onUndo: () => store.popUndo() });
+}
+
+function queueCoverageHtml(bd, plan) {
+  const q = bd.queued.length;
+  const r = bd.ready.length;
+  const using = plan.jobIds.length;
+  const parts = [`<strong>${q}</strong> queued`, `<strong>${r}</strong> ready to plan`];
+  if (wz.mode === 'time') parts.push(`this session uses <strong>${using}</strong>`);
+  const hint = wz.mode === 'time' && r > using
+    ? `<span class="sw-muted">A session batches up to ${planner.SESSION_MAX_JOBS} jobs. Pick a longer length or switch to By Job to choose which ones.</span>`
+    : '';
+  return `<div class="sw-queue-note" id="sw-queue-note"><span>${parts.join(' · ')}</span>${hint}</div>`;
 }
 
 function runsPreviewHtml(plan) {
@@ -17095,8 +17243,33 @@ function runsPreviewHtml(plan) {
     </div>`;
 }
 
-function renderSheet(plan) {
-  const jobs = availableJobs();
+// By Time picks jobs for you, so list the whole ready queue under it: every
+// queued job stays visible, and any one can be pinned to lead the session.
+function timeQueueListHtml(bd, plan) {
+  const inPlan = new Set(plan.jobIds);
+  const shown = bd.ready.slice(0, 100);
+  return `
+    <details class="sw-needs sw-queue-all" ${wz.queueListOpen ? 'open' : ''}>
+      <summary>All ${bd.ready.length} ready job${bd.ready.length === 1 ? '' : 's'} in your queue</summary>
+      <p class="sw-note" style="margin:4px 0 6px;">Tap <strong>Start with</strong> to make a job lead this session.</p>
+      <ul class="sw-needs-list">
+        ${shown.map((j, i) => {
+          const pinned = wz.pinnedJobId === j.id;
+          const mc = Math.max(1, Number(j.modelCount) || 1);
+          return `
+          <li class="sw-needs-row${inPlan.has(j.id) ? ' in-plan' : ''}">
+            <span class="sw-needs-title">${i + 1}. ${esc(j.title)}</span>
+            <span class="sw-muted">${mc} ${mc === 1 ? 'model' : 'models'} · ${stepsLeft(j)} steps left${inPlan.has(j.id) ? ' · <strong class="sw-in-plan">In session</strong>' : ''}</span>
+            <button type="button" class="btn btn-sm ${pinned ? 'btn-soft' : 'btn-ghost'}" data-sw-pin="${esc(j.id)}" aria-pressed="${pinned}">${pinned ? '✓ Leading' : 'Start with'}</button>
+          </li>`;
+        }).join('')}
+        ${bd.ready.length > shown.length ? `<li class="sw-muted" style="padding:4px 2px;">…and ${bd.ready.length - shown.length} more</li>` : ''}
+      </ul>
+    </details>`;
+}
+
+function renderSheet(plan, bd) {
+  const jobs = bd.ready;
   const picked = wz.jobIds.filter(id => jobs.some(j => j.id === id));
   const full = picked.length >= planner.SESSION_MAX_JOBS;
   const planJobs = plan.jobIds.map(id => store.state.jobs.find(j => j.id === id)).filter(Boolean);
@@ -17113,7 +17286,8 @@ function renderSheet(plan) {
           </button>`;
       }).join('')}
     </div>
-    ${plan.strategyNote ? `<div class="sw-strategy-callout">✨ ${esc(plan.strategyNote)}</div>` : ''}`;
+    ${plan.strategyNote ? `<div class="sw-strategy-callout">✨ ${esc(plan.strategyNote)}</div>` : ''}
+    ${timeQueueListHtml(bd, plan)}`;
 
   const jobBody = `
     <div class="sw-row-between" style="flex-wrap:wrap; gap:8px;">
@@ -17151,11 +17325,15 @@ function renderSheet(plan) {
         <button type="button" role="tab" aria-selected="${wz.mode === 'job'}" data-sw-mode="job" class="${wz.mode === 'job' ? 'on' : ''}">📦 By Job</button>
       </div>
 
+      ${queueCoverageHtml(bd, plan)}
+
       ${wz.mode === 'time' ? timeBody : jobBody}
+
+      ${needsRecipeHtml(bd)}
 
       ${planJobs.length ? `
         <div class="sw-selected-models">
-          <p class="sw-label" style="margin:0 0 6px;">Selected Models</p>
+          <p class="sw-label" style="margin:0 0 6px;">${wz.mode === 'time' ? 'In this session' : 'Selected Models'}</p>
           <div class="sw-model-chips">
             ${planJobs.map(j => {
               const mc = Math.max(1, Number(j.modelCount) || 1);
@@ -17183,14 +17361,15 @@ function render() {
   if (!wz) return;
   const body = document.getElementById('modal-body');
   const keepScroll = body && document.querySelector('#modal-body .sw-root') ? body.scrollTop : 0;
-  const avail = availableJobs();
+  const bd = queueBreakdown();
   let html;
-  if (!avail.length) {
-    html = `<div class="sw-root">${emptyStateHtml()}</div>`;
+  if (!bd.ready.length) {
+    wz.plan = null;
+    html = `<div class="sw-root" id="session-wizard" data-step="empty">${emptyStateHtml(bd)}</div>`;
   } else {
     const plan = computePlan();
     wz.plan = plan;
-    html = `<div class="sw-root" id="session-wizard" data-step="sheet" data-mode="${wz.mode}">${renderSheet(plan)}</div>`;
+    html = `<div class="sw-root" id="session-wizard" data-step="sheet" data-mode="${wz.mode}">${renderSheet(plan, bd)}</div>`;
   }
   showModal('Plan Session', html);
   const nb = document.getElementById('modal-body');
@@ -17248,6 +17427,28 @@ function wire() {
     render();
   }));
   root.querySelector('#sw-start')?.addEventListener('click', () => startSession(wz.plan));
+  root.querySelector('#sw-bulk-apply')?.addEventListener('click', async () => {
+    const rid = root.querySelector('#sw-bulk-recipe')?.value;
+    const targets = queueBreakdown().noRecipe;
+    await attachRecipeToJobs(rid, targets);
+    // Newly planable jobs join the By Job picks when there is room.
+    const avail = availableJobs().map(j => j.id);
+    if (!wz.jobIds.length) wz.jobIds = avail.slice(0, 2);
+    render();
+  });
+  root.querySelector('.sw-queue-all')?.addEventListener('toggle', e => { wz.queueListOpen = e.target.open; });
+  root.querySelectorAll('[data-sw-pin]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.swPin;
+    wz.pinnedJobId = wz.pinnedJobId === id ? null : id;
+    render();
+    document.querySelector(`[data-sw-pin="${CSS.escape(id)}"]`)?.focus();
+  }));
+  root.querySelectorAll('[data-sw-open-job]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.swOpenJob;
+    closeModal();
+    wz = null;
+    __modules['src/views/catalogView.js']?.openJobModal?.(id);
+  }));
 }
 
 async function startSession(plan) {
@@ -24209,7 +24410,7 @@ function renderCatalogView() {
 
   // Home is the only tab with + New Job; its ▾ holds the bulk ways to add jobs.
   setViewActions('catalog', splitButtonHtml({
-    id: 'btn-new-job', label: '+ New Job', title: 'Create Paint Job (Press N)', ariaLabel: 'More ways to add jobs',
+    id: 'btn-new-job', label: '+ New Job', shortLabel: '+ New', title: 'Create Paint Job (Press N)', ariaLabel: 'More ways to add jobs',
     items: [
       { id: 'btn-new-job-single', label: 'New Job', desc: 'One unit or model' },
       { id: 'btn-mass-add', label: 'Mass Add', desc: 'Several jobs at once from a list' },
@@ -24228,10 +24429,12 @@ function renderCatalogView() {
   const queuedJobs = store.state.jobs
     .filter(j => j.status !== 'done' && j.inQueue !== false)
     .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
-  const plannerMod = __modules['src/state/sessionPlanner.js'];
-  const queuedRunCount = queuedJobs.length && plannerMod
-    ? plannerMod.generateSessionPlan(store.state, { mode: 'time', minutes: 45 }).runs.length
-    : 0;
+  // Plan Session can only use queued jobs that still have recipe steps left;
+  // say how many, rather than running the whole planner on every render.
+  const queuedReadyCount = queuedJobs.filter(j => {
+    const done = new Set(j.completedSteps || []);
+    return store.getFlattenedJobSteps(j).some(s => !done.has(s.stepKey));
+  }).length;
 
   const sidekickQueueHtml = `
     <aside id="home-queue-sidekick" class="home-queue-sidekick ${homePhoneSub === 'queue' ? 'mobile-show' : ''}" aria-label="Up Next Queue">
@@ -24263,9 +24466,10 @@ function renderCatalogView() {
         </div>
         <div class="hq-summary">
           <div class="hq-summary-top">
-            <span>READY TO PAINT</span>
-            <strong style="color:#6ee7b7;">${queuedRunCount} shared paint run${queuedRunCount === 1 ? '' : 's'}</strong>
+            <span>READY TO PLAN</span>
+            <strong style="color:#6ee7b7;">${queuedReadyCount} of ${queuedJobs.length} job${queuedJobs.length === 1 ? '' : 's'}</strong>
           </div>
+          ${queuedReadyCount < queuedJobs.length ? `<p class="hq-summary-note">${queuedJobs.length - queuedReadyCount} need a recipe (or have every step checked off). Plan Session can attach one to all of them at once.</p>` : ''}
           <p class="hq-summary-note">Tap <strong>▶ Plan Session</strong> in the header to pick your session length or models and enter At the Desk.</p>
         </div>
       ` : `

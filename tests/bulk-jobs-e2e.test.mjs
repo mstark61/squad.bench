@@ -306,3 +306,57 @@ test('Mass Add recipe picker puts the chosen recipe and its paints on every job'
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Bulk select "No Recipe" removes attached recipes from selected jobs and supports undo', async () => {
+  const { context, page, errors } = await openApp();
+
+  // Seed state has jobs with appliedRecipeIds; enter bulk select mode
+  const initialRecipes = await page.evaluate(() =>
+    window.__modules['src/state/store.js'].store.state.jobs.map(j => ({ id: j.id, recipes: [...(j.appliedRecipeIds || [])] }))
+  );
+  const withRecCount = initialRecipes.filter(j => j.recipes.length > 0).length;
+  assert.ok(withRecCount > 0, 'seed data has at least one job with an attached recipe');
+
+  await page.locator('#btn-bulk-select').click();
+  await page.locator('#bulk-select-bar').waitFor();
+
+  // "No Recipe" option is present and updates the action button label
+  assert.equal(await page.locator('#bulk-recipe-sel option[value="__none__"]').textContent(), 'No Recipe');
+  await page.locator('#bulk-recipe-sel').selectOption('__none__');
+  assert.equal((await page.locator('#bulk-apply-recipe').textContent()).trim(), 'Remove Recipe');
+
+  // Selecting all jobs preserves the "No Recipe" dropdown selection across re-renders
+  await page.locator('#bulk-toggle-all').click();
+  assert.equal(await page.locator('#bulk-recipe-sel').inputValue(), '__none__');
+  assert.equal((await page.locator('#bulk-apply-recipe').textContent()).trim(), 'Remove Recipe');
+
+  // Applying "No Recipe" clears appliedRecipeIds on all selected jobs
+  await page.locator('#bulk-apply-recipe').click();
+  await page.waitForSelector(`.toast-item:has-text("Removed recipes from ${withRecCount} job(s)")`);
+
+  const afterClear = await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    const { loadPersistedState } = window.__modules['src/db/storage.js'];
+    const saved = await loadPersistedState();
+    return {
+      mem: store.state.jobs.map(j => j.appliedRecipeIds || []),
+      saved: saved.state.jobs.map(j => j.appliedRecipeIds || [])
+    };
+  });
+  assert.ok(afterClear.mem.every(r => r.length === 0), 'all jobs cleared in memory');
+  assert.ok(afterClear.saved.every(r => r.length === 0), 'all jobs cleared in persisted state');
+
+  // Re-applying when none have recipes shows an info toast
+  await page.locator('#bulk-apply-recipe').click();
+  await page.waitForSelector('.toast-item:has-text("Selected job(s) have no attached recipes")');
+
+  // Undo restores the removed recipes
+  await page.evaluate(() => window.__modules['src/state/store.js'].store.popUndo());
+  const afterUndo = await page.evaluate(() =>
+    window.__modules['src/state/store.js'].store.state.jobs.map(j => ({ id: j.id, recipes: [...(j.appliedRecipeIds || [])] }))
+  );
+  assert.deepEqual(afterUndo, initialRecipes);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+

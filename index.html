@@ -24468,6 +24468,8 @@ const { openEquivalenceModal } = __modules['src/views/paintsView.js'];
 const { openMassAddModal, openCsvModal } = __modules['src/views/bulkJobs.js'];
 let bulkSelectMode = false;
 const bulkSelectedIds = new Set();
+const BULK_NO_RECIPE = '__none__';
+let bulkRecipeChoice = '';
 let lastUsedFolderId = '';
 let lastUsedRecipeId = '';
 
@@ -24503,6 +24505,10 @@ function renderCatalogView() {
 
   const selectedCount = bulkSelectedIds.size;
   const allVisibleSelected = filtered.length > 0 && filtered.every(j => bulkSelectedIds.has(j.id));
+  const showBulkRecipe = store.state.recipes.length > 0 || store.state.jobs.some(j => (j.appliedRecipeIds || []).length > 0);
+  const selectedBulkRecipe = bulkRecipeChoice === BULK_NO_RECIPE
+    ? BULK_NO_RECIPE
+    : (store.state.recipes.some(r => r.id === bulkRecipeChoice) ? bulkRecipeChoice : (store.state.recipes[0]?.id || BULK_NO_RECIPE));
 
   // Home is the only tab with + New Job; its ▾ holds the bulk ways to add jobs.
   setViewActions('catalog', splitButtonHtml({
@@ -24609,11 +24615,12 @@ function renderCatalogView() {
             </select>
             <button id="bulk-apply-status" type="button" class="btn btn-sm btn-emerald" ${!selectedCount ? 'disabled' : ''}>Set Status</button>
 
-            ${store.state.recipes.length ? `
+            ${showBulkRecipe ? `
               <select id="bulk-recipe-sel" class="select select-sm" style="width:auto; max-width:170px;" aria-label="Bulk recipe">
-                ${store.state.recipes.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}
+                <option value="${BULK_NO_RECIPE}" ${selectedBulkRecipe === BULK_NO_RECIPE ? 'selected' : ''}>No Recipe</option>
+                ${store.state.recipes.map(r => `<option value="${esc(r.id)}" ${selectedBulkRecipe === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
               </select>
-              <button id="bulk-apply-recipe" type="button" class="btn btn-sm btn-soft" ${!selectedCount ? 'disabled' : ''}>Attach Recipe</button>
+              <button id="bulk-apply-recipe" type="button" class="btn btn-sm btn-soft" ${!selectedCount ? 'disabled' : ''}>${selectedBulkRecipe === BULK_NO_RECIPE ? 'Remove Recipe' : 'Attach Recipe'}</button>
             ` : ''}
 
             <select id="bulk-folder-sel" class="select select-sm" style="width:auto; max-width:150px;" aria-label="Bulk folder">
@@ -24676,7 +24683,10 @@ function renderCatalogView() {
 
   document.getElementById('btn-bulk-select').addEventListener('click', () => {
     bulkSelectMode = !bulkSelectMode;
-    if (!bulkSelectMode) bulkSelectedIds.clear();
+    if (!bulkSelectMode) {
+      bulkSelectedIds.clear();
+      bulkRecipeChoice = '';
+    }
     renderCatalogView();
   });
 
@@ -24684,6 +24694,7 @@ function renderCatalogView() {
     document.getElementById('bulk-exit')?.addEventListener('click', () => {
       bulkSelectMode = false;
       bulkSelectedIds.clear();
+      bulkRecipeChoice = '';
       renderCatalogView();
     });
 
@@ -24716,10 +24727,33 @@ function renderCatalogView() {
       toast(`Updated ${targets.length} job(s) → ${STATUS_LABELS[targetStatus]}`, 'success', { onUndo: () => store.popUndo() });
     });
 
+    document.getElementById('bulk-recipe-sel')?.addEventListener('change', e => {
+      bulkRecipeChoice = e.target.value;
+      const btn = document.getElementById('bulk-apply-recipe');
+      if (btn) btn.textContent = bulkRecipeChoice === BULK_NO_RECIPE ? 'Remove Recipe' : 'Attach Recipe';
+    });
+
     document.getElementById('bulk-apply-recipe')?.addEventListener('click', async () => {
       const rid = document.getElementById('bulk-recipe-sel')?.value;
       const targets = getSelectedJobs();
       if (!rid || !targets.length) return;
+      if (rid === BULK_NO_RECIPE) {
+        const withRecipes = targets.filter(j => (j.appliedRecipeIds || []).length > 0);
+        if (!withRecipes.length) {
+          toast('Selected job(s) have no attached recipes', 'info');
+          return;
+        }
+        store.pushUndo('Bulk remove recipes');
+        const now = Date.now();
+        for (const j of withRecipes) {
+          j.appliedRecipeIds = [];
+          j.updatedAt = now;
+        }
+        await store.persist();
+        store.notify();
+        toast(`Removed recipes from ${withRecipes.length} job(s)`, 'info', { onUndo: () => store.popUndo() });
+        return;
+      }
       const rec = store.state.recipes.find(r => r.id === rid);
       if (!rec) return;
       store.pushUndo(`Bulk attach recipe ${rec.name}`);

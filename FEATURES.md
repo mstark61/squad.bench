@@ -393,7 +393,7 @@ A full-screen view for hands-free painting.
   - While the session timer is running on a job, step durations are measured between consecutive completions (and from session start to the first completion), subtracting paused time.
   - **Idle-gap exclusion**: gaps longer than `max(3 × running technique median, 45 min)` and gaps crossing a timer stop/start are automatically dropped.
   - Per-model time for a step is its measured step time divided by the job's model count.
-  - Tracks four robust median profiles with sample counts: per model per step, total per step for a job, per technique (all 12 techniques), and per paint type.
+  - Tracks four robust median profiles with sample counts: per model per step, total per step for a job, per technique (all 13 techniques), and per paint type.
   - **Fallback chain**: recipe step's own data → technique × paint type → technique → paint type → existing velocity defaults. Every estimate shows its confidence (`n=X`, `k/n measured`, or `default`).
   - Samples can be edited or excluded in the Job Detail Studio log list (with Undo).
 - **Velocity and ETA forecasting**:
@@ -484,6 +484,7 @@ Opens as a sheet titled "Start a session", from Home's **Start session** button,
 
 | Paint type | Technique chosen |
 |---|---|
+| Primer | Primer |
 | Shade | All-Over Wash |
 | Contrast | Contrast / Speedpaint |
 | Dry | Drybrush |
@@ -809,7 +810,7 @@ All recipe tools share an **owned-first matching engine**:
   - Fresh Paint up to Apocalypse (1 to 250 minis painted).
   - By the Book (every recipe step checked on a finished job).
   - Rainbow Warrior (6 or more colors on a finished job).
-  - Full Toolkit (all 12 techniques used).
+  - Full Toolkit (all 13 techniques used).
   - Snapshot Scheme, Brand Switcher and Smooth Operator (using the photo, convert and Blend Ladder tools).
   - Time Lord (100 step time samples), Twenty-Minute Hero (5 quick sessions ≤25 min).
   - Sealed & Protected (varnishing a job), Juggler (2+ jobs in one day), Color Runner (one paint across 5+ jobs).
@@ -928,8 +929,8 @@ All recipe tools share an **owned-first matching engine**:
   - **Other 40K factions**: Sororitas, Necrons, Goff Orks, Mechanicus, Votann, Drukhari.
   - **Age of Sigmar**: Hammers of Sigmar, Blood Knights, Freeguild Steelhelms, Chaos Warriors, Seraphon, Fyreslayers.
 
-**12 techniques**
-- Basecoat, Layer, Recess Shade, All-Over Wash, Contrast / Speedpaint, Glaze, Edge Highlight, Drybrush, Airbrush, Wet Blend, Stipple / Sponge, Weathering / Enamel.
+**13 techniques**
+- Primer, Basecoat, Layer, Recess Shade, All-Over Wash, Contrast / Speedpaint, Glaze, Edge Highlight, Drybrush, Airbrush, Wet Blend, Stipple / Sponge, Weathering / Enamel.
 
 ## 21. Design, responsiveness & accessibility
 

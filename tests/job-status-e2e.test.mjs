@@ -190,3 +190,46 @@ test('header no longer shows a version number', async () => {
   assert.equal(title, 'Squad Bench');
   await context.close();
 });
+
+test('bulk Set Status lists recipe steps from selected tasks and skips tasks without that step', async () => {
+  const { context, page, errors } = await openApp();
+  const ids = await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    const mk = (id, name, parts) => ({ id, name, folderId: store.state.folders[0]?.id || '', tags: [], notes: '',
+      sections: parts.map((p, i) => ({ id: `${id}_s${i}`, partName: p, steps: [{ id: `${id}_s${i}_st`, paintId: '', components: [], technique: 'Layer', medium: '', note: '' }] })) });
+    store.state.recipes.push(mk('rA', 'Recipe A', ['Prime', 'Armour', 'Basing']), mk('rB', 'Recipe B', ['Prime', 'Cloak']));
+    const base = { modelCount: 1, points: 0, folderId: store.state.folders[0]?.id || '', tags: [], queueOrder: 999, paintIds: [], completedSteps: [], batchMatrix: {}, timeLogs: [], photos: [], subAssemblies: [], notes: '' };
+    store.state.jobs.push(
+      { ...base, id: 'tA', title: 'Bulk A', status: 'ready', appliedRecipeIds: ['rA'] },
+      { ...base, id: 'tB', title: 'Bulk B', status: 'ready', appliedRecipeIds: ['rB'] },
+      { ...base, id: 'tN', title: 'Bulk N', status: 'not_ready', appliedRecipeIds: [] });
+    await store.persist(); store.notify();
+    return ['tA', 'tB', 'tN'];
+  });
+  await page.locator('#btn-bulk-select').click();
+  for (const id of ids) await page.locator(`[data-bulk-toggle="${id}"]`).first().click();
+  const opts = (await page.locator('#bulk-status-sel option').allTextContents()).map(s => s.trim());
+  assert.deepEqual(opts, ['Prime', 'Armour', 'Basing', 'Cloak', 'Not Ready', 'Ready', 'Complete']);
+
+  // Shared name: each task goes to its own recipe's Prime; the no-recipe task is skipped
+  await page.locator('#bulk-status-sel').selectOption({ label: 'Prime' });
+  await page.locator('#bulk-apply-status').click();
+  let st = await page.evaluate(() => Object.fromEntries(window.__modules['src/state/store.js'].store.state.jobs.filter(j => j.id.startsWith('t') && j.title.startsWith('Bulk')).map(j => [j.id, j.status])));
+  assert.deepEqual(st, { tA: 'part:rA_s0', tB: 'part:rB_s0', tN: 'not_ready' });
+
+  // A name only one recipe has: only that task changes
+  await page.locator('#bulk-status-sel').selectOption({ label: 'Cloak' });
+  await page.locator('#bulk-apply-status').click();
+  st = await page.evaluate(() => Object.fromEntries(window.__modules['src/state/store.js'].store.state.jobs.filter(j => j.title.startsWith('Bulk')).map(j => [j.id, j.status])));
+  assert.deepEqual(st, { tA: 'part:rA_s0', tB: 'part:rB_s1', tN: 'not_ready' });
+
+  // Leaving bulk mode shows the Current Step label above the dropdown
+  await page.locator('#btn-bulk-select').click();
+  const card = page.locator(`[data-set-job-status="tA"]`).first();
+  await card.waitFor();
+  const labelBox = await page.locator('.status-step-label').first().boundingBox();
+  assert.ok(labelBox && labelBox.height > 0);
+  assert.equal((await page.locator('.status-step-label').first().textContent()).trim(), 'Current Step:');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

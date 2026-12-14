@@ -95,7 +95,6 @@ test('time up: timer pauses and a prompt offers more time or wrapping up', async
   await page.goto(APP_URL + '?welcome=0');
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await page.locator('#btn-open-desk-top').click();
-  await page.locator('[data-sw-len="15"]').click();
   await page.locator('[data-sw-mode="asis"]').click();
   await page.locator('[data-sw-len="open"]').click();
   await page.locator('#sw-start').click();
@@ -136,7 +135,7 @@ test('Plan Session explains a queue with no recipe steps instead of saying nothi
   });
   await page.locator('#btn-open-desk-top').click();
   await page.locator('#session-wizard[data-step="empty"]').waitFor();
-  assert.match(await page.locator('.sw-empty').innerText(), /queued jobs?, but no recipe steps/);
+  assert.match(await page.locator('.sw-empty').innerText(), /queued tasks?, but no recipe steps/);
   await page.locator('#sw-bulk-apply').click();
   await page.locator('#session-wizard[data-step="sheet"]').waitFor();
   await context.close();

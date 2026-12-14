@@ -60,13 +60,13 @@ test('Design A1 Desktop: Sidekick Queue, 1-Sheet Plan Session (By Time & By Job)
   await page.locator('#session-wizard[data-step="sheet"]').waitFor();
   assert.equal(await page.locator('[data-sw-mode]').count(), 2, 'Queue as is and Smart queue');
   assert.equal(await page.locator('[data-sw-mode="time"], [data-sw-mode="job"], [data-sw-mode="paint"]').count(), 0, 'old modes removed');
-  assert.equal(await page.locator('[data-sw-len]').count(), 5, '15/30/45/60/open length pills');
+  assert.deepEqual(await page.locator('[data-sw-len]').evaluateAll(els => els.map(e => e.dataset.swLen)), ['30', '60', '90', 'open'], '30/60/90/Open length pills');
 
   // Toggle 60 min and verify Paint Runs preview updates live on the same sheet
   await page.locator('[data-sw-len="60"]').click();
   await page.locator('[data-sw-mode="asis"]').click();
   await page.locator('.sw-run-compact').first().waitFor();
-  assert.ok(await page.locator('.sw-asis-list .sw-needs-row').count() >= 2, 'Up Next queue listed');
+  assert.ok(await page.locator('.sw-asis-list .sw-needs-row').count() >= 2, 'Queue listed');
 
   // Switch to Smart queue (pool with checkboxes) and back
   await page.locator('[data-sw-mode="smart"]').click();
@@ -135,7 +135,7 @@ test('Design A1 Desktop: Sidekick Queue, 1-Sheet Plan Session (By Time & By Job)
   await context.close();
 });
 
-test('Design A1 Phone: Jobs | Up Next toggle and End & Discard Time from End modal', async () => {
+test('Design A1 Phone: Tasks | Queue toggle and End & Discard Time from End modal', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const errors = [];
@@ -146,7 +146,7 @@ test('Design A1 Phone: Jobs | Up Next toggle and End & Discard Time from End mod
 
   // Phone segmented switch toggles between Jobs and Up Next
   await page.locator('[data-home-sub="queue"]').click();
-  assert.ok(await page.locator('#home-queue-sidekick').isVisible(), 'Up Next visible on phone when toggled');
+  assert.ok(await page.locator('#home-queue-sidekick').isVisible(), 'Queue visible on phone when toggled');
   await page.locator('[data-home-sub="jobs"]').click();
 
   // Open Plan Session from the phone bottom nav, pick Open-ended, start, then End & Discard Time

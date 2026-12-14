@@ -79,13 +79,13 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
   await page.locator('#ma-new-folder').fill('Blood Angels');
 
   // Preview: the seed already has "Intercessor Squad (Alpha)" and Captain is repeated
-  await page.waitForFunction(() => document.querySelector('#ma-submit').textContent.includes('Add 3 jobs'));
+  await page.waitForFunction(() => document.querySelector('#ma-submit').textContent.includes('Add 3 tasks'));
   const summary = await page.locator('#ma-preview .bulk-summary').textContent();
-  assert.match(summary, /3\s+jobs · 12 models · 170 pts/);
+  assert.match(summary, /3\s+tasks · 12 models · 170 pts/);
   assert.match(summary, /2 skipped/);
 
   await page.locator('#ma-submit').click();
-  await page.waitForSelector('.toast-item:has-text("Added 3 jobs as Primed")');
+  await page.waitForSelector('.toast-item:has-text("Added 3 tasks as Primed")');
 
   const res = await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
@@ -110,7 +110,7 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
   assert.deepEqual(res.jobs[0].tags, ['crusade', '2027']);
   assert.equal(res.jobs[2].completedAt, true);
 
-  await page.locator('.toast-item:has-text("Added 3 jobs") .toast-undo-btn').click();
+  await page.locator('.toast-item:has-text("Added 3 tasks") .toast-undo-btn').click();
   await page.waitForFunction(n => window.__modules['src/state/store.js'].store.state.jobs.length === n, before);
   assert.deepEqual(errors, []);
   await context.close();
@@ -201,6 +201,24 @@ test('CSV modal: paste from a spreadsheet (tabs), preview, import, undo', async 
   await context.close();
 });
 
+test('CSV import still accepts the old "Job" / "Job ID" headers and the new "Task" ones', async () => {
+  const { context, page, errors } = await openApp();
+  const res = await page.evaluate(() => {
+    const { planCsvImport } = window.__modules['src/views/bulkJobs.js'];
+    const pick = csv => { const p = planCsvImport(csv); return p.rows.map(r => [r.kind, r.title]); };
+    return {
+      oldJob: pick('Job,Status,Models\nOld Header Squad,box,5'),
+      oldJobId: pick('Job ID,Job,Status\nj_none,Old Id Squad,box'),
+      newTask: pick('Task,Status,Models\nNew Header Squad,box,5')
+    };
+  });
+  assert.deepEqual(res.oldJob, [['new', 'Old Header Squad']]);
+  assert.deepEqual(res.oldJobId[0].slice(1), ['Old Id Squad']);
+  assert.deepEqual(res.newTask, [['new', 'New Header Squad']]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('CSV export uses the share sheet alone on iPhone (no title or text)', async () => {
   const { context, page } = await openApp({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   await page.evaluate(() => {
@@ -214,7 +232,7 @@ test('CSV export uses the share sheet alone on iPhone (no title or text)', async
   await page.waitForFunction(() => window.__shared.length === 1);
   const s = await page.evaluate(() => window.__shared[0]);
   assert.deepEqual(s.keys, ['files']);
-  assert.match(s.name, /^squadbench_jobs_\d{4}-\d{2}-\d{2}\.csv$/);
+  assert.match(s.name, /^squadbench_tasks_\d{4}-\d{2}-\d{2}\.csv$/);
   assert.equal(s.type, 'text/csv');
   assert.ok(s.text.replace(/^\ufeff/, '').startsWith('id,Name,Status,Models'), s.text.slice(0, 40)); // File.text() drops the BOM
   await context.close();
@@ -262,8 +280,8 @@ test('size achievements read the model count', async () => {
     const list = window.__modules['src/views/achievementsView.js'].ACHIEVEMENTS;
     return Object.fromEntries(list.filter(a => ['job_single', 'job_unit', 'job_batch'].includes(a.id)).map(a => [a.id, a.desc]));
   });
-  assert.equal(ach.job_unit, 'Finish a job of 5 or more models.');
-  assert.equal(ach.job_batch, 'Finish a job of 10 or more models.');
+  assert.equal(ach.job_unit, 'Finish a task of 5 or more models.');
+  assert.equal(ach.job_batch, 'Finish a task of 10 or more models.');
   await context.close();
 });
 
@@ -284,7 +302,7 @@ test('Mass Add recipe picker puts the chosen recipe and its paints on every job'
   await page.locator(`[data-ma-recipe="${rec.id}"]`).click();
   await page.locator('#ma-recipe-btn').click(); // Done
   assert.equal(await page.locator('.bulk-recipe-chip').count(), 1);
-  assert.match(await page.locator('#ma-preview').textContent(), new RegExp(`Every job gets\\s+${rec.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  assert.match(await page.locator('#ma-preview').textContent(), new RegExp(`Every task gets\\s+${rec.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
 
   // Remove and re-add from the chip list
   await page.locator('[data-ma-recipe-remove]').click();
@@ -293,7 +311,7 @@ test('Mass Add recipe picker puts the chosen recipe and its paints on every job'
   await page.locator(`[data-ma-recipe="${rec.id}"]`).click();
 
   await page.locator('#ma-submit').click();
-  await page.waitForSelector('.toast-item:has-text("Added 2 jobs")');
+  await page.waitForSelector('.toast-item:has-text("Added 2 tasks")');
   const jobs = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs.slice(-2)
     .map(j => ({ title: j.title, recipes: j.appliedRecipeIds, paints: [...j.paintIds].sort() })));
   for (const j of jobs) {
@@ -355,7 +373,7 @@ test('Bulk select "No Recipe" removes attached recipes and unlinks their paints 
 
   // Applying "No Recipe" clears appliedRecipeIds and unlinks recipe paints on all selected jobs
   await page.locator('#bulk-apply-recipe').click();
-  await page.waitForSelector(`.toast-item:has-text("Removed recipes from ${withRecCount} job(s)")`);
+  await page.waitForSelector(`.toast-item:has-text("Removed recipes from ${withRecCount} task(s)")`);
 
   const afterClear = await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
@@ -381,7 +399,7 @@ test('Bulk select "No Recipe" removes attached recipes and unlinks their paints 
 
   // Re-applying when none have recipes shows an info toast
   await page.locator('#bulk-apply-recipe').click();
-  await page.waitForSelector('.toast-item:has-text("Selected job(s) have no attached recipes")');
+  await page.waitForSelector('.toast-item:has-text("Selected task(s) have no attached recipes")');
 
   // Undo restores both the removed recipes and their linked paints
   await page.evaluate(() => window.__modules['src/state/store.js'].store.popUndo());

@@ -2339,9 +2339,10 @@ body.ra-open { overflow: hidden; }
       .header-inner > .brand-mark { flex: 1 1 0; min-width: 0; }
       .brand-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     }
+    /* The SB logo is decoration; on phones the tab title matters more. */
+    @media (max-width: 430px) { .header-inner .brand-logo { display: none; } }
     @media (max-width: 380px) {
       .header-inner { padding-left: 10px; padding-right: 10px; gap: 6px; }
-      .header-inner .brand-logo { display: none; }
       .header-actions, .view-actions { gap: 6px; }
     }
 
@@ -2460,7 +2461,8 @@ body.ra-open { overflow: hidden; }
     .hq-summary-note { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
 
     /* 1-Sheet Plan Session additions */
-    .sw-time-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sw-time-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .sw-time-grid .sw-time-pill { align-items: center; text-align: center; }
     .sw-time-pill { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 12px !important; text-align: left; }
     .sw-time-pill strong { font-size: 13px; line-height: 1.1; }
     .sw-time-pill span { font-size: 10.5px; opacity: 0.72; font-weight: 500; }
@@ -2620,7 +2622,7 @@ body.ra-open { overflow: hidden; }
         <div class="truncate">
           <h1 class="brand-title truncate">
             <span class="hide-xs">Squad Bench</span>
-            <span id="view-title" class="show-xs">My Jobs</span>
+            <span id="view-title" class="show-xs">My Tasks</span>
           </h1>
           <p id="storage-badge" class="brand-sub truncate hide-xs"></p>
         </div>
@@ -8847,7 +8849,7 @@ const COLLECTIONS = {
   recipes: { kind: 'recipe', noun: 'recipe', label: r => r.name },
   jobs: {
     kind: 'job',
-    noun: 'paint job',
+    noun: 'paint task',
     label: j => j.title,
     sets: ['tags', 'paintIds', 'appliedRecipeIds', 'completedSteps'],
     matrices: ['batchMatrix'],
@@ -8865,7 +8867,7 @@ const FIELD_LABELS = {
   stepDoneAt: 'step timestamps', batchDoneAt: 'batch timestamps', stepSamples: 'step time samples',
   subAssemblies: 'sub-assemblies', paintIds: 'paints', appliedRecipeIds: 'recipes',
   queueOrder: 'queue position', modelCount: 'model count', targetPoints: 'points goal',
-  productNumber: 'product number', setName: 'range', paintType: 'type', jobType: 'job type',
+  productNumber: 'product number', setName: 'range', paintType: 'type', jobType: 'task type',
   folderId: 'folder', sections: 'steps', completedAt: 'completion date', inQueue: 'queue status',
   colors: 'colors', harmony: 'harmony', sourceMeta: 'source'
 };
@@ -9596,7 +9598,7 @@ function migrateStateToV2(raw) {
     return {
     ...jobRest,
     id: j.id || uid('job'),
-    title: String(j.title || 'Untitled Job').trim(),
+    title: String(j.title || 'Untitled Task').trim(),
     modelCount: Math.max(1, Number(j.modelCount) || 1),
     points: Math.max(0, Number(j.points) || 0),
     folderId: j.folderId || folders[0]?.id || '',
@@ -11009,14 +11011,14 @@ function generateSessionPlan(state, opts = {}) {
   let strategyNote = '';
   if (mode === 'asis') {
     strategy = { label: 'Queue as is' };
-    strategyNote = 'Following your Up Next queue: job by job, recipe step by step';
+    strategyNote = 'Following your Queue: task by task, recipe step by step';
   } else if (mode === 'job' || mode === 'smart') {
     const ids = [...new Set(opts.jobIds || [])].slice(0, maxJobs);
     ids.forEach((id, i) => jobRank.set(id, i));
     const set = new Set(ids);
     allow = c => set.has(c.jobId);
-    strategy = { label: 'Your jobs', wQueue: 4.0, wPulled: 0, wPalette: prefs.minimizePalette ? 1.8 : 0, wFinish: 0.4, wConfidence: 0, wFill: 0.4, paintJobFreq };
-    strategyNote = `Batching ${ids.length} selected job${ids.length === 1 ? '' : 's'} by shared paint`;
+    strategy = { label: 'Your tasks', wQueue: 4.0, wPulled: 0, wPalette: prefs.minimizePalette ? 1.8 : 0, wFinish: 0.4, wConfidence: 0, wFill: 0.4, paintJobFreq };
+    strategyNote = `Batching ${ids.length} selected task${ids.length === 1 ? '' : 's'} by shared paint`;
     if (mode === 'smart') Object.assign(strategy, { label: 'Smart queue', wQueue: 0.6, wPalette: 2.5, wFinish: 2.2, wFill: 0.3 });
   } else if (mode === 'paint') {
     const palette = new Set(opts.paintIds || []);
@@ -12846,7 +12848,7 @@ async function stopAndLogTimer(opts = {}) {
   store.notify();
 
   if (!silent) {
-    toast(`Logged ${formatMinutes(elapsedMin)} to ${job ? job.title : 'job'}`, 'success');
+    toast(`Logged ${formatMinutes(elapsedMin)} to ${job ? job.title : 'task'}`, 'success');
   }
   return jobId;
 }
@@ -12927,7 +12929,7 @@ async function finishQuickSession(reason = 'manual', endedAt = Date.now()) {
   }).length;
   const jobIds = [...new Set(plan.items.map(it => it.jobId))];
   const firstJob = store.state.jobs.find(j => j.id === jobIds[0]);
-  const where = jobIds.length > 1 ? `${jobIds.length} jobs` : (firstJob ? firstJob.title : 'the job');
+  const where = jobIds.length > 1 ? `${jobIds.length} tasks` : (firstJob ? firstJob.title : 'the task');
   syncTimerLoop();
   if (store.deskState?.open) await __modules['src/views/deskMode.js']?.closeDeskMode?.();
   store.navigate?.('catalog');
@@ -14401,7 +14403,7 @@ async function openPhotoRecipeWizard(opts = {}) {
       const job = store.state.jobs.find(j => j.id === s.jobId);
       const ph = (job?.photos || []).find(p => p.id === s.photoId);
       if (ph) {
-        store.pushUndo('Crop job photo');
+        store.pushUndo('Crop task photo');
         ph.lastCrop = nextCrop ? { ...nextCrop } : null;
         await store.persist();
       }
@@ -14616,7 +14618,7 @@ async function openPhotoRecipeWizard(opts = {}) {
             ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${s.folderId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
           </select>
         </div>
-        ${s.jobId ? `<label style="display:flex; align-items:center; gap:6px; font-size:12.5px; padding-top:18px;"><input id="pw-linkjob" type="checkbox" ${s.linkJob ? 'checked' : ''}/> Apply to this photo's job</label>` : ''}
+        ${s.jobId ? `<label style="display:flex; align-items:center; gap:6px; font-size:12.5px; padding-top:18px;"><input id="pw-linkjob" type="checkbox" ${s.linkJob ? 'checked' : ''}/> Apply to this photo's task</label>` : ''}
       </div>`;
   }
 
@@ -14713,7 +14715,7 @@ async function openPhotoRecipeWizard(opts = {}) {
               </label>
               ${jobsWithPhotos.length ? `
                 <select id="pw-jobphoto" class="select" style="width:auto; min-width:200px;">
-                  <option value="">…or use a job photo</option>
+                  <option value="">…or use a task photo</option>
                   ${jobsWithPhotos.map(j => j.photos.map((ph, i) => `<option value="${esc(j.id)}|${esc(ph.id)}">${esc(j.title)} — photo ${i + 1}</option>`).join('')).join('')}
                 </select>
               ` : ''}
@@ -15772,7 +15774,7 @@ function collectJobPrepPaints(job, opts = {}) {
   if (!remainingOnly || byId.size === 0) {
     for (const pid of (job.paintIds || [])) {
       const p = store.getPaint(pid);
-      if (p && !byId.has(p.id)) addEntry(p, 'Linked to job');
+      if (p && !byId.has(p.id)) addEntry(p, 'Linked to task');
     }
   }
 
@@ -15862,7 +15864,7 @@ function openSessionPrepModal(jobId, opts = {}) {
         <div class="toolbar" style="justify-content:space-between;">
           <div class="chips-row" style="padding-bottom:0;">
             <button type="button" data-sp-scope="remaining" class="chip ${remainingOnly ? 'active' : ''}">Remaining Steps</button>
-            <button type="button" data-sp-scope="all" class="chip ${!remainingOnly ? 'active' : ''}">All Job Paints</button>
+            <button type="button" data-sp-scope="all" class="chip ${!remainingOnly ? 'active' : ''}">All Task Paints</button>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <select id="sp-group-sel" class="select select-sm" style="width:auto;">
@@ -15932,7 +15934,7 @@ function openSessionPrepModal(jobId, opts = {}) {
         ` : `
           <div class="empty-state stack-sm">
             <p style="font-weight:700;">No paints to pull yet</p>
-            <p style="font-size:12px; color:var(--text-muted);">Apply a recipe or link paints to this job to build your desk pull list.</p>
+            <p style="font-size:12px; color:var(--text-muted);">Apply a recipe or link paints to this task to build your desk pull list.</p>
           </div>
         `}
       </div>
@@ -16143,7 +16145,7 @@ async function openDeskMode(jobId = null, opts = {}) {
   if (jobId) store.deskState.jobId = jobId;
   const job = getDeskJob();
   if (!job) {
-    toast('Create a paint job first to launch Focus!', 'info');
+    toast('Create a paint task first to launch Focus!', 'info');
     return;
   }
 
@@ -16537,7 +16539,7 @@ async function renderDeskOverlay() {
 
           ${current ? `
             <div class="desk-hero-card">
-              <!-- Prominent Model / Job Identity Header Band -->
+              <!-- Prominent Model / Task Identity Header Band -->
               <div class="desk-hero-model-band">
                 <div style="min-width:0; flex:1;">
                   <p class="desk-hero-kicker">PAINTING MODEL</p>
@@ -16863,7 +16865,7 @@ const { formatStepMin } = __modules['src/state/stepProfile.js'];
 const timer = __modules['src/state/timer.js'];
 
 const WIZARD_LS_KEY = 'squadbench_session_wizard_v1';
-const LENGTHS = [15, 30, 45, 60, 'open'];
+const LENGTHS = [30, 60, 90, 'open'];
 
 function loadSaved() {
   try {
@@ -16962,15 +16964,15 @@ function emptyStateHtml(bd) {
     return `
     <div class="sw-empty">
       <p><strong>Nothing queued to paint.</strong></p>
-      <p>Add a job with a recipe to your <strong>Up Next Queue</strong> on Home, then open Plan Session.</p>
+      <p>Add a task with a recipe to your <strong>Queue</strong> on Home, then open Plan Session.</p>
       <button type="button" class="btn btn-secondary" id="sw-close">Close</button>
     </div>`;
   }
   const n = bd.queued.length;
   return `
     <div class="sw-empty">
-      <p><strong>${n} queued job${n === 1 ? '' : 's'}, but no recipe steps to plan yet.</strong></p>
-      <p>Plan Session builds paint runs from recipe steps. Attach a recipe to your queued jobs and they show up here.</p>
+      <p><strong>${n} queued task${n === 1 ? '' : 's'}, but no recipe steps to plan yet.</strong></p>
+      <p>Plan Session builds paint runs from recipe steps. Attach a recipe to your queued tasks and they show up here.</p>
     </div>
     ${needsRecipeHtml(bd, { open: true })}
     <div class="sw-foot"><div class="sw-foot-row"><button type="button" class="btn btn-secondary sw-back" id="sw-close">Close</button></div></div>`;
@@ -16992,7 +16994,7 @@ function needsRecipeHtml(bd, { open = false } = {}) {
   return `
     <details class="sw-needs" ${open ? 'open' : ''}>
       <summary>${[
-        noRecipe.length ? `${noRecipe.length} queued job${noRecipe.length === 1 ? ' has' : 's have'} no recipe` : '',
+        noRecipe.length ? `${noRecipe.length} queued task${noRecipe.length === 1 ? ' has' : 's have'} no recipe` : '',
         allDone.length ? `${allDone.length} ha${allDone.length === 1 ? 's' : 've'} every step checked off` : ''
       ].filter(Boolean).join(' · ')}</summary>
       ${noRecipe.length ? (recipes.length ? `
@@ -17021,7 +17023,7 @@ async function attachRecipeToJobs(recipeId, jobs) {
       for (const c of st.components || []) if (c.paintId) paintIds.add(c.paintId);
     }
   }
-  store.pushUndo(`Attached ${rec.name} to ${jobs.length} job${jobs.length === 1 ? '' : 's'}`);
+  store.pushUndo(`Attached ${rec.name} to ${jobs.length} task${jobs.length === 1 ? '' : 's'}`);
   const now = Date.now();
   for (const j of jobs) {
     j.appliedRecipeIds = [...new Set([...(j.appliedRecipeIds || []), rec.id])];
@@ -17030,7 +17032,7 @@ async function attachRecipeToJobs(recipeId, jobs) {
   }
   await store.persist();
   store.notify();
-  toast(`Attached "${rec.name}" to ${jobs.length} queued job${jobs.length === 1 ? '' : 's'}`, 'success', { onUndo: () => store.popUndo() });
+  toast(`Attached "${rec.name}" to ${jobs.length} queued task${jobs.length === 1 ? '' : 's'}`, 'success', { onUndo: () => store.popUndo() });
 }
 
 function queueCoverageHtml(bd, plan) {
@@ -17043,13 +17045,12 @@ function queueCoverageHtml(bd, plan) {
 
 function runsPreviewHtml(plan) {
   if (!plan.items.length) {
-    return '<p class="sw-note">Nothing fits this session yet. Try a longer duration or select another job.</p>';
+    return '<p class="sw-note">Nothing fits this session yet. Try a longer duration or select another task.</p>';
   }
   const paints = new Map(store.state.paints.map(p => [p.id, p]));
   return `
     <div class="sw-runs-meta">
       <span><strong>${plan.items.length} step${plan.items.length === 1 ? '' : 's'}</strong> · ~${Math.round(plan.totalEstMin)}m${plan.openEnded ? '' : ` (+${plan.bufferMin}m cleanup)`}</span>
-      ${plan.rinsesSaved > 0 ? `<span class="badge status-done" style="font-size:11px;">Saves ${plan.rinsesSaved} brush rinse${plan.rinsesSaved === 1 ? '' : 's'}</span>` : ''}
     </div>
     <div class="sw-runs">
       ${plan.runs.map((run, ri) => {
@@ -17079,8 +17080,8 @@ function asIsListHtml(bd, plan) {
   for (const it of plan.items) inPlan.set(it.jobId, (inPlan.get(it.jobId) || 0) + 1);
   const shown = bd.ready.slice(0, 100);
   return `
-    <div class="sw-list-head"><p class="sw-label" style="margin:0;">Up Next queue</p><span class="sw-muted">Job by job, step by step</span></div>
-    <ul class="sw-needs-list sw-asis-list" aria-label="Up Next queue">
+    <div class="sw-list-head"><p class="sw-label" style="margin:0;">Queue</p><span class="sw-muted">Task by task, step by step</span></div>
+    <ul class="sw-needs-list sw-asis-list" aria-label="Queue">
       ${shown.map((j, i) => {
         const n = inPlan.get(j.id) || 0;
         const mc = Math.max(1, Number(j.modelCount) || 1);
@@ -17107,7 +17108,7 @@ function smartPoolHtml(plan) {
   for (const it of plan.items) steps.set(it.jobId, (steps.get(it.jobId) || 0) + 1);
   return `
     <div class="sw-list-head">
-      <p class="sw-label" style="margin:0;">Suggested jobs (${pool.length})</p>
+      <p class="sw-label" style="margin:0;">Suggested tasks (${pool.length})</p>
       <span class="sw-muted">${picked.size} selected</span>
     </div>
     <label class="sw-check">
@@ -17115,7 +17116,7 @@ function smartPoolHtml(plan) {
       <span>Include similar paints <span class="sw-muted">(close colour, same kind of paint)</span></span>
     </label>
     ${pool.length ? `
-      <div class="sw-jobs" role="group" aria-label="Suggested jobs">
+      <div class="sw-jobs" role="group" aria-label="Suggested tasks">
         ${pool.map(x => {
           const on = picked.has(x.jobId);
           const n = steps.get(x.jobId) || 0;
@@ -17133,7 +17134,7 @@ function smartPoolHtml(plan) {
               </label>
             </div>`;
         }).join('')}
-      </div>` : `<p class="sw-note">No queued jobs share paint with the top of your queue${wz.includeSimilar ? '' : ' yet. Try Include similar paints'}.</p>`}`;
+      </div>` : `<p class="sw-note">No queued tasks share paint with the top of your queue${wz.includeSimilar ? '' : ' yet. Try Include similar paints'}.</p>`}`;
 }
 
 function renderSheet(plan, bd) {
@@ -17143,7 +17144,7 @@ function renderSheet(plan, bd) {
         const on = wz.minutes === m;
         return `
           <button type="button" role="radio" aria-checked="${on}" data-sw-len="${m}" class="sw-pill sw-time-pill ${on ? 'on' : ''}">
-            <strong>${m === 'open' ? 'Open-ended' : `${m} min`}</strong>
+            <strong>${m === 'open' ? 'Open' : `${m} min`}</strong>
           </button>`;
       }).join('')}
     </div>`;
@@ -17160,8 +17161,8 @@ function renderSheet(plan, bd) {
         <button type="button" role="radio" aria-checked="${wz.mode === 'smart'}" data-sw-mode="smart" class="${wz.mode === 'smart' ? 'on' : ''}">✨ Smart queue</button>
       </div>
       <p class="sw-note" style="margin-top:-4px;">${wz.mode === 'asis'
-        ? 'Paints your Up Next list in order: the first job\'s next steps, then the next job.'
-        : 'Looks at your top 3 queued jobs and suggests up to 10 jobs that use the same paints within two steps, so you can paint them in one run.'}</p>
+        ? 'Paints your Queue in order: the first task\'s next steps, then the next task.'
+        : 'Looks at your top 3 queued tasks and suggests up to 10 tasks that use the same paints within two steps, so you can paint them in one run.'}</p>
 
       ${queueCoverageHtml(bd, plan)}
 
@@ -18334,7 +18335,7 @@ function renderShoppingSubView(container, shop) {
           <h3 style="font-size:15px; font-weight:700;">Shopping List Checklist</h3>
           <p style="font-size:12px; color:var(--text-muted);">
             Grouped by paint rack brand so you can grab bottles quickly at the store.
-            ${shop.urgentQueueCount ? `<strong style="color:var(--rose);"> · ${shop.urgentQueueCount} paint(s) needed by active Queue jobs!</strong>` : ''}
+            ${shop.urgentQueueCount ? `<strong style="color:var(--rose);"> · ${shop.urgentQueueCount} paint(s) needed by active Queue tasks!</strong>` : ''}
           </p>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -20567,7 +20568,7 @@ async function openPaletteFromPhotoModal(opts = {}) {
       const job = store.state.jobs.find(j => j.id === s.jobId);
       const ph = (job?.photos || []).find(p => p.id === s.photoId);
       if (ph) {
-        store.pushUndo('Crop job photo');
+        store.pushUndo('Crop task photo');
         ph.lastCrop = nextCrop ? { ...nextCrop } : null;
         await store.persist();
       }
@@ -20605,14 +20606,14 @@ async function openPaletteFromPhotoModal(opts = {}) {
         ${!hasPhoto ? `
           <div class="panel-inset stack-md" style="text-align:center; padding:22px;">
             <p style="font-size:14px; font-weight:700;">Extract a miniature color palette from any photo</p>
-            <p style="font-size:12.5px; color:var(--text-muted);">Uses k-means++ with glare removal, backdrop exclusion, and white balance. Paste an image (Ctrl/Cmd+V), upload, or pick a job photo.</p>
+            <p style="font-size:12.5px; color:var(--text-muted);">Uses k-means++ with glare removal, backdrop exclusion, and white balance. Paste an image (Ctrl/Cmd+V), upload, or pick a task photo.</p>
             <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
               <label class="btn btn-primary" style="cursor:pointer;">📷 Take or choose photo
                 <input id="pfp-file" type="file" accept="image/*" class="hidden" />
               </label>
               ${jobsWithPhotos.length ? `
                 <select id="pfp-jobphoto" class="select" style="width:auto; min-width:200px;">
-                  <option value="">…or use a job photo</option>
+                  <option value="">…or use a task photo</option>
                   ${jobsWithPhotos.map(j => j.photos.map((ph, i) => `<option value="${esc(j.id)}|${esc(ph.id)}">${esc(j.title)} — photo ${i + 1}</option>`).join('')).join('')}
                 </select>
               ` : ''}
@@ -21641,7 +21642,7 @@ function renderStudioEditorHtml(rec, profiles) {
 
     ${renderRecipeSourceHtml(rec)}
 
-    <button type="button" data-apply-recipe-modal="${rid}" class="btn btn-primary rec-apply">Apply to Job</button>
+    <button type="button" data-apply-recipe-modal="${rid}" class="btn btn-primary rec-apply">Apply to Task</button>
 
     <div class="rec-parts-hdr">
       <span>Parts</span>
@@ -21804,7 +21805,7 @@ function bindStudioEditorEvents(rec) {
             <span title="${esc(pt.confidenceLabel)}"><strong>~${esc(formatStepMin(pt.perModelMin))}</strong> / model</span>
           </div>
         `).join('')}
-        <p style="font-size:12px; color:var(--text-muted);">Estimated from the step times you record in Focus and job timers.</p>
+        <p style="font-size:12px; color:var(--text-muted);">Estimated from the step times you record in Focus and task timers.</p>
       </div>
     `);
   });
@@ -22615,9 +22616,9 @@ function openApplyRecipeModal(recipeId) {
   const rec = store.state.recipes.find(r => r.id === recipeId);
   if (!rec) return;
 
-  showModal(`Apply "${rec.name}" to Paint Job`, `
+  showModal(`Apply "${rec.name}" to Paint Task`, `
     <div class="stack-sm">
-      <p style="font-size:12.5px; color:var(--text-muted);">Choose a paint job to attach this recipe, step checklist, and all required paints:</p>
+      <p style="font-size:12.5px; color:var(--text-muted);">Choose a paint task to attach this recipe, step checklist, and all required paints:</p>
       <div class="stack-sm" style="max-height:360px; overflow-y:auto;">
         ${store.state.jobs.map(j => `
           <button type="button" data-pick-job-for-recipe="${esc(j.id)}" class="panel-inset" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:10px;">
@@ -22856,7 +22857,7 @@ async function setJobInQueue(jobId, inQueue) {
   await store.persist();
   store.notify();
   toast(
-    job.inQueue ? `Added "${job.title}" to Up Next queue` : `Removed "${job.title}" from Up Next queue`,
+    job.inQueue ? `Added "${job.title}" to Queue` : `Removed "${job.title}" from Queue`,
     job.inQueue ? 'success' : 'info',
     { undoable: true }
   );
@@ -23061,10 +23062,10 @@ function openMassAddModal() {
   const prefFolder = folders.some(f => f.id === prefs.folderId) ? prefs.folderId : (folders[0]?.id || '');
   const prefStatus = STATUS_FLOW.includes(prefs.status) ? prefs.status : 'unbuilt';
 
-  showModal('Mass Add Jobs', `
+  showModal('Mass Add Tasks', `
     <form id="mass-add-form" class="stack-md">
       <div>
-        <label class="field-label" for="ma-lines">One job per line</label>
+        <label class="field-label" for="ma-lines">One task per line</label>
         <textarea id="ma-lines" name="lines" rows="8" class="textarea bulk-textarea" autocapitalize="sentences" spellcheck="false"
           placeholder="Intercessors x10, 90pts&#10;Captain in Gravis Armour, 80pts&#10;5x Hellblasters, #plasma&#10;Redemptor Dreadnought, Primed"></textarea>
         <p class="bulk-hint">Optional extras after a comma: a number or <span class="mono">x10</span> for models, <span class="mono">90pts</span>, <span class="mono">#tag</span>, or a stage name to override the group stage for that line.</p>
@@ -23078,7 +23079,7 @@ function openMassAddModal() {
           </select>
         </div>
         <div>
-          <label class="field-label" for="ma-count">Models per job (unless a line says)</label>
+          <label class="field-label" for="ma-count">Models per task (unless a line says)</label>
           <input id="ma-count" name="modelCount" type="number" min="1" inputmode="numeric" value="${Math.max(1, Number(prefs.modelCount) || 1)}" class="input" />
         </div>
         <div>
@@ -23090,14 +23091,14 @@ function openMassAddModal() {
           <input id="ma-new-folder" name="newFolder" class="input hidden" style="margin-top:6px;" placeholder="New folder name, e.g. Blood Angels" />
         </div>
         <div>
-          <label class="field-label" for="ma-tags">Tags for every job (comma separated)</label>
+          <label class="field-label" for="ma-tags">Tags for every task (comma separated)</label>
           <input id="ma-tags" name="tags" class="input" placeholder="e.g. combat patrol, 2027" />
         </div>
       </div>
 
       <div class="stack-sm">
         <div class="bulk-recipe-head">
-          <span class="field-label" style="margin:0;">Recipe for every job</span>
+          <span class="field-label" style="margin:0;">Recipe for every task</span>
           <button type="button" id="ma-recipe-btn" class="btn btn-sm btn-soft" ${store.state.recipes.length ? '' : 'disabled title="Save a recipe first"'}>+ Choose recipe</button>
         </div>
         <div id="ma-recipe-chips" class="bulk-recipe-chips"></div>
@@ -23110,7 +23111,7 @@ function openMassAddModal() {
       <div class="bulk-row-wrap">
         <label class="bulk-check">
           <input type="checkbox" name="inQueue" ${prefs.inQueue === false ? '' : 'checked'} />
-          <span>Add to Up Next queue</span>
+          <span>Add to Queue</span>
         </label>
         <label class="bulk-check">
           <input type="checkbox" name="skipDupes" ${prefs.skipDupes === false ? '' : 'checked'} />
@@ -23122,7 +23123,7 @@ function openMassAddModal() {
 
       <div class="bulk-actions">
         <button type="button" id="ma-cancel" class="btn btn-secondary">Cancel</button>
-        <button type="submit" id="ma-submit" class="btn btn-primary" disabled>Add jobs</button>
+        <button type="submit" id="ma-submit" class="btn btn-primary" disabled>Add tasks</button>
       </div>
     </form>
   `);
@@ -23232,17 +23233,17 @@ function openMassAddModal() {
     const pts = jobs.reduce((s, j) => s + j.points, 0);
     const needsFolderName = folderSel.value === '__new__' && !opts.newFolderName;
     submitBtn.disabled = !jobs.length || needsFolderName;
-    submitBtn.textContent = jobs.length ? `Add ${jobs.length} job${jobs.length === 1 ? '' : 's'}` : 'Add jobs';
+    submitBtn.textContent = jobs.length ? `Add ${jobs.length} task${jobs.length === 1 ? '' : 's'}` : 'Add tasks';
     if (!keep.length && !skipped.length) {
       previewEl.innerHTML = '<p class="bulk-muted">Type or paste your list above. A preview shows here before anything is added.</p>';
       return;
     }
     const shown = jobs.slice(0, 40);
     previewEl.innerHTML = `
-      <p class="bulk-summary"><strong>${jobs.length}</strong> job${jobs.length === 1 ? '' : 's'} · ${models} model${models === 1 ? '' : 's'}${pts ? ` · ${pts} pts` : ''}
+      <p class="bulk-summary"><strong>${jobs.length}</strong> task${jobs.length === 1 ? '' : 's'} · ${models} model${models === 1 ? '' : 's'}${pts ? ` · ${pts} pts` : ''}
         ${skipped.length ? `<span class="bulk-warn"> · ${skipped.length} skipped (already on Home or repeated)</span>` : ''}
         ${needsFolderName ? '<span class="bulk-warn"> · name the new folder</span>' : ''}</p>
-      ${opts.recipeIds.length ? `<p class="bulk-muted" style="margin:0 0 6px;">Every job gets ${opts.recipeIds.map(id => `<strong>${esc(store.state.recipes.find(r => r.id === id)?.name || '')}</strong>`).join(' + ')} and ${jobs[0] ? jobs[0].paintIds.length : 0} paint${jobs[0] && jobs[0].paintIds.length === 1 ? '' : 's'}.</p>` : ''}
+      ${opts.recipeIds.length ? `<p class="bulk-muted" style="margin:0 0 6px;">Every task gets ${opts.recipeIds.map(id => `<strong>${esc(store.state.recipes.find(r => r.id === id)?.name || '')}</strong>`).join(' + ')} and ${jobs[0] ? jobs[0].paintIds.length : 0} paint${jobs[0] && jobs[0].paintIds.length === 1 ? '' : 's'}.</p>` : ''}
       <ul class="bulk-list">
         ${shown.map(j => `<li>
           <span class="bulk-title">${esc(j.title)}</span>
@@ -23270,7 +23271,7 @@ function openMassAddModal() {
     const n = await commitNewJobs(jobs, { newFolderName: opts.newFolderName, label: `Mass Add (${jobs.length})` });
     closeModal();
     const withRecipe = opts.recipeIds.length ? ` with ${opts.recipeIds.length === 1 ? (store.state.recipes.find(r => r.id === opts.recipeIds[0])?.name || 'recipe') : opts.recipeIds.length + ' recipes'}` : '';
-    toast(`Added ${n} job${n === 1 ? '' : 's'} as ${STATUS_LABELS[opts.status]}${withRecipe}`, 'success', { onUndo: () => store.popUndo() });
+    toast(`Added ${n} task${n === 1 ? '' : 's'} as ${STATUS_LABELS[opts.status]}${withRecipe}`, 'success', { onUndo: () => store.popUndo() });
   });
 
   renderPreview();
@@ -23306,8 +23307,8 @@ const CSV_COLUMNS = [
 ];
 
 const HEADER_ALIASES = {
-  id: 'id', jobid: 'id', job_id: 'id',
-  name: 'title', title: 'title', job: 'title', project: 'title', model: 'title', unit: 'title',
+  id: 'id', jobid: 'id', job_id: 'id', taskid: 'id', task_id: 'id',
+  name: 'title', title: 'title', job: 'title', task: 'title', project: 'title', model: 'title', unit: 'title',
   status: 'status', stage: 'status',
   models: 'modelCount', modelcount: 'modelCount', model_count: 'modelCount', count: 'modelCount', qty: 'modelCount', quantity: 'modelCount',
   points: 'points', pts: 'points',
@@ -23492,7 +23493,7 @@ function planCsvImport(text, { matchByName = true } = {}) {
       continue;
     }
     if (!existing && !title) {
-      rows.push({ line: r + 1, kind: 'error', title: id || '(blank)', changes: [], warnings: [id ? `No job with id ${id} and no name to create one` : 'No name'] });
+      rows.push({ line: r + 1, kind: 'error', title: id || '(blank)', changes: [], warnings: [id ? `No task with id ${id} and no name to create one` : 'No name'] });
       continue;
     }
 
@@ -23551,7 +23552,7 @@ function planCsvImport(text, { matchByName = true } = {}) {
       }
       rows.push({ line: r + 1, kind: changes.length ? 'update' : 'same', id: existing.id, matchedBy, title: patch.title || existing.title, patch, changes, warnings });
     } else {
-      if (id) warnings.push(`id ${id} not found, added as a new job`);
+      if (id) warnings.push(`id ${id} not found, added as a new task`);
       rows.push({ line: r + 1, kind: 'new', title, patch, changes: [], warnings });
     }
   }
@@ -23643,15 +23644,15 @@ async function shareOrDownload(filename, text, mime) {
 }
 
 function csvFileName() {
-  return `squadbench_jobs_${new Date().toISOString().slice(0, 10)}.csv`;
+  return `squadbench_tasks_${new Date().toISOString().slice(0, 10)}.csv`;
 }
 
 async function exportJobsCsv() {
   // BOM so Excel reads names with accents correctly
   const csv = '﻿' + jobsToCsv();
   const how = await shareOrDownload(csvFileName(), csv, 'text/csv');
-  if (how === 'shared') toast(`Shared ${store.state.jobs.length} jobs as CSV`, 'success');
-  else if (how === 'downloaded') toast(`Saved ${csvFileName()} (${store.state.jobs.length} jobs)`, 'success');
+  if (how === 'shared') toast(`Shared ${store.state.jobs.length} tasks as CSV`, 'success');
+  else if (how === 'downloaded') toast(`Saved ${csvFileName()} (${store.state.jobs.length} tasks)`, 'success');
   return how;
 }
 
@@ -23677,7 +23678,7 @@ function renderPlanHtml(plan) {
       </li>`).join('')}
       ${interesting.length > shown.length ? `<li class="bulk-muted">…and ${interesting.length - shown.length} more</li>` : ''}
     </ul>` : ''}
-    <p class="bulk-muted">Jobs that aren't in the file are left alone. You can Undo right after importing.</p>
+    <p class="bulk-muted">Tasks that aren't in the file are left alone. You can Undo right after importing.</p>
   `;
 }
 
@@ -23687,11 +23688,11 @@ function fieldName(k) {
 
 function openCsvModal() {
   const n = store.state.jobs.length;
-  showModal('Home Jobs as CSV', `
+  showModal('Home Tasks as CSV', `
     <div class="stack-md">
       <section class="panel-inset stack-sm">
         <p class="bulk-section-title">Export</p>
-        <p class="bulk-muted">All ${n} job${n === 1 ? '' : 's'} with every field: id, name, status, models, points, folder, tags, queue, dates and notes, plus read-only totals (minutes, paints, recipes, photos). Opens in Numbers, Excel or Google Sheets.</p>
+        <p class="bulk-muted">All ${n} task${n === 1 ? '' : 's'} with every field: id, name, status, models, points, folder, tags, queue, dates and notes, plus read-only totals (minutes, paints, recipes, photos). Opens in Numbers, Excel or Google Sheets.</p>
         <div class="bulk-row-wrap">
           <button type="button" id="csv-export" class="btn btn-primary">Export CSV</button>
           <button type="button" id="csv-template" class="btn btn-ghost">Blank template</button>
@@ -23700,7 +23701,7 @@ function openCsvModal() {
 
       <section class="panel-inset stack-sm">
         <p class="bulk-section-title">Import</p>
-        <p class="bulk-muted">Rows with an id update that job. Rows without one are added as new jobs. Status can be written as shown in the app (e.g. Base Color). You'll see a preview first.</p>
+        <p class="bulk-muted">Rows with an id update that task. Rows without one are added as new tasks. Status can be written as shown in the app (e.g. Base Color). You'll see a preview first.</p>
         <div class="bulk-row-wrap">
           <label class="btn btn-secondary bulk-file-btn">
             <input type="file" id="csv-file" accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values" />
@@ -23711,7 +23712,7 @@ function openCsvModal() {
         <textarea id="csv-paste" rows="5" class="textarea bulk-textarea hidden" spellcheck="false" placeholder="Paste rows copied from a spreadsheet, including the heading row"></textarea>
         <label class="bulk-check">
           <input type="checkbox" id="csv-match-name" checked />
-          <span>Match rows without an id to a job with the same name</span>
+          <span>Match rows without an id to a task with the same name</span>
         </label>
         <div id="csv-preview" class="bulk-preview hidden" aria-live="polite"></div>
         <div class="bulk-actions">
@@ -23746,7 +23747,7 @@ function openCsvModal() {
   };
 
   document.getElementById('csv-export').addEventListener('click', () => exportJobsCsv());
-  document.getElementById('csv-template').addEventListener('click', () => shareOrDownload('squadbench_jobs_template.csv', '﻿' + csvTemplate(), 'text/csv'));
+  document.getElementById('csv-template').addEventListener('click', () => shareOrDownload('squadbench_tasks_template.csv', '﻿' + csvTemplate(), 'text/csv'));
   document.getElementById('csv-file').addEventListener('change', async e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -23843,11 +23844,11 @@ function renderCatalogView() {
 
   // Home is the only tab with + New Job; its ▾ holds the bulk ways to add jobs.
   setViewActions('catalog', splitButtonHtml({
-    id: 'btn-new-job', label: '+ New Job', shortLabel: '+ New', title: 'Create Paint Job (Press N)', ariaLabel: 'More ways to add jobs',
+    id: 'btn-new-job', label: '+ New Task', shortLabel: '+ New', title: 'Create Paint Task (Press N)', ariaLabel: 'More ways to add tasks',
     items: [
-      { id: 'btn-new-job-single', label: 'New Job', desc: 'One unit or model' },
-      { id: 'btn-mass-add', label: 'Mass Add', desc: 'Several jobs at once from a list' },
-      { id: 'btn-jobs-csv', label: 'Import / export CSV', desc: 'All jobs as a spreadsheet' }
+      { id: 'btn-new-job-single', label: 'New Task', desc: 'One unit or model' },
+      { id: 'btn-mass-add', label: 'Mass Add', desc: 'Several tasks at once from a list' },
+      { id: 'btn-jobs-csv', label: 'Import / export CSV', desc: 'All tasks as a spreadsheet' }
     ]
   }));
 
@@ -23870,11 +23871,11 @@ function renderCatalogView() {
   }).length;
 
   const sidekickQueueHtml = `
-    <aside id="home-queue-sidekick" class="home-queue-sidekick ${homePhoneSub === 'queue' ? 'mobile-show' : ''}" aria-label="Up Next Queue">
+    <aside id="home-queue-sidekick" class="home-queue-sidekick ${homePhoneSub === 'queue' ? 'mobile-show' : ''}" aria-label="Queue">
       <div class="hq-head">
         <div>
-          <p class="hq-kicker">UP NEXT QUEUE (${queuedJobs.length})</p>
-          <p class="hq-sub">Order your priority — Plan Session draws from all queued jobs</p>
+          <p class="hq-kicker">QUEUE (${queuedJobs.length})</p>
+          <p class="hq-sub">Order your priority — Plan Session draws from all queued tasks</p>
         </div>
       </div>
       ${queuedJobs.length ? `
@@ -23900,38 +23901,38 @@ function renderCatalogView() {
         <div class="hq-summary">
           <div class="hq-summary-top">
             <span>READY TO PLAN</span>
-            <strong style="color:#6ee7b7;">${queuedReadyCount} of ${queuedJobs.length} job${queuedJobs.length === 1 ? '' : 's'}</strong>
+            <strong style="color:#6ee7b7;">${queuedReadyCount} of ${queuedJobs.length} task${queuedJobs.length === 1 ? '' : 's'}</strong>
           </div>
           ${queuedReadyCount < queuedJobs.length ? `<p class="hq-summary-note">${queuedJobs.length - queuedReadyCount} need a recipe (or have every step checked off). Plan Session can attach one to all of them at once.</p>` : ''}
           <p class="hq-summary-note">Tap <strong>▶ Plan Session</strong> in the header to pick your session length or models and enter At the Desk.</p>
         </div>
       ` : `
         <div class="empty-state" style="padding:20px 12px;">
-          <p style="font-weight:600; font-size:13px;">Up Next Queue is empty</p>
-          <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Tap <strong>+ Queue</strong> on any job card to stage it for your next session.</p>
+          <p style="font-weight:600; font-size:13px;">Queue is empty</p>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Tap <strong>+ Queue</strong> on any task card to stage it for your next session.</p>
         </div>
       `}
     </aside>`;
 
   root.innerHTML = `
     <div class="stack-md">
-      <!-- Phone Segmented Toggle: Jobs | Up Next -->
+      <!-- Phone Segmented Toggle: Tasks | Up Next -->
       <div class="home-phone-seg" role="tablist" aria-label="Home view">
-        <button type="button" role="tab" aria-selected="${homePhoneSub === 'jobs'}" data-home-sub="jobs" class="${homePhoneSub === 'jobs' ? 'on' : ''}">Jobs (${filtered.length})</button>
-        <button type="button" role="tab" aria-selected="${homePhoneSub === 'queue'}" data-home-sub="queue" class="${homePhoneSub === 'queue' ? 'on' : ''}">Up Next (${queuedJobs.length})</button>
+        <button type="button" role="tab" aria-selected="${homePhoneSub === 'jobs'}" data-home-sub="jobs" class="${homePhoneSub === 'jobs' ? 'on' : ''}">Tasks (${filtered.length})</button>
+        <button type="button" role="tab" aria-selected="${homePhoneSub === 'queue'}" data-home-sub="queue" class="${homePhoneSub === 'queue' ? 'on' : ''}">Queue (${queuedJobs.length})</button>
       </div>
 
       <div class="home-split">
-        <!-- Main Column: Search, Filters & Jobs Grid -->
+        <!-- Main Column: Search, Filters & Tasks Grid -->
         <div class="home-jobs-col stack-md ${homePhoneSub === 'jobs' ? 'mobile-show' : ''}">
           <!-- Search, Filter & Select -->
           <div class="search-row">
             <div class="search-wrap">
               ${UI_ICONS.search}
-              <input id="cat-search-in" type="search" value="${esc(cf.search)}" placeholder="Search jobs, tags, notes" class="input" aria-label="Search jobs (press /)" />
+              <input id="cat-search-in" type="search" value="${esc(cf.search)}" placeholder="Search tasks, tags, notes" class="input" aria-label="Search tasks (press /)" />
             </div>
             ${filterButtonHtml('cat-filter-btn', filterChips.length)}
-            <button id="btn-bulk-select" type="button" class="btn ${bulkSelectMode ? 'btn-primary' : 'btn-secondary'} icon-btn" aria-pressed="${bulkSelectMode}" aria-label="${bulkSelectMode ? 'Stop selecting jobs' : 'Select several jobs'}" title="Select multiple jobs to update status, recipe, folder, or queue at once">${UI_ICONS.select}</button>
+            <button id="btn-bulk-select" type="button" class="btn ${bulkSelectMode ? 'btn-primary' : 'btn-secondary'} icon-btn" aria-pressed="${bulkSelectMode}" aria-label="${bulkSelectMode ? 'Stop selecting tasks' : 'Select several tasks'}" title="Select multiple tasks to update status, recipe, folder, or queue at once">${UI_ICONS.select}</button>
           </div>
           ${filterChips.length ? filterChipsHtml(filterChips) : ''}
 
@@ -23978,20 +23979,20 @@ function renderCatalogView() {
             </div>
           ` : ''}
 
-          <!-- Job Cards Grid -->
+          <!-- Task Cards Grid -->
           ${filtered.length ? `
             <div class="grid-cards">
               ${filtered.map(job => renderJobCardHtml(job)).join('')}
             </div>
           ` : `
             <div class="empty-state stack-sm">
-              <p style="font-weight:600;">No matching paint jobs found</p>
-              <p style="font-size:12.5px; color:var(--text-muted);">Adjust your filters, or tap <strong>+ New Job</strong> in the header. Its ▾ menu has <strong>Mass Add</strong> for a whole list at once.</p>
+              <p style="font-weight:600;">No matching paint tasks found</p>
+              <p style="font-size:12.5px; color:var(--text-muted);">Adjust your filters, or tap <strong>+ New Task</strong> in the header. Its ▾ menu has <strong>Mass Add</strong> for a whole list at once.</p>
             </div>
           `}
         </div>
 
-        <!-- Sidekick Column: Up Next Queue -->
+        <!-- Sidekick Column: Queue -->
         ${sidekickQueueHtml}
       </div>
     </div>
@@ -24023,7 +24024,7 @@ function renderCatalogView() {
     const i = list.findIndex(j => j.id === id);
     const k = i + dir;
     if (i < 0 || k < 0 || k >= list.length) return;
-    store.pushUndo('Reordered Up Next queue');
+    store.pushUndo('Reordered Queue');
     [list[i], list[k]] = [list[k], list[i]];
     list.forEach((j, idx) => { j.queueOrder = idx + 1; j.updatedAt = Date.now(); });
     await store.persist();
@@ -24037,7 +24038,7 @@ function renderCatalogView() {
     j.updatedAt = Date.now();
     await store.persist();
     store.notify();
-    toast(`Removed "${j.title}" from Up Next Queue`, 'info', { onUndo: () => store.popUndo() });
+    toast(`Removed "${j.title}" from Queue`, 'info', { onUndo: () => store.popUndo() });
   }));
   root.querySelectorAll('[data-clear-filter]').forEach(btn => btn.addEventListener('click', () => {
     store.catalogFilters[btn.dataset.clearFilter] = 'all';
@@ -24091,7 +24092,7 @@ function renderCatalogView() {
       }
       await store.persist();
       store.notify();
-      toast(`Updated ${targets.length} job(s) → ${STATUS_LABELS[targetStatus]}`, 'success', { onUndo: () => store.popUndo() });
+      toast(`Updated ${targets.length} task(s) → ${STATUS_LABELS[targetStatus]}`, 'success', { onUndo: () => store.popUndo() });
     });
 
     document.getElementById('bulk-recipe-sel')?.addEventListener('change', e => {
@@ -24107,7 +24108,7 @@ function renderCatalogView() {
       if (rid === BULK_NO_RECIPE) {
         const withRecipes = targets.filter(j => (j.appliedRecipeIds || []).length > 0);
         if (!withRecipes.length) {
-          toast('Selected job(s) have no attached recipes', 'info');
+          toast('Selected task(s) have no attached recipes', 'info');
           return;
         }
         store.pushUndo('Bulk remove recipes');
@@ -24118,7 +24119,7 @@ function renderCatalogView() {
         }
         await store.persist();
         store.notify();
-        toast(`Removed recipes from ${withRecipes.length} job(s)`, 'info', { onUndo: () => store.popUndo() });
+        toast(`Removed recipes from ${withRecipes.length} task(s)`, 'info', { onUndo: () => store.popUndo() });
         return;
       }
       const rec = store.state.recipes.find(r => r.id === rid);
@@ -24127,7 +24128,7 @@ function renderCatalogView() {
       for (const j of targets) {
         await applyRecipeToJob(rid, j.id);
       }
-      toast(`Attached "${rec.name}" to ${targets.length} job(s)`, 'success', { onUndo: () => store.popUndo() });
+      toast(`Attached "${rec.name}" to ${targets.length} task(s)`, 'success', { onUndo: () => store.popUndo() });
     });
 
     document.getElementById('bulk-apply-folder')?.addEventListener('click', async () => {
@@ -24142,7 +24143,7 @@ function renderCatalogView() {
       }
       await store.persist();
       store.notify();
-      toast(`Moved ${targets.length} job(s) to ${store.getFolderName(fid)}`, 'success', { onUndo: () => store.popUndo() });
+      toast(`Moved ${targets.length} task(s) to ${store.getFolderName(fid)}`, 'success', { onUndo: () => store.popUndo() });
     });
 
     document.getElementById('bulk-queue-add')?.addEventListener('click', async () => {
@@ -24160,7 +24161,7 @@ function renderCatalogView() {
       }
       await store.persist();
       store.notify();
-      toast(`Added ${targets.length} job(s) to Queue`, 'success', { onUndo: () => store.popUndo() });
+      toast(`Added ${targets.length} task(s) to Queue`, 'success', { onUndo: () => store.popUndo() });
     });
 
     document.getElementById('bulk-queue-rem')?.addEventListener('click', async () => {
@@ -24174,7 +24175,7 @@ function renderCatalogView() {
       }
       await store.persist();
       store.notify();
-      toast(`Removed ${targets.length} job(s) from Queue`, 'info', { onUndo: () => store.popUndo() });
+      toast(`Removed ${targets.length} task(s) from Queue`, 'info', { onUndo: () => store.popUndo() });
     });
 
     root.querySelectorAll('[data-bulk-toggle]').forEach(el => {
@@ -24200,7 +24201,7 @@ function renderCatalogView() {
 // Folder and paint-stock filters, plus the way into Folders & Goals.
 function openCatalogFilterSheet() {
   const cf = store.catalogFilters;
-  showModal('Filter jobs', `
+  showModal('Filter tasks', `
     <div class="stack-md">
       <div class="filter-sheet-group">
         <label class="filter-sheet-label" for="cat-folder-sel">Folder</label>
@@ -24320,13 +24321,13 @@ function renderJobCardHtml(job) {
         <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <button type="button" data-open-job="${esc(job.id)}" class="btn btn-sm btn-secondary" style="flex:1;">Details</button>
           ${job.status !== 'done'
-            ? `<button type="button" data-toggle-queue="${esc(job.id)}" class="btn btn-sm ${job.inQueue !== false ? 'btn-soft' : 'btn-secondary'}" title="${job.inQueue !== false ? 'Remove from Up Next queue' : 'Add to Up Next queue'}">${job.inQueue !== false ? '✓ Queue' : '+ Queue'}</button>`
+            ? `<button type="button" data-toggle-queue="${esc(job.id)}" class="btn btn-sm ${job.inQueue !== false ? 'btn-soft' : 'btn-secondary'}" title="${job.inQueue !== false ? 'Remove from Queue' : 'Add to Queue'}">${job.inQueue !== false ? '✓ Queue' : '+ Queue'}</button>`
             : ''
           }
           <button type="button" data-launch-desk="${esc(job.id)}" class="btn btn-sm btn-soft" title="Open Hands-Free Focus">Focus</button>
           ${isTiming
             ? `<button type="button" data-stop-timer="1" class="btn btn-sm btn-primary">Pause</button>`
-            : `<button type="button" data-start-session="${esc(job.id)}" class="btn btn-sm btn-secondary" style="color:var(--accent-text);" title="Start a session with this job" aria-label="Start a session with ${esc(job.title)}">▶</button>`
+            : `<button type="button" data-start-session="${esc(job.id)}" class="btn btn-sm btn-secondary" style="color:var(--accent-text);" title="Start a session with this task" aria-label="Start a session with ${esc(job.title)}">▶</button>`
           }
         </div>
       </div>
@@ -24344,7 +24345,7 @@ function openNewJobModal() {
       : (store.state.folders.some(f => f.id === lastUsedFolderId) ? lastUsedFolderId : (store.state.folders[0]?.id || ''));
   const defaultRecipeId = store.state.recipes.some(r => r.id === lastUsedRecipeId) ? lastUsedRecipeId : '';
 
-  showModal('New Paint Job', `
+  showModal('New Paint Task', `
     <form id="new-job-form" class="stack-md">
       <div>
         <label class="field-label">Project / Model Name *</label>
@@ -24398,12 +24399,12 @@ function openNewJobModal() {
 
       <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-secondary); cursor:pointer;">
         <input type="checkbox" name="inQueue" checked style="accent-color:var(--accent); width:16px; height:16px;" />
-        <span>Add to Up Next queue right away</span>
+        <span>Add to Queue right away</span>
       </label>
 
       <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:6px;">
         <button type="button" id="cancel-new-job" class="btn btn-secondary">Cancel</button>
-        <button type="submit" class="btn btn-primary">Create Paint Job</button>
+        <button type="submit" class="btn btn-primary">Create Paint Task</button>
       </div>
     </form>
   `);
@@ -24456,7 +24457,7 @@ function openNewJobModal() {
       store.notify();
     }
     openJobModal(job.id);
-    toast('Paint job created!', 'success');
+    toast('Paint task created!', 'success');
   });
 }
 
@@ -24644,7 +24645,7 @@ function openJobModal(jobId) {
             Recipes &amp; Steps
           </h4>
           <div style="display:flex; gap:6px;">
-            <button id="jm-pick-paints" type="button" class="btn btn-sm btn-secondary" title="Link or unlink paints for this job">🎨 Linked Paints (${paints.length})</button>
+            <button id="jm-pick-paints" type="button" class="btn btn-sm btn-secondary" title="Link or unlink paints for this task">🎨 Linked Paints (${paints.length})</button>
           </div>
         </div>
 
@@ -24667,7 +24668,7 @@ function openJobModal(jobId) {
           </div>
         ` : ''}
 
-        <!-- Linked paints: the job's own paint list -->
+        <!-- Linked paints: the task's own paint list -->
         <div id="jm-linked-paints" class="stack-sm">
           ${paints.length ? `
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -24761,8 +24762,8 @@ function openJobModal(jobId) {
 
       <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid var(--border-subtle); gap:8px; flex-wrap:wrap;">
         <div style="display:flex; gap:8px;">
-          <button id="jm-delete-job" type="button" class="btn btn-sm btn-danger">Delete Job</button>
-          <button id="jm-duplicate-job" type="button" class="btn btn-sm btn-secondary" title="Clone squad, palette, recipes & points">Duplicate Job</button>
+          <button id="jm-delete-job" type="button" class="btn btn-sm btn-danger">Delete Task</button>
+          <button id="jm-duplicate-job" type="button" class="btn btn-sm btn-secondary" title="Clone squad, palette, recipes & points">Duplicate Task</button>
         </div>
         <button id="jm-done" type="button" class="btn btn-primary">Done</button>
       </div>
@@ -25049,9 +25050,9 @@ function bindJobModalEvents(job) {
 
   document.getElementById('jm-delete-job').addEventListener('click', () => {
     confirmDialog({
-      title: 'Delete Paint Job?',
+      title: 'Delete Paint Task?',
       message: `Remove "${job.title}" and its logged sessions? (You can also Undo immediately from the toast.)`,
-      confirmLabel: 'Delete Job',
+      confirmLabel: 'Delete Task',
       onConfirm: async () => {
         store.pushUndo(`Deleted ${job.title}`);
         if (store.state.activeTimer && store.state.activeTimer.jobId === job.id) {
@@ -25202,7 +25203,7 @@ function openPaintPickerForJob(jobId) {
 
   showModal(`Linked Paints — ${job.title}`, `
     <div class="stack-md">
-      <p style="font-size:12px; color:var(--text-muted);">Tap paints to link or unlink them from this job, then <strong>Save Links</strong>. Linked paints show in the job window and in 🧰 Pull Paints.${recipePaintIds.size ? ' 📋 = used by an attached recipe.' : ''}</p>
+      <p style="font-size:12px; color:var(--text-muted);">Tap paints to link or unlink them from this task, then <strong>Save Links</strong>. Linked paints show in the task window and in 🧰 Pull Paints.${recipePaintIds.size ? ' 📋 = used by an attached recipe.' : ''}</p>
       <div class="toolbar">
         <input id="picker-search" type="search" placeholder="Search rack paints..." class="input input-sm" style="flex:1;" />
         <select id="picker-brand" class="select select-sm" style="width:auto;">
@@ -25216,7 +25217,7 @@ function openPaintPickerForJob(jobId) {
         <label class="field-label" for="picker-recipe-name">New recipe name</label>
         <input id="picker-recipe-name" type="text" class="input input-sm" value="${esc(job.title)} Palette" />
         <label style="display:flex; align-items:center; gap:8px; font-size:12.5px;">
-          <input id="picker-recipe-attach" type="checkbox" /> Also attach the new recipe to this job
+          <input id="picker-recipe-attach" type="checkbox" /> Also attach the new recipe to this task
         </label>
         <p style="font-size:11.5px; color:var(--text-muted);">Makes one "Palette" part with a step per linked paint. Set techniques and order in the recipe editor.</p>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -25400,7 +25401,7 @@ async function openPhotoStudioModal(jobId, photoId) {
               <div class="card card-pad stack-sm" style="background:var(--bg-surface);">
                 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
                   <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">SUGGESTED TRIAD FROM YOUR RACK</span>
-                  <button id="st-add-triad-job" type="button" class="btn btn-sm btn-soft">+ Link All 3 to Job</button>
+                  <button id="st-add-triad-job" type="button" class="btn btn-sm btn-soft">+ Link All 3 to Task</button>
                 </div>
                 <div class="grid-cards" style="grid-template-columns: repeat(3, 1fr); gap:8px;">
                   ${[
@@ -25470,7 +25471,7 @@ async function openPhotoStudioModal(jobId, photoId) {
         <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
           <button id="st-palette-photo" type="button" class="btn btn-secondary" title="Extract a 3–6 paint color palette from this photo">🎨 Palette from Photo</button>
           <button id="st-photo-recipe" type="button" class="btn btn-soft" title="Tap the parts of this photo and get a recipe from your paints">📷 Build Recipe from This Photo</button>
-          <button id="st-back-job" type="button" class="btn btn-primary">← Back to Job Details</button>
+          <button id="st-back-job" type="button" class="btn btn-primary">← Back to Task Details</button>
         </div>
       </div>
     `, { xl: true });
@@ -25574,7 +25575,7 @@ async function openPhotoStudioModal(jobId, photoId) {
       });
       await store.persist();
       store.notify();
-      toast('Linked Shadow / Midtone / Highlight triad to job!', 'success');
+      toast('Linked Shadow / Midtone / Highlight triad to task!', 'success');
     });
 
     body.querySelectorAll('[data-pin-lbl]').forEach(inp => {
@@ -25650,7 +25651,7 @@ function openPhotoCompareModal(job) {
         <input id="cmp-range" type="range" min="0" max="100" value="${splitPct}" style="width:100%; accent-color:var(--accent);" />
 
         <div style="display:flex; justify-content:flex-end;">
-          <button id="cmp-back-btn" type="button" class="btn btn-primary">← Back to Job</button>
+          <button id="cmp-back-btn" type="button" class="btn btn-primary">← Back to Task</button>
         </div>
       </div>
     `);
@@ -25779,7 +25780,7 @@ const TIERS = {
 
 const CATEGORIES = [
   { id: 'painting', label: 'Minis Painted' },
-  { id: 'jobs',     label: 'Paint Jobs' },
+  { id: 'jobs',     label: 'Paint Tasks' },
   { id: 'color',    label: 'Color & Paints' },
   { id: 'recipes',  label: 'Recipes & Mixes' },
   { id: 'rack',     label: 'Paint Rack' },
@@ -25802,37 +25803,37 @@ const ACHIEVEMENTS = [
   { id: 'paint_250', cat: 'painting', tier: 'gold',     icon: '🏛️', name: 'Legion',             desc: 'Finish 150 minis.',                           target: 150,  value: c => c.modelsDone },
   { id: 'paint_500', cat: 'painting', tier: 'platinum', icon: '👑', name: 'Grand Army',         desc: 'Finish 200 minis.',                           target: 200,  value: c => c.modelsDone },
   { id: 'paint_1000', cat: 'painting', tier: 'platinum', icon: '🌌', name: 'Apocalypse',        desc: 'Finish 250 minis.',                           target: 250,  value: c => c.modelsDone },
-  { id: 'paint_horde', cat: 'painting', tier: 'gold',   icon: '🐝', name: 'Horde Mode',         desc: 'Finish a single job of 20 or more models.',   target: 20,   value: c => c.maxDoneJobModels },
+  { id: 'paint_horde', cat: 'painting', tier: 'gold',   icon: '🐝', name: 'Horde Mode',         desc: 'Finish a single task of 20 or more models.',   target: 20,   value: c => c.maxDoneJobModels },
 
   // Paint jobs
-  { id: 'job_single',    cat: 'jobs', tier: 'bronze',   icon: '🦸', name: 'Hero of the Hour',        desc: 'Finish a single-model job.',                             target: 1,    value: c => c.doneSingle },
-  { id: 'job_single_10', cat: 'jobs', tier: 'silver',   icon: '🗡️', name: 'Hall of Heroes',          desc: 'Finish 10 single-model jobs.',                 target: 10,   value: c => c.doneSingle },
-  { id: 'job_unit',      cat: 'jobs', tier: 'bronze',   icon: '👥', name: 'Full Squad',              desc: 'Finish a job of 5 or more models.',                                    target: 1,    value: c => c.doneUnit },
-  { id: 'job_batch',     cat: 'jobs', tier: 'silver',   icon: '🏭', name: 'Assembly Line',           desc: 'Finish a job of 10 or more models.',               target: 1,    value: c => c.doneBigBatch },
-  { id: 'job_done_5',    cat: 'jobs', tier: 'bronze',   icon: '📋', name: 'Getting Things Done',     desc: 'Complete 5 paint jobs.',                                 target: 5,    value: c => c.doneJobs },
-  { id: 'job_done_15',   cat: 'jobs', tier: 'silver',   icon: '🗂️', name: 'Steady Output',           desc: 'Complete 15 paint jobs.',                                target: 15,   value: c => c.doneJobs },
-  { id: 'job_done_30',   cat: 'jobs', tier: 'gold',     icon: '🏛️', name: 'Master Artisan',          desc: 'Complete 30 paint jobs.',                                target: 30,   value: c => c.doneJobs },
-  { id: 'job_done_50',   cat: 'jobs', tier: 'platinum', icon: '🌠', name: 'Studio Pro',              desc: 'Complete 50 paint jobs.',                                target: 50,   value: c => c.doneJobs },
-  { id: 'job_book',      cat: 'jobs', tier: 'silver',   icon: '📖', name: 'By the Book',             desc: 'Finish a job with every step of its recipe checked off.', target: 1,   value: c => c.doneByTheBook },
+  { id: 'job_single',    cat: 'jobs', tier: 'bronze',   icon: '🦸', name: 'Hero of the Hour',        desc: 'Finish a single-model task.',                             target: 1,    value: c => c.doneSingle },
+  { id: 'job_single_10', cat: 'jobs', tier: 'silver',   icon: '🗡️', name: 'Hall of Heroes',          desc: 'Finish 10 single-model tasks.',                 target: 10,   value: c => c.doneSingle },
+  { id: 'job_unit',      cat: 'jobs', tier: 'bronze',   icon: '👥', name: 'Full Squad',              desc: 'Finish a task of 5 or more models.',                                    target: 1,    value: c => c.doneUnit },
+  { id: 'job_batch',     cat: 'jobs', tier: 'silver',   icon: '🏭', name: 'Assembly Line',           desc: 'Finish a task of 10 or more models.',               target: 1,    value: c => c.doneBigBatch },
+  { id: 'job_done_5',    cat: 'jobs', tier: 'bronze',   icon: '📋', name: 'Getting Things Done',     desc: 'Complete 5 paint tasks.',                                 target: 5,    value: c => c.doneJobs },
+  { id: 'job_done_15',   cat: 'jobs', tier: 'silver',   icon: '🗂️', name: 'Steady Output',           desc: 'Complete 15 paint tasks.',                                target: 15,   value: c => c.doneJobs },
+  { id: 'job_done_30',   cat: 'jobs', tier: 'gold',     icon: '🏛️', name: 'Master Artisan',          desc: 'Complete 30 paint tasks.',                                target: 30,   value: c => c.doneJobs },
+  { id: 'job_done_50',   cat: 'jobs', tier: 'platinum', icon: '🌠', name: 'Studio Pro',              desc: 'Complete 50 paint tasks.',                                target: 50,   value: c => c.doneJobs },
+  { id: 'job_book',      cat: 'jobs', tier: 'silver',   icon: '📖', name: 'By the Book',             desc: 'Finish a task with every step of its recipe checked off.', target: 1,   value: c => c.doneByTheBook },
   { id: 'job_subs',      cat: 'jobs', tier: 'bronze',   icon: '🧩', name: 'Sub-Assembly Specialist', desc: 'Check off 10 sub-assemblies.',                           target: 10,   value: c => c.subsDone },
   { id: 'job_subs_50',   cat: 'jobs', tier: 'gold',     icon: '🔧', name: 'Precision Engineer',      desc: 'Check off 50 sub-assemblies.',                           target: 50,   value: c => c.subsDone },
-  { id: 'job_speed',     cat: 'jobs', tier: 'silver',   icon: '⚡', name: 'Speed Demon',             desc: 'Finish a job with an hour or less of logged time.',      target: 1,    value: c => c.doneSpeedy, secret: true },
-  { id: 'job_love',      cat: 'jobs', tier: 'gold',     icon: '❤️', name: 'Labor of Love',           desc: 'Log 10 hours on a single job.',                          target: 600,  value: c => c.maxJobMinutes, unit: 'time' },
-  { id: 'job_epic',      cat: 'jobs', tier: 'platinum', icon: '💎', name: 'Display Piece',           desc: 'Log 25 hours on a single job.',                          target: 1500, value: c => c.maxJobMinutes, unit: 'time', secret: true },
+  { id: 'job_speed',     cat: 'jobs', tier: 'silver',   icon: '⚡', name: 'Speed Demon',             desc: 'Finish a task with an hour or less of logged time.',      target: 1,    value: c => c.doneSpeedy, secret: true },
+  { id: 'job_love',      cat: 'jobs', tier: 'gold',     icon: '❤️', name: 'Labor of Love',           desc: 'Log 10 hours on a single task.',                          target: 600,  value: c => c.maxJobMinutes, unit: 'time' },
+  { id: 'job_epic',      cat: 'jobs', tier: 'platinum', icon: '💎', name: 'Display Piece',           desc: 'Log 25 hours on a single task.',                          target: 1500, value: c => c.maxJobMinutes, unit: 'time', secret: true },
 
   // Color & paints on finished jobs
   { id: 'color_6',        cat: 'color', tier: 'silver',   icon: '🌈', name: 'Rainbow Warrior',  desc: 'Finish a mini painted with more than 5 colors.',    target: 6,  value: c => c.maxDoneColors },
   { id: 'color_10',       cat: 'color', tier: 'gold',     icon: '🎨', name: 'Kaleidoscope',     desc: 'Finish a mini painted with 10 or more colors.',     target: 10, value: c => c.maxDoneColors },
   { id: 'color_15',       cat: 'color', tier: 'platinum', icon: '🦚', name: 'Prismatic Master', desc: 'Finish a mini painted with 15 or more colors.',     target: 15, value: c => c.maxDoneColors },
-  { id: 'color_min',      cat: 'color', tier: 'bronze',   icon: '◻️', name: 'Minimalist',       desc: 'Finish a job using 3 paints or fewer.',             target: 1,  value: c => c.doneMinimal },
-  { id: 'color_metal',    cat: 'color', tier: 'bronze',   icon: '🔩', name: 'Heavy Metal',      desc: 'Finish a job that uses a metallic paint.',          target: 1,  value: c => c.doneWithType.Metallic },
-  { id: 'color_metal_5',  cat: 'color', tier: 'silver',   icon: '⚒️', name: 'Forge Master',     desc: 'Finish 5 jobs using metallic paints.',              target: 5,  value: c => c.doneWithType.Metallic },
-  { id: 'color_shade',    cat: 'color', tier: 'bronze',   icon: '🌑', name: 'Shady Business',   desc: 'Finish a job that uses a shade or wash.',           target: 1,  value: c => c.doneWithType.Shade },
-  { id: 'color_contrast', cat: 'color', tier: 'bronze',   icon: '💧', name: 'Contrast Convert', desc: 'Finish a job that uses a contrast or speedpaint.',  target: 1,  value: c => c.doneWithType.Contrast },
-  { id: 'color_dry',      cat: 'color', tier: 'bronze',   icon: '🪶', name: 'Dust & Glory',     desc: 'Finish a job that uses a drybrush paint.',          target: 1,  value: c => c.doneWithType.Dry },
-  { id: 'color_tech',     cat: 'color', tier: 'bronze',   icon: '✨', name: 'Special Effects',  desc: 'Finish a job that uses a technical paint.',         target: 1,  value: c => c.doneWithType.Technical },
-  { id: 'color_air',      cat: 'color', tier: 'bronze',   icon: '💨', name: 'Airborne',         desc: 'Finish a job that uses an airbrush paint.',         target: 1,  value: c => c.doneWithType.Air },
-  { id: 'color_primer',   cat: 'color', tier: 'bronze',   icon: '🧱', name: 'Solid Foundation', desc: 'Finish a job that tracks a primer paint.',          target: 1,  value: c => c.doneWithType.Primer },
+  { id: 'color_min',      cat: 'color', tier: 'bronze',   icon: '◻️', name: 'Minimalist',       desc: 'Finish a task using 3 paints or fewer.',             target: 1,  value: c => c.doneMinimal },
+  { id: 'color_metal',    cat: 'color', tier: 'bronze',   icon: '🔩', name: 'Heavy Metal',      desc: 'Finish a task that uses a metallic paint.',          target: 1,  value: c => c.doneWithType.Metallic },
+  { id: 'color_metal_5',  cat: 'color', tier: 'silver',   icon: '⚒️', name: 'Forge Master',     desc: 'Finish 5 tasks using metallic paints.',              target: 5,  value: c => c.doneWithType.Metallic },
+  { id: 'color_shade',    cat: 'color', tier: 'bronze',   icon: '🌑', name: 'Shady Business',   desc: 'Finish a task that uses a shade or wash.',           target: 1,  value: c => c.doneWithType.Shade },
+  { id: 'color_contrast', cat: 'color', tier: 'bronze',   icon: '💧', name: 'Contrast Convert', desc: 'Finish a task that uses a contrast or speedpaint.',  target: 1,  value: c => c.doneWithType.Contrast },
+  { id: 'color_dry',      cat: 'color', tier: 'bronze',   icon: '🪶', name: 'Dust & Glory',     desc: 'Finish a task that uses a drybrush paint.',          target: 1,  value: c => c.doneWithType.Dry },
+  { id: 'color_tech',     cat: 'color', tier: 'bronze',   icon: '✨', name: 'Special Effects',  desc: 'Finish a task that uses a technical paint.',         target: 1,  value: c => c.doneWithType.Technical },
+  { id: 'color_air',      cat: 'color', tier: 'bronze',   icon: '💨', name: 'Airborne',         desc: 'Finish a task that uses an airbrush paint.',         target: 1,  value: c => c.doneWithType.Air },
+  { id: 'color_primer',   cat: 'color', tier: 'bronze',   icon: '🧱', name: 'Solid Foundation', desc: 'Finish a task that tracks a primer paint.',          target: 1,  value: c => c.doneWithType.Primer },
 
   // Recipes & mixes
   { id: 'rec_1',        cat: 'recipes', tier: 'bronze',   icon: '📝', name: 'Recipe Writer',       desc: 'Save your first recipe.',                           target: 1,  value: c => c.recipeCount },
@@ -25851,7 +25852,7 @@ const ACHIEVEMENTS = [
   { id: 'rec_photo',    cat: 'recipes', tier: 'bronze',   icon: '📸', name: 'Snapshot Scheme',     desc: 'Build a recipe from a photo.',                      target: 1,  value: c => c.photoRecipes },
   { id: 'rec_convert',  cat: 'recipes', tier: 'bronze',   icon: '🔄', name: 'Brand Switcher',      desc: 'Convert a recipe to your own paints.',              target: 1,  value: c => c.convertedRecipes },
   { id: 'rec_ladder',   cat: 'recipes', tier: 'bronze',   icon: '🎚️', name: 'Smooth Operator',     desc: 'Build a recipe with Blend Ladder.',                 target: 1,  value: c => c.ladderRecipes },
-  { id: 'rec_reuse',    cat: 'recipes', tier: 'silver',   icon: '🔁', name: 'Tried and True',      desc: 'Apply one recipe to 5 different jobs.',             target: 5,  value: c => c.maxRecipeUses },
+  { id: 'rec_reuse',    cat: 'recipes', tier: 'silver',   icon: '🔁', name: 'Tried and True',      desc: 'Apply one recipe to 5 different tasks.',             target: 5,  value: c => c.maxRecipeUses },
 
   // Paint rack
   { id: 'rack_10',        cat: 'rack', tier: 'bronze',   icon: '🎨', name: 'First Haul',            desc: 'Own 10 paints.',                                    target: 10,  value: c => c.paintCount },
@@ -25891,10 +25892,10 @@ const ACHIEVEMENTS = [
   { id: 'days_365',  cat: 'streak', tier: 'platinum', icon: '🌍', name: 'Year of Paint',      desc: 'Paint on 365 different days.', target: 365, value: c => c.activeDays, unit: 'days' },
 
   // Photos
-  { id: 'photo_1',       cat: 'photos', tier: 'bronze', icon: '📷', name: 'Say Cheese',     desc: 'Add a photo to a job.',                           target: 1,  value: c => c.photoCount },
-  { id: 'photo_5',       cat: 'photos', tier: 'bronze', icon: '📸', name: 'Shutterbug',     desc: 'Add 5 photos across your jobs.',                  target: 5,  value: c => c.photoCount },
-  { id: 'photo_25',      cat: 'photos', tier: 'silver', icon: '🎞️', name: 'Photo Archivist', desc: 'Add 25 photos across your jobs.',                target: 25, value: c => c.photoCount },
-  { id: 'photo_ba',      cat: 'photos', tier: 'silver', icon: '🖼️', name: 'Before & After', desc: 'Have WIP and finished photos on the same job.',   target: 1,  value: c => c.beforeAfter },
+  { id: 'photo_1',       cat: 'photos', tier: 'bronze', icon: '📷', name: 'Say Cheese',     desc: 'Add a photo to a task.',                           target: 1,  value: c => c.photoCount },
+  { id: 'photo_5',       cat: 'photos', tier: 'bronze', icon: '📸', name: 'Shutterbug',     desc: 'Add 5 photos across your tasks.',                  target: 5,  value: c => c.photoCount },
+  { id: 'photo_25',      cat: 'photos', tier: 'silver', icon: '🎞️', name: 'Photo Archivist', desc: 'Add 25 photos across your tasks.',                target: 25, value: c => c.photoCount },
+  { id: 'photo_ba',      cat: 'photos', tier: 'silver', icon: '🖼️', name: 'Before & After', desc: 'Have WIP and finished photos on the same task.',   target: 1,  value: c => c.beforeAfter },
   { id: 'photo_10',      cat: 'photos', tier: 'gold',   icon: '🏞️', name: 'Gallery Wall',   desc: 'Add 10 finished photos.',                         target: 10, value: c => c.finishedPhotos },
   { id: 'photo_pins',    cat: 'photos', tier: 'bronze', icon: '📍', name: 'Pin Pointer',    desc: 'Drop 3 or more pins on one photo.',               target: 3,  value: c => c.maxPins },
   { id: 'photo_pins_10', cat: 'photos', tier: 'silver', icon: '📌', name: 'Cartographer',   desc: 'Drop 10 or more total pins across your photos.',  target: 10, value: c => c.totalPins },
@@ -25918,12 +25919,12 @@ const ACHIEVEMENTS = [
   { id: 'step_batch_10', cat: 'time',    tier: 'silver', icon: '📐', name: 'Batch Benchmarker',    desc: 'Measure a batch step across 10 or more models.',                       target: 10,  value: c => c.maxSampledBatch },
   { id: 'mini_20',       cat: 'time',    tier: 'bronze', icon: '⚡', name: 'Twenty-Minute Hero',   desc: 'Log 5 quick painting sessions of 25 minutes or less.',                 target: 5,   value: c => c.shortSessions },
   { id: 'mini_25',       cat: 'time',    tier: 'silver', icon: '🏃', name: 'Micro-Session Master', desc: 'Log 25 quick painting sessions of 25 minutes or less.',                target: 25,  value: c => c.shortSessions },
-  { id: 'varnish_1',     cat: 'jobs',    tier: 'bronze', icon: '🛡️', name: 'Sealed & Protected',   desc: 'Reach the Varnished stage on a paint job.',                            target: 1,   value: c => c.varnishedJobs },
-  { id: 'varnish_10',    cat: 'jobs',    tier: 'silver', icon: '✨', name: 'Matte Coat Veteran',   desc: 'Have 10 paint jobs reach the Varnished stage.',                        target: 10,  value: c => c.varnishedJobs },
-  { id: 'juggler_2',     cat: 'jobs',    tier: 'bronze', icon: '🤹', name: 'Juggler',              desc: 'Log painting time on 2 or more different jobs in one day.',            target: 2,   value: c => c.maxJobsInOneDay },
-  { id: 'juggler_4',     cat: 'jobs',    tier: 'gold',   icon: '🎪', name: 'Master Juggler',       desc: 'Log painting time on 4 or more different jobs in one day.',            target: 4,   value: c => c.maxJobsInOneDay, secret: true },
-  { id: 'queue_5',       cat: 'jobs',    tier: 'bronze', icon: '📋', name: 'Queue Planner',        desc: 'Line up 5 or more active jobs in your Up Next queue.',                target: 5,   value: c => c.queuedActive },
-  { id: 'color_runner',  cat: 'color',   tier: 'silver', icon: '🎨', name: 'Color Runner',         desc: 'Use the same paint across 5 or more different jobs.',                  target: 5,   value: c => c.maxJobsPerPaint },
+  { id: 'varnish_1',     cat: 'jobs',    tier: 'bronze', icon: '🛡️', name: 'Sealed & Protected',   desc: 'Reach the Varnished stage on a paint task.',                            target: 1,   value: c => c.varnishedJobs },
+  { id: 'varnish_10',    cat: 'jobs',    tier: 'silver', icon: '✨', name: 'Matte Coat Veteran',   desc: 'Have 10 paint tasks reach the Varnished stage.',                        target: 10,  value: c => c.varnishedJobs },
+  { id: 'juggler_2',     cat: 'jobs',    tier: 'bronze', icon: '🤹', name: 'Juggler',              desc: 'Log painting time on 2 or more different tasks in one day.',            target: 2,   value: c => c.maxJobsInOneDay },
+  { id: 'juggler_4',     cat: 'jobs',    tier: 'gold',   icon: '🎪', name: 'Master Juggler',       desc: 'Log painting time on 4 or more different tasks in one day.',            target: 4,   value: c => c.maxJobsInOneDay, secret: true },
+  { id: 'queue_5',       cat: 'jobs',    tier: 'bronze', icon: '📋', name: 'Queue Planner',        desc: 'Line up 5 or more active tasks in your Queue.',                target: 5,   value: c => c.queuedActive },
+  { id: 'color_runner',  cat: 'color',   tier: 'silver', icon: '🎨', name: 'Color Runner',         desc: 'Use the same paint across 5 or more different tasks.',                  target: 5,   value: c => c.maxJobsPerPaint },
   { id: 'photo_crop',    cat: 'photos',  tier: 'bronze', icon: '✂️', name: 'Close-Up Specialist',  desc: 'Crop a photo before analysis in Recipe or Palette from Photo.',        target: 1,   value: c => c.croppedSources },
   { id: 'pal_first',     cat: 'color',   tier: 'bronze', icon: '🎨', name: 'Palette Collector',    desc: 'Save your first color palette.',                                       target: 1,   value: c => c.paletteCount },
   { id: 'pal_5',         cat: 'color',   tier: 'silver', icon: '🌈', name: 'Swatch Archivist',     desc: 'Save 5 color palettes.',                                               target: 5,   value: c => c.paletteCount },
@@ -26621,7 +26622,7 @@ function renderStatsView() {
         <div class="card card-pad">
           <p style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Models Painted</p>
           <p style="font-size:28px; font-weight:800; color:#34d399; margin-top:4px;">${modelsDone} <span style="font-size:14px; font-weight:500; color:var(--text-muted);">/ ${modelsTotal}</span></p>
-          <p style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${doneJobs.length} completed job(s)</p>
+          <p style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${doneJobs.length} completed task(s)</p>
         </div>
 
         <div class="card card-pad">
@@ -26745,7 +26746,7 @@ function renderStatsView() {
                 ? '🎉 Backlog cleared! Every miniature in your catalog is painted.'
                 : backlog.estMonthsToClear != null
                   ? `At your current pace, you'll clear the remaining <strong>${backlog.remainingModels}</strong> model(s) in roughly <strong>${backlog.estMonthsToClear} month(s)</strong>.`
-                  : `Finish a paint job to unlock your projected backlog clearance timeline for the remaining <strong>${backlog.remainingModels}</strong> model(s).`}
+                  : `Finish a paint task to unlock your projected backlog clearance timeline for the remaining <strong>${backlog.remainingModels}</strong> model(s).`}
             </p>
           </div>
         </div>
@@ -26857,8 +26858,8 @@ const icon = (name, color, size = 24) => `<svg width="${size}" height="${size}" 
 const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
-  { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint jobs', body: 'Tap + New Job for each unit or model, apply a recipe, and move it from Box to Done as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage jobs in your Up Next Queue, then tap ▶ Plan Session. Pick a length, then Queue as is (your list in order) or Smart queue (jobs that share paints), and enter At the Desk on the first paint run.' },
+  { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Tap + New Task for each unit or model, apply a recipe, and move it from Box to Done as you work.' },
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage tasks in your Queue, then tap ▶ Plan Session. Pick a length, then Queue as is (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
   { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
 ];
 
@@ -26892,7 +26893,7 @@ function openWelcome() {
     <div class="welcome-sheet">
       <p class="welcome-lead">Your hobby desk, organised. Track every model from box to done, and keep your recipes and paints in one place.</p>
       <div class="welcome-tiles">
-        <div class="welcome-tile">${icon('jobs', '#fcd34d')}<strong>Jobs &amp; queue</strong><span>Follow each model from Box to Done and line up what’s next.</span></div>
+        <div class="welcome-tile">${icon('jobs', '#fcd34d')}<strong>Tasks &amp; queue</strong><span>Follow each model from Box to Done and line up what’s next.</span></div>
         <div class="welcome-tile">${icon('recipes', '#6ee7b7')}<strong>Recipes</strong><span>Save step-by-step schemes, even from a forum post or photo.</span></div>
         <div class="welcome-tile">${icon('paints', '#7dd3fc')}<strong>Paint rack</strong><span>Know what you own. Missing paints land on your shopping list.</span></div>
         <div class="welcome-tile">${icon('desk', '#fda4af')}<strong>Focus mode</strong><span>One step at a time, with a timer.</span></div>
@@ -27390,7 +27391,7 @@ const { refreshPaintsView, notePaintsViewHidden, openPaintModal, openEquivalence
 const { renderStatsView } = __modules['src/views/statsView.js'];
 const { initAchievements } = __modules['src/views/achievementsView.js'];
 const { openDeskMode, closeDeskMode, renderDeskOverlay, reacquireDeskWakeLock } = __modules['src/views/deskMode.js'];
-const VIEW_TITLES = { catalog: 'My Jobs', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats' };
+const VIEW_TITLES = { catalog: 'My Tasks', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats' };
 
 function switchTab(tab) {
   store.navigate = switchTab;
@@ -27790,7 +27791,7 @@ async function openBackupSyncModal() {
       <div class="panel-inset stack-sm">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
           <p style="font-size:13px;"><strong>Active Storage:</strong> ${esc(store.storageMode)} <span class="v2-pill">Standalone v3</span></p>
-          <span class="pill-meta">${store.state.jobs.length} Jobs · ${store.state.paints.length} Paints · ${store.state.recipes.length} Recipes</span>
+          <span class="pill-meta">${store.state.jobs.length} Tasks · ${store.state.paints.length} Paints · ${store.state.recipes.length} Recipes</span>
         </div>
         <p id="sync-status-line" style="font-size:12px; color:${hasUnsyncedChanges(store.state) ? 'var(--sky)' : 'var(--text-secondary)'};">
           ${(() => {
@@ -27883,7 +27884,7 @@ async function openBackupSyncModal() {
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:8px; background:var(--bg-inset); font-size:12px;">
                 <div>
                   <strong>${esc(sn.label)}</strong>
-                  <span style="color:var(--text-muted); margin-left:6px;">${new Date(sn.createdAt).toLocaleString()} · ${sn.jobCount} jobs</span>
+                  <span style="color:var(--text-muted); margin-left:6px;">${new Date(sn.createdAt).toLocaleString()} · ${sn.jobCount} tasks</span>
                 </div>
                 <button type="button" data-restore-snap="${esc(sn.id)}" class="btn btn-sm btn-soft" style="min-height:27px; padding:0 9px;">Restore</button>
               </div>
@@ -28202,7 +28203,7 @@ function bindGlobalEvents() {
       const usedBy = store.state.jobs.filter(j => (j.appliedRecipeIds || []).includes(rec.id)).length;
       confirmDialog({
         title: 'Delete this recipe?',
-        message: `"${rec.name}" and its steps will be removed.${usedBy ? ` ${usedBy} job${usedBy === 1 ? ' uses' : 's use'} it and will no longer show its steps in Focus.` : ''} You can undo right after deleting.`,
+        message: `"${rec.name}" and its steps will be removed.${usedBy ? ` ${usedBy} task${usedBy === 1 ? ' uses' : 's use'} it and will no longer show its steps in Focus.` : ''} You can undo right after deleting.`,
         confirmLabel: 'Delete recipe',
         onConfirm: async () => {
           if (!store.state.recipes.some(r => r.id === rec.id)) return;
@@ -28243,7 +28244,7 @@ function bindGlobalEvents() {
           p,
           returnJobId
             ? {
-                backLabel: '← Back to Paint Job',
+                backLabel: '← Back to Paint Task',
                 onBack: () => openJobModal(returnJobId)
               }
             : {}

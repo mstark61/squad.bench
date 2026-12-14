@@ -2234,6 +2234,8 @@ body.ra-open { overflow: hidden; }
 .status-select-pill:hover { filter: brightness(1.15); }
 .status-select-pill option { background: #111827; color: #f1f5f9; }
 .status-pill-group { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.status-step-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.status-step-label { font-size: 11px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
 .status-adv-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 24px; height: 24px; border-radius: 999px;
@@ -11641,6 +11643,7 @@ function getJobStatusParts(job, state) {
         key: 'part:' + sec.id,
         sectionId: sec.id,
         label: String(sec.partName || 'Part').trim() || 'Part',
+        partName: String(sec.partName || 'Part').trim() || 'Part',
         recipeName: rec.name || '',
         stepKeys: (sec.steps || []).map(st => st.id).filter(Boolean)
       });
@@ -23977,7 +23980,7 @@ const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas, analyzePhotoValues, sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, splitButtonHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, splitButtonHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
 const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
@@ -23988,6 +23991,7 @@ let bulkSelectMode = false;
 const bulkSelectedIds = new Set();
 const BULK_NO_RECIPE = '__none__';
 let bulkRecipeChoice = '';
+let bulkStatusChoice = '';
 let homePhoneSub = 'jobs'; // 'jobs' | 'queue'
 let lastUsedFolderId = '';
 let lastUsedRecipeId = '';
@@ -24026,6 +24030,18 @@ function renderCatalogView() {
     .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
 
   const selectedCount = bulkSelectedIds.size;
+  // Bulk Set Status: every Part name across the recipes attached to the selected
+  // tasks (all tasks when none are selected), one entry per name, then the fixed statuses.
+  const bulkStatusOpts = (() => {
+    const pool = selectedCount ? store.state.jobs.filter(j => bulkSelectedIds.has(j.id)) : store.state.jobs;
+    const seen = new Set(); const parts = [];
+    for (const j of pool) for (const p of getJobStatusParts(j, store.state)) {
+      const k = p.partName.toLowerCase();
+      if (!seen.has(k)) { seen.add(k); parts.push(p.partName); }
+    }
+    const values = [...parts.map(n => 'name:' + n.toLowerCase()), ...STATUS_FLOW];
+    return { parts, value: values.includes(bulkStatusChoice) ? bulkStatusChoice : values[0] };
+  })();
   const allVisibleSelected = filtered.length > 0 && filtered.every(j => bulkSelectedIds.has(j.id));
   const showBulkRecipe = store.state.recipes.length > 0 || store.state.jobs.some(j => (j.appliedRecipeIds || []).length > 0);
   const selectedBulkRecipe = bulkRecipeChoice === BULK_NO_RECIPE
@@ -24144,8 +24160,14 @@ function renderCatalogView() {
                 </button>
               </div>
               <div class="bulk-select-controls">
-                <select id="bulk-status-sel" class="select select-sm" style="width:auto;" aria-label="Bulk status">
-                  ${STATUS_FLOW.map(s => `<option value="${s}">${STATUS_LABELS[s]}</option>`).join('')}
+                <select id="bulk-status-sel" class="select select-sm" style="width:auto; max-width:190px;" aria-label="Bulk status">
+                  ${(() => {
+                    const opt = (v, l) => `<option value="${esc(v)}" ${bulkStatusOpts.value === v ? 'selected' : ''}>${esc(l)}</option>`;
+                    const fixed = STATUS_FLOW.map(s => opt(s, STATUS_LABELS[s])).join('');
+                    return bulkStatusOpts.parts.length
+                      ? `<optgroup label="Recipe steps">${bulkStatusOpts.parts.map(n => opt('name:' + n.toLowerCase(), n)).join('')}</optgroup><optgroup label="Status">${fixed}</optgroup>`
+                      : fixed;
+                  })()}
                 </select>
                 <button id="bulk-apply-status" type="button" class="btn btn-sm btn-emerald" ${!selectedCount ? 'disabled' : ''}>Set Status</button>
 
@@ -24244,6 +24266,7 @@ function renderCatalogView() {
     if (!bulkSelectMode) {
       bulkSelectedIds.clear();
       bulkRecipeChoice = '';
+      bulkStatusChoice = '';
     }
     renderCatalogView();
   });
@@ -24268,17 +24291,35 @@ function renderCatalogView() {
     const getSelectedJobs = () => store.state.jobs.filter(j => bulkSelectedIds.has(j.id));
 
     document.getElementById('bulk-apply-status')?.addEventListener('click', async () => {
-      const targetStatus = document.getElementById('bulk-status-sel')?.value;
+      const sel = document.getElementById('bulk-status-sel');
+      const targetStatus = sel?.value;
       const targets = getSelectedJobs();
       if (!targetStatus || !targets.length) return;
-      store.pushUndo(`Bulk set status to ${STATUS_LABELS[targetStatus]}`);
+      const targetLabel = sel.options[sel.selectedIndex]?.textContent || STATUS_LABELS[targetStatus] || targetStatus;
+      // A recipe step (Part) name: each task goes to its own Part of that name
+      // (the first one, in recipe order, when its recipes share the name). Tasks
+      // whose recipes have no Part by that name keep their status.
+      const plan = targets.map(j => {
+        if (!targetStatus.startsWith('name:')) return [j, targetStatus];
+        const want = targetStatus.slice(5);
+        const part = getJobStatusParts(j, store.state).find(p => p.partName.toLowerCase() === want);
+        return [j, part ? part.key : null];
+      }).filter(([, key]) => key);
+      const skipped = targets.length - plan.length;
+      if (!plan.length) {
+        toast(`None of the selected tasks has a "${targetLabel}" step`, 'info');
+        return;
+      }
+      store.pushUndo(`Bulk set status to ${targetLabel}`);
       // Ready on a task with a recipe displays as its first unfinished Part
-      // (resolved by getJobStatusKey), so one bulk choice fits every task.
-      for (const j of targets) setJobStatus(j, targetStatus);
+      // (resolved by getJobStatusKey).
+      for (const [j, key] of plan) setJobStatus(j, key);
       await store.persist();
       store.notify();
-      toast(`Updated ${targets.length} task(s) → ${STATUS_LABELS[targetStatus]}`, 'success', { onUndo: () => store.popUndo() });
+      toast(`Updated ${plan.length} task(s) → ${targetLabel}${skipped ? ` · ${skipped} skipped (no such step)` : ''}`, 'success', { onUndo: () => store.popUndo() });
     });
+
+    document.getElementById('bulk-status-sel')?.addEventListener('change', e => { bulkStatusChoice = e.target.value; });
 
     document.getElementById('bulk-recipe-sel')?.addEventListener('change', e => {
       bulkRecipeChoice = e.target.value;
@@ -24467,6 +24508,8 @@ function renderJobCardHtml(job) {
               <h3 style="font-size:15px; font-weight:700; margin-top:2px; line-height:1.3;">${esc(job.title)}</h3>
             </div>
           </div>
+          <div class="status-step-wrap">
+          <span class="status-step-label">Current Step:</span>
           ${bulkSelectMode
             ? `<span class="badge ${jobStatusClass(statusKey)}">${esc(getJobStatusLabel(job, store.state))}</span>`
             : `<div class="status-pill-group">
@@ -24479,6 +24522,7 @@ function renderJobCardHtml(job) {
                  }
                </div>`
           }
+          </div>
         </div>
 
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">

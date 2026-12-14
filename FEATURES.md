@@ -74,7 +74,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 
 **Main views**
 - Home, Recipes & Mixes, Paint Rack, Tools, and Stats & Momentum.
-- On desktop (820 px and wider) the tabs are Home, Recipes & Mixes, Paint Rack, Tools, Stats & Momentum. On phones there is a fixed bottom bar with five slots: Home, **Focus**, Recipes, Paints, **Tools**. Stats is not in the phone bar; open it with the 🏆 button in the header.
+- On desktop (820 px and wider) the tabs are Home, Recipes & Mixes, Paint Rack, Tools, Stats & Momentum. On phones there is a fixed bottom bar with five slots: Home, **Plan**, Recipes, Paints, **Tools**. Stats is not in the phone bar; open it with the 🏆 button in the header.
 - The Queue is not a tab. It lives on Home as the **Queue**.
 
 **Header**
@@ -326,6 +326,7 @@ A full-screen view for hands-free painting.
 - **Multi-Task Desk Tray (up to 3 tasks)**, labelled just "Tray": add tasks directly from Desk Mode. Each task remembers its current step, and switching tasks automatically logs the prior task's elapsed timer so time splits accurately across tasks.
 
 **Bottom thumb bar**
+- A full-width dock, like the app's tab bar, with ‹ / › step buttons either side of the big button. A thin green line along its top edge fills as the session's steps get done, and the page fades out under the dock instead of being cut off.
 - **Skip** and a big **Done · Next** button. The button reads "Mark Done" when Auto-next is off, and "✓ Step Done" when the step is already done.
 - The screen stays awake automatically while Focus is open (Wake Lock). The lock is re-acquired when you come back to the app.
 - Voice control was removed from Focus.
@@ -386,12 +387,12 @@ A full-screen view for hands-free painting.
 
 ### Start session wizard
 
-Opens as the **Plan Session** sheet from the header's **▶ Plan** button, the bottom bar's **Plan**, a task card's ▶, or `S` / `T`. One planner, on one sheet:
+Opens as the **Plan Session** screen, a full tab like the others, from the header's **▶ Plan** button, the bottom bar's **Plan**, a task card's ▶, or `S` / `T`. The bottom tab bar stays on screen and **Plan** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
 
 - **How long?** 30 / 60 / 90 min or Open (no countdown and no time-up alarm).
 - **Queue as is** paints your Queue in order: the first task's next steps, then the next task. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the tasks this session reaches are marked.
 - **Smart queue** looks at the top 3 queued tasks, takes the paints of each one's next three due steps, and suggests up to **10** queued tasks that use the same paint within two steps. A top-3 task that shares nothing can be pushed out of the pool. The first 3 suggestions start ticked; tick or untick any to change the session. **Include similar paints** also counts close colours of the same kind of paint (CIEDE2000 ≤ 8). The ticked tasks are batched into shared-paint runs.
-- The sheet shows queued / ready to plan / in this session counts. Queued tasks with no recipe (or every step done) are listed with **Attach to all N** to add a recipe in one tap.
+- The screen shows queued / ready to plan / in this session counts. Queued tasks with no recipe (or every step done) are listed with **Attach to all N** to add a recipe in one tap.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged, as before.
 - Rules: only queued tasks are used, plus a task pinned from a card's ▶ (it goes first). Recipe order is never broken. A timed session keeps the last **5 minutes for clean-up**.
 

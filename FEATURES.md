@@ -86,7 +86,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 - The Sync button is an icon. A dot on it means there are unsynced changes, and it lights up when something needs your attention.
 - Each screen adds its own buttons to the header:
   - **Home**: **+ New Task** with a ▾ menu (New Task, Mass Add, Import / export CSV).
-  - **Paints**: a **⋯** menu (Rack Map, Rack Audit, Import CSV, Export CSV) and **+ Add** (custom paint).
+  - **Paints**: **+ Add** (custom paint) with a ▾ for **Import CSV** and **Export CSV**, the same split button as the other tabs.
   - **Recipes**: **+ New** (blank recipe) with a ▾ menu (Blank recipe, Paste / write recipe, From a photo, Preset schemes, Import scheme file).
 - **+ New Task** appears in the header only on Home. The `N` shortcut works on every screen.
 - A small shortcut hint is shown: `[/] Search · [N] New · [D] Focus · [S] Start session`.
@@ -636,7 +636,7 @@ All recipe tools share an **owned-first matching engine**:
   - Air
 
 **Header buttons**
-- A **⋯** menu (🎨 Rack Map, ✅ Rack Audit, Import CSV, Export CSV) and **+ Add** (custom paint). Rack Map and Rack Audit are also on the Tools tab.
+- **+ Add** (custom paint) with a ▾ for Import CSV and Export CSV. Rack Map and Rack Audit are on the Tools tab.
 
 **Sub-views**
 - Segmented tabs without counts: **Rack**, **Shopping** and **Catalog**.

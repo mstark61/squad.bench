@@ -45,8 +45,8 @@ test('rack audit: tap, swipe, resume, summary, undo', async () => {
 
   const stocks = () => page.evaluate(() => [...document.querySelectorAll('#view-paints [data-cycle-stock]')].map(b => b.className));
   const original = await stocks();
-  await page.locator('#view-actions [data-menu-toggle]').click();
-  await page.locator('#btn-rack-audit').click();
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.locator('#tool-rack-audit').click();
   await page.waitForSelector('#rack-audit [data-ra-start]');
   await page.locator('[data-ra-start]').click();
   await page.waitForSelector('#ra-card');
@@ -73,14 +73,15 @@ test('rack audit: tap, swipe, resume, summary, undo', async () => {
   // Close mid-way, check the rack, reopen shows Resume
   await page.locator('[data-ra-close]').click();
   await page.waitForSelector('#rack-audit', { state: 'detached' });
+  await page.locator('[data-nav-tab="paints"]:visible').first().click();
   await page.waitForTimeout(300);
   const rows = await page.evaluate(() => [...document.querySelectorAll('#view-paints [data-cycle-stock]')].map(b => ({
     text: b.closest('tr, li, div.card, div').parentElement.textContent, cls: b.className })));
   assert.ok(rows.some(r => r.text.includes(first) && /stock-out/.test(r.cls)), 'first paint is Out in the rack');
   assert.ok(rows.some(r => r.text.includes(second) && /stock-in_stock/.test(r.cls)), 'second paint is In stock in the rack');
 
-  await page.locator('#view-actions [data-menu-toggle]').click();
-  await page.locator('#btn-rack-audit').click();
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.locator('#tool-rack-audit').click();
   assert.match(await page.locator('[data-ra-resume]').textContent(), new RegExp(`Resume \\(2 of ${total}\\)`));
   await page.locator('[data-ra-resume]').click();
   await page.waitForSelector('#ra-card');
@@ -99,6 +100,8 @@ test('rack audit: tap, swipe, resume, summary, undo', async () => {
   await page.waitForFunction(() => /Changes undone/.test(document.querySelector('#rack-audit').textContent));
   await page.locator('[data-ra-done]').click();
   await page.waitForSelector('#rack-audit', { state: 'detached' });
+  await page.locator('[data-nav-tab="paints"]:visible').first().click();
+  await page.waitForTimeout(300);
   assert.deepEqual(await stocks(), original, 'undo restored original stocks');
 
   assert.deepEqual(errors, []);

@@ -176,7 +176,7 @@ test('Phase 1-5 achievements (120 total, 3,995 max Hobby Score) unlock accuratel
       paintType: 'Base', totalMin: 10, modelCount: i === 0 ? 10 : 1, perModelMin: 10, excluded: false
     }));
     const jobs = [
-      { id: 'j1', title: 'J1', status: 'varnished', modelCount: 5, inQueue: true, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: samples, timeLogs: [
+      { id: 'j1', title: 'J1', status: 'part:s2', modelCount: 5, inQueue: true, paintIds: ['p1'], appliedRecipeIds: ['r2'], completedSteps: ['vs1'], stepSamples: samples, timeLogs: [
         { id: 't1', minutes: 20, date: '2026-12-07', source: 'pomodoro', note: 'Pomodoro work block' },
         { id: 't2', minutes: 15, date: '2026-12-07', source: 'timer', note: '' },
         { id: 't3', minutes: 15, date: '2026-12-07', source: 'timer', note: '' },
@@ -189,7 +189,8 @@ test('Phase 1-5 achievements (120 total, 3,995 max Hobby Score) unlock accuratel
       { id: 'j5', title: 'J5', status: 'wip', modelCount: 1, inQueue: true, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: [], timeLogs: [], photos: [], subAssemblies: [] }
     ];
     const recipes = [
-      { id: 'r1', name: 'Pal Rec', source: { type: 'palette' }, sections: [{ id: 's1', partName: 'Armor', steps: [{ id: 'st1', paintId: 'p1', dryMinutes: 15 }] }] }
+      { id: 'r1', name: 'Pal Rec', source: { type: 'palette' }, sections: [{ id: 's1', partName: 'Armor', steps: [{ id: 'st1', paintId: 'p1', dryMinutes: 15 }] }] },
+      { id: 'r2', name: 'Varnish Rec', sections: [{ id: 's2', partName: 'Finish', steps: [{ id: 'vs1', paintId: 'p1', technique: 'Varnish' }] }] }
     ];
     const palettes = [
       { id: 'pal1', name: 'P1', source: 'photo', harmony: 'complementary', colors: [] },

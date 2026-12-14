@@ -51,7 +51,7 @@ test('deleting a recipe asks for confirmation, Cancel keeps it, Delete removes i
   assert.match(await page.locator('#modal-title').textContent(), /Delete this recipe\?/);
   const usedBy = await page.evaluate(id => window.__modules['src/state/store.js'].store.state.jobs
     .filter(j => (j.appliedRecipeIds || []).includes(id)).length, targetId);
-  if (usedBy) assert.match(await page.locator('#modal-body').textContent(), new RegExp(`${usedBy} jobs? uses?`));
+  if (usedBy) assert.match(await page.locator('#modal-body').textContent(), new RegExp(`${usedBy} tasks? uses?`));
   assert.deepEqual(await recipeIds(), before, 'nothing deleted before confirming');
 
   // Cancel keeps the recipe

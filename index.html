@@ -1118,7 +1118,9 @@ button:disabled {
 .sw-empty { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text-secondary); }
 .sw-empty p { margin: 0; }
 /* Footer sticks to the bottom of the sheet */
-.sw-foot { position: sticky; bottom: -1px; margin: 4px -16px -16px; padding: 12px 16px 16px; background: var(--bg-surface); border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; z-index: 1; }
+.sw-foot { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; }
+/* Plan Session page: a normal tab, same width as the other views */
+.plan-page { max-width: 820px; }
 .sw-foot-row { display: flex; gap: 10px; }
 .sw-back { min-width: 96px; min-height: 52px; }
 .sw-next { flex: 1; min-height: 52px; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -1382,9 +1384,22 @@ button:disabled {
 .desk-step-hero h2 { overflow-wrap: anywhere; }
 .desk-thumb-btn.on { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-border); }
 .desk-done-btn { min-height: 60px; border-radius: 14px; font-size: 15px; font-weight: 800; }
-@media (min-width: 900px) {
-  .desk-thumbbar { max-width: 760px; width: 100%; margin: 0 auto 12px; border: 1px solid var(--border-default); border-radius: 18px; }
+/* Bottom dock: spans the full width like the app's tab bar; the buttons
+   stay centred in a comfortable column on wide screens. */
+.desk-dock {
+  flex-shrink: 0; position: relative; z-index: 2; width: 100%;
+  background: rgba(6, 9, 17, 0.94);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-subtle);
 }
+/* Soft fade so content slides under the dock instead of being cut off */
+.desk-dock::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px;
+  background: linear-gradient(to bottom, rgba(5, 8, 17, 0), #050811); pointer-events: none;
+}
+.desk-dock-progress { position: absolute; top: -1px; left: 0; right: 0; height: 3px; background: rgba(148, 163, 184, 0.12); }
+.desk-dock-progress > span { display: block; height: 100%; background: linear-gradient(90deg, #10b981, #6ee7b7); border-radius: 0 3px 3px 0; transition: width .35s ease; }
+.desk-dock .desk-thumbbar { background: transparent; border: 0; padding: 10px 14px 12px; }
 .desk-title-select {
   appearance: none; -webkit-appearance: none; background: transparent; border: 0; color: var(--text-primary);
   font-size: 18px; font-weight: 800; font-family: inherit; padding: 2px 22px 2px 0; max-width: 100%; cursor: pointer;
@@ -2331,6 +2346,9 @@ body.ra-open { overflow: hidden; }
     /* Plan Session stays in the header on phones too (it used to be hidden
        below 600px, so iPhones only showed it after rotating to landscape). */
     .header-plan-btn { gap: 6px; flex-shrink: 0; white-space: nowrap; }
+    .header-plan-btn.on-plan { display: none; }
+    .header-start-btn { gap: 6px; flex-shrink: 0; white-space: nowrap; font-weight: 800; }
+    @media (max-width: 600px) { .header-start-btn { min-height: 40px; padding: 0 12px; } }
     @media (max-width: 600px) { .header-plan-btn { min-height: 40px; padding: 0 10px; } }
     @media (max-width: 380px) { .header-plan-short { display: none !important; } .header-plan-btn { width: 40px; padding: 0; justify-content: center; } }
     /* Let the title give way (ellipsis) instead of wrapping the header onto a
@@ -2522,7 +2540,7 @@ body.ra-open { overflow: hidden; }
       flex: 1; min-height: 0; overflow-y: auto;
       display: flex; flex-direction: column; gap: 14px;
       width: 100%; max-width: 1120px; margin: 0 auto;
-      padding: 12px 14px 88px;
+      padding: 12px 14px 28px;
     }
     .desk-rec-box {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
@@ -2589,7 +2607,7 @@ body.ra-open { overflow: hidden; }
 
     .desk-a1-thumbbar.has-step-nav { grid-template-columns: auto minmax(0, 1fr) auto !important; gap: 8px; }
     .desk-step-nav { min-width: 48px; min-height: 48px; font-size: 22px; font-weight: 700; padding: 0 !important; }
-    .desk-a1-thumbbar { grid-template-columns: 1fr !important; max-width: 1120px; margin: 0 auto; left: 0; right: 0; }
+    .desk-a1-thumbbar { grid-template-columns: 1fr !important; width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; }
 
     /* 3-Button End At the Desk Session Modal */
     .desk-end-backdrop {
@@ -2680,6 +2698,7 @@ body.ra-open { overflow: hidden; }
     <section id="view-paints" class="hidden"></section>
     <section id="view-tools" class="hidden"></section>
     <section id="view-stats" class="hidden"></section>
+    <section id="view-plan" class="hidden"></section>
   </main>
 
   <!-- Mobile Bottom Navigation -->
@@ -16653,7 +16672,14 @@ async function renderDeskOverlay() {
       </div>
       </div>
 
-      <!-- Clean Bottom Action Bar: Single Full-Width Done · Next Step Button -->
+      <!-- Bottom dock: edge to edge, with a thin session-progress line on top -->
+      <div class="desk-dock">
+      ${(() => {
+        const total = quickPlan ? quickPlan.items.length : steps.length;
+        const done = Math.max(0, total - remainingStepsTotal);
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        return `<div class="desk-dock-progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${done} of ${total} steps done"><span style="width:${pct}%"></span></div>`;
+      })()}
       <div class="desk-thumbbar desk-a1-thumbbar${current ? ' has-step-nav' : ''}">
         ${current ? `
           <button id="desk-prev-step" type="button" class="btn btn-secondary desk-step-nav" aria-label="Previous step" title="Previous step (←)" ${ds.stepIdx <= 0 ? 'disabled' : ''}>‹</button>
@@ -16664,6 +16690,7 @@ async function renderDeskOverlay() {
         ` : `
           <button id="desk-done-end-btn" type="button" class="btn btn-emerald desk-done-btn" style="width:100%;">⏹ End &amp; Log Session</button>
         `}
+      </div>
       </div>
     </div>
   `;
@@ -16934,7 +16961,11 @@ function availableJobs() {
   return queueBreakdown().ready;
 }
 
-function openSessionWizard(opts = {}) {
+// Plan Session is its own tab (view-plan). Remember where the person came
+// from so Back and Start return them there.
+let returnTab = 'catalog';
+
+function initWizard(opts = {}) {
   const saved = loadSaved();
   const pinnedJobId = opts.jobId || null;
   // One planner with two ways to fill it. Older saves said time / job.
@@ -16948,7 +16979,27 @@ function openSessionWizard(opts = {}) {
     pinnedJobId
   };
   wz.smartIds = defaultSmartIds(saved.lastSmartIds || []);
+}
+
+function openSessionWizard(opts = {}) {
+  initWizard(opts);
+  if (store.activeTab !== 'plan') {
+    returnTab = store.activeTab || 'catalog';
+    if (typeof store.navigate === 'function') { store.navigate('plan'); window.scrollTo(0, 0); return; }
+  }
   render();
+}
+
+// Called by the app shell whenever the Plan tab is on screen.
+function renderPlanView() {
+  if (!wz) initWizard({});
+  render();
+}
+
+function leavePlan() {
+  wz = null;
+  const back = returnTab && returnTab !== 'plan' ? returnTab : 'catalog';
+  if (typeof store.navigate === 'function') store.navigate(back);
 }
 
 // Keep earlier picks that are still in the pool; otherwise preselect the
@@ -16965,7 +17016,7 @@ function emptyStateHtml(bd) {
     <div class="sw-empty">
       <p><strong>Nothing queued to paint.</strong></p>
       <p>Add a task with a recipe to your <strong>Queue</strong> on Home, then open Plan Session.</p>
-      <button type="button" class="btn btn-secondary" id="sw-close">Close</button>
+      <button type="button" class="btn btn-secondary" id="sw-close">Back</button>
     </div>`;
   }
   const n = bd.queued.length;
@@ -16975,7 +17026,7 @@ function emptyStateHtml(bd) {
       <p>Plan Session builds paint runs from recipe steps. Attach a recipe to your queued tasks and they show up here.</p>
     </div>
     ${needsRecipeHtml(bd, { open: true })}
-    <div class="sw-foot"><div class="sw-foot-row"><button type="button" class="btn btn-secondary sw-back" id="sw-close">Close</button></div></div>`;
+    <div class="sw-foot"><div class="sw-foot-row"><button type="button" class="btn btn-secondary sw-back" id="sw-close">Back</button></div></div>`;
 }
 
 // Lists queued jobs the planner can't use yet, with a one-tap fix for the
@@ -17177,7 +17228,7 @@ function renderSheet(plan, bd) {
     </div>
     <div class="sw-foot">
       <div class="sw-foot-row">
-        <button type="button" id="sw-close" class="btn btn-secondary sw-back">Cancel</button>
+        <button type="button" id="sw-close" class="btn btn-secondary sw-back">Back</button>
         <button type="button" id="sw-start" class="btn btn-emerald sw-next" ${!plan.items.length ? 'disabled' : ''}>
           ▶ Start Session (${plan.items.length} step${plan.items.length === 1 ? '' : 's'})
         </button>
@@ -17186,9 +17237,9 @@ function renderSheet(plan, bd) {
 }
 
 function render() {
-  if (!wz) return;
-  const body = document.getElementById('modal-body');
-  const keepScroll = body && document.querySelector('#modal-body .sw-root') ? body.scrollTop : 0;
+  if (!wz || store.activeTab !== 'plan') return;
+  const host = document.getElementById('view-plan');
+  if (!host) return;
   const bd = queueBreakdown();
   let html;
   if (!bd.ready.length) {
@@ -17199,9 +17250,15 @@ function render() {
     wz.plan = plan;
     html = `<div class="sw-root" id="session-wizard" data-step="sheet" data-mode="${wz.mode}">${renderSheet(plan, bd)}</div>`;
   }
-  showModal('Plan Session', html);
-  const nb = document.getElementById('modal-body');
-  if (nb && keepScroll) nb.scrollTop = keepScroll;
+  host.innerHTML = `<div class="plan-page">${html}</div>`;
+  const slot = document.getElementById('view-actions');
+  if (slot) {
+    const n = wz.plan ? wz.plan.items.length : 0;
+    slot.innerHTML = wz.plan ? `
+      <button type="button" id="sw-start-top" class="btn btn-sm btn-emerald header-start-btn" ${n ? '' : 'disabled'} title="Start Session (${n} step${n === 1 ? '' : 's'})" aria-label="Start Session, ${n} step${n === 1 ? '' : 's'}">
+        <span aria-hidden="true">▶</span><span aria-hidden="true">Start</span>
+      </button>` : '';
+  }
   wire();
 }
 
@@ -17223,9 +17280,10 @@ async function moveJob(jobId, dir) {
 }
 
 function wire() {
-  const root = document.getElementById('modal-body');
+  const root = document.getElementById('view-plan');
   if (!root) return;
-  root.querySelector('#sw-close')?.addEventListener('click', closeModal);
+  root.querySelector('#sw-close')?.addEventListener('click', leavePlan);
+  document.getElementById('sw-start-top')?.addEventListener('click', () => startSession(wz.plan));
   root.querySelectorAll('[data-sw-mode]').forEach(b => b.addEventListener('click', () => {
     wz.mode = b.dataset.swMode === 'smart' ? 'smart' : 'asis';
     render();
@@ -17272,8 +17330,6 @@ function wire() {
   });
   root.querySelectorAll('[data-sw-open-job]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.swOpenJob;
-    closeModal();
-    wz = null;
     __modules['src/views/catalogView.js']?.openJobModal?.(id);
   }));
 }
@@ -17289,7 +17345,7 @@ async function startSession(plan) {
   timer.setActivePlan({ ...plan, kind: 'quick', startedAt: Date.now(), startedDone, jobTimesSec: {} });
   if (!plan.openEnded) timer.startFixedCountdown(plan.targetMinutes, `${plan.targetMinutes}-min session`);
   else timer.cancelFixedCountdown({ silent: true });
-  closeModal();
+  if (store.activeTab === 'plan') leavePlan();
   wz = null;
   await desk.openDeskMode(first.jobId, { multiJobIds: plan.jobIds });
   const firstJob = store.state.jobs.find(j => j.id === first.jobId);
@@ -17302,7 +17358,7 @@ async function startSession(plan) {
   toast(plan.openEnded ? 'Session started' : `Session started: ${plan.targetMinutes} min`, 'success');
 }
 
-return { openSessionWizard, startSession };
+return { openSessionWizard, renderPlanView, startSession };
 })();
 
 // --- Module: src/views/rackAudit.js ---
@@ -27389,7 +27445,7 @@ const { refreshPaintsView, notePaintsViewHidden, openPaintModal, openEquivalence
 const { renderStatsView } = __modules['src/views/statsView.js'];
 const { initAchievements } = __modules['src/views/achievementsView.js'];
 const { openDeskMode, closeDeskMode, renderDeskOverlay, reacquireDeskWakeLock } = __modules['src/views/deskMode.js'];
-const VIEW_TITLES = { catalog: 'My Tasks', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats' };
+const VIEW_TITLES = { catalog: 'My Tasks', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats', plan: 'Plan Session' };
 
 function switchTab(tab) {
   store.navigate = switchTab;
@@ -27400,7 +27456,7 @@ function switchTab(tab) {
   // Each view fills the header's action slot with its own buttons when it renders.
   const slot = document.getElementById('view-actions');
   if (slot) slot.innerHTML = '';
-  ['catalog', 'recipes', 'paints', 'tools', 'stats'].forEach(t => {
+  ['catalog', 'recipes', 'paints', 'tools', 'stats', 'plan'].forEach(t => {
     const sec = document.getElementById(`view-${t}`);
     if (sec) sec.classList.toggle('hidden', t !== tab);
   });
@@ -27408,6 +27464,9 @@ function switchTab(tab) {
   document.querySelectorAll('[data-nav-tab]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.navTab === tab);
   });
+  // Plan Session is a tab too; its buttons open it instead of switching to it.
+  document.getElementById('btn-open-desk-mobile')?.classList.toggle('active', tab === 'plan' || Boolean(store.deskState?.open));
+  document.getElementById('btn-open-desk-top')?.classList.toggle('on-plan', tab === 'plan');
 
   renderActiveView();
 }
@@ -27451,6 +27510,7 @@ function renderActiveView() {
   else if (store.activeTab === 'paints') refreshPaintsView();
   else if (store.activeTab === 'tools') renderToolsView();
   else if (store.activeTab === 'stats') renderStatsView();
+  else if (store.activeTab === 'plan') __modules['src/views/sessionWizard.js'].renderPlanView();
   if (store.activeTab !== 'paints') notePaintsViewHidden();
 }
 

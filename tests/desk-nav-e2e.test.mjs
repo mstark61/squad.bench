@@ -44,6 +44,11 @@ test('At the Desk: step back and forward, undo Done, ignore Ctrl+C, Escape close
     return window.__modules['src/views/deskMode.js'].openDeskMode(job.id);
   });
   await page.locator('#desk-next-step').waitFor();
+  // The bottom dock spans the full width and shows session progress.
+  const dock = await page.evaluate(() => { const r = document.querySelector('.desk-dock').getBoundingClientRect(); return { left: r.left, width: r.width, vw: innerWidth }; });
+  assert.equal(dock.left, 0);
+  assert.equal(dock.width, dock.vw, 'dock spans the screen');
+  assert.ok(await page.locator('.desk-dock-progress[role="progressbar"]').count(), 'progress line present');
 
   const start = await stepIdx(page);
   await page.locator('#desk-next-step').click();

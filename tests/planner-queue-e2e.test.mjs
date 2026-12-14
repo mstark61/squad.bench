@@ -60,6 +60,14 @@ test('Queue as is lists the whole queue in order; Smart queue offers a pool of u
   await plan.click();
 
   await page.locator('#session-wizard[data-step="sheet"]').waitFor();
+  // Plan Session is a full tab, not a sheet: the tab bar stays, no modal opens,
+  // and the Start/Back row sits in the page flow (nothing scrolls under it).
+  assert.ok(await page.locator('#view-plan #session-wizard').isVisible(), 'planner renders in the Plan tab');
+  assert.ok(await page.locator('.mobile-nav').isVisible(), 'bottom tab bar stays visible');
+  assert.ok(await page.locator('#modal-root').isHidden(), 'no modal sheet');
+  assert.match(await page.locator('#btn-open-desk-mobile').getAttribute('class'), /\bactive\b/, 'Plan tab is highlighted');
+  assert.ok(await page.locator('#sw-start-top').isVisible(), 'Start button in the header');
+  assert.equal(await page.locator('.sw-foot').evaluate(el => getComputedStyle(el).position), 'static');
   await page.locator('[data-sw-mode="asis"]').click();
   await page.locator('[data-sw-len="60"]').click();
   const note = await page.locator('#sw-queue-note').innerText();
@@ -138,6 +146,10 @@ test('Plan Session explains a queue with no recipe steps instead of saying nothi
   assert.match(await page.locator('.sw-empty').innerText(), /queued tasks?, but no recipe steps/);
   await page.locator('#sw-bulk-apply').click();
   await page.locator('#session-wizard[data-step="sheet"]').waitFor();
+  // Back leaves the Plan tab for the tab the person came from.
+  await page.locator('#sw-close').click();
+  await page.waitForFunction(() => window.__modules['src/state/store.js'].store.activeTab === 'catalog');
+  assert.ok(await page.locator('#view-plan').isHidden());
   await context.close();
 });
 

@@ -55,12 +55,12 @@ test('Mass Add line parser understands counts, points, tags and stage overrides'
   assert.equal(out[1].modelCount, 5);
   assert.deepEqual(out[1].tags, ['plasma']);
   assert.equal(out[2].title, 'Redemptor Dreadnought');
-  assert.equal(out[2].status, 'primed');
+  assert.equal(out[2].status, 'ready');
   assert.equal(out[3].modelCount, 10);
   assert.equal(out[3].title, 'Assault Intercessors');
   assert.equal(out[4].modelCount, 5);
   assert.equal(out[4].points, 180);
-  assert.equal(out[5].status, 'base');
+  assert.equal(out[5].status, 'ready');
   assert.equal(out[5].points, 80);
   assert.equal(out[6], null);
   await context.close();
@@ -73,7 +73,7 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
   await page.locator('.split-btn [data-menu-toggle]').click();
   await page.locator('#btn-mass-add').click();
   await page.locator('#ma-lines').fill('Intercessors x10, 90pts\nCaptain, 80pts\nRedemptor Dreadnought, Complete\nIntercessor Squad (Alpha)\n\nCaptain');
-  await page.locator('#ma-status').selectOption({ label: 'Primed' });
+  await page.locator('#ma-status').selectOption({ label: 'Ready' });
   await page.locator('#ma-tags').fill('crusade, 2027');
   await page.locator('#ma-folder').selectOption('__new__');
   await page.locator('#ma-new-folder').fill('Blood Angels');
@@ -85,7 +85,7 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
   assert.match(summary, /2 skipped/);
 
   await page.locator('#ma-submit').click();
-  await page.waitForSelector('.toast-item:has-text("Added 3 tasks as Primed")');
+  await page.waitForSelector('.toast-item:has-text("Added 3 tasks as Ready")');
 
   const res = await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
@@ -104,7 +104,7 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
   assert.equal(res.savedCount, before + 3);
   assert.ok(res.stamped, 'new jobs carry sync stamps');
   assert.deepEqual(res.jobs.map(j => j.title), ['Intercessors', 'Captain', 'Redemptor Dreadnought']);
-  assert.deepEqual(res.jobs.map(j => j.status), ['primed', 'primed', 'done']);
+  assert.deepEqual(res.jobs.map(j => j.status), ['ready', 'ready', 'done']);
   assert.deepEqual(res.jobs.map(j => j.modelCount), [10, 1, 1]);
   assert.ok(res.jobs.every(j => j.folder && !j.hasType && j.inQueue === true));
   assert.deepEqual(res.jobs[0].tags, ['crusade', '2027']);
@@ -123,6 +123,9 @@ test('CSV export round-trips quotes and commas, and import previews new vs. upda
     const bulk = window.__modules['src/views/bulkJobs.js'];
     const j0 = store.state.jobs[0];
     j0.notes = 'Gold trim, "red" cloak\nsecond line';
+    // No recipe and Not Ready, so Ready from the spreadsheet is a real change
+    j0.appliedRecipeIds = [];
+    j0.status = 'not_ready';
     j0.title = '=Sneaky formula';
     const csv = bulk.jobsToCsv();
     const table = bulk.parseCsv(csv);
@@ -173,8 +176,8 @@ test('CSV export round-trips quotes and commas, and import previews new vs. upda
   assert.deepEqual(out.newFolders, ['Blood Angels']);
   assert.ok(out.warnings.some(w => /Unknown status "Sparkly"/.test(w)));
   assert.deepEqual(out.applied, { added: 2, updated: 1 });
-  assert.equal(out.j0Status, 'edge_highlight');
-  assert.deepEqual(out.newJob, { status: 'base', modelCount: 5, tags: ['elite', 'gold'], folder: 'Blood Angels', hasType: false });
+  assert.equal(out.j0Status, 'ready');
+  assert.deepEqual(out.newJob, { status: 'ready', modelCount: 5, tags: ['elite', 'gold'], folder: 'Blood Angels', hasType: false });
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -194,7 +197,7 @@ test('CSV modal: paste from a spreadsheet (tabs), preview, import, undo', async 
   await page.locator('#csv-apply').click();
   await page.waitForSelector('.toast-item:has-text("CSV imported: 2 added")');
   const jobs = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs.slice(-2).map(j => [j.title, j.status, j.modelCount]));
-  assert.deepEqual(jobs, [['Knight Errant', 'shade', 1], ['Boyz', 'unbuilt', 20]]);
+  assert.deepEqual(jobs, [['Knight Errant', 'ready', 1], ['Boyz', 'not_ready', 20]]);
   await page.locator('.toast-item:has-text("CSV imported") .toast-undo-btn').click();
   await page.waitForFunction(n => window.__modules['src/state/store.js'].store.state.jobs.length === n, before);
   assert.deepEqual(errors, []);
@@ -248,7 +251,7 @@ test('job type is gone: old saves load without it, details show only Models, siz
       migrated: m.jobs.map(j => ['jobType' in j, j.modelCount]),
       seedHasType: store.state.jobs.some(j => 'jobType' in j),
       typeFilter: Boolean(document.getElementById('cat-type-sel')),
-      est: store.estimateJobRemainingMinutes({ status: 'base', modelCount: 3, timeLogs: [] }) > 0
+      est: store.estimateJobRemainingMinutes({ status: 'ready', modelCount: 3, timeLogs: [] }) > 0
     };
   });
   assert.deepEqual(out.migrated, [[false, 20], [false, 1]]);

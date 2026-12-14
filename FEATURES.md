@@ -47,7 +47,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 - v1 files and hand-edited files are accepted. Missing fields are filled in and hex colors are normalized.
 - If a paint has no type, the app works it out from the name or range (for example "wash", "gold", "speedpaint" or "xpress").
 - Old single-paint recipe steps become mix components.
-- Legacy task status words are mapped to the current stages (for example "wip" becomes Base Color and "finished" becomes Complete).
+- Legacy task status words are mapped to the current stages (for example "wip" becomes Ready and "finished" becomes Complete).
 
 **Installable PWA**
 - Name: Squad Bench. Short name: Squad Bench. Icons are 192 px, 512 px, 512 px maskable and SVG. The theme is dark (#060911) and any screen orientation works.
@@ -127,23 +127,13 @@ These are ignored while you are typing in a field, except Esc.
 
 ## 3. Home: paint tasks
 
-**Task stages**
+**Task status**
 
-Every task has one of 11 stages:
+Status depends on whether the task has a recipe:
 
-| # | Stage | Typed or imported aliases it accepts |
-|---|---|---|
-| 1 | Box | box, in box, new, unbuilt |
-| 2 | Built | assembled |
-| 3 | Primed | primer |
-| 4 | Base Color | wip, base, basecoat |
-| 5 | Shading | shade, wash |
-| 6 | Highlights | highlight, layer, layering |
-| 7 | Details | detail, detailing |
-| 8 | Edge Highlighting | edge, edge highlights |
-| 9 | Basing | based |
-| 10 | Varnished | varnish, varnished, sealed, gloss, matte, matt |
-| 11 | Complete | done, finished, completed |
+- **With a recipe:** the task is on one of the recipe's Parts (for example Armour, Cloak, Base) or Complete. When every step of the current Part is checked off, the task moves to the next Part that still has open steps. It never moves to Complete on its own.
+- **Without a recipe:** the task is Not Ready (the default), Ready, or Complete.
+- Older saves and imports are mapped: Box and Built become Not Ready; Primed and every later painting stage become Ready (a task with a recipe then shows its first unfinished Part); Complete stays Complete. Typed aliases such as "wip", "primed", "varnished", "sealed", "in box" and "finished" are still understood.
 
 - Moving a task to Complete records today's date. Moving it out of Complete clears that date.
 
@@ -153,14 +143,14 @@ Every task has one of 11 stages:
   - **Folder**, plus a "Manage folders & goals…" link (this replaces the old Folders & Goals button).
   - **Paint stock**: Any, All paints on hand, or Missing paint (formerly the "Readiness" dropdown). "All paints on hand" means every paint the task needs is in stock.
 - Active filters show as removable chips.
-- Status chips: "All" plus one chip per stage, without counts. A rose **Missing paint N** chip appears when any unfinished task needs an out-of-stock paint. Tapping it toggles the Missing paint filter.
+- Status chips: All, Not Ready, Ready, In Progress (any recipe Part) and Complete, without counts. A rose **Missing paint N** chip appears when any unfinished task needs an out-of-stock paint. Tapping it toggles the Missing paint filter.
 - **Select** is an icon button next to Filter. Mass Add and CSV import/export are in the header's **+ New Task ▾** menu.
 - Tasks are sorted by their queue order.
 
 **Task cards**
 - Cover photo: the "finished" photo if there is one, otherwise the first photo. It carries a label badge, and a 📷 count when there are two or more photos.
 - Folder name and title.
-- Inline **stage dropdown** and a **→ Advance to next stage** button.
+- Inline **status dropdown** (the task's Parts for a task with a recipe) and a **→ Advance to next status** button.
 - Pills: model count, ⚔ points, ⏱ time logged, and ⚠ N Out (the tooltip lists the missing paints).
 - Recipe progress bar showing done/total steps. It turns green at 100%.
 - Up to 7 paint swatch dots, then "+N".
@@ -734,7 +724,7 @@ All recipe tools share an **owned-first matching engine**:
 - **Hobby Momentum heatmap**:
   - The last 16 weeks (112 days), shaded by minutes painted: 0, under 30, under 60, under 120, 120 or more.
   - **Current streak** (still alive if you painted yesterday but not yet today), **best streak**, and **active days**.
-- **Pile of Potential Pipeline**: a stacked bar of models across all 11 stages.
+- **Pile of Potential Pipeline**: a stacked bar of models by Not Ready, Ready, In Progress and Complete.
 - **Added vs. Painted** for the last 6 months, with a net change badge.
 - **Backlog Clearance Forecast**: estimated paint time left, your 6-month pace, and how many months until the backlog is cleared.
 - **Army Force Milestones**: progress for each folder, by models and by points goal.

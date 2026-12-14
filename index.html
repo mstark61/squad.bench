@@ -817,6 +817,9 @@ button:disabled {
   flex-shrink: 0;
 }
 
+.status-not_ready      { background: #1e293b; color: #cbd5e1; border-color: #334155; }
+.status-ready          { background: rgba(14, 116, 144, 0.25); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+.status-part           { background: rgba(180, 83, 9, 0.26); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
 .status-unbuilt        { background: #1e293b; color: #cbd5e1; border-color: #334155; }
 .status-built          { background: rgba(71, 85, 105, 0.35); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.35); }
 .status-primed         { background: rgba(14, 116, 144, 0.25); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
@@ -9475,26 +9478,38 @@ function normalizeAchievements(list) {
 }
 
 // Job status keys (labels live in STATUS_LABELS in store.js). Keys are stored in
-// saved data and sync files, so they never change: only labels do. Older saves
-// and hand-edited imports are mapped to the nearest current stage. Current keys:
-// unbuilt, built, primed, base, shade, highlight, details, edge_highlight,
-// basing, varnished, done.
+// saved data and sync files. Current keys:
+//   not_ready, ready  - tasks with no recipe attached
+//   part:<sectionId>  - the recipe Part the task is on (see store.getJobStatusKey)
+//   done              - Complete
+// Older saves used painting stages (Box, Built, Primed, Base Color ... Varnished).
+// Those map to Not Ready (not yet primed) or Ready (primed or further along); a
+// task with a recipe then shows its first unfinished Part.
 const JOB_STATUS_ALIASES = {
-  box: 'unbuilt', in_box: 'unbuilt', unbuilt: 'unbuilt', new: 'unbuilt',
-  built: 'built', assembled: 'built',
-  primed: 'primed', primer: 'primed',
-  wip: 'base', base: 'base', base_color: 'base', base_colour: 'base', basecoat: 'base', base_coat: 'base',
-  shade: 'shade', shading: 'shade', wash: 'shade',
-  highlight: 'highlight', highlights: 'highlight', highlighting: 'highlight', layer: 'highlight', layering: 'highlight',
-  details: 'details', detail: 'details', detailing: 'details',
-  edge_highlight: 'edge_highlight', edge_highlights: 'edge_highlight', edge_highlighting: 'edge_highlight', edge: 'edge_highlight',
-  basing: 'basing', based: 'basing',
-  varnish: 'varnished', varnished: 'varnished', sealed: 'varnished', gloss: 'varnished', matte: 'varnished', matt: 'varnished',
+  not_ready: 'not_ready', notready: 'not_ready', ready: 'ready',
+  box: 'not_ready', in_box: 'not_ready', unbuilt: 'not_ready', new: 'not_ready',
+  built: 'not_ready', assembled: 'not_ready',
+  primed: 'ready', primer: 'ready',
+  wip: 'ready', base: 'ready', base_color: 'ready', base_colour: 'ready', basecoat: 'ready', base_coat: 'ready',
+  shade: 'ready', shading: 'ready', wash: 'ready',
+  highlight: 'ready', highlights: 'ready', highlighting: 'ready', layer: 'ready', layering: 'ready',
+  details: 'ready', detail: 'ready', detailing: 'ready',
+  edge_highlight: 'ready', edge_highlights: 'ready', edge_highlighting: 'ready', edge: 'ready',
+  basing: 'ready', based: 'ready',
+  varnish: 'ready', varnished: 'ready', sealed: 'ready', gloss: 'ready', matte: 'ready', matt: 'ready',
+  in_progress: 'ready',
   done: 'done', complete: 'done', completed: 'done', finished: 'done'
 };
+function lookupJobStatus(v) {
+  const raw = String(v == null ? '' : v).trim();
+  // Part keys carry a section id, which is case-sensitive: keep it as is.
+  const m = /^part:(.+)$/i.exec(raw);
+  if (m && m[1].trim()) return 'part:' + m[1].trim();
+  const k = raw.toLowerCase().replace(/[\s-]+/g, '_');
+  return JOB_STATUS_ALIASES[k] || null;
+}
 function normalizeJobStatus(v) {
-  const k = String(v == null ? '' : v).trim().toLowerCase().replace(/[\s-]+/g, '_');
-  return JOB_STATUS_ALIASES[k] || 'unbuilt';
+  return lookupJobStatus(v) || 'not_ready';
 }
 
 function normalizeTsMap(raw) {
@@ -9988,7 +10003,7 @@ function hasUnsyncedChanges(state) {
   return (Number(state && state.updatedAt) || 0) > (Number(status.syncedStateAt) || 0);
 }
 
-  return { LS_KEY, uid, inferPaintType, normalizeJobStatus, migrateStateToV2, mergeStates, adoptSyncedState, loadPersistedState, savePersistedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges };
+  return { LS_KEY, uid, inferPaintType, normalizeJobStatus, lookupJobStatus, migrateStateToV2, mergeStates, adoptSyncedState, loadPersistedState, savePersistedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges };
 })();
 
 // --- Module: src/state/stepProfile.js ---
@@ -11599,20 +11614,131 @@ function jobSizeClass(job) {
   return n === 1 ? 'single' : n >= 10 ? 'batch' : 'unit';
 }
 
-const STATUS_FLOW = ['unbuilt', 'built', 'primed', 'base', 'shade', 'highlight', 'details', 'edge_highlight', 'basing', 'varnished', 'done'];
+// Task status. A task with a recipe attached is on one of the recipe's Parts
+// (sections), stored as 'part:<sectionId>', or Complete ('done'). A task with no
+// recipe is Not Ready or Ready. STATUS_FLOW / STATUS_LABELS cover the fixed keys;
+// use the helpers below for a given task's options and labels.
+const STATUS_FLOW = ['not_ready', 'ready', 'done'];
 const STATUS_LABELS = {
-  unbuilt: 'Box',
-  built: 'Built',
-  primed: 'Primed',
-  base: 'Base Color',
-  shade: 'Shading',
-  highlight: 'Highlights',
-  details: 'Details',
-  edge_highlight: 'Edge Highlighting',
-  basing: 'Basing',
-  varnished: 'Varnished',
+  not_ready: 'Not Ready',
+  ready: 'Ready',
   done: 'Complete'
 };
+
+// The Parts a task can be on, in recipe order, across all its attached recipes.
+function getJobStatusParts(job, state) {
+  const recipes = (state && state.recipes) || [];
+  const recs = ((job && job.appliedRecipeIds) || [])
+    .map(rid => recipes.find(r => r.id === rid))
+    .filter(Boolean);
+  const parts = [];
+  const seen = new Set();
+  for (const rec of recs) {
+    for (const sec of rec.sections || []) {
+      if (!sec || !sec.id || seen.has(sec.id)) continue;
+      seen.add(sec.id);
+      parts.push({
+        key: 'part:' + sec.id,
+        sectionId: sec.id,
+        label: String(sec.partName || 'Part').trim() || 'Part',
+        recipeName: rec.name || '',
+        stepKeys: (sec.steps || []).map(st => st.id).filter(Boolean)
+      });
+    }
+  }
+  // Same part name from two recipes: add the recipe name so the options differ.
+  const counts = new Map();
+  for (const p of parts) counts.set(p.label, (counts.get(p.label) || 0) + 1);
+  for (const p of parts) if (counts.get(p.label) > 1 && p.recipeName) p.label = `${p.label} (${p.recipeName})`;
+  return parts;
+}
+
+// The first Part with an unfinished step (the last Part when every step is done).
+function firstOpenPart(job, parts) {
+  const done = new Set((job && job.completedSteps) || []);
+  return parts.find(p => p.stepKeys.some(k => !done.has(k))) || parts[parts.length - 1] || null;
+}
+
+// The status key to show for a task. Stored values that no longer fit (a Part of
+// a recipe that was removed, Ready on a task that now has a recipe) resolve here
+// without rewriting saved data.
+function getJobStatusKey(job, state) {
+  if (!job) return 'not_ready';
+  if (job.status === 'done') return 'done';
+  const parts = getJobStatusParts(job, state);
+  const st = String(job.status || '');
+  if (parts.length) {
+    if (st.startsWith('part:') && parts.some(p => p.key === st)) return st;
+    return firstOpenPart(job, parts).key;
+  }
+  return st === 'ready' || st.startsWith('part:') ? 'ready' : 'not_ready';
+}
+
+// Dropdown options for a task: its recipe Parts plus Complete, or
+// Not Ready / Ready / Complete when no recipe is attached.
+function getJobStatusOptions(job, state) {
+  const parts = getJobStatusParts(job, state);
+  if (parts.length) return [...parts.map(p => ({ key: p.key, label: p.label })), { key: 'done', label: STATUS_LABELS.done }];
+  return STATUS_FLOW.map(k => ({ key: k, label: STATUS_LABELS[k] }));
+}
+
+function getJobStatusLabel(job, state, key) {
+  const k = key || getJobStatusKey(job, state);
+  if (STATUS_LABELS[k]) return STATUS_LABELS[k];
+  const opt = getJobStatusOptions(job, state).find(o => o.key === k);
+  return opt ? opt.label : STATUS_LABELS.not_ready;
+}
+
+// The option after the task's current one, or null when it is Complete.
+function getNextJobStatus(job, state) {
+  const cur = getJobStatusKey(job, state);
+  if (cur === 'done') return null;
+  const opts = getJobStatusOptions(job, state);
+  const i = opts.findIndex(o => o.key === cur);
+  return opts[Math.min(opts.length - 1, i + 1)].key;
+}
+
+// CSS badge class for a status key: status-not_ready, status-ready, status-part, status-done.
+function jobStatusClass(key) {
+  return 'status-' + (String(key || '').startsWith('part:') ? 'part' : (STATUS_LABELS[key] ? key : 'not_ready'));
+}
+
+// Rough share of a task that is finished, from its status (used for velocity).
+function jobStatusProgress(job, state) {
+  const key = getJobStatusKey(job, state);
+  if (key === 'done') return 1;
+  if (!key.startsWith('part:')) return 0.4;
+  const parts = getJobStatusParts(job, state);
+  const i = Math.max(0, parts.findIndex(p => p.key === key));
+  return 0.4 + 0.55 * (i / Math.max(1, parts.length));
+}
+
+// Set a task's status. Keeps completedAt in step with Complete.
+function setJobStatus(job, key) {
+  if (!job) return;
+  job.status = key;
+  if (key === 'done') job.completedAt = job.completedAt || new Date().toISOString().slice(0, 10);
+  else delete job.completedAt;
+  job.updatedAt = Date.now();
+}
+
+// After a step is checked off: if every step of the task's current Part is now
+// done, move the task on to the next Part that still has open steps. Never sets
+// Complete on its own. Returns the new key, or null when nothing changed.
+function advanceJobPartIfFinished(job, state) {
+  if (!job || job.status === 'done') return null;
+  const parts = getJobStatusParts(job, state);
+  if (!parts.length) return null;
+  const cur = getJobStatusKey(job, state);
+  const done = new Set(job.completedSteps || []);
+  const curPart = parts.find(p => p.key === cur);
+  if (!curPart || curPart.stepKeys.some(k => !done.has(k))) return null;
+  const i = parts.indexOf(curPart);
+  const next = parts.slice(i + 1).find(p => p.stepKeys.some(k => !done.has(k)));
+  if (!next) return null;
+  job.status = next.key;
+  return next.key;
+}
 
 const STOCK_LABELS = {
   in_stock: 'In Stock',
@@ -11738,7 +11864,7 @@ function createSeedState() {
       points: 80,
       folderId: 'fld_sm',
       tags: ['infantry', 'ultramarines', 'battleline'],
-      status: 'base',
+      status: 'ready',
       queueOrder: 1,
       paintIds: ['pnt_1', 'pnt_6', 'pnt_7', 'pnt_9', 'pnt_12', 'pnt_8'],
       appliedRecipeIds: ['rec_ultra'],
@@ -11765,7 +11891,7 @@ function createSeedState() {
       points: 95,
       folderId: 'fld_sm',
       tags: ['character', 'hq', 'ultramarines'],
-      status: 'primed',
+      status: 'ready',
       queueOrder: 2,
       paintIds: ['pnt_1', 'pnt_6', 'pnt_8', 'pnt_2'],
       appliedRecipeIds: ['rec_ultra'],
@@ -11790,7 +11916,7 @@ function createSeedState() {
       points: 60,
       folderId: 'fld_tyr',
       tags: ['swarm', 'contrast', 'batch'],
-      status: 'unbuilt',
+      status: 'not_ready',
       queueOrder: 3,
       paintIds: [],
       appliedRecipeIds: [],
@@ -12120,7 +12246,7 @@ const store = {
       const m = this.jobTotalMinutes(j);
       if (m <= 0) continue;
       // Weight completed jobs fully; WIP jobs count proportional to progress
-      const factor = j.status === 'done' ? 1 : j.status === 'varnished' ? 0.95 : j.status === 'basing' ? 0.9 : j.status === 'edge_highlight' ? 0.75 : j.status === 'details' ? 0.7 : j.status === 'highlight' ? 0.65 : j.status === 'shade' ? 0.55 : 0.4;
+      const factor = jobStatusProgress(j, this.state);
       const effectiveModels = Math.max(0.5, (j.modelCount || 1) * factor);
       const t = jobSizeClass(j);
       if (bucket[t]) {
@@ -12168,9 +12294,8 @@ const store = {
     }
     const estTotal = perModel * (job.modelCount || 1);
     const logged = this.jobTotalMinutes(job);
-    const statusMinFloor = job.status === 'varnished' ? 5 : job.status === 'basing' ? 10 : 15;
     return {
-      minutes: Math.max(statusMinFloor, estTotal - logged),
+      minutes: Math.max(15, estTotal - logged),
       source: 'velocity',
       confidenceLabel: 'default',
       measuredSteps: 0,
@@ -12518,7 +12643,7 @@ function bindMenuEvents() {
   });
 }
 
-  return { STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
+  return { STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, jobStatusProgress, setJobStatus, advanceJobPartIfFinished, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
 })();
 
 // --- Module: src/state/timer.js ---
@@ -16038,7 +16163,7 @@ __modules['src/views/deskMode.js'] = (function () {
 const { findClosestPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, formatHMS, formatMinutes, esc, toast } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJobPartIfFinished, formatHMS, formatMinutes, esc, toast } = __modules['src/state/store.js'];
 const {
   getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer,
   discardTimer, getSessionToolsState, setActivePlanIndex, formatCountdownMMSS,
@@ -16261,6 +16386,7 @@ async function toggleDeskStepComplete(job, stepKey) {
   }
   recordStepCompletion(store.state, job, stepKey, { done: markedDone });
   if (markedDone) {
+    advanceJobPartIfFinished(job, store.state); // silent: the status pill updates on re-render
     onDeskStepCompleted(job, stepKey);
     __modules['src/state/smartQueue.js'].setDeskStepForJob(job.id, store.deskState.stepIdx);
     // In a planned session, Done follows the plan (which may hop jobs to keep
@@ -16301,6 +16427,7 @@ async function completeDeskStepFromHome(jobId) {
   job.completedSteps.push(step.stepKey);
   job.batchMatrix[step.stepKey] = Array.from({ length: Math.max(1, job.modelCount || 1) }, (_, i) => i);
   recordStepCompletion(store.state, job, step.stepKey, { done: true });
+  advanceJobPartIfFinished(job, store.state); // silent: the status pill updates on re-render
   onDeskStepCompleted(job, step.stepKey);
   const done = new Set(job.completedSteps);
   let next = steps.findIndex((s, i) => i > idx && !done.has(s.stepKey));
@@ -16741,9 +16868,7 @@ async function renderDeskOverlay() {
   });
 
   document.getElementById('desk-mark-job-done')?.addEventListener('click', async () => {
-    job.status = 'done';
-    job.completedAt = job.completedAt || new Date().toISOString().slice(0, 10);
-    job.updatedAt = Date.now();
+    setJobStatus(job, 'done');
     await store.persist();
     store.notify();
     renderDeskOverlay();
@@ -21137,7 +21262,7 @@ const { PAINT_TYPES, MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { PRESET_RECIPES } = __modules['src/data/presetRecipes.js'];
 const { normalizeHex, findClosestPaints } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_LABELS, STOCK_LABELS, TECHNIQUES, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
+const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 const { buildRecipeFromSpec, openConvertModal } = __modules['src/state/recipeTools.js'];
 const { openPhotoRecipeWizard } = __modules['src/views/photoRecipe.js'];
 const { SAMPLE_TEXT_RECIPE, inferTechniqueFromPaint, parsePlainTextRecipe } = __modules['src/utils/recipeParser.js'];
@@ -22678,7 +22803,7 @@ function openApplyRecipeModal(recipeId) {
           <button type="button" data-pick-job-for-recipe="${esc(j.id)}" class="panel-inset" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:10px;">
             <div>
               <p style="font-size:13.5px; font-weight:700;">${esc(j.title)}</p>
-              <p style="font-size:11.5px; color:var(--text-muted);">${esc(store.getFolderName(j.folderId))} · ${STATUS_LABELS[j.status]} · ${j.modelCount || 1} model(s)</p>
+              <p style="font-size:11.5px; color:var(--text-muted);">${esc(store.getFolderName(j.folderId))} · ${esc(getJobStatusLabel(j, store.state))} · ${j.modelCount || 1} model(s)</p>
             </div>
             <span style="font-size:12px; font-weight:700; color:var(--accent-text);">Apply →</span>
           </button>
@@ -22959,19 +23084,18 @@ __modules['src/views/bulkJobs.js'] = (function () {
 // Everything goes through store.persist(), so sync stamps and achievements
 // work exactly as they do for jobs added one at a time.
 // ==========================================================================
-const { uid, normalizeJobStatus } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
+const { uid, lookupJobStatus } = __modules['src/db/storage.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusLabel, jobStatusClass, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 
 const MASS_ADD_PREFS_KEY = 'squadbench_mass_add_prefs_v1';
 
 function statusFromText(v) {
   const k = String(v == null ? '' : v).trim();
   if (!k) return null;
-  const s = normalizeJobStatus(k);
-  // normalizeJobStatus falls back to 'unbuilt' for anything unknown; only
-  // accept that fallback when the text really meant Box.
-  if (s === 'unbuilt' && !/^(box|in[\s_-]?box|unbuilt|new)$/i.test(k)) return null;
-  return s;
+  // Part keys are only written by the app; typed text is never one.
+  if (/^part:/i.test(k)) return null;
+  // null for unknown text; old painting stages map to Ready / Not Ready.
+  return lookupJobStatus(k);
 }
 
 // --------------------------------------------------------------------------
@@ -23047,7 +23171,7 @@ function buildMassAddJobs(rows, opts = {}) {
     .map(id => store.state.recipes.find(r => r.id === id)).filter(Boolean);
   const recipeIds = recipes.map(r => r.id);
   const recipePaints = [...new Set(recipes.flatMap(recipePaintIds))];
-  const status = opts.status && STATUS_FLOW.includes(opts.status) ? opts.status : 'unbuilt';
+  const status = opts.status && STATUS_FLOW.includes(opts.status) ? opts.status : 'not_ready';
   const sharedTags = Array.isArray(opts.tags) ? opts.tags : [];
   let order = store.state.jobs.reduce((mx, j) => Math.max(mx, j.queueOrder || 0), 0);
   const now = Date.now();
@@ -23114,7 +23238,7 @@ function openMassAddModal() {
   const prefs = readMassAddPrefs();
   const folders = store.state.folders;
   const prefFolder = folders.some(f => f.id === prefs.folderId) ? prefs.folderId : (folders[0]?.id || '');
-  const prefStatus = STATUS_FLOW.includes(prefs.status) ? prefs.status : 'unbuilt';
+  const prefStatus = STATUS_FLOW.includes(prefs.status) ? prefs.status : 'not_ready';
 
   showModal('Mass Add Tasks', `
     <form id="mass-add-form" class="stack-md">
@@ -23302,7 +23426,7 @@ function openMassAddModal() {
         ${shown.map(j => `<li>
           <span class="bulk-title">${esc(j.title)}</span>
           <span class="bulk-meta">${j.modelCount} model${j.modelCount === 1 ? '' : 's'}${j.points ? ` · ${j.points} pts` : ''}${j.tags.length ? ` · ${j.tags.map(t => '#' + esc(t)).join(' ')}` : ''}</span>
-          <span class="badge status-${j.status}">${STATUS_LABELS[j.status]}</span>
+          <span class="badge ${jobStatusClass(getJobStatusKey(j, store.state))}">${esc(getJobStatusLabel(j, store.state))}</span>
         </li>`).join('')}
         ${jobs.length > shown.length ? `<li class="bulk-muted">…and ${jobs.length - shown.length} more</li>` : ''}
       </ul>
@@ -23399,7 +23523,7 @@ function jobToCsvRecord(job) {
   return {
     id: job.id,
     title: job.title,
-    status: STATUS_LABELS[job.status] || job.status,
+    status: getJobStatusLabel(job, store.state),
     modelCount: job.modelCount || 1,
     points: job.points || 0,
     folder: store.state.folders.some(f => f.id === job.folderId) ? store.getFolderName(job.folderId) : '',
@@ -23430,8 +23554,8 @@ function jobsToCsv(jobs) {
 function csvTemplate() {
   const head = CSV_COLUMNS.filter(c => !c.readOnly && c.key !== 'id' && c.key !== 'queueOrder' && c.key !== 'completedAt').map(c => c.header);
   return [head.join(','),
-    'Intercessors,Box,10,160,Space Marines,infantry; troops,Yes,',
-    'Captain in Gravis Armour,Primed,1,80,Space Marines,hq,Yes,"Gold trim, red cloak"'
+    'Intercessors,Not Ready,10,160,Space Marines,infantry; troops,Yes,',
+    'Captain in Gravis Armour,Ready,1,80,Space Marines,hq,Yes,"Gold trim, red cloak"'
   ].join('\r\n') + '\r\n';
 }
 
@@ -23555,8 +23679,14 @@ function planCsvImport(text, { matchByName = true } = {}) {
     const patch = {};
     if (has('title') && title) patch.title = title;
     if (has('status') && rec.status) {
-      const st = statusFromText(rec.status);
-      if (st) patch.status = st; else warnings.push(`Unknown status "${rec.status}"${existing ? ', kept as is' : ', set to Box'}`);
+      let st = statusFromText(rec.status);
+      if (!st && existing) {
+        // A Part name of this task's recipe(s), as written by the export
+        const want = String(rec.status).trim().toLowerCase();
+        const part = getJobStatusParts(existing, store.state).find(p => p.label.trim().toLowerCase() === want);
+        if (part) st = part.key;
+      }
+      if (st) patch.status = st; else warnings.push(`Unknown status "${rec.status}"${existing ? ', kept as is' : ', set to Not Ready'}`);
     }
     if (has('modelCount') && rec.modelCount !== '') {
       const n = Number(rec.modelCount);
@@ -23593,15 +23723,18 @@ function planCsvImport(text, { matchByName = true } = {}) {
     if (existing) {
       usedIds.add(existing.id);
       const changes = [];
-      const label = (k, v) => k === 'status' ? STATUS_LABELS[v]
+      const label = (k, v) => k === 'status' ? (STATUS_LABELS[v] || getJobStatusLabel(existing, store.state, v))
         : k === 'folderId' ? (store.state.folders.find(f => f.id === v)?.name || [...newFolders.values()].find(f => f.id === v)?.name || '')
         : k === 'tags' ? (v || []).join(', ') : k === 'inQueue' ? (v === false ? 'No' : 'Yes') : (v ?? '');
       for (const [k, v] of Object.entries(patch)) {
         let cur = existing[k];
         if (k === 'inQueue') cur = existing.inQueue !== false;
+        if (k === 'status') cur = getJobStatusKey(existing, store.state);
         if (k === 'completedAt') cur = existing.completedAt || '';
         if (k === 'notes') cur = existing.notes || '';
-        const same = Array.isArray(v) ? sameList(v, cur || []) : v === cur;
+        let same = Array.isArray(v) ? sameList(v, cur || []) : v === cur;
+        // Ready on a task that has a recipe already shows as its open Part
+        if (k === 'status' && v === 'ready' && String(cur).startsWith('part:')) same = true;
         if (!same) changes.push({ field: k, from: label(k, cur), to: label(k, v) });
       }
       rows.push({ line: r + 1, kind: changes.length ? 'update' : 'same', id: existing.id, matchedBy, title: patch.title || existing.title, patch, changes, warnings });
@@ -23652,7 +23785,7 @@ async function applyCsvImport(plan) {
         points: p.points || 0,
         folderId: p.folderId || store.state.folders[0]?.id || '',
         tags: p.tags || [],
-        status: p.status || 'unbuilt',
+        status: p.status || 'not_ready',
         queueOrder: p.queueOrder != null ? p.queueOrder : ++order,
         paintIds: [],
         appliedRecipeIds: [],
@@ -23727,7 +23860,7 @@ function renderPlanHtml(plan) {
         <span class="bulk-kind">${r.kind === 'new' ? 'New' : r.kind === 'update' ? 'Update' : r.kind === 'same' ? 'Same' : 'Skip'}</span>
         <span class="bulk-title">${esc(r.title)}${r.matchedBy === 'name' ? ' <span class="bulk-muted">(matched by name)</span>' : ''}</span>
         ${r.changes.length ? `<span class="bulk-meta">${r.changes.map(c => `${esc(fieldName(c.field))}: <s>${esc(String(c.from || '—'))}</s> → ${esc(String(c.to || '—'))}`).join(' · ')}</span>` : ''}
-        ${r.kind === 'new' && r.patch ? `<span class="bulk-meta">${esc(STATUS_LABELS[r.patch.status || 'unbuilt'])}${r.patch.modelCount ? ` · ${r.patch.modelCount} models` : ''}${r.patch.points ? ` · ${r.patch.points} pts` : ''}</span>` : ''}
+        ${r.kind === 'new' && r.patch ? `<span class="bulk-meta">${esc(STATUS_LABELS[r.patch.status || 'not_ready'] || r.patch.status)}${r.patch.modelCount ? ` · ${r.patch.modelCount} models` : ''}${r.patch.points ? ` · ${r.patch.points} pts` : ''}</span>` : ''}
         ${r.warnings.map(w => `<span class="bulk-warn">Row ${r.line}: ${esc(w)}</span>`).join('')}
       </li>`).join('')}
       ${interesting.length > shown.length ? `<li class="bulk-muted">…and ${interesting.length - shown.length} more</li>` : ''}
@@ -23844,7 +23977,7 @@ const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas, analyzePhotoValues, sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, splitButtonHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, splitButtonHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
 const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
@@ -23875,7 +24008,10 @@ function renderCatalogView() {
   const filtered = store.state.jobs
     .filter(j => {
       if (cf.folder !== 'all' && j.folderId !== cf.folder) return false;
-      if (cf.status !== 'all' && j.status !== cf.status) return false;
+      if (cf.status !== 'all') {
+        const key = getJobStatusKey(j, store.state);
+        if (cf.status === 'in_progress' ? !key.startsWith('part:') : key !== cf.status) return false;
+      }
       if (cf.readiness !== 'all') {
         const ready = store.getJobReadiness(j).ready;
         if (cf.readiness === 'ready' && !ready) return false;
@@ -23995,7 +24131,7 @@ function renderCatalogView() {
             <div class="chips-row" style="padding-right:28px;">
               <button type="button" data-cat-status="all" class="chip ${cf.status === 'all' && cf.readiness !== 'blocked' ? 'active' : ''}">All</button>
               ${missingCount || cf.readiness === 'blocked' ? `<button type="button" id="cat-missing-chip" class="chip warn ${cf.readiness === 'blocked' ? 'active' : ''}" aria-pressed="${cf.readiness === 'blocked'}">Missing paint ${missingCount}</button>` : ''}
-              ${STATUS_FLOW.map(s => `<button type="button" data-cat-status="${s}" class="chip ${cf.status === s ? 'active' : ''}">${STATUS_LABELS[s]}</button>`).join('')}
+              ${[['not_ready', 'Not Ready'], ['ready', 'Ready'], ['in_progress', 'In Progress'], ['done', 'Complete']].map(([s, label]) => `<button type="button" data-cat-status="${s}" class="chip ${cf.status === s ? 'active' : ''}">${label}</button>`).join('')}
             </div>
           </div>
 
@@ -24136,14 +24272,9 @@ function renderCatalogView() {
       const targets = getSelectedJobs();
       if (!targetStatus || !targets.length) return;
       store.pushUndo(`Bulk set status to ${STATUS_LABELS[targetStatus]}`);
-      const today = new Date().toISOString().slice(0, 10);
-      const now = Date.now();
-      for (const j of targets) {
-        j.status = targetStatus;
-        if (targetStatus === 'done') j.completedAt = j.completedAt || today;
-        else delete j.completedAt;
-        j.updatedAt = now;
-      }
+      // Ready on a task with a recipe displays as its first unfinished Part
+      // (resolved by getJobStatusKey), so one bulk choice fits every task.
+      for (const j of targets) setJobStatus(j, targetStatus);
       await store.persist();
       store.notify();
       toast(`Updated ${targets.length} task(s) → ${STATUS_LABELS[targetStatus]}`, 'success', { onUndo: () => store.popUndo() });
@@ -24309,8 +24440,9 @@ function renderJobCardHtml(job) {
   const stepPct = flatSteps.length ? Math.round((doneSteps / flatSteps.length) * 100) : null;
   const readiness = store.getJobReadiness(job);
   const isSelected = bulkSelectMode && bulkSelectedIds.has(job.id);
-  const nextStatus = STATUS_FLOW[Math.min(STATUS_FLOW.length - 1, STATUS_FLOW.indexOf(job.status) + 1)];
-  const canAdvance = job.status !== 'done';
+  const statusKey = getJobStatusKey(job, store.state);
+  const nextStatus = getNextJobStatus(job, store.state);
+  const canAdvance = !!nextStatus;
 
   return `
     <article class="card card-hover ${isSelected ? 'bulk-selected' : ''}" style="display:flex; flex-direction:column; ${bulkSelectMode ? 'cursor:pointer;' : ''}" ${bulkSelectMode ? `data-bulk-toggle="${esc(job.id)}"` : ''}>
@@ -24336,13 +24468,13 @@ function renderJobCardHtml(job) {
             </div>
           </div>
           ${bulkSelectMode
-            ? `<span class="badge status-${job.status}">${STATUS_LABELS[job.status]}</span>`
+            ? `<span class="badge ${jobStatusClass(statusKey)}">${esc(getJobStatusLabel(job, store.state))}</span>`
             : `<div class="status-pill-group">
-                 <select class="status-select-pill status-${job.status}" data-set-job-status="${esc(job.id)}" aria-label="Status for ${esc(job.title)}" title="Change stage">
-                   ${STATUS_FLOW.map(s => `<option value="${s}" ${job.status === s ? 'selected' : ''}>${STATUS_LABELS[s]}</option>`).join('')}
+                 <select class="status-select-pill ${jobStatusClass(statusKey)}" data-set-job-status="${esc(job.id)}" aria-label="Status for ${esc(job.title)}" title="Change status">
+                   ${getJobStatusOptions(job, store.state).map(o => `<option value="${esc(o.key)}" ${statusKey === o.key ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
                  </select>
                  ${canAdvance
-                   ? `<button type="button" data-advance-job="${esc(job.id)}" class="status-adv-btn" title="Advance to ${esc(STATUS_LABELS[nextStatus])}" aria-label="Advance ${esc(job.title)} to ${esc(STATUS_LABELS[nextStatus])}">→</button>`
+                   ? `<button type="button" data-advance-job="${esc(job.id)}" class="status-adv-btn" title="Advance to ${esc(getJobStatusLabel(job, store.state, nextStatus))}" aria-label="Advance ${esc(job.title)} to ${esc(getJobStatusLabel(job, store.state, nextStatus))}">→</button>`
                    : ''
                  }
                </div>`
@@ -24582,7 +24714,7 @@ function openJobModal(jobId) {
         <div>
           <label class="field-label" for="jm-status">Status</label>
           <select id="jm-status" class="select select-sm">
-            ${STATUS_FLOW.map(s => `<option value="${s}" ${job.status === s ? 'selected' : ''}>${STATUS_LABELS[s]}</option>`).join('')}
+            ${(() => { const cur = getJobStatusKey(job, store.state); return getJobStatusOptions(job, store.state).map(o => `<option value="${esc(o.key)}" ${cur === o.key ? 'selected' : ''}>${esc(o.label)}</option>`).join(''); })()}
           </select>
         </div>
       </div>
@@ -24882,9 +25014,7 @@ function bindJobModalEvents(job) {
   document.getElementById('jm-more-details')?.addEventListener('toggle', e => { jobModalDetailsOpen = e.target.open; });
 
   document.getElementById('jm-status').addEventListener('change', e => saveField(() => {
-    job.status = e.target.value;
-    if (job.status === 'done') job.completedAt = job.completedAt || new Date().toISOString().slice(0, 10);
-    else delete job.completedAt;
+    setJobStatus(job, e.target.value);
   }));
   document.getElementById('jm-folder').addEventListener('change', e => saveField(() => { job.folderId = e.target.value; }));
   document.getElementById('jm-count').addEventListener('change', async e => {
@@ -25078,7 +25208,7 @@ function bindJobModalEvents(job) {
       points: job.points || 0,
       folderId: job.folderId,
       tags: [...(job.tags || [])],
-      status: 'unbuilt',
+      status: 'not_ready',
       queueOrder: maxOrder + 1,
       paintIds: [...(job.paintIds || [])],
       appliedRecipeIds: [...(job.appliedRecipeIds || [])],
@@ -25973,8 +26103,8 @@ const ACHIEVEMENTS = [
   { id: 'step_batch_10', cat: 'time',    tier: 'silver', icon: '📐', name: 'Batch Benchmarker',    desc: 'Measure a batch step across 10 or more models.',                       target: 10,  value: c => c.maxSampledBatch },
   { id: 'mini_20',       cat: 'time',    tier: 'bronze', icon: '⚡', name: 'Twenty-Minute Hero',   desc: 'Log 5 quick painting sessions of 25 minutes or less.',                 target: 5,   value: c => c.shortSessions },
   { id: 'mini_25',       cat: 'time',    tier: 'silver', icon: '🏃', name: 'Micro-Session Master', desc: 'Log 25 quick painting sessions of 25 minutes or less.',                target: 25,  value: c => c.shortSessions },
-  { id: 'varnish_1',     cat: 'jobs',    tier: 'bronze', icon: '🛡️', name: 'Sealed & Protected',   desc: 'Reach the Varnished stage on a paint task.',                            target: 1,   value: c => c.varnishedJobs },
-  { id: 'varnish_10',    cat: 'jobs',    tier: 'silver', icon: '✨', name: 'Matte Coat Veteran',   desc: 'Have 10 paint tasks reach the Varnished stage.',                        target: 10,  value: c => c.varnishedJobs },
+  { id: 'varnish_1',     cat: 'jobs',    tier: 'bronze', icon: '🛡️', name: 'Sealed & Protected',   desc: 'Finish a varnish step on a paint task.',                                 target: 1,   value: c => c.varnishedJobs },
+  { id: 'varnish_10',    cat: 'jobs',    tier: 'silver', icon: '✨', name: 'Matte Coat Veteran',   desc: 'Finish a varnish step on 10 paint tasks.',                        target: 10,  value: c => c.varnishedJobs },
   { id: 'juggler_2',     cat: 'jobs',    tier: 'bronze', icon: '🤹', name: 'Juggler',              desc: 'Log painting time on 2 or more different tasks in one day.',            target: 2,   value: c => c.maxJobsInOneDay },
   { id: 'juggler_4',     cat: 'jobs',    tier: 'gold',   icon: '🎪', name: 'Master Juggler',       desc: 'Log painting time on 4 or more different tasks in one day.',            target: 4,   value: c => c.maxJobsInOneDay, secret: true },
   { id: 'queue_5',       cat: 'jobs',    tier: 'bronze', icon: '📋', name: 'Queue Planner',        desc: 'Line up 5 or more active tasks in your Queue.',                target: 5,   value: c => c.queuedActive },
@@ -26192,7 +26322,22 @@ function buildContext(state) {
     }
   }
   c.maxJobsInOneDay = [...jobsByDay.values()].reduce((m, s) => Math.max(m, s.size), 0);
-  c.varnishedJobs = jobs.filter(j => j.status === 'varnished').length;
+  // Tasks with a finished varnish/seal step (or a done task whose recipe has one)
+  const recipeById = new Map((state.recipes || []).map(r => [r.id, r]));
+  c.varnishedJobs = jobs.filter(j => {
+    const doneKeys = new Set(j.completedSteps || []);
+    let has = false, finished = false;
+    for (const rid of j.appliedRecipeIds || []) {
+      for (const sec of (recipeById.get(rid) || {}).sections || []) {
+        for (const st of sec.steps || []) {
+          if (!/varnish|seal/i.test(`${st.technique || ''} ${sec.partName || ''}`)) continue;
+          has = true;
+          if (doneKeys.has(st.id)) finished = true;
+        }
+      }
+    }
+    return has && (finished || j.status === 'done');
+  }).length;
   c.queuedActive = jobs.filter(j => j.inQueue !== false && j.status !== 'done').length;
 
   const paintJobCounts = new Map();
@@ -26542,7 +26687,7 @@ __modules['src/views/statsView.js'] = (function () {
 // Army Points Milestones by Folder, and Paint Rack Breakdown
 // ==========================================================================
 const { PAINT_TYPES } = __modules['src/data/masterPaints.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, formatMinutes, esc } = __modules['src/state/store.js'];
+const { store, getJobStatusKey, formatMinutes, esc } = __modules['src/state/store.js'];
 const { openFoldersModal } = __modules['src/views/catalogView.js'];
 const { renderAchievementsSummaryCard, openAchievementsModal } = __modules['src/views/achievementsView.js'];
 
@@ -26637,7 +26782,7 @@ function renderStatsView() {
   const modelsDone = doneJobs.reduce((s, j) => s + (Number(j.modelCount) || 1), 0);
   const modelsTotal = jobs.reduce((s, j) => s + (Number(j.modelCount) || 1), 0);
   const modelsQueued = modelsTotal - modelsDone;
-  const unbuiltModels = jobs.filter(j => j.status === 'unbuilt').reduce((s, j) => s + (Number(j.modelCount) || 1), 0);
+  const unbuiltModels = jobs.filter(j => getJobStatusKey(j, store.state) === 'not_ready').reduce((s, j) => s + (Number(j.modelCount) || 1), 0);
 
   const totalMinutes = jobs.reduce((s, j) => s + store.jobTotalMinutes(j), 0);
   const { overallAvg } = store.computeVelocityMetrics();
@@ -26649,23 +26794,17 @@ function renderStatsView() {
   const backlog = computeBacklogAnalytics(jobs, overallAvg);
 
   // Pile of Potential stage distribution
-  const stageCounts = STATUS_FLOW.map(st => ({
+  const stageOf = j => { const k = getJobStatusKey(j, store.state); return k.startsWith('part:') ? 'in_progress' : k; };
+  const stageCounts = [['not_ready', 'Not Ready'], ['ready', 'Ready'], ['in_progress', 'In Progress'], ['done', 'Complete']].map(([st, label]) => ({
     status: st,
-    label: STATUS_LABELS[st],
-    models: jobs.filter(j => j.status === st).reduce((s, j) => s + (Number(j.modelCount) || 1), 0)
+    label,
+    models: jobs.filter(j => stageOf(j) === st).reduce((s, j) => s + (Number(j.modelCount) || 1), 0)
   }));
 
   const stageColors = {
-    unbuilt: '#475569',
-    built: '#64748b',
-    primed: '#0284c7',
-    base: '#f59e0b',
-    shade: '#7c3aed',
-    highlight: '#38bdf8',
-    details: '#14b8a6',
-    edge_highlight: '#ec4899',
-    basing: '#9333ea',
-    varnished: '#06b6d4',
+    not_ready: '#475569',
+    ready: '#0284c7',
+    in_progress: '#f59e0b',
     done: '#10b981'
   };
 
@@ -26682,7 +26821,7 @@ function renderStatsView() {
         <div class="card card-pad">
           <p style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Pile of Potential</p>
           <p style="font-size:28px; font-weight:800; color:var(--accent-hover); margin-top:4px;">${modelsQueued}</p>
-          <p style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${unbuiltModels} still in the box · ${modelsQueued - unbuiltModels} in progress</p>
+          <p style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${unbuiltModels} not ready yet · ${modelsQueued - unbuiltModels} in progress</p>
         </div>
 
         <div class="card card-pad">
@@ -26912,7 +27051,7 @@ const icon = (name, color, size = 24) => `<svg width="${size}" height="${size}" 
 const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
-  { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Tap + New Task for each unit or model, apply a recipe, and move it from Box to Done as you work.' },
+  { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Tap + New Task for each unit or model, apply a recipe, and move it from Not Ready to Complete as you work.' },
   { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage tasks in your Queue, then tap ▶ Plan Session. Pick a length, then Queue as is (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
   { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
 ];
@@ -26947,7 +27086,7 @@ function openWelcome() {
     <div class="welcome-sheet">
       <p class="welcome-lead">Your hobby desk, organised. Track every model from box to done, and keep your recipes and paints in one place.</p>
       <div class="welcome-tiles">
-        <div class="welcome-tile">${icon('jobs', '#fcd34d')}<strong>Tasks &amp; queue</strong><span>Follow each model from Box to Done and line up what’s next.</span></div>
+        <div class="welcome-tile">${icon('jobs', '#fcd34d')}<strong>Tasks &amp; queue</strong><span>Follow each task from Not Ready to Complete and line up what’s next.</span></div>
         <div class="welcome-tile">${icon('recipes', '#6ee7b7')}<strong>Recipes</strong><span>Save step-by-step schemes, even from a forum post or photo.</span></div>
         <div class="welcome-tile">${icon('paints', '#7dd3fc')}<strong>Paint rack</strong><span>Know what you own. Missing paints land on your shopping list.</span></div>
         <div class="welcome-tile">${icon('desk', '#fda4af')}<strong>Focus mode</strong><span>One step at a time, with a timer.</span></div>
@@ -27435,7 +27574,7 @@ __modules['src/app.js'] = (function () {
 // Enhanced Local Backup / Smart Merge / Linked File Sync & PWA Registration
 // ==========================================================================
 const { uid, migrateStateToV2, mergeStates, adoptSyncedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges } = __modules['src/db/storage.js'];
-const { store, createSeedState, STATUS_FLOW, STATUS_LABELS, esc, toast, showModal, closeModal, confirmDialog, downloadFile, bindMenuEvents, closeAllMenus } = __modules['src/state/store.js'];
+const { store, createSeedState, STATUS_FLOW, STATUS_LABELS, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, setJobStatus, esc, toast, showModal, closeModal, confirmDialog, downloadFile, bindMenuEvents, closeAllMenus } = __modules['src/state/store.js'];
 const { renderToolsView } = __modules['src/views/toolsView.js'];
 const { startTimerForJob, stopAndLogTimer, syncTimerLoop, cancelFixedCountdown, checkSessionTimers, updateLiveTimerClocks } = __modules['src/state/timer.js'];
 const { renderCatalogView, openNewJobModal, openJobModal, detachRecipesFromJob } = __modules['src/views/catalogView.js'];
@@ -28179,15 +28318,12 @@ function bindGlobalEvents() {
     if (!sel) return;
     const job = store.state.jobs.find(j => j.id === sel.dataset.setJobStatus);
     const next = sel.value;
-    if (!job || !STATUS_FLOW.includes(next) || job.status === next) return;
+    if (!job || !getJobStatusOptions(job, store.state).some(o => o.key === next) || getJobStatusKey(job, store.state) === next) return;
     store.pushUndo(`Changed ${job.title} status`);
-    job.status = next;
-    if (next === 'done') job.completedAt = job.completedAt || new Date().toISOString().slice(0, 10);
-    else delete job.completedAt;
-    job.updatedAt = Date.now();
+    setJobStatus(job, next);
     await store.persist();
     store.notify();
-    toast(`${job.title} → ${STATUS_LABELS[next]}`, 'success', { onUndo: () => store.popUndo() });
+    toast(`${job.title} → ${getJobStatusLabel(job, store.state, next)}`, 'success', { onUndo: () => store.popUndo() });
   });
 
   // Delegated actions inside views & modals
@@ -28224,13 +28360,12 @@ function bindGlobalEvents() {
     if (advJ) {
       const job = store.state.jobs.find(j => j.id === advJ.dataset.advanceJob);
       if (job) {
-        const next = STATUS_FLOW[Math.min(STATUS_FLOW.length - 1, STATUS_FLOW.indexOf(job.status) + 1)];
-        job.status = next;
-        if (next === 'done') job.completedAt = job.completedAt || new Date().toISOString().slice(0, 10);
-        job.updatedAt = Date.now();
+        const next = getNextJobStatus(job, store.state);
+        if (!next) return;
+        setJobStatus(job, next);
         await store.persist();
         store.notify();
-        toast(`${job.title} → ${STATUS_LABELS[next]}`, 'success');
+        toast(`${job.title} → ${getJobStatusLabel(job, store.state, next)}`, 'success');
       }
       return;
     }

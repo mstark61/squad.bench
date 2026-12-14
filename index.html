@@ -18125,25 +18125,23 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 const { MASTER_PAINTS, PAINT_TYPES } = __modules['src/data/masterPaints.js'];
 const { normalizeHex, findClosestPaints } = __modules['src/utils/color.js'];
 const { uid, inferPaintType } = __modules['src/db/storage.js'];
-const { store, STOCK_LABELS, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
+const { store, STOCK_LABELS, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 
-// Header buttons for the Paints tab: one primary (+ Add) and a ⋯ menu for the
-// once-in-a-while rack chores.
+// Header button for the Paints tab: + Add with a ▾ for the CSV import and
+// export, the same split button the other tabs use. Rack Map and Rack Audit
+// live on the Tools tab.
 function renderPaintsActions() {
-  const shown = setViewActions('paints', `
-    ${menuHtml({ ariaLabel: 'More paint actions', items: [
-      { id: 'btn-rack-map', label: 'Rack Map', desc: 'Color coverage map & duplicate finder' },
-      { id: 'btn-rack-audit', label: 'Rack Audit', desc: 'Walk your shelf and confirm what you own' },
-      { sep: true },
+  const shown = setViewActions('paints', splitButtonHtml({
+    id: 'btn-new-paint', label: '+ Add', title: 'Add a custom paint', ariaLabel: 'More ways to add paints',
+    items: [
+      { id: 'btn-new-paint-single', label: 'Add a paint', desc: 'One custom paint' },
       { id: 'btn-import-paints-csv', label: 'Import CSV', desc: 'Add paints from a spreadsheet' },
       { id: 'btn-export-paints-csv', label: 'Export CSV', desc: 'Download your rack as a spreadsheet' }
-    ] })}
-    <button id="btn-new-paint" type="button" class="btn btn-sm btn-primary header-icon-btn" title="Add a custom paint">+ Add</button>
-  `);
+    ]
+  }));
   if (!shown) return;
   document.getElementById('btn-new-paint').addEventListener('click', () => openPaintModal());
-  document.getElementById('btn-rack-map').addEventListener('click', () => __modules['src/views/rackMap.js'].openRackMapModal());
-  document.getElementById('btn-rack-audit').addEventListener('click', () => __modules['src/views/rackAudit.js'].openRackAudit());
+  document.getElementById('btn-new-paint-single')?.addEventListener('click', () => openPaintModal());
   document.getElementById('btn-import-paints-csv').addEventListener('click', openCsvImportModal);
   document.getElementById('btn-export-paints-csv').addEventListener('click', exportPaintsCsv);
 }

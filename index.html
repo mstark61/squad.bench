@@ -2465,15 +2465,6 @@ body.ra-open { overflow: hidden; }
     .goal-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
     .goal-sw.on { border: 2px solid #fff; }
     /* ---- Design A1: Home Sidekick Queue, 1-Sheet Plan Session & At the Desk ---- */
-    .home-phone-seg {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
-      border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--border-subtle);
-    }
-    .home-phone-seg button {
-      border: 0; border-radius: 9px; padding: 8px 10px; font-size: 13px; font-weight: 700;
-      background: transparent; color: var(--text-muted); cursor: pointer;
-    }
-    .home-phone-seg button.on { background: var(--bg-elevated); color: var(--accent-text); }
     .home-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
     .home-jobs-col, .home-queue-sidekick { display: none; min-width: 0; }
     .home-jobs-col.mobile-show, .home-queue-sidekick.mobile-show { display: flex; flex-direction: column; }
@@ -2482,7 +2473,7 @@ body.ra-open { overflow: hidden; }
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
     }
     @media (min-width: 860px) {
-      .home-phone-seg { display: none; }
+      .home-seg-wrap [data-home-sub="queue"] { display: none; } /* the Queue is the side panel on wide screens */
       .home-split { grid-template-columns: minmax(0, 1fr) 330px; }
       .home-jobs-col, .home-queue-sidekick { display: flex; flex-direction: column; }
       /* Capped so a long queue scrolls inside the panel instead of pushing
@@ -9515,7 +9506,7 @@ function normalizeAchievements(list) {
   return [...out.values()];
 }
 
-// Goals (Tools > Goals Timeline). Dates are YYYY-MM-DD; see src/state/goals.js
+// Goals (Tasks > Goals). Dates are YYYY-MM-DD; see src/state/goals.js
 const GOAL_TYPE_IDS = ['task', 'set', 'count', 'points', 'time', 'recipe'];
 function normalizeGoals(list) {
   const seen = new Set();
@@ -11116,7 +11107,7 @@ function generateSessionPlan(state, opts = {}) {
   let strategy;
   let strategyNote = '';
   if (mode === 'asis') {
-    strategy = { label: 'Queue as is' };
+    strategy = { label: 'My Queue' };
     strategyNote = 'Following your Queue: task by task, recipe step by step';
   } else if (mode === 'job' || mode === 'smart') {
     const ids = [...new Set(opts.jobIds || [])].slice(0, maxJobs);
@@ -12245,7 +12236,7 @@ const store = {
   _fileQueue: Promise.resolve(),
 
   activeTab: 'catalog',
-  toolsScreen: '', // '' = the tool list, 'goals' = Goals Timeline
+  homeSub: 'jobs', // Tasks tab segment: 'jobs' | 'queue' | 'goals'
   activeJobId: null,
 
   catalogFilters: { search: '', folder: 'all', status: 'all', readiness: 'all' },
@@ -17582,7 +17573,7 @@ function renderSheet(plan, bd) {
       </div>
 
       <div class="sw-seg" role="radiogroup" aria-label="How to fill the session">
-        <button type="button" role="radio" aria-checked="${wz.mode === 'asis'}" data-sw-mode="asis" class="${wz.mode === 'asis' ? 'on' : ''}">☰ Queue as is</button>
+        <button type="button" role="radio" aria-checked="${wz.mode === 'asis'}" data-sw-mode="asis" class="${wz.mode === 'asis' ? 'on' : ''}">☰ My Queue</button>
         <button type="button" role="radio" aria-checked="${wz.mode === 'smart'}" data-sw-mode="smart" class="${wz.mode === 'smart' ? 'on' : ''}">✨ Smart queue</button>
       </div>
       <p class="sw-note" style="margin-top:-4px;">${wz.mode === 'asis'
@@ -24226,7 +24217,7 @@ const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas, analyzePhotoValues, sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, splitButtonHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
 const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
@@ -24238,7 +24229,6 @@ const bulkSelectedIds = new Set();
 const BULK_NO_RECIPE = '__none__';
 let bulkRecipeChoice = '';
 let bulkStatusChoice = '';
-let homePhoneSub = 'jobs'; // 'jobs' | 'queue'
 let lastUsedFolderId = '';
 let lastUsedRecipeId = '';
 
@@ -24323,7 +24313,7 @@ function renderCatalogView() {
   }).length;
 
   const sidekickQueueHtml = `
-    <aside id="home-queue-sidekick" class="home-queue-sidekick ${homePhoneSub === 'queue' ? 'mobile-show' : ''}" aria-label="Queue">
+    <aside id="home-queue-sidekick" class="home-queue-sidekick ${store.homeSub === 'queue' ? 'mobile-show' : ''}" aria-label="Queue">
       <div class="hq-head">
         <div>
           <p class="hq-kicker">QUEUE (${queuedJobs.length})</p>
@@ -24369,14 +24359,12 @@ function renderCatalogView() {
   root.innerHTML = `
     <div class="stack-md">
       <!-- Phone Segmented Toggle: Tasks | Up Next -->
-      <div class="home-phone-seg" role="tablist" aria-label="Tasks view">
-        <button type="button" role="tab" aria-selected="${homePhoneSub === 'jobs'}" data-home-sub="jobs" class="${homePhoneSub === 'jobs' ? 'on' : ''}">Tasks (${filtered.length})</button>
-        <button type="button" role="tab" aria-selected="${homePhoneSub === 'queue'}" data-home-sub="queue" class="${homePhoneSub === 'queue' ? 'on' : ''}">Queue (${queuedJobs.length})</button>
-      </div>
+      <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: `Tasks (${filtered.length})` }, { value: 'queue', label: `Queue (${queuedJobs.length})` }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Tasks views')}</div>
+      <div id="home-goals-host" class="${store.homeSub === 'goals' ? '' : 'hidden'}"></div>
 
-      <div class="home-split">
+      <div class="home-split ${store.homeSub === 'goals' ? 'hidden' : ''}">
         <!-- Main Column: Search, Filters & Tasks Grid -->
-        <div class="home-jobs-col stack-md ${homePhoneSub === 'jobs' ? 'mobile-show' : ''}">
+        <div class="home-jobs-col stack-md ${store.homeSub === 'jobs' ? 'mobile-show' : ''}">
           <!-- Search, Filter & Select -->
           <div class="search-row">
             <div class="search-wrap">
@@ -24471,9 +24459,13 @@ function renderCatalogView() {
   document.getElementById('btn-jobs-csv')?.addEventListener('click', openCsvModal);
   document.getElementById('cat-filter-btn').addEventListener('click', openCatalogFilterSheet);
   root.querySelectorAll('[data-home-sub]').forEach(btn => btn.addEventListener('click', () => {
-    homePhoneSub = btn.dataset.homeSub === 'queue' ? 'queue' : 'jobs';
+    store.homeSub = ['queue', 'goals'].includes(btn.dataset.homeSub) ? btn.dataset.homeSub : 'jobs';
     renderCatalogView();
   }));
+  if (store.homeSub === 'goals') {
+    const host = document.getElementById('home-goals-host');
+    if (host) __modules['src/views/goalsView.js'].renderGoalsScreen(host);
+  }
   root.querySelectorAll('[data-hq-move]').forEach(btn => btn.addEventListener('click', async () => {
     const id = btn.dataset.hqMove;
     const dir = Number(btn.dataset.dir);
@@ -27342,7 +27334,7 @@ const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Tasks', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Tap + New Task for each unit or model, apply a recipe, and move it from Not Ready to Complete as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage tasks in your Queue, then tap ▶ Plan Session. Pick a length, then Queue as is (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage tasks in your Queue, then tap ▶ Plan Session. Pick a length, then My Queue (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
   { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
 ];
 
@@ -27777,7 +27769,7 @@ return { openReadMe, markdownToHtml, slugify };
 // --- Module: src/views/goalsView.js ---
 __modules['src/views/goalsView.js'] = (function () {
 // ==========================================================================
-// Tools › Goals Timeline: a month-by-month roadmap of goals (dated and
+// Tasks › Goals: a month-by-month roadmap of goals (dated and
 // open-ended), pace forecasts, a gentle "running behind" nudge, and
 // achievement markers. Goals live in state.goals (see src/state/goals.js).
 // ==========================================================================
@@ -27938,8 +27930,7 @@ function renderGoalsScreen(root) {
   const infos = all.map(g => infoFor(g));
   const open = infos.filter(i => !i.g.completedAt);
   const sum = summary();
-  let h = `<div class="goal-sub"><button type="button" class="btn btn-sm btn-ghost" data-goals-back style="padding:0 6px 0 0; color:#94a3b8;">‹ Tools</button>
-    <h2>Goals Timeline</h2>${all.length ? '<button type="button" class="btn btn-sm btn-primary" data-goal-new>+ Goal</button>' : ''}</div>`;
+  let h = `<div class="goal-sub"><h2>Goals Timeline</h2>${all.length ? '<button type="button" class="btn btn-sm btn-primary" data-goal-new>+ Goal</button>' : ''}</div>`;
   if (!all.length) { root.innerHTML = `<div class="goals-wrap">${h}${emptyHtml()}</div>`; bind(root); return; }
   h += `<div class="goal-stats">
     <div class="card"><b>${sum.active}</b><span>Active goals</span></div>
@@ -27961,7 +27952,6 @@ function renderGoalsScreen(root) {
 }
 
 function bind(root) {
-  root.querySelector('[data-goals-back]')?.addEventListener('click', () => { store.toolsScreen = ''; store.notify(); });
   root.querySelectorAll('[data-goal-new]').forEach(b => b.addEventListener('click', () => openGoalSheet(null, b.dataset.goalNew || 'task')));
   root.querySelectorAll('[data-goal-filter]').forEach(b => b.addEventListener('click', () => { session.filter = b.dataset.goalFilter; store.notify(); }));
   root.querySelectorAll('[data-goal-open]').forEach(el => {
@@ -27983,7 +27973,7 @@ function maybeNudge(behind) {
   if (!pick) return;
   setTimeout(() => {
     const modalOpen = !document.getElementById('modal-root')?.classList.contains('hidden');
-    if (store.activeTab === 'tools' && store.toolsScreen === 'goals' && !modalOpen) openNudge(pick.g.id);
+    if (store.activeTab === 'catalog' && store.homeSub === 'goals' && !modalOpen) openNudge(pick.g.id);
   }, 900);
 }
 
@@ -28155,7 +28145,7 @@ function openGoalSheet(id, startType = 'task') {
     session.nudged = true;
     await store.persist();
     closeModal();
-    store.toolsScreen = 'goals';
+    store.homeSub = 'goals';
     store.notify();
     toast(editing ? 'Goal saved' : `Goal added: ${name}`, 'success');
   }
@@ -28172,7 +28162,6 @@ __modules['src/views/toolsView.js'] = (function () {
 // each with a plain-language line on what it is for.
 // ==========================================================================
 const { store, esc, setViewActions } = __modules['src/state/store.js'];
-const { renderGoalsScreen, summary: goalsSummary } = __modules['src/views/goalsView.js'];
 
 const TOOL_ICONS = {
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>',
@@ -28221,29 +28210,15 @@ function showSavedRecipe(id) {
   store.navigate?.('recipes');
 }
 
-function goalsCardHtml() {
-  const sum = goalsSummary();
-  const parts = [];
-  parts.push(sum.active ? `${sum.active} goal${sum.active === 1 ? '' : 's'}` : 'Set a goal and see it on a timeline');
-  if (sum.nextDue !== null) parts.push('next deadline ' + new Date(sum.nextDue * 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }));
-  const behind = sum.behind ? ` · <span style="color:#fda4af;">${sum.behind} behind</span>` : '';
-  return `<section class="tool-section"><h2 class="tool-section-label">Plan your hobby</h2><div class="tool-grid">
-    <button id="tool-goals" type="button" class="tool-card tool-card-new">
-      <span class="tool-icon" style="background:rgba(245,158,11,0.14); color:#fcd34d;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>
-      <span style="min-width:0;"><span class="tool-name" style="display:block;">Goals Timeline</span><span class="tool-desc" style="display:block;">${esc(parts.join(' · '))}${behind}</span></span>
-      ${CHEVRON}</button></div></section>`;
-}
 const CHEVRON = '<svg class="tool-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
 function renderToolsView() {
   const root = document.getElementById('view-tools');
   if (!root) return;
   setViewActions('tools', '');
-  if (store.toolsScreen === 'goals') { renderGoalsScreen(root); return; }
   root.innerHTML = `
     <div style="max-width:820px;">
-      <p style="font-size:13.5px; color:#94a3b8; margin-bottom:16px;">Goals, color helpers for planning schemes, and keeping your rack in order.</p>
-      ${goalsCardHtml()}
+      <p style="font-size:13.5px; color:#94a3b8; margin-bottom:16px;">Color helpers for planning schemes, and keeping your rack in order.</p>
       ${TOOL_SECTIONS.map(sec => `
         <section class="tool-section">
           <h2 class="tool-section-label">${esc(sec.label)}</h2>
@@ -28252,7 +28227,6 @@ function renderToolsView() {
     </div>
   `;
   const on = (id, fn) => document.getElementById(id)?.addEventListener('click', fn);
-  on('tool-goals', () => { store.toolsScreen = 'goals'; store.notify(); });
   on('tool-palette-photo', () => __modules['src/views/paletteTools.js'].openPaletteFromPhotoModal());
   on('tool-palette-gen', () => __modules['src/views/paletteTools.js'].openPaletteGeneratorModal());
   on('tool-mix-finder', () => __modules['src/views/mixFinder.js'].openMixFinder({ onSaved: showSavedRecipe }));

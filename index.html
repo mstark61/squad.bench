@@ -2429,6 +2429,41 @@ body.ra-open { overflow: hidden; }
     .tool-name { font-size: 15px; font-weight: 700; }
     .tool-desc { font-size: 13px; color: #94a3b8; margin-top: 2px; line-height: 1.4; }
     .tool-chev { margin-left: auto; color: var(--text-muted); flex-shrink: 0; }
+    .tool-card-new { border-color: var(--accent-border); background: linear-gradient(90deg, var(--accent-soft), var(--bg-surface) 70%); }
+    .goals-wrap { max-width: 640px; }
+    .goal-sub { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .goal-sub h2 { font-size: 17px; font-weight: 800; flex: 1; }
+    .goal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .goal-stats .card { padding: 10px 12px; }
+    .goal-stats b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+    .goal-stats span { font-size: 11px; color: var(--text-muted); }
+    .goal-stats .warn b { color: var(--rose); }
+    .goal-banner { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 12px; }
+    .goal-banner > div { flex: 1; font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); }
+    .goal-banner b { color: var(--text-primary); }
+    .goal-mon { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #94a3b8; margin: 18px 0 8px 34px; }
+    .goal-rail { position: relative; padding-left: 34px; margin-bottom: 10px; }
+    .goal-rail::before { content: ''; position: absolute; left: 11px; top: 0; bottom: -10px; width: 2px; background: var(--border-default); }
+    .goal-rail.today::before { background: linear-gradient(var(--border-default), var(--accent)); }
+    .goal-node { position: absolute; left: 3px; top: 14px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg-canvas); border: 3px solid var(--c, var(--accent)); z-index: 1; }
+    .goal-node.proj { border-style: dashed; }
+    .goal-today { min-height: 28px; pointer-events: none; }
+    .goal-top { display: flex; gap: 10px; align-items: center; }
+    .goal-icon { width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 32%, transparent); }
+    .goal-t { flex: 1; min-width: 0; }
+    .goal-t b { display: block; font-size: 14px; line-height: 1.25; }
+    .goal-t small { display: block; margin-top: 1px; font-size: 12px; color: #94a3b8; }
+    .goal-foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: 12px; }
+    .goal-fcst { margin-left: auto; color: var(--text-muted); }
+    .goal-fcst.late { color: #fda4af; }
+    .goal-ach { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-subtle); cursor: pointer; }
+    .goal-ach.future { border-style: dashed; background: rgba(13, 19, 33, 0.55); }
+    .goal-ach b { display: block; font-size: 13.5px; }
+    .goal-ach small { display: block; font-size: 12px; color: #94a3b8; }
+    .goal-ach .ach-medal { width: 38px; height: 38px; font-size: 18px; }
+    .goal-medal-future { border-style: dashed; opacity: 0.7; filter: grayscale(0.4); box-shadow: none; }
+    .goal-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+    .goal-sw.on { border: 2px solid #fff; }
     /* ---- Design A1: Home Sidekick Queue, 1-Sheet Plan Session & At the Desk ---- */
     .home-phone-seg {
       display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
@@ -8882,6 +8917,7 @@ const COLLECTIONS = {
   },
   shoppingExtras: { kind: 'extra', noun: 'shopping list item', label: x => `${x.brand || ''} ${x.name || ''}`.trim() },
   palettes: { kind: 'palette', noun: 'palette', label: p => p.name },
+  goals: { kind: 'goal', noun: 'goal', label: g => g.name, sets: ['taskIds', 'recipeIds', 'paintIds'] },
   // Unlocked achievements: never deleted, and the earliest unlock time wins
   achievements: { kind: 'achievement', noun: 'achievement', label: a => a.name || a.id, earliest: ['unlockedAt'] }
 };
@@ -9368,7 +9404,7 @@ function mergeSyncStates(baseRaw, incomingRaw, opts = {}) {
 
   const changes = [];
   const stats = {
-    foldersAdded: 0, paintsAdded: 0, recipesAdded: 0, jobsAdded: 0, extrasAdded: 0, palettesAdded: 0, achievementsAdded: 0,
+    foldersAdded: 0, paintsAdded: 0, recipesAdded: 0, jobsAdded: 0, extrasAdded: 0, palettesAdded: 0, goalsAdded: 0, achievementsAdded: 0,
     jobsMerged: 0, updated: 0, removed: 0, total: 0
   };
 
@@ -9413,7 +9449,7 @@ function mergeSyncStates(baseRaw, incomingRaw, opts = {}) {
         if (result.some(j => Number(j.queueOrder) === Number(added.queueOrder))) added.queueOrder = maxQ + 1;
       }
       result.push(added);
-      const statKey = { folders: 'foldersAdded', paints: 'paintsAdded', recipes: 'recipesAdded', jobs: 'jobsAdded', shoppingExtras: 'extrasAdded', palettes: 'palettesAdded', achievements: 'achievementsAdded' }[coll];
+      const statKey = { folders: 'foldersAdded', paints: 'paintsAdded', recipes: 'recipesAdded', jobs: 'jobsAdded', shoppingExtras: 'extrasAdded', palettes: 'palettesAdded', goals: 'goalsAdded', achievements: 'achievementsAdded' }[coll];
       stats[statKey]++;
       changes.push({ type: 'added', coll, kind: cfg.kind, noun: cfg.noun, id, label: label(added) });
     }
@@ -9477,6 +9513,39 @@ function normalizeAchievements(list) {
     if (!prev || rec.unlockedAt < prev.unlockedAt) out.set(id, rec);
   }
   return [...out.values()];
+}
+
+// Goals (Tools > Goals Timeline). Dates are YYYY-MM-DD; see src/state/goals.js
+const GOAL_TYPE_IDS = ['task', 'set', 'count', 'points', 'time', 'recipe'];
+function normalizeGoals(list) {
+  const seen = new Set();
+  const out = [];
+  const iso = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
+  const ids = v => [...new Set((Array.isArray(v) ? v : []).filter(Boolean).map(String))];
+  for (const g of Array.isArray(list) ? list : []) {
+    if (!g || typeof g !== 'object') continue;
+    const id = g.id ? String(g.id) : uid('goal');
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const createdAt = Number(g.createdAt) || Date.now();
+    out.push({
+      id,
+      name: String(g.name || '').trim() || 'Untitled goal',
+      type: GOAL_TYPE_IDS.includes(g.type) ? g.type : 'count',
+      color: /^#[0-9a-f]{6}$/i.test(String(g.color || '')) ? String(g.color) : '#f59e0b',
+      start: iso(g.start) || new Date(createdAt).toISOString().slice(0, 10),
+      due: iso(g.due),
+      target: Math.max(0, Number(g.target) || 0),
+      taskIds: ids(g.taskIds),
+      recipeIds: ids(g.recipeIds),
+      paintIds: ids(g.paintIds),
+      folderId: g.folderId ? String(g.folderId) : '',
+      ...(iso(g.completedAt) ? { completedAt: iso(g.completedAt) } : {}),
+      createdAt,
+      updatedAt: Number(g.updatedAt) || 0
+    });
+  }
+  return out;
 }
 
 // Job status keys (labels live in STATUS_LABELS in store.js). Keys are stored in
@@ -9733,6 +9802,7 @@ function migrateStateToV2(raw) {
     jobs,
     shoppingExtras: Array.isArray(raw.shoppingExtras) ? raw.shoppingExtras : [],
     palettes,
+    goals: normalizeGoals(raw.goals),
     activeTimer,
     achievements: normalizeAchievements(raw.achievements),
     syncMeta: normalizeMeta(raw.syncMeta),
@@ -11600,6 +11670,181 @@ return {
 };
 })();
 
+// --- Module: src/state/goals.js ---
+__modules['src/state/goals.js'] = (function () {
+// ==========================================================================
+// Goals: progress, pace and forecast. Pure functions of the saved state, so
+// the Goals Timeline (Tools tab) and the tests share the same numbers.
+//
+// A goal has a type, an optional due date and a start date:
+//   task    finish one task                      (taskIds[0])
+//   set     finish a set of specific tasks       (taskIds)
+//   count   finish N tasks from the start date   (target, optional folderId)
+//   points  finish N points of tasks             (target, optional folderId)
+//   time    log N hours of painting              (target)
+//   recipe  finish N tasks that use chosen recipes or colors (target, recipeIds, paintIds)
+// Count, points, time and recipe goals only count work finished on or after
+// the goal's start date. Forecasts use the last 4 weeks of finished work.
+// ==========================================================================
+const DAY = 86400000;
+const PACE_WINDOW_DAYS = 28;
+
+const GOAL_TYPES = [
+  { id: 'task', icon: '🎯', label: 'One task', unit: 'task' },
+  { id: 'set', icon: '🗂️', label: 'Set of tasks', unit: 'tasks' },
+  { id: 'count', icon: '🔢', label: 'Task count', unit: 'tasks' },
+  { id: 'points', icon: '⚔️', label: 'Points', unit: 'pts' },
+  { id: 'time', icon: '⏱️', label: 'Time', unit: 'hrs' },
+  { id: 'recipe', icon: '🎨', label: 'Recipe / colors', unit: 'tasks' }
+];
+
+function dayIndex(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY : null;
+}
+function isoOf(day) { return new Date(day * DAY).toISOString().slice(0, 10); }
+function todayDay(now = Date.now()) { return Math.floor(now / DAY); }
+
+function stepIds(recipe) {
+  return (recipe.sections || []).flatMap(sec => (sec.steps || []).map(st => st.id));
+}
+
+// Share of a task's recipe steps that are checked off (0 to 0.95, 1 when Complete)
+function taskFraction(job, state) {
+  if (!job) return 0;
+  if (job.status === 'done') return 1;
+  const byId = new Map((state.recipes || []).map(r => [r.id, r]));
+  const all = new Set();
+  for (const rid of job.appliedRecipeIds || []) {
+    const r = byId.get(rid);
+    if (r) for (const id of stepIds(r)) all.add(id);
+  }
+  if (!all.size) return 0;
+  const done = (job.completedSteps || []).filter(id => all.has(id)).length;
+  return Math.min(0.95, done / all.size);
+}
+
+function jobPaintSet(job, recipesById) {
+  const ids = new Set((job.paintIds || []).filter(Boolean));
+  for (const rid of job.appliedRecipeIds || []) {
+    const r = recipesById.get(rid);
+    if (!r) continue;
+    for (const sec of r.sections || []) for (const st of sec.steps || []) {
+      for (const c of st.components || []) if (c.paintId) ids.add(c.paintId);
+      if (st.paintId) ids.add(st.paintId);
+    }
+  }
+  return ids;
+}
+
+// Finished tasks a goal counts, with the day each was completed
+function matchingDone(goal, state) {
+  const startDay = dayIndex(goal.start);
+  const recipesById = new Map((state.recipes || []).map(r => [r.id, r]));
+  const wantRecipes = new Set(goal.recipeIds || []);
+  const wantPaints = new Set(goal.paintIds || []);
+  const out = [];
+  for (const j of state.jobs || []) {
+    if (j.status !== 'done') continue;
+    const day = dayIndex(j.completedAt);
+    if (day === null) continue;
+    if (goal.folderId && j.folderId !== goal.folderId) continue;
+    if (goal.type === 'recipe') {
+      const hitRecipe = (j.appliedRecipeIds || []).some(id => wantRecipes.has(id));
+      let hitPaint = false;
+      if (!hitRecipe && wantPaints.size) for (const id of jobPaintSet(j, recipesById)) if (wantPaints.has(id)) { hitPaint = true; break; }
+      if (!hitRecipe && !hitPaint) continue;
+    }
+    out.push({ job: j, day });
+  }
+  return { startDay, items: out };
+}
+
+function round1(n) { return Math.round(n * 10) / 10; }
+
+// { done, total, fraction, complete, missing, unit }
+function goalProgress(goal, state) {
+  const type = GOAL_TYPES.find(t => t.id === goal.type) || GOAL_TYPES[2];
+  const jobsById = new Map((state.jobs || []).map(j => [j.id, j]));
+  let done = 0, total = Math.max(0, Number(goal.target) || 0), fraction = 0, missing = false;
+  if (goal.type === 'task' || goal.type === 'set') {
+    const ids = goal.type === 'task' ? (goal.taskIds || []).slice(0, 1) : (goal.taskIds || []);
+    const jobs = ids.map(id => jobsById.get(id)).filter(Boolean);
+    missing = jobs.length < ids.length;
+    total = jobs.length;
+    done = jobs.filter(j => j.status === 'done').length;
+    fraction = total ? jobs.reduce((s, j) => s + taskFraction(j, state), 0) / total : 0;
+  } else if (goal.type === 'time') {
+    const startDay = dayIndex(goal.start);
+    let min = 0;
+    for (const j of state.jobs || []) for (const tl of j.timeLogs || []) {
+      const d = dayIndex(tl.date);
+      if (d !== null && (startDay === null || d >= startDay)) min += Number(tl.minutes) || 0;
+    }
+    done = round1(min / 60);
+    fraction = total ? Math.min(1, done / total) : 0;
+  } else {
+    const { startDay, items } = matchingDone(goal, state);
+    const mine = items.filter(i => startDay === null || i.day >= startDay);
+    done = goal.type === 'points'
+      ? mine.reduce((s, i) => s + (Number(i.job.points) || 0), 0)
+      : mine.length;
+    fraction = total ? Math.min(1, done / total) : 0;
+  }
+  const complete = total > 0 && (goal.type === 'task' || goal.type === 'set' ? done >= total : done >= total);
+  if (complete) fraction = 1;
+  return { done, total, fraction, complete, missing, unit: type.unit, type };
+}
+
+// Units finished per week over the last 4 weeks
+function goalPace(goal, state, now = Date.now()) {
+  const today = todayDay(now), from = today - PACE_WINDOW_DAYS + 1;
+  const weeks = PACE_WINDOW_DAYS / 7;
+  if (goal.type === 'time') {
+    let min = 0;
+    for (const j of state.jobs || []) for (const tl of j.timeLogs || []) {
+      const d = dayIndex(tl.date);
+      if (d !== null && d >= from && d <= today) min += Number(tl.minutes) || 0;
+    }
+    return min / 60 / weeks;
+  }
+  const scoped = goal.type === 'recipe' ? goal : { ...goal, type: 'count' };
+  const { items } = matchingDone(scoped, state);
+  const recent = items.filter(i => i.day >= from && i.day <= today);
+  const sum = goal.type === 'points'
+    ? recent.reduce((s, i) => s + (Number(i.job.points) || 0), 0)
+    : recent.length;
+  return sum / weeks;
+}
+
+// state: 'done' | 'ok' | 'risk' | 'open' ; projectedDay is null without enough history
+function goalForecast(goal, state, now = Date.now()) {
+  const progress = goalProgress(goal, state);
+  const today = todayDay(now);
+  const dueDay = dayIndex(goal.due);
+  const pace = goalPace(goal, state, now);
+  const base = { progress, pace, dueDay, projectedDay: null, lateDays: 0, neededPerWeek: 0 };
+  if (progress.complete) return { ...base, state: 'done' };
+  const remaining = Math.max(0, progress.total * (1 - progress.fraction));
+  if (pace > 0 && remaining > 0) base.projectedDay = today + Math.ceil(remaining / pace * 7);
+  if (dueDay !== null && dueDay > today && remaining > 0) base.neededPerWeek = remaining / ((dueDay - today) / 7);
+  if (dueDay === null) return { ...base, state: 'open' };
+  if (today > dueDay) return { ...base, state: 'risk', lateDays: today - dueDay, overdue: true };
+  if (base.projectedDay !== null && base.projectedDay > dueDay) return { ...base, state: 'risk', lateDays: base.projectedDay - dueDay };
+  return { ...base, state: 'ok', earlyDays: base.projectedDay !== null ? dueDay - base.projectedDay : null };
+}
+
+function goalLabel(goal, progress) {
+  const p = progress || { done: 0, total: 0 };
+  if (goal.type === 'points') return `${p.done} / ${p.total} pts`;
+  if (goal.type === 'time') return `${p.done} / ${p.total} hrs`;
+  if (goal.type === 'task') return p.complete ? 'Task complete' : `${Math.round(p.fraction * 100)}% of the steps`;
+  return `${p.done} of ${p.total} ${p.total === 1 ? 'task' : 'tasks'}`;
+}
+
+return { GOAL_TYPES, dayIndex, isoOf, todayDay, taskFraction, goalProgress, goalPace, goalForecast, goalLabel };
+})();
+
 // --- Module: src/state/store.js ---
 __modules['src/state/store.js'] = (function () {
 // ==========================================================================
@@ -12000,6 +12245,7 @@ const store = {
   _fileQueue: Promise.resolve(),
 
   activeTab: 'catalog',
+  toolsScreen: '', // '' = the tool list, 'goals' = Goals Timeline
   activeJobId: null,
 
   catalogFilters: { search: '', folder: 'all', status: 'all', readiness: 'all' },
@@ -27528,6 +27774,397 @@ async function openReadMe() {
 return { openReadMe, markdownToHtml, slugify };
 })();
 
+// --- Module: src/views/goalsView.js ---
+__modules['src/views/goalsView.js'] = (function () {
+// ==========================================================================
+// Tools › Goals Timeline: a month-by-month roadmap of goals (dated and
+// open-ended), pace forecasts, a gentle "running behind" nudge, and
+// achievement markers. Goals live in state.goals (see src/state/goals.js).
+// ==========================================================================
+const { store, esc, showModal, closeModal, confirmDialog, toast } = __modules['src/state/store.js'];
+const { uid } = __modules['src/db/storage.js'];
+const { GOAL_TYPES, dayIndex, isoOf, todayDay, goalForecast, goalLabel } = __modules['src/state/goals.js'];
+const { computeAchievements } = __modules['src/views/achievementsView.js'];
+
+const COLORS = ['#f59e0b', '#38bdf8', '#10b981', '#a78bfa', '#fb7185', '#f472b6'];
+const TIER_COLORS = { bronze: '#d08b4f', silver: '#cbd5e1', gold: '#fbbf24', platinum: '#a5f3fc' };
+const NUDGE_KEY = 'squadbench_goal_nudges_v1';
+const NUDGE_SNOOZE_DAYS = 3;
+const SHOW_DONE_DAYS = 45;
+const SHOW_EARNED_DAYS = 45;
+
+const fmtDay = (day, o = { month: 'short', day: 'numeric' }) =>
+  new Date(day * 86400000).toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
+const monthLabel = day => fmtDay(day, { month: 'long', year: 'numeric' });
+const typeOf = g => GOAL_TYPES.find(t => t.id === g.type) || GOAL_TYPES[2];
+const STATUS_CLASS = { done: 'status-done', ok: 'status-done', risk: 'stock-out', open: 'status-ready' };
+const STATUS_TEXT = { done: 'Done', ok: 'On track', risk: 'Behind', open: 'Open-ended' };
+
+const session = { nudged: false, filter: 'all' };
+
+function goals() { return Array.isArray(store.state.goals) ? store.state.goals : []; }
+function infoFor(g, now = Date.now()) { return { g, f: goalForecast(g, store.state, now) }; }
+
+function loadNudges() { try { return JSON.parse(localStorage.getItem(NUDGE_KEY) || '{}') || {}; } catch { return {}; } }
+function snooze(id) {
+  const m = loadNudges(); m[id] = todayDay() + NUDGE_SNOOZE_DAYS;
+  try { localStorage.setItem(NUDGE_KEY, JSON.stringify(m)); } catch { /* storage unavailable */ }
+}
+
+// Record the day a goal was first seen complete, and say so once
+function markCompletions() {
+  let changed = false;
+  for (const g of goals()) {
+    if (g.completedAt) continue;
+    const f = goalForecast(g, store.state);
+    if (f.state === 'done') {
+      g.completedAt = isoOf(todayDay()); g.updatedAt = Date.now(); changed = true;
+      toast(`Goal reached: ${g.name} 🎉`, 'success');
+    }
+  }
+  if (changed) store.persist();
+}
+
+// Numbers for the Tools card
+function summary() {
+  const infos = goals().filter(g => !g.completedAt).map(g => infoFor(g));
+  const behind = infos.filter(i => i.f.state === 'risk').length;
+  const next = infos.filter(i => i.f.dueDay !== null && i.f.dueDay >= todayDay()).sort((a, b) => a.f.dueDay - b.f.dueDay)[0];
+  return { active: infos.length, behind, nextDue: next ? next.f.dueDay : null };
+}
+
+function achievementEvents(today) {
+  const res = computeAchievements();
+  const out = [];
+  for (const a of res.list) {
+    if (a.unlocked && a.record && !a.record.retro) {
+      const day = Math.floor(a.record.unlockedAt / 86400000);
+      if (today - day <= SHOW_EARNED_DAYS) out.push({ t: day, kind: 'ach', a, earned: true });
+    }
+  }
+  // Up to two painting milestones still ahead, dated from the last 4 weeks of finished minis
+  const from = today - 27;
+  let models = 0;
+  for (const j of store.state.jobs || []) {
+    const d = dayIndex(j.completedAt);
+    if (j.status === 'done' && d !== null && d >= from && d <= today) models += Math.max(1, Number(j.modelCount) || 1);
+  }
+  const perWeek = models / 4;
+  if (perWeek > 0) {
+    res.list.filter(a => !a.unlocked && a.def.cat === 'painting')
+      .sort((x, y) => y.pct - x.pct).slice(0, 2).forEach(a => {
+        const left = a.def.target - a.value;
+        const day = today + Math.ceil(left / perWeek * 7);
+        if (day - today <= 240) out.push({ t: day, kind: 'ach', a, earned: false });
+      });
+  }
+  return out;
+}
+
+function goalCard(i) {
+  const { g, f } = i, p = f.progress, pct = Math.round(p.fraction * 100);
+  const st = g.completedAt ? 'done' : f.state;
+  let when, foot = '';
+  if (st === 'done') when = `Finished ${g.completedAt ? fmtDay(dayIndex(g.completedAt)) : ''}`;
+  else if (f.dueDay !== null) when = `Due ${fmtDay(f.dueDay, { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  else when = f.projectedDay !== null ? `Open-ended · projected ~${fmtDay(f.projectedDay)}` : 'Open-ended';
+  if (st === 'risk') {
+    foot = f.overdue ? `<span class="goal-fcst late">${f.lateDays} day${f.lateDays === 1 ? '' : 's'} past due</span>`
+      : `<span class="goal-fcst late">Projected ${fmtDay(f.projectedDay)}</span>`;
+  } else if (st === 'ok' && f.earlyDays !== null && f.earlyDays > 0) foot = `<span class="goal-fcst">Ahead by ${f.earlyDays}d</span>`;
+  else if (st === 'ok' && f.projectedDay === null) foot = '<span class="goal-fcst">No forecast yet</span>';
+  return `<div class="card card-pad card-hover goal-card" style="--c:${esc(g.color)}" data-goal-open="${esc(g.id)}" role="button" tabindex="0">
+    <div class="goal-top"><span class="goal-icon">${typeOf(g).icon}</span>
+      <div class="goal-t"><b>${esc(g.name)}</b><small>${esc(when)}</small></div>
+      <span class="badge ${STATUS_CLASS[st]}">${STATUS_TEXT[st]}</span></div>
+    <div class="progress-track" style="margin-top:12px;"><div class="progress-fill ${st === 'done' ? 'emerald' : ''}" style="width:${pct}%"></div></div>
+    <div class="goal-foot"><span class="pill-meta">${esc(typeOf(g).label)}</span><span class="pill-tag">${esc(goalLabel(g, p))}</span>${foot}</div>
+  </div>`;
+}
+
+function achRow(e) {
+  const def = e.a.def, color = TIER_COLORS[def.tier] || '#d08b4f';
+  return `<div class="goal-ach ${e.earned ? '' : 'future'}" data-goals-ach role="button" tabindex="0">
+    <span class="ach-medal ${e.earned ? '' : 'goal-medal-future'}" style="--tier:${color}">${esc(def.icon)}</span>
+    <div style="min-width:0;"><b>${esc(def.name)}</b><small>${esc(def.desc)}</small></div>
+    <span class="pill-tag" style="margin-left:auto; flex-shrink:0;">${e.earned ? 'Earned ' + fmtDay(e.t) : '~' + fmtDay(e.t)}</span></div>`;
+}
+
+function timelineHtml(infos, today) {
+  const events = [{ t: today, kind: 'today' }];
+  for (const i of infos) {
+    const st = i.g.completedAt ? 'done' : i.f.state;
+    if (st === 'done') {
+      const d = dayIndex(i.g.completedAt);
+      if (d === null || today - d > SHOW_DONE_DAYS) continue;
+      events.push({ t: d, kind: 'goal', i });
+    } else if (i.f.dueDay !== null) events.push({ t: i.f.dueDay, kind: 'goal', i });
+    else events.push({ t: i.f.projectedDay !== null ? i.f.projectedDay : today + 3650, kind: 'goal', i, open: true, noDate: i.f.projectedDay === null });
+  }
+  if (session.filter === 'all') events.push(...achievementEvents(today));
+  events.sort((a, b) => a.t - b.t || (a.kind === 'today' ? -1 : 1));
+  let h = '', mon = '', undated = false;
+  for (const e of events) {
+    if (e.noDate) {
+      if (!undated) { undated = true; h += '<div class="goal-mon">Open-ended, no forecast yet</div>'; }
+    } else {
+      const m = monthLabel(e.t);
+      if (m !== mon) { mon = m; h += `<div class="goal-mon">${esc(m)}</div>`; }
+    }
+    if (e.kind === 'today') { h += `<div class="goal-rail today"><span class="btn btn-sm btn-soft goal-today">● Today · ${fmtDay(today)}</span></div>`; continue; }
+    if (e.kind === 'ach') { h += `<div class="goal-rail">${achRow(e)}</div>`; continue; }
+    h += `<div class="goal-rail" style="--c:${esc(e.i.g.color)}"><span class="goal-node ${e.open ? 'proj' : ''}"></span>${goalCard(e.i)}</div>`;
+  }
+  return h;
+}
+
+function emptyHtml() {
+  return `<div class="empty-state">
+    <div style="font-size:34px;">🏁</div>
+    <h3 style="margin:10px 0 6px; font-size:16px;">No goals yet</h3>
+    <p style="font-size:13px; color:#94a3b8; line-height:1.5; margin-bottom:16px;">Set a squad to finish, a points target or an hours goal. Your pace and milestones show up here.</p>
+    <button type="button" class="btn btn-primary" data-goal-new>+ Add your first goal</button></div>
+    <div class="tool-section-label" style="margin:18px 0 8px;">Ideas to start with</div>
+    <div class="chips-row">
+      <button type="button" class="chip" data-goal-new="task">Finish this squad</button>
+      <button type="button" class="chip" data-goal-new="points">Points by a date</button>
+      <button type="button" class="chip" data-goal-new="time">Hours this month</button></div>`;
+}
+
+function renderGoalsScreen(root) {
+  markCompletions();
+  const today = todayDay();
+  const all = goals();
+  const infos = all.map(g => infoFor(g));
+  const open = infos.filter(i => !i.g.completedAt);
+  const sum = summary();
+  let h = `<div class="goal-sub"><button type="button" class="btn btn-sm btn-ghost" data-goals-back style="padding:0 6px 0 0; color:#94a3b8;">‹ Tools</button>
+    <h2>Goals Timeline</h2>${all.length ? '<button type="button" class="btn btn-sm btn-primary" data-goal-new>+ Goal</button>' : ''}</div>`;
+  if (!all.length) { root.innerHTML = `<div class="goals-wrap">${h}${emptyHtml()}</div>`; bind(root); return; }
+  h += `<div class="goal-stats">
+    <div class="card"><b>${sum.active}</b><span>Active goals</span></div>
+    <div class="card ${sum.behind ? 'warn' : ''}"><b>${sum.behind}</b><span>Behind</span></div>
+    <div class="card"><b>${sum.nextDue !== null ? fmtDay(sum.nextDue) : '–'}</b><span>Next deadline</span></div></div>`;
+  const behind = open.filter(i => i.f.state === 'risk');
+  if (behind.length) {
+    h += `<div class="panel-inset goal-banner"><span style="font-size:22px;">🌤️</span>
+    <div><b>${esc(behind[0].g.name)}</b> ${behind.length > 1 ? `and ${behind.length - 1} more are` : 'is'} drifting a little.</div>
+    <button type="button" class="btn btn-sm btn-soft" data-goal-nudge="${esc(behind[0].g.id)}">See why</button></div>`;
+  }
+  const filtered = infos.filter(i => session.filter === 'all' || (session.filter === 'dated' ? !!i.g.due : !i.g.due));
+  h += `<div class="chips-row">${[['all', 'All'], ['dated', 'Dated'], ['open', 'Open-ended']].map(([k, l]) =>
+    `<button type="button" class="chip ${session.filter === k ? 'active' : ''}" data-goal-filter="${k}">${l}</button>`).join('')}</div>`;
+  h += `<div class="goal-line">${timelineHtml(filtered, today)}</div>`;
+  root.innerHTML = `<div class="goals-wrap">${h}</div>`;
+  bind(root);
+  maybeNudge(behind);
+}
+
+function bind(root) {
+  root.querySelector('[data-goals-back]')?.addEventListener('click', () => { store.toolsScreen = ''; store.notify(); });
+  root.querySelectorAll('[data-goal-new]').forEach(b => b.addEventListener('click', () => openGoalSheet(null, b.dataset.goalNew || 'task')));
+  root.querySelectorAll('[data-goal-filter]').forEach(b => b.addEventListener('click', () => { session.filter = b.dataset.goalFilter; store.notify(); }));
+  root.querySelectorAll('[data-goal-open]').forEach(el => {
+    const go = () => openGoalDetail(el.dataset.goalOpen);
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  root.querySelectorAll('[data-goals-ach]').forEach(el => el.addEventListener('click', () => {
+    document.getElementById('btn-achievements')?.click();
+  }));
+  root.querySelector('[data-goal-nudge]')?.addEventListener('click', e => openNudge(e.currentTarget.dataset.goalNudge));
+}
+
+function maybeNudge(behind) {
+  if (session.nudged || !behind.length) return;
+  session.nudged = true;
+  const snoozed = loadNudges();
+  const pick = behind.find(i => (snoozed[i.g.id] || 0) <= todayDay());
+  if (!pick) return;
+  setTimeout(() => {
+    const modalOpen = !document.getElementById('modal-root')?.classList.contains('hidden');
+    if (store.activeTab === 'tools' && store.toolsScreen === 'goals' && !modalOpen) openNudge(pick.g.id);
+  }, 900);
+}
+
+function openNudge(id) {
+  const g = goals().find(x => x.id === id); if (!g) return;
+  const f = goalForecast(g, store.state), p = f.progress, unit = p.unit === 'pts' || p.unit === 'hrs' ? p.unit : 'tasks';
+  const lines = [];
+  if (f.overdue) lines.push(`<div>Was due <b>${fmtDay(f.dueDay)}</b></div><div>Done so far <b>${esc(goalLabel(g, p))}</b></div>`);
+  else {
+    lines.push(`<div>Recent pace <b>${Math.round(f.pace * 10) / 10} ${unit}/week</b></div>`);
+    if (f.neededPerWeek) lines.push(`<div>Needed for ${fmtDay(f.dueDay)} <b>${Math.ceil(f.neededPerWeek * 10) / 10} ${unit}/week</b></div>`);
+  }
+  const msg = f.overdue
+    ? `<b>${esc(g.name)}</b> is ${f.lateDays} day${f.lateDays === 1 ? '' : 's'} past its date. You can move the date or keep going.`
+    : `<b>${esc(g.name)}</b> is drifting. At your recent pace it lands around <b>${f.projectedDay !== null ? fmtDay(f.projectedDay) : 'a bit later'}</b>, about ${f.lateDays} day${f.lateDays === 1 ? '' : 's'} after ${fmtDay(f.dueDay)}.`;
+  showModal('A small heads up', `<div style="text-align:center; padding:4px 0 2px;">
+    <div style="font-size:34px;">🌤️</div>
+    <p style="font-size:13.5px; line-height:1.55; color:var(--text-secondary); margin-top:8px;">${msg}</p>
+    <div class="panel-inset" style="margin-top:12px; text-align:left; font-size:12.5px; line-height:1.7; color:#94a3b8;">${lines.join('')}</div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button type="button" class="btn btn-secondary" style="flex:1;" data-nudge-later>Not now</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" data-nudge-see>See goal</button></div></div>`);
+  document.querySelector('[data-nudge-later]').addEventListener('click', () => { snooze(id); closeModal(); });
+  document.querySelector('[data-nudge-see]').addEventListener('click', () => { snooze(id); openGoalDetail(id); });
+}
+
+function openGoalDetail(id) {
+  const g = goals().find(x => x.id === id); if (!g) return;
+  const f = goalForecast(g, store.state), p = f.progress, pct = Math.round(p.fraction * 100);
+  const st = g.completedAt ? 'done' : f.state;
+  let fc;
+  if (st === 'done') fc = `Finished ${g.completedAt ? fmtDay(dayIndex(g.completedAt), { month: 'long', day: 'numeric', year: 'numeric' }) : ''}.`;
+  else if (f.projectedDay === null) fc = 'Not enough finished work in the last 4 weeks to forecast yet.';
+  else {
+    const pace = Math.round(f.pace * 10) / 10, unit = p.unit === 'pts' || p.unit === 'hrs' ? p.unit : 'tasks';
+    fc = `At <b>${pace} ${unit}/week</b> you finish around <b>${fmtDay(f.projectedDay, { month: 'long', day: 'numeric' })}</b>`;
+    if (f.dueDay === null) fc += '. No date is set, so this is only a pace.';
+    else if (st === 'risk') fc += `, <span style="color:#fda4af;">${f.lateDays} day${f.lateDays === 1 ? '' : 's'} after</span> your ${fmtDay(f.dueDay)} date.`;
+    else fc += `, ${Math.max(0, f.earlyDays)} day${f.earlyDays === 1 ? '' : 's'} before your ${fmtDay(f.dueDay)} date.`;
+  }
+  const jobsById = new Map(store.state.jobs.map(j => [j.id, j]));
+  let counts = '';
+  if (g.type === 'task' || g.type === 'set') {
+    counts = (g.taskIds || []).map(tid => jobsById.get(tid)).filter(Boolean).map(j => `${j.status === 'done' ? '✅' : '◻️'} ${esc(j.title)}`).join('<br>');
+  } else if (g.type === 'recipe') {
+    counts = [
+      ...(g.recipeIds || []).map(r => (store.state.recipes.find(x => x.id === r) || {}).name),
+      ...(g.paintIds || []).map(pid => { const pt = store.state.paints.find(x => x.id === pid); return pt ? `${pt.brand} ${pt.name}`.trim() : ''; })
+    ].filter(Boolean).map(esc).join(', ');
+  } else {
+    const fold = g.folderId ? ` in ${esc((store.state.folders.find(x => x.id === g.folderId) || {}).name || 'one folder')}` : '';
+    counts = `Counts finished work from ${fmtDay(dayIndex(g.start), { month: 'long', day: 'numeric' })}${fold}.`;
+  }
+  showModal(`${typeOf(g).icon} ${g.name}`, `
+    <div class="stack-md">
+      <div style="display:flex; gap:6px; align-items:center;"><span class="pill-meta">${esc(typeOf(g).label)}</span><span class="badge ${STATUS_CLASS[st]}">${STATUS_TEXT[st]}</span></div>
+      <div><div style="font-size:30px; font-weight:800; font-variant-numeric:tabular-nums;">${pct}%</div>
+        <div style="font-size:12.5px; color:#94a3b8; margin-bottom:8px;">${esc(goalLabel(g, p))}</div>
+        <div class="progress-track"><div class="progress-fill ${st === 'done' ? 'emerald' : ''}" style="width:${pct}%"></div></div></div>
+      <div><div class="tool-section-label">Forecast</div><div class="panel-inset" style="font-size:13px; line-height:1.55; color:var(--text-secondary);">${fc}</div></div>
+      ${counts ? `<div><div class="tool-section-label">Counts</div><p style="font-size:13px; color:#94a3b8; line-height:1.6;">${counts}</p></div>` : ''}
+      ${p.missing ? '<p style="font-size:12.5px; color:#fda4af;">One or more tasks in this goal were deleted.</p>' : ''}
+      <div style="display:flex; gap:8px;"><button type="button" class="btn btn-secondary" style="flex:1;" data-goal-close>Close</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" data-goal-edit>Edit goal</button></div></div>`);
+  document.querySelector('[data-goal-close]').addEventListener('click', closeModal);
+  document.querySelector('[data-goal-edit]').addEventListener('click', () => openGoalSheet(id));
+}
+
+function openGoalSheet(id, startType = 'task') {
+  const editing = id ? goals().find(x => x.id === id) : null;
+  const st = editing ? JSON.parse(JSON.stringify(editing)) : {
+    type: startType, name: '', color: COLORS[goals().length % COLORS.length], start: isoOf(todayDay()), due: '',
+    target: startType === 'points' ? 500 : startType === 'time' ? 10 : 5,
+    taskIds: [], recipeIds: [], paintIds: [], folderId: ''
+  };
+  let dated = editing ? !!st.due : true;
+  if (!st.due) st.due = isoOf(todayDay() + 60);
+  const jobs = store.state.jobs.filter(j => j.status !== 'done' || (st.taskIds || []).includes(j.id));
+
+  const checklist = (name, items, picked) => `<input type="search" class="input input-sm" data-gfilter placeholder="Search…" style="margin-bottom:6px;" />
+    <div class="panel-inset" style="max-height:170px; overflow:auto; padding:6px 10px;">${items.length ? items.map(it => `
+      <label data-gitem="${esc(it.label.toLowerCase())}" style="display:flex; gap:8px; align-items:center; padding:5px 0; font-size:13px;">
+        <input type="${name === 'taskIds' && st.type === 'task' ? 'radio' : 'checkbox'}" name="g-${name}" value="${esc(it.id)}" ${picked.includes(it.id) ? 'checked' : ''} /> <span class="truncate">${esc(it.label)}</span></label>`).join('') : '<p style="font-size:12.5px; color:var(--text-muted); padding:6px 0;">Nothing to pick yet.</p>'}</div>`;
+
+  function body() {
+    const t = st.type;
+    const num = (label, hint) => `<div class="tool-section-label" style="margin-top:14px;">${label}</div><input id="g-target" class="input" type="number" min="1" step="${t === 'points' ? 50 : 1}" value="${Number(st.target) || ''}" /><p class="goal-hint">${hint}</p>`;
+    const folderSel = `<div class="tool-section-label" style="margin-top:14px;">Folder (optional)</div><select id="g-folder" class="select"><option value="">Any folder</option>${store.state.folders.map(f => `<option value="${esc(f.id)}" ${st.folderId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>`;
+    let f = '';
+    if (t === 'task') f = `<div class="tool-section-label" style="margin-top:14px;">Which task?</div>${checklist('taskIds', jobs.map(j => ({ id: j.id, label: j.title })), st.taskIds)}<p class="goal-hint">Pick one: “finish this squad”.</p>`;
+    if (t === 'set') f = `<div class="tool-section-label" style="margin-top:14px;">Which tasks?</div>${checklist('taskIds', jobs.map(j => ({ id: j.id, label: j.title })), st.taskIds)}<p class="goal-hint">Done when all of them are Complete.</p>`;
+    if (t === 'count') f = num('How many tasks?', 'Counts tasks you complete from the start date.') + folderSel;
+    if (t === 'points') f = num('How many points?', 'Adds up the points of tasks you complete from the start date.') + folderSel;
+    if (t === 'time') f = num('How many hours?', 'Counts logged painting time from the start date.');
+    if (t === 'recipe') {
+      f = `<div class="tool-section-label" style="margin-top:14px;">Recipes</div>${checklist('recipeIds', store.state.recipes.map(r => ({ id: r.id, label: r.name })), st.recipeIds)}
+      <div class="tool-section-label" style="margin-top:14px;">Or colors</div>${checklist('paintIds', store.state.paints.map(p => ({ id: p.id, label: `${p.brand} ${p.name}`.trim() })), st.paintIds)}`
+        + num('Finish how many tasks that use them?', 'A task counts if it uses a chosen recipe or any chosen color.');
+    }
+    return `<div class="stack-md goal-form">
+      <div><div class="tool-section-label">Name</div><input id="g-name" class="input" value="${esc(st.name)}" placeholder="e.g. Finish this squad" maxlength="80" /></div>
+      <div><div class="tool-section-label">Goal type</div><div class="chips-row" style="flex-wrap:wrap;">${GOAL_TYPES.map(x => `<button type="button" class="chip ${x.id === t ? 'active' : ''}" data-gtype="${x.id}">${x.icon} ${x.label}</button>`).join('')}</div></div>
+      <div id="g-fields">${f}</div>
+      <div><div class="tool-section-label">When</div><div class="seg"><button type="button" class="seg-btn ${dated ? 'active' : ''}" data-gdated="1">Dated</button><button type="button" class="seg-btn ${dated ? '' : 'active'}" data-gdated="0">Open-ended</button></div>
+        ${dated ? `<input id="g-due" class="input" type="date" value="${esc(st.due)}" style="margin-top:8px;" /><p class="goal-hint">We'll forecast your finish and nudge you gently if it slips.</p>` : '<p class="goal-hint">No deadline. You get a projected finish from your pace, never a warning.</p>'}</div>
+      <div><div class="tool-section-label">Color</div><div style="display:flex; gap:10px;">${COLORS.map(c => `<button type="button" class="swatch-dot goal-sw ${c === st.color ? 'on' : ''}" data-gcolor="${c}" style="background:${c}; width:26px; height:26px;" aria-label="Color ${c}"></button>`).join('')}</div></div>
+      <div style="display:flex; gap:8px;">
+        ${editing ? '<button type="button" class="btn btn-ghost" style="color:var(--rose);" data-gdelete>Delete</button>' : ''}
+        <button type="button" class="btn btn-secondary" style="flex:1;" data-gcancel>Cancel</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" data-gsave>${editing ? 'Save' : 'Add goal'}</button></div></div>`;
+  }
+
+  function readInto() {
+    const q = s => document.querySelector('#modal-body ' + s);
+    if (q('#g-name')) st.name = q('#g-name').value;
+    if (q('#g-target')) st.target = Number(q('#g-target').value) || st.target;
+    if (q('#g-folder')) st.folderId = q('#g-folder').value;
+    if (q('#g-due')) st.due = q('#g-due').value || st.due;
+    for (const key of ['taskIds', 'recipeIds', 'paintIds']) {
+      const boxes = document.querySelectorAll(`#modal-body input[name="g-${key}"]`);
+      if (boxes.length) st[key] = [...boxes].filter(b => b.checked).map(b => b.value);
+    }
+  }
+  function draw() {
+    showModal(editing ? 'Edit goal' : 'New goal', body());
+    const root = document.getElementById('modal-body');
+    root.querySelectorAll('[data-gtype]').forEach(b => b.addEventListener('click', () => {
+      readInto();
+      if (st.type !== b.dataset.gtype) {
+        st.type = b.dataset.gtype;
+        if (st.type === 'task') st.taskIds = st.taskIds.slice(0, 1);
+        if (st.type === 'points' && st.target < 50) st.target = 500;
+        if (st.type === 'time' && st.target > 200) st.target = 10;
+      }
+      draw();
+    }));
+    root.querySelectorAll('[data-gdated]').forEach(b => b.addEventListener('click', () => { readInto(); dated = b.dataset.gdated === '1'; draw(); }));
+    root.querySelectorAll('[data-gcolor]').forEach(b => b.addEventListener('click', () => { readInto(); st.color = b.dataset.gcolor; draw(); }));
+    root.querySelectorAll('[data-gfilter]').forEach(inp => inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      inp.nextElementSibling.querySelectorAll('[data-gitem]').forEach(l => { l.style.display = !q || l.dataset.gitem.includes(q) ? 'flex' : 'none'; });
+    }));
+    root.querySelector('[data-gcancel]').addEventListener('click', () => (editing ? openGoalDetail(id) : closeModal()));
+    root.querySelector('[data-gdelete]')?.addEventListener('click', () => confirmDialog({
+      title: 'Delete goal?', message: `“${editing.name}” will be removed. Your tasks are not affected.`, confirmLabel: 'Delete',
+      onConfirm: async () => { store.state.goals = goals().filter(x => x.id !== id); await store.persist(); closeModal(); store.notify(); toast('Goal deleted', 'success'); }
+    }));
+    root.querySelector('[data-gsave]').addEventListener('click', save);
+  }
+  async function save() {
+    readInto();
+    const name = st.name.trim() || (typeOf(st).label + ' goal');
+    const pickTasks = st.type === 'task' || st.type === 'set';
+    if (pickTasks && !st.taskIds.length) return toast('Pick at least one task', 'error');
+    if (st.type === 'recipe' && !st.recipeIds.length && !st.paintIds.length) return toast('Pick a recipe or a color', 'error');
+    if (!pickTasks && !(Number(st.target) > 0)) return toast('Enter a target above zero', 'error');
+    const rec = {
+      id: editing ? editing.id : uid('goal'), name, type: st.type, color: st.color, start: st.start,
+      due: dated && /^\d{4}-\d{2}-\d{2}$/.test(st.due) ? st.due : '',
+      target: pickTasks ? 0 : Math.max(1, Number(st.target)),
+      taskIds: pickTasks ? (st.type === 'task' ? st.taskIds.slice(0, 1) : st.taskIds) : [],
+      recipeIds: st.type === 'recipe' ? st.recipeIds : [], paintIds: st.type === 'recipe' ? st.paintIds : [],
+      folderId: st.type === 'count' || st.type === 'points' ? st.folderId : '',
+      createdAt: editing ? editing.createdAt : Date.now(), updatedAt: Date.now()
+    };
+    if (editing && editing.completedAt && goalForecast(rec, store.state).state === 'done') rec.completedAt = editing.completedAt;
+    if (!Array.isArray(store.state.goals)) store.state.goals = [];
+    if (editing) store.state.goals[store.state.goals.findIndex(x => x.id === id)] = rec; else store.state.goals.push(rec);
+    session.nudged = true;
+    await store.persist();
+    closeModal();
+    store.toolsScreen = 'goals';
+    store.notify();
+    toast(editing ? 'Goal saved' : `Goal added: ${name}`, 'success');
+  }
+  draw();
+}
+
+return { renderGoalsScreen, summary, openGoalSheet };
+})();
+
 // --- Module: src/views/toolsView.js ---
 __modules['src/views/toolsView.js'] = (function () {
 // ==========================================================================
@@ -27535,6 +28172,7 @@ __modules['src/views/toolsView.js'] = (function () {
 // each with a plain-language line on what it is for.
 // ==========================================================================
 const { store, esc, setViewActions } = __modules['src/state/store.js'];
+const { renderGoalsScreen, summary: goalsSummary } = __modules['src/views/goalsView.js'];
 
 const TOOL_ICONS = {
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>',
@@ -27583,13 +28221,29 @@ function showSavedRecipe(id) {
   store.navigate?.('recipes');
 }
 
+function goalsCardHtml() {
+  const sum = goalsSummary();
+  const parts = [];
+  parts.push(sum.active ? `${sum.active} goal${sum.active === 1 ? '' : 's'}` : 'Set a goal and see it on a timeline');
+  if (sum.nextDue !== null) parts.push('next deadline ' + new Date(sum.nextDue * 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }));
+  const behind = sum.behind ? ` · <span style="color:#fda4af;">${sum.behind} behind</span>` : '';
+  return `<section class="tool-section"><h2 class="tool-section-label">Plan your hobby</h2><div class="tool-grid">
+    <button id="tool-goals" type="button" class="tool-card tool-card-new">
+      <span class="tool-icon" style="background:rgba(245,158,11,0.14); color:#fcd34d;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>
+      <span style="min-width:0;"><span class="tool-name" style="display:block;">Goals Timeline</span><span class="tool-desc" style="display:block;">${esc(parts.join(' · '))}${behind}</span></span>
+      ${CHEVRON}</button></div></section>`;
+}
+const CHEVRON = '<svg class="tool-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+
 function renderToolsView() {
   const root = document.getElementById('view-tools');
   if (!root) return;
   setViewActions('tools', '');
+  if (store.toolsScreen === 'goals') { renderGoalsScreen(root); return; }
   root.innerHTML = `
     <div style="max-width:820px;">
-      <p style="font-size:13.5px; color:#94a3b8; margin-bottom:16px;">Color helpers for planning schemes and keeping your rack in order.</p>
+      <p style="font-size:13.5px; color:#94a3b8; margin-bottom:16px;">Goals, color helpers for planning schemes, and keeping your rack in order.</p>
+      ${goalsCardHtml()}
       ${TOOL_SECTIONS.map(sec => `
         <section class="tool-section">
           <h2 class="tool-section-label">${esc(sec.label)}</h2>
@@ -27598,6 +28252,7 @@ function renderToolsView() {
     </div>
   `;
   const on = (id, fn) => document.getElementById(id)?.addEventListener('click', fn);
+  on('tool-goals', () => { store.toolsScreen = 'goals'; store.notify(); });
   on('tool-palette-photo', () => __modules['src/views/paletteTools.js'].openPaletteFromPhotoModal());
   on('tool-palette-gen', () => __modules['src/views/paletteTools.js'].openPaletteGeneratorModal());
   on('tool-mix-finder', () => __modules['src/views/mixFinder.js'].openMixFinder({ onSaved: showSavedRecipe }));

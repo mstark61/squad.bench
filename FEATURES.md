@@ -29,6 +29,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 20. [Built-in data: catalog, presets, techniques](#20-built-in-data)
 21. [Design, responsiveness & accessibility](#21-design-responsiveness--accessibility)
 22. [Tests & CI](#22-tests--ci)
+23. [Goals Timeline](#23-goals-timeline)
 
 ---
 
@@ -475,6 +476,7 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 
 | Group | Cards |
 |---|---|
+| Plan your hobby | Goals Timeline (see §23) |
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |
 | Your rack | Rack Map, Rack Audit |
@@ -909,7 +911,7 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 22. Tests & CI
 
-- There are **31 test files**, using Node's built-in test runner and Playwright with Chromium. The tests load the app's code straight from `index.html`.
+- There are **36 test files**, using Node's built-in test runner and Playwright with Chromium. The tests load the app's code straight from `index.html`.
 - **Unit tests**:
   - Sync engine (21 tests, including step timestamps/samples merge, same-name paints from different ranges kept apart, synced palettes with tombstones, and a randomized 300-run convergence test).
   - Photo palette engine.
@@ -919,6 +921,7 @@ All recipe tools share an **owned-first matching engine**:
   - Session planner: low-confidence flags (window fit is covered by the session wizard tests).
   - `readme.test.mjs`: the Read me Markdown renderer (headings, nested lists, tables, escaping, safe links) and that every Contents link in FEATURES.md has a target.
   - `session-wizard.test.mjs`: time fit with 5-min clean-up and 3-task cap, queued-only, out-of-stock blocking, by task order, by paint palette-only, unlock preview, paint ranking, pinned task, paint runs grouping.
+  - `goals.test.mjs`: goal progress, pace and forecast for every goal type, plus goals through Smart Merge.
   - Smart queueing: next-step ranking, color-run order preservation, and palette-change-minimizing optimizer (<50 ms for 4 tasks / ~40 steps).
   - Palette tools: viewport zoom/pan coordinate inversion, crop aspect presets, harmony classification, 60-30-10 roles, L* value check, generator lock preservation & variations, and `#palette=` link/QR codec.
 - **End-to-end tests**:
@@ -927,6 +930,7 @@ All recipe tools share an **owned-first matching engine**:
   - Photo recipes and Convert.
   - Master Catalog.
   - Rack Audit (touch).
+  - Goals Timeline: add, edit, delete, filters, the nudge, and Done.
   - Blend Ladder.
   - Mix Finder.
   - Achievements.
@@ -944,3 +948,33 @@ All recipe tools share an **owned-first matching engine**:
   - Smart queueing (multi-task Desk tray from Queue, Color Run Banner, Suggested Order).
   - Palette tools (photo zoom/crop, Palette from Photo extraction & Save, Random Palette Generator `L` lock / `Space` reroll / variations, and `#palette=` share link import).
 - **CI**: GitHub Actions on Node 22 runs every unit test, then every Playwright E2E test, on every push to main and every pull request. `tests/run-tests.mjs` finds the `*.test.mjs` files itself, so a new test file can't be left out.
+
+## 23. Goals Timeline
+
+The first card on the **Tools** tab. It opens a month-by-month roadmap of your painting goals, with a pace forecast for each one.
+
+**Goal types** (tap **+ Goal**)
+- **One task**: finish a single task ("finish this squad"). Progress follows the task's recipe steps until it is Complete.
+- **Set of tasks**: finish several specific tasks.
+- **Task count**: finish N tasks from the goal's start date, optionally within one folder.
+- **Points**: finish N points of tasks, optionally within one folder.
+- **Time**: log N hours of painting.
+- **Recipe / colors**: finish N tasks that use chosen recipes or any chosen colors.
+- Count, points, time and recipe goals only count work done on or after the day the goal was created.
+
+**Dated or open-ended**
+- A dated goal shows on its due date. An open-ended goal has no deadline and shows at its projected finish date.
+- Filter chips switch between All, Dated and Open-ended.
+
+**Forecast and nudge**
+- The forecast uses your finished work over the last 4 weeks. Each goal shows **On track**, **Behind** or **Open-ended**, plus the projected date.
+- Open-ended goals never show a warning. Goals with no recent work show "No forecast yet" instead of guessing.
+- When a dated goal is behind, a banner appears and a gentle "A small heads up" popup opens once when you visit the screen. **Not now** snoozes that goal for 3 days.
+- The popup shows your recent pace and the pace needed to hit the date.
+
+**Milestones**
+- Achievements earned in the last 45 days appear on the roadmap. Up to two upcoming minis-painted achievements appear at the date your pace would reach them. Tap one to open the achievements sheet.
+- A goal is marked **Done** the first time it is seen complete, with a short confirmation, and stays on the roadmap for 45 days.
+
+**Data**
+- Goals are saved with your data and sync between devices with Smart Merge (a goal's tasks, recipes and colors merge as sets). Deleting a goal never changes your tasks.

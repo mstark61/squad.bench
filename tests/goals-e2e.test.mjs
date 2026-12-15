@@ -1,4 +1,4 @@
-// End-to-end test of Tools > Goals Timeline in the real app (iPhone-sized).
+// End-to-end test of Tasks > Goals in the real app (iPhone-sized).
 // Run: cd tests && node --test goals-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,18 +31,17 @@ async function openApp() {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(APP_URL);
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
-  await page.locator('[data-nav-tab="tools"]:visible').first().click();
-  await page.waitForSelector('#tool-goals');
+  await page.locator('[data-nav-tab="catalog"]:visible').first().click();
+  await page.waitForSelector('[data-home-sub="goals"]');
   return { page, errors, context };
 }
 
 test('goals timeline: entry card, empty state, add, detail, edit, delete', async () => {
   const { page, errors, context } = await openApp();
-  // The Goals card sits first, above the colour tools
-  const firstTool = await page.evaluate(() => document.querySelector('#view-tools .tool-card').id);
-  assert.equal(firstTool, 'tool-goals');
-
-  await page.locator('#tool-goals').click();
+  // Goals is the third segment on Tasks, and Tools no longer has a Goals card
+  const segs = await page.locator('.home-seg-wrap .seg-btn').allTextContents();
+  assert.match(segs.join('|'), /^Tasks \(\d+\)\|Queue \(\d+\)\|Goals$/);
+  await page.locator('[data-home-sub="goals"]').click();
   await page.waitForSelector('.goals-wrap');
   assert.match(await page.locator('.goals-wrap .empty-state').textContent(), /No goals yet/);
 
@@ -93,10 +92,12 @@ test('goals timeline: entry card, empty state, add, detail, edit, delete', async
   await page.locator('#modal-body button', { hasText: /^Delete$/ }).last().click();
   await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.goals.length === 1);
 
-  // Back to the tool list keeps working, and the Tools card shows the count
-  await page.locator('[data-goals-back]').click();
-  await page.waitForSelector('#tool-goals');
-  assert.match(await page.locator('#tool-goals').textContent(), /1 goal/);
+  // Switching back to Tasks works, and Tools has no Goals card
+  await page.locator('[data-home-sub="jobs"]').click();
+  await page.waitForSelector('.home-jobs-col');
+  assert.equal(await page.locator('.goals-wrap').count(), 0);
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  assert.equal(await page.locator('#tool-goals').count(), 0);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -111,7 +112,7 @@ test('goals timeline: an overdue goal shows the banner and a gentle nudge once',
     await store.persist();
     store.notify();
   });
-  await page.locator('#tool-goals').click();
+  await page.locator('[data-home-sub="goals"]').click();
   await page.waitForSelector('.goal-banner');
   assert.match(await page.locator('.goal-banner').textContent(), /Paint the warband/);
   // The popup opens by itself after a moment
@@ -138,7 +139,7 @@ test('goals timeline: finishing the tasks of a goal marks it done', async () => 
     return job.title;
   });
   assert.ok(title);
-  await page.locator('#tool-goals').click();
+  await page.locator('[data-home-sub="goals"]').click();
   await page.waitForSelector('.goal-card');
   assert.match(await page.locator('.goal-card').textContent(), /Done/);
   const completedAt = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.goals[0].completedAt);

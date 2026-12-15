@@ -52,9 +52,10 @@ test('Queue as is lists the whole queue in order; Smart queue offers a pool of u
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await seedQueue(page, { withRecipeEvery: 9 }); // every 9th job (10 of them) has no recipe
 
-  // The header Plan button is visible on a portrait iPhone (it used to need a rotate).
-  const plan = page.locator('#btn-open-desk-top');
-  assert.ok(await plan.isVisible(), 'Plan button visible in the portrait header');
+  // The header has no Plan button; the Session tab is the way in.
+  assert.equal(await page.locator('#btn-open-desk-top').count(), 0, 'no Plan button in the header');
+  const plan = page.locator('#btn-open-desk-mobile');
+  assert.ok(await plan.isVisible(), 'Session tab visible on a portrait iPhone');
   const headerH = await page.evaluate(() => document.querySelector('.header-inner').getBoundingClientRect().height);
   assert.ok(headerH <= 61, `header stays on one row (${headerH}px)`);
   await plan.click();
@@ -102,7 +103,7 @@ test('time up: timer pauses and a prompt offers more time or wrapping up', async
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(APP_URL + '?welcome=0');
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
-  await page.locator('#btn-open-desk-top').click();
+  await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
   await page.locator('[data-sw-mode="asis"]').click();
   await page.locator('[data-sw-len="open"]').click();
   await page.locator('#sw-start').click();
@@ -141,7 +142,7 @@ test('Plan Session explains a queue with no recipe steps instead of saying nothi
     await s.persist();
     s.notify();
   });
-  await page.locator('#btn-open-desk-top').click();
+  await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
   await page.locator('#session-wizard[data-step="empty"]').waitFor();
   assert.match(await page.locator('.sw-empty').innerText(), /queued tasks?, but no recipe steps/);
   await page.locator('#sw-bulk-apply').click();

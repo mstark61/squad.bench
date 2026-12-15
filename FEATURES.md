@@ -75,7 +75,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 
 **Main views**
 - Home, Recipes & Mixes, Paint Rack, Tools, and Stats & Momentum.
-- On desktop (820 px and wider) the tabs are Home, Recipes & Mixes, Paint Rack, Tools, Stats & Momentum. On phones there is a fixed bottom bar with five slots: Home, **Plan**, Recipes, Paints, **Tools**. Stats is not in the phone bar; open it with the 🏆 button in the header.
+- On desktop (820 px and wider) the tabs are Tasks, Recipes & Mixes, Paint Rack, Tools, Stats & Momentum. On phones there is a fixed bottom bar with five slots: Tasks, **Session**, Recipes, Paints, **Tools**. Stats is not in the phone bar; open it with the 🏆 button in the header.
 - The Queue is not a tab. It lives on Home as the **Queue**.
 
 **Header**
@@ -159,7 +159,7 @@ Status depends on whether the task has a recipe:
 
 **Start session and On the desk**
 - **Tasks + Sidekick Queue**: On desktop, your **Queue** sits docked beside your Tasks grid with ↑ / ↓ priority reordering and remove controls. On phones, a top **Tasks | Queue** segmented switch toggles between them.
-- **▶ Plan Session** in the header is the single primary entry point to plan a session and enter **At the Desk**.
+- The **Session** tab (bottom bar on phones, next to Tasks on desktop) is the single primary entry point to plan a session and enter **At the Desk**. There is no Plan button in the header.
 
 **Bulk select mode**
 - Tap cards to select them. "Select All (N visible)" and "Clear Visible" are available.
@@ -301,7 +301,7 @@ Seven view modes:
 
 - The queue lives on **Home**: beside the tasks on desktop, and under the **Queue** switch on phones. The old Painting queue screen in Tools was removed.
 - **↑ / ↓** reorder, **✕** removes a task from the queue (the task is not deleted). **+ Queue / ✓ Queue** on task cards and **+ Queue / − Queue** in bulk select add and remove tasks.
-- The summary shows how many queued tasks are ready to plan. Plan Session's **Queue as is** follows this order.
+- The summary shows how many queued tasks are ready to plan. Plan Session's **My Queue** follows this order.
 
 ## 7. "At the Desk" Focus Mode
 
@@ -378,10 +378,10 @@ A full-screen view for hands-free painting.
 
 ### Start session wizard
 
-Opens as the **Plan Session** screen, a full tab like the others, from the header's **▶ Plan** button, the bottom bar's **Plan**, a task card's ▶, or `S` / `T`. The bottom tab bar stays on screen and **Plan** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
+Opens as the **Plan Session** screen, a full tab like the others, from the **Session** tab, a task card's ▶, or `S` / `T`. The bottom tab bar stays on screen and **Plan** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
 
 - **How long?** 30 / 60 / 90 min or Open (no countdown and no time-up alarm).
-- **Queue as is** paints your Queue in order: the first task's next steps, then the next task. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the tasks this session reaches are marked.
+- **My Queue** paints your Queue in order: the first task's next steps, then the next task. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the tasks this session reaches are marked.
 - **Smart queue** looks at the top 3 queued tasks, takes the paints of each one's next three due steps, and suggests up to **10** queued tasks that use the same paint within two steps. A top-3 task that shares nothing can be pushed out of the pool. The first 3 suggestions start ticked; tick or untick any to change the session. **Include similar paints** also counts close colours of the same kind of paint (CIEDE2000 ≤ 8). The ticked tasks are batched into shared-paint runs.
 - The screen shows queued / ready to plan / in this session counts. Queued tasks with no recipe (or every step done) are listed with **Attach to all N** to add a recipe in one tap.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged, as before.
@@ -476,7 +476,6 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 
 | Group | Cards |
 |---|---|
-| Plan your hobby | Goals Timeline (see §23) |
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |
 | Your rack | Rack Map, Rack Audit |
@@ -950,9 +949,8 @@ All recipe tools share an **owned-first matching engine**:
 - **CI**: GitHub Actions on Node 22 runs every unit test, then every Playwright E2E test, on every push to main and every pull request. `tests/run-tests.mjs` finds the `*.test.mjs` files itself, so a new test file can't be left out.
 
 ## 23. Goals Timeline
-
 The first card on the **Tools** tab. It opens a month-by-month roadmap of your painting goals, with a pace forecast for each one.
-
+Open it from the **Goals** segment on the **Tasks** tab (Tasks / Queue / Goals; on wide screens the Queue is the side panel, so the control shows Tasks / Goals). It is a month-by-month roadmap of your painting goals, with a pace forecast for each one.
 **Goal types** (tap **+ Goal**)
 - **One task**: finish a single task ("finish this squad"). Progress follows the task's recipe steps until it is Complete.
 - **Set of tasks**: finish several specific tasks.

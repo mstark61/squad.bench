@@ -1,0 +1,10 @@
+.git
+.github
+tests
+docs
+node_modules
+README.md
+FEATURES.md
+_config.yml
+wrangler.jsonc
+.assetsignore

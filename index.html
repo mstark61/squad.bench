@@ -2348,14 +2348,8 @@ body.ra-open { overflow: hidden; }
     .icon-btn { width: 40px; min-width: 40px; padding: 0 !important; justify-content: center; }
     .icon-btn svg { width: 18px; height: 18px; }
     .header-icon-btn { min-height: 40px; }
-    /* Plan Session stays in the header on phones too (it used to be hidden
-       below 600px, so iPhones only showed it after rotating to landscape). */
-    .header-plan-btn { gap: 6px; flex-shrink: 0; white-space: nowrap; }
-    .header-plan-btn.on-plan { display: none; }
     .header-start-btn { gap: 6px; flex-shrink: 0; white-space: nowrap; font-weight: 800; }
     @media (max-width: 600px) { .header-start-btn { min-height: 40px; padding: 0 12px; } }
-    @media (max-width: 600px) { .header-plan-btn { min-height: 40px; padding: 0 10px; } }
-    @media (max-width: 380px) { .header-plan-short { display: none !important; } .header-plan-btn { width: 40px; padding: 0; justify-content: center; } }
     /* Let the title give way (ellipsis) instead of wrapping the header onto a
        second row when a tab has wide header actions. */
     @media (max-width: 600px) {
@@ -2692,9 +2686,6 @@ body.ra-open { overflow: hidden; }
       </div>
 
       <div class="header-actions">
-        <button id="btn-open-desk-top" type="button" class="btn btn-sm btn-primary header-plan-btn" title="Plan Session &amp; paint At the Desk (Press S)" aria-label="Plan Session">
-          <span aria-hidden="true">▶</span><span class="hide-xs" aria-hidden="true">Plan Session</span><span class="show-xs header-plan-short" aria-hidden="true">Plan</span>
-        </button>
         <div id="view-actions" class="view-actions"></div>
         <button id="btn-achievements" type="button" class="btn btn-sm btn-ghost ach-header-btn" title="Stats &amp; achievements" aria-label="Stats and achievements">
           <span>🏆</span>
@@ -2712,6 +2703,7 @@ body.ra-open { overflow: hidden; }
       <div class="desktop-nav-inner">
         <div class="nav-tabs-row">
           <button type="button" data-nav-tab="catalog" class="nav-tab active">Tasks</button>
+          <button id="btn-open-desk-tab" type="button" class="nav-tab" title="Plan a session (Press S)">Session</button>
           <button type="button" data-nav-tab="recipes" class="nav-tab">Recipes &amp; Mixes</button>
           <button type="button" data-nav-tab="paints" class="nav-tab">Paint Rack</button>
           <button type="button" data-nav-tab="tools" class="nav-tab">Tools</button>
@@ -24346,7 +24338,7 @@ function renderCatalogView() {
             <strong style="color:#6ee7b7;">${queuedReadyCount} of ${queuedJobs.length} task${queuedJobs.length === 1 ? '' : 's'}</strong>
           </div>
           ${queuedReadyCount < queuedJobs.length ? `<p class="hq-summary-note">${queuedJobs.length - queuedReadyCount} need a recipe (or have every step checked off). Plan Session can attach one to all of them at once.</p>` : ''}
-          <p class="hq-summary-note">Tap <strong>▶ Plan Session</strong> in the header to pick your session length or models and enter At the Desk.</p>
+          <p class="hq-summary-note">Tap <strong>Session</strong> to pick your session length or models and enter At the Desk.</p>
         </div>
       ` : `
         <div class="empty-state" style="padding:20px 12px;">
@@ -27334,8 +27326,8 @@ const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Tasks', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Tap + New Task for each unit or model, apply a recipe, and move it from Not Ready to Complete as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage tasks in your Queue, then tap ▶ Plan Session. Pick a length, then My Queue (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
-  { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Plan a session', body: 'Stage tasks in your Queue, then open the Session tab. Pick a length, then My Queue (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
+  { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
 ];
 
 // ---------------------------------------------------------------- Welcome
@@ -28278,7 +28270,7 @@ function switchTab(tab) {
   });
   // Plan Session is a tab too; its buttons open it instead of switching to it.
   document.getElementById('btn-open-desk-mobile')?.classList.toggle('active', tab === 'plan' || Boolean(store.deskState?.open));
-  document.getElementById('btn-open-desk-top')?.classList.toggle('on-plan', tab === 'plan');
+  document.getElementById('btn-open-desk-tab')?.classList.toggle('active', tab === 'plan' || Boolean(store.deskState?.open));
 
   renderActiveView();
 }
@@ -28902,7 +28894,7 @@ function bindGlobalEvents() {
   document.getElementById('btn-open-data')?.addEventListener('click', openBackupSyncModal);
   // Stats left the bottom nav to make room for Tools: the trophy opens it.
   document.getElementById('btn-achievements')?.addEventListener('click', () => switchTab('stats'));
-  document.getElementById('btn-open-desk-top')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
+  document.getElementById('btn-open-desk-tab')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
   document.getElementById('btn-open-desk-mobile')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
 
   document.getElementById('global-timer-stop')?.addEventListener('click', () => {

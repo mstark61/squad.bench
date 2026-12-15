@@ -159,7 +159,7 @@ Status depends on whether the task has a recipe:
 
 **Start session and On the desk**
 - **Tasks + Sidekick Queue**: On desktop, your **Queue** sits docked beside your Tasks grid with ↑ / ↓ priority reordering and remove controls. On phones, a top **Tasks | Queue** segmented switch toggles between them.
-- **▶ Plan Session** in the header is the single primary entry point to plan a session and enter **At the Desk**.
+- The **Session** tab (bottom bar on phones, next to Tasks on desktop) is the single primary entry point to plan a session and enter **At the Desk**. There is no Plan button in the header.
 
 **Bulk select mode**
 - Tap cards to select them. "Select All (N visible)" and "Clear Visible" are available.
@@ -378,7 +378,7 @@ A full-screen view for hands-free painting.
 
 ### Start session wizard
 
-Opens as the **Plan Session** screen, a full tab like the others, from the header's **▶ Plan** button, the bottom bar's **Plan**, a task card's ▶, or `S` / `T`. The bottom tab bar stays on screen and **Plan** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
+Opens as the **Plan Session** screen, a full tab like the others, from the **Session** tab, a task card's ▶, or `S` / `T`. The bottom tab bar stays on screen and **Plan** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
 
 - **How long?** 30 / 60 / 90 min or Open (no countdown and no time-up alarm).
 - **My Queue** paints your Queue in order: the first task's next steps, then the next task. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the tasks this session reaches are marked.

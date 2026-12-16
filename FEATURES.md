@@ -329,49 +329,43 @@ Open it from the **Goals** segment on the **Tasks** tab (Tasks / Queue / Goals; 
 
 ## 8. "At the Desk" Focus Mode
 
-A full-screen view for hands-free painting.
+A full-screen view for painting one step at a time. Open it from the **Session** tab (a planned session lands on its first step), a task card's **Focus** button, the **Focus** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
 
-**Opening Focus Mode**
+**Opening Focus**
 - If you don't open it from a specific task, it picks one: the last desk task, then the task being timed, then the top of the queue.
-- It opens on the first unfinished step.
+- It opens on the step you left off at, or the first unfinished step.
+- The screen stays awake while Focus is open (Wake Lock, where the browser supports it) and is re-acquired when you come back to the app.
 
-**Top bar & Multi-Task Desk Tray**
-- A compact top bar: a FOCUS label, the task name as a dropdown (task switcher), the stage pill, "Step X of Y", and a ✕ icon to exit.
-- A timer chip in the top bar shows session time left, or the running timer.
-- **Multi-Task Desk Tray (up to 3 tasks)**, labelled just "Tray": add tasks directly from Desk Mode. Each task remembers its current step, and switching tasks automatically logs the prior task's elapsed timer so time splits accurately across tasks.
+**Recording box (top)**
+- A live timer with a pulsing dot, and "Auto-logging to: <task>".
+- In a timed session it also shows the session length and the time left; an open-ended session shows "elapsed · Open".
+- **Pause / Resume** (or **Start Timer** if none is running) and **End & Log**.
+- **End & Log** opens a three-button dialog: **End & Log Time**, **End & Discard Time** or **Keep Painting**. It shows the total tracked, the steps done and how the time will be split across tasks. In a planned session, ending also stops the session.
+- When a timed session runs out, Focus plays the alarm and asks what to do next (see §9).
 
-**Bottom thumb bar**
-- A full-width dock, like the app's tab bar, with ‹ / › step buttons either side of the big button. A thin green line along its top edge fills as the session's steps get done, and the page fades out under the dock instead of being cut off.
-- **Skip** and a big **Done · Next** button. The button reads "Mark Done" when Auto-next is off, and "✓ Step Done" when the step is already done.
-- The screen stays awake automatically while Focus is open (Wake Lock). The lock is re-acquired when you come back to the app.
-- Voice control was removed from Focus.
+**Step card (left)**
+- A model band with the task name, model count and the recipe Part the step belongs to.
+- A large swatch, the paint name and brand, the technique and medium badges, and "Step X/N".
+- Mix steps show the **Mix Formula** with each paint's parts. The step's note is shown below.
+- If a step's paint is marked Out, a banner names the closest in-stock substitute from your rack.
+- A **Next up** cue shows the next step and says "Same paint next" or "Rinse next".
+- If the task has no recipe, you can pick one and **Attach Recipe** right here.
+- When every step is done, an "All N recipe steps complete!" banner offers **✓ Mark Complete**.
 
-**Smart Queueing: Color Runs & Suggested Order**
-- **Color Runs**: tracks paints currently "on palette" (used this session or ticked in Pull Paints, dropping off after a configurable idle window defaulting to 60 min). Completing a step checks for other unblocked steps (respecting recipe order) using the same paint in loaded tasks first, then queued tasks, offering **Add to session** or **Run them now**.
-- **Suggested Order (palette-change-minimizing)**: greedy + bounded local-search planner (<50 ms) that interleaves parts and tasks while strictly preserving within-part recipe order and sub-assembly constraints. Shows a "Saves ~N paint changes" summary, a **Use this order** toggle, and one-tap jumps.
+**Paint Runs (right)**
+- Always visible. Open steps are grouped by paint into runs, each showing the paint, how many steps (×N), the estimated minutes in a planned session, and which tasks and Parts they cover.
+- Tap a run to jump to its first step. In a planned session this can switch to another task and moves the timer to it, so time is logged to the right task.
+- A "N steps left" counter sits in the header, and "All Paint Runs Complete!" shows when nothing is left.
+- If you opened Focus on several tasks without a session plan, a **Tray** of task buttons appears under the recording box, with a suggested-order line. Switching tasks moves the timer too.
 
-**Multi-task session plan bar**
-- For sessions started from the wizard, the plan bar is a collapsible **session card**:
-  - It shows time left (or "Open session"), "Run X of Y · <paint>", and a progress bar.
-  - Expanded, it lists each paint run with its steps marked done / now / next, then "N of M steps done · last 5 min to clean up", and **End now**.
-  - Tapping a step jumps to it, switching to that task and logging the prior task's elapsed time automatically.
-- **Done follows the plan**: after you mark a planned step done (with Auto-next on), Focus moves to the plan's next open step, even if it is on another task, and switches the timer to that task.
+**Bottom dock**
+- Full width, like the app's tab bar, with a thin line along its top edge that fills as the session's steps get done.
+- **‹** and **›** step back and forward. The big button reads **✓ Done · Next Step**, or **↺ Done · Mark Not Done** when the step is already done. With nothing left to paint it becomes **End & Log Session**.
+- Marking a step done records when it happened (these times feed the step time estimates), and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
+- **Auto-advance** is on: after Done, Focus moves to the next unfinished step. In a planned session it follows the plan, even onto another task, keeping a paint run going.
+- A toast with **Undo** follows each Done.
 
-**Step card**
-- Large swatch, paint name, technique, medium, hex and note. Shows "Step X of N (P%)".
-- **Auto-next** jumps to the next unfinished step after you mark one done. It is on by default.
-- Mix steps list each component's parts and stock. Tap a stock badge to cycle In Stock, Low, Out.
-- If a step's paint is Out, a banner suggests the closest in-stock substitute.
-- ← Prev and Skip to next are in the step card. Marking a step done is the big button in the bottom thumb bar.
-- Jump list of every step in the recipe.
-- When every step is done, an "All N steps complete!" banner appears with ✓ Mark Complete.
-
-**Side panel**
-- Live session timer (Start, Pause / Resume, Stop & Log).
-- A session's time left shows in the top-bar timer chip and the session card, not in the side panel.
-- **Reference & Value Check**: Color, Luminance or 5-Band view of the task photo. 📷 Snap and + Photo are available, and the photo shows its pins.
-- Sub-assembly checklist.
-- If no recipe is attached, you can pick one and attach it from here.
+**Keys**: `←` / `→` previous or next step, `C` done or not done, `S` / `T` back to the session or the Session planner, `Esc` closes the End dialog, then leaves Focus.
 
 ## 9. Session timer & time tracking
 

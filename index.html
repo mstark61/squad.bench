@@ -20153,7 +20153,7 @@ function buildPrintableRecipeHtml(rec) {
         }).join('')}
       </div>
     `).join('')}
-    <div class="prs-footer">Printed ${new Date().toLocaleDateString()} · squadbench.app</div>
+    <div class="prs-footer">Printed ${new Date().toLocaleDateString()} · squadbench.mstark.app</div>
   `;
 }
 
@@ -20173,7 +20173,7 @@ async function openShareRecipeModal(recipeId, { onDownloadJson } = {}) {
   const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
   const baseUrl = isWeb
     ? `${location.origin}${location.pathname}`
-    : 'https://squadbench.app/';
+    : 'https://squadbench.mstark.app/';
   const shareUrl = `${baseUrl}#recipe=${token}`;
   const qrSvg = generateQrSvg(shareUrl);
 

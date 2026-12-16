@@ -28244,65 +28244,39 @@ const TOOL_SECTIONS = [
   ] }
 ];
 
-// --- Add to Home Screen: shown only where it can work and the app isn't installed yet ---
-let deferredInstallPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  refreshToolsIfOpen();
-});
-window.addEventListener('appinstalled', () => {
-  deferredInstallPrompt = null;
-  refreshToolsIfOpen();
-});
-function refreshToolsIfOpen() {
-  const root = document.getElementById('view-tools');
-  if (root && root.childElementCount) renderToolsView();
-}
+// --- Add to Home Screen: instructions only, same on iOS and Android.
+// Shown only on phones/tablets where it applies and the app isn't installed yet. ---
 function installIsStandalone() {
   return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 }
-function installIsIos() {
+function installPlatform() {
   const ua = navigator.userAgent || '';
-  return /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  return null;
 }
 function installIsHosted() {
   return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 }
-// 'prompt' = Chrome/Android style install dialog, 'ios' = manual Share steps, null = hide
-function installMode() {
+function installPlatformShown() {
   if (installIsStandalone() || !installIsHosted()) return null;
-  if (deferredInstallPrompt) return 'prompt';
-  if (installIsIos()) return 'ios';
-  return null;
+  return installPlatform();
 }
 function openInstallSheet() {
+  const ios = installPlatform() === 'ios';
+  const steps = ios
+    ? ['Tap the <strong>Share</strong> button <span aria-hidden="true">(a square with an arrow pointing up)</span> in Safari\'s toolbar.', 'Scroll down and tap <strong>Add to Home Screen</strong>.', 'Tap <strong>Add</strong> in the top corner.']
+    : ['Tap the <strong>menu</strong> button <span aria-hidden="true">(three dots)</span> in Chrome\'s toolbar.', 'Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>).', 'Tap <strong>Install</strong> or <strong>Add</strong> to confirm.'];
+  const hint = ios ? "Don't see it? Make sure you're in Safari, not inside another app's browser." : "Don't see it? Make sure you're in Chrome, not inside another app's browser.";
   showModal('Add to Home Screen', `<div style="display:flex; flex-direction:column; gap:12px;">
-    <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">Safari can't open this for you, so it takes three taps. Once added, Squad Bench opens full screen, works offline, and your data is kept safer.</p>
-    <ol style="margin:0; padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:14px; line-height:1.45;">
-      <li>Tap the <strong>Share</strong> button <span aria-hidden="true">(a square with an arrow pointing up)</span> in Safari's toolbar.</li>
-      <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
-      <li>Tap <strong>Add</strong> in the top corner.</li>
-    </ol>
-    <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">Don't see it? Make sure you're in Safari, not inside another app's browser.</p>
+    <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">It takes three taps. Once added, Squad Bench opens full screen, works offline, and your data is kept safer.</p>
+    <ol style="margin:0; padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:14px; line-height:1.45;">${steps.map(x => `<li>${x}</li>`).join('')}</ol>
+    <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${hint}</p>
   </div>`);
 }
-async function runInstall() {
-  const mode = installMode();
-  if (mode === 'ios') return openInstallSheet();
-  if (mode !== 'prompt') return;
-  const evt = deferredInstallPrompt;
-  deferredInstallPrompt = null;
-  try {
-    await evt.prompt();
-    await evt.userChoice;
-  } catch { /* dialog unavailable or dismissed */ }
-  refreshToolsIfOpen();
-}
 function visibleToolSections() {
-  const mode = installMode();
-  if (!mode) return TOOL_SECTIONS;
-  const install = { id: 'tool-install', name: 'Add to Home Screen', desc: mode === 'ios' ? 'Install Squad Bench like an app. Works offline.' : 'Install Squad Bench like an app. Opens full screen, works offline.', icon: 'install', tint: ['color-mix(in srgb, var(--ok-t) 14%, transparent)', 'var(--ok-t)'] };
+  if (!installPlatformShown()) return TOOL_SECTIONS;
+  const install = { id: 'tool-install', name: 'Add to Home Screen', desc: 'Install Squad Bench like an app. Works offline.', icon: 'install', tint: ['color-mix(in srgb, var(--ok-t) 14%, transparent)', 'var(--ok-t)'] };
   return TOOL_SECTIONS.map(sec => sec.label === 'Help' ? { ...sec, tools: [...sec.tools, install] } : sec);
 }
 
@@ -28385,7 +28359,7 @@ function renderToolsView() {
   on('tool-tour', () => __modules['src/views/welcomeTour.js'].startTour());
   on('tool-readme', () => __modules['src/views/readMe.js'].openReadMe());
   on('tool-theme', openThemeSheet);
-  on('tool-install', runInstall);
+  on('tool-install', openInstallSheet);
 }
 
 return { renderToolsView };

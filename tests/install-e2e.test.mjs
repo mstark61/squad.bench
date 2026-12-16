@@ -1,5 +1,5 @@
-// Playwright E2E: Tools › Add to Home Screen (iOS steps sheet, Android prompt,
-// hidden when installed or unsupported) and the old one-time pop-up is gone.
+// Playwright E2E: Tools › Add to Home Screen (same steps sheet on iOS and Android,
+// hidden when installed or on desktop) and the old one-time pop-up is gone.
 // Run: cd tests && node --test install-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,6 +23,8 @@ after(async () => { await browser?.close(); server?.close(); });
 
 const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
+const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36';
+
 async function openTools(ctxOpts, init) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...ctxOpts });
   const page = await ctx.newPage();
@@ -41,18 +43,21 @@ test('iOS: no pop-up, Tools entry opens the Share steps sheet', async () => {
   assert.match(await page.locator('#modal-body').innerText(), /Add to Home Screen/);
 });
 
-test('Android: captured beforeinstallprompt shows the entry and calls prompt()', async () => {
-  const page = await openTools({});
-  assert.equal(await page.locator('#tool-install').count(), 0);
+test('Android: same instructions-only entry, no native prompt', async () => {
+  const page = await openTools({ userAgent: ANDROID_UA });
   await page.evaluate(() => {
     const e = new Event('beforeinstallprompt', { cancelable: true });
     e.prompt = async () => { window.__prompted = true; };
-    e.userChoice = Promise.resolve({ outcome: 'accepted' });
     window.dispatchEvent(e);
   });
   await page.locator('#tool-install').click();
-  assert.equal(await page.evaluate(() => window.__prompted), true);
-  await page.waitForFunction(() => !document.getElementById('tool-install'));
+  assert.match(await page.locator('#modal-body').innerText(), /Install app|Add to Home screen/);
+  assert.equal(await page.evaluate(() => window.__prompted), undefined);
+});
+
+test('desktop: entry is hidden', async () => {
+  const page = await openTools({});
+  assert.equal(await page.locator('#tool-install').count(), 0);
 });
 
 test('hidden when already installed (standalone)', async () => {

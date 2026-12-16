@@ -2504,12 +2504,6 @@ body.ra-open { overflow: hidden; }
     .goal-foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: 12px; }
     .goal-fcst { margin-left: auto; color: var(--text-muted); }
     .goal-fcst.late { color: var(--bad-t); }
-    .goal-ach { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-subtle); cursor: pointer; }
-    .goal-ach.future { border-style: dashed; background: color-mix(in srgb, var(--bg-surface) 55%, transparent); }
-    .goal-ach b { display: block; font-size: 13.5px; }
-    .goal-ach small { display: block; font-size: 12px; color: var(--text-muted); }
-    .goal-ach .ach-medal { width: 38px; height: 38px; font-size: 18px; }
-    .goal-medal-future { border-style: dashed; opacity: 0.7; filter: grayscale(0.4); box-shadow: none; }
     .goal-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
     .goal-sw.on { border: 2px solid #fff; }
     /* ---- Design A1: Home Sidekick Queue, 1-Sheet Plan Session & At the Desk ---- */
@@ -27822,14 +27816,11 @@ __modules['src/views/goalsView.js'] = (function () {
 const { store, esc, showModal, closeModal, confirmDialog, toast } = __modules['src/state/store.js'];
 const { uid } = __modules['src/db/storage.js'];
 const { GOAL_TYPES, dayIndex, isoOf, todayDay, goalForecast, goalLabel } = __modules['src/state/goals.js'];
-const { computeAchievements } = __modules['src/views/achievementsView.js'];
 
 const COLORS = ['#f59e0b', '#38bdf8', '#10b981', '#a78bfa', '#fb7185', '#f472b6'];
-const TIER_COLORS = { bronze: '#d08b4f', silver: '#cbd5e1', gold: '#fbbf24', platinum: '#a5f3fc' };
 const NUDGE_KEY = 'squadbench_goal_nudges_v1';
 const NUDGE_SNOOZE_DAYS = 3;
 const SHOW_DONE_DAYS = 45;
-const SHOW_EARNED_DAYS = 45;
 
 const fmtDay = (day, o = { month: 'short', day: 'numeric' }) =>
   new Date(day * 86400000).toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
@@ -27871,34 +27862,6 @@ function summary() {
   return { active: infos.length, behind, nextDue: next ? next.f.dueDay : null };
 }
 
-function achievementEvents(today) {
-  const res = computeAchievements();
-  const out = [];
-  for (const a of res.list) {
-    if (a.unlocked && a.record && !a.record.retro) {
-      const day = Math.floor(a.record.unlockedAt / 86400000);
-      if (today - day <= SHOW_EARNED_DAYS) out.push({ t: day, kind: 'ach', a, earned: true });
-    }
-  }
-  // Up to two painting milestones still ahead, dated from the last 4 weeks of finished minis
-  const from = today - 27;
-  let models = 0;
-  for (const j of store.state.jobs || []) {
-    const d = dayIndex(j.completedAt);
-    if (j.status === 'done' && d !== null && d >= from && d <= today) models += Math.max(1, Number(j.modelCount) || 1);
-  }
-  const perWeek = models / 4;
-  if (perWeek > 0) {
-    res.list.filter(a => !a.unlocked && a.def.cat === 'painting')
-      .sort((x, y) => y.pct - x.pct).slice(0, 2).forEach(a => {
-        const left = a.def.target - a.value;
-        const day = today + Math.ceil(left / perWeek * 7);
-        if (day - today <= 240) out.push({ t: day, kind: 'ach', a, earned: false });
-      });
-  }
-  return out;
-}
-
 function goalCard(i) {
   const { g, f } = i, p = f.progress, pct = Math.round(p.fraction * 100);
   const st = g.completedAt ? 'done' : f.state;
@@ -27920,14 +27883,6 @@ function goalCard(i) {
   </div>`;
 }
 
-function achRow(e) {
-  const def = e.a.def, color = TIER_COLORS[def.tier] || '#d08b4f';
-  return `<div class="goal-ach ${e.earned ? '' : 'future'}" data-goals-ach role="button" tabindex="0">
-    <span class="ach-medal ${e.earned ? '' : 'goal-medal-future'}" style="--tier:${color}">${esc(def.icon)}</span>
-    <div style="min-width:0;"><b>${esc(def.name)}</b><small>${esc(def.desc)}</small></div>
-    <span class="pill-tag" style="margin-left:auto; flex-shrink:0;">${e.earned ? 'Earned ' + fmtDay(e.t) : '~' + fmtDay(e.t)}</span></div>`;
-}
-
 function timelineHtml(infos, today) {
   const events = [{ t: today, kind: 'today' }];
   for (const i of infos) {
@@ -27939,7 +27894,6 @@ function timelineHtml(infos, today) {
     } else if (i.f.dueDay !== null) events.push({ t: i.f.dueDay, kind: 'goal', i });
     else events.push({ t: i.f.projectedDay !== null ? i.f.projectedDay : today + 3650, kind: 'goal', i, open: true, noDate: i.f.projectedDay === null });
   }
-  if (session.filter === 'all') events.push(...achievementEvents(today));
   events.sort((a, b) => a.t - b.t || (a.kind === 'today' ? -1 : 1));
   let h = '', mon = '', undated = false;
   for (const e of events) {
@@ -27950,7 +27904,6 @@ function timelineHtml(infos, today) {
       if (m !== mon) { mon = m; h += `<div class="goal-mon">${esc(m)}</div>`; }
     }
     if (e.kind === 'today') { h += `<div class="goal-rail today"><span class="btn btn-sm btn-soft goal-today">● Today · ${fmtDay(today)}</span></div>`; continue; }
-    if (e.kind === 'ach') { h += `<div class="goal-rail">${achRow(e)}</div>`; continue; }
     h += `<div class="goal-rail" style="--c:${esc(e.i.g.color)}"><span class="goal-node ${e.open ? 'proj' : ''}"></span>${goalCard(e.i)}</div>`;
   }
   return h;
@@ -28005,9 +27958,6 @@ function bind(root) {
     el.addEventListener('click', go);
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
-  root.querySelectorAll('[data-goals-ach]').forEach(el => el.addEventListener('click', () => {
-    document.getElementById('btn-achievements')?.click();
-  }));
   root.querySelector('[data-goal-nudge]')?.addEventListener('click', e => openNudge(e.currentTarget.dataset.goalNudge));
 }
 

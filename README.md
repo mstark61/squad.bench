@@ -1,5 +1,5 @@
 # Squad Bench
-Miniature Painting Tracker and Paint Inventory System. Lives at [squadbench.app](https://squadbench.app/).
+Miniature Painting Tracker and Paint Inventory System. Lives at [squadbench.mstark.app](https://squadbench.mstark.app/).
 
 ## How Smart Merge works
 

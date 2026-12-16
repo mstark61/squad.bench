@@ -497,12 +497,13 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |
 | Your rack | Rack Map, Rack Audit |
-| Help | Read me, Take the tour, Add to Home Screen (phones and tablets, until installed) |
+| Help | Read me, Take the tour, Send feedback, Add to Home Screen (phones and tablets, until installed) |
 | Appearance | Theme |
 
 - 🎨 **Palette from Photo**: camera, gallery, paste, or task photo through the shared zoom/pan/crop viewport; k-means++ with white balance, glare removal, and backdrop exclusion; 3–6 paints with Complementary / Split-Complementary / Analogous / Triadic harmony labels, 60-30-10 roles, L* value check, owned-first `Owned` / `Mix` / `Buy?` badges, Save Palette, Make Recipe, + Shopping List, and Open in Generator.
 - 🎲 **Palette Generator**: from scratch or seeded from any saved palette or recipe; lock swatches with `L`, reroll unlocked with `Space`, apply Warmer / Cooler / Grimdark / Brighter / Higher Contrast variations, L* value check, owned-first matching, Save, Make Recipe, + Shopping List, and `#palette=` Link / QR sharing.
 - 📖 **Read me**: this feature list (FEATURES.md) inside the app. It is fetched next to the app, falling back to the repository's copy. The last copy read is kept on the device, so it opens offline too (marked "Offline copy"). A search box narrows the sheet to the sections that match and highlights the hits, and the Contents links jump within the sheet.
+- ✉️ **Send feedback**: opens your email app with a new message to feedback@mstark.app (subject "Squad Bench feedback"). If nothing opens, write to that address directly.
 - 📲 **Add to Home Screen**: shown only on phones and tablets where the app isn't installed yet. Opens short steps for Safari (iOS) or Chrome (Android).
 - 🧭 **Take the tour**: replays the 5-step guided tour (see Welcome & guided tour).
 - 🎨 **Theme**: opens a sheet to pick the color scheme: the default Slate Amber (dark slate with amber) or a dark or light Amber, Sage, Clay or Steel scheme. It changes colors only, applies at once and is remembered on this device.

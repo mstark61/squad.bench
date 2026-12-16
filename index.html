@@ -134,6 +134,9 @@ body {
   display: flex;
   flex-direction: column;
   background-image: var(--bg-glow);
+  /* Sized to the screen, not the page, so a long screen is not brighter than a short one. */
+  background-size: 100% 100vh;
+  background-repeat: no-repeat;
 }
 
 ::selection {

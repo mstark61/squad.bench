@@ -357,7 +357,7 @@ A full-screen view for hands-free painting.
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
   - Open the Start session wizard (see below) from the **Session** tab, a task card's ▶, or the `S` / `T` key.
-  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a message says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** on Home or in the header) does the same early.
+  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a message says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** on Tasks or in the header) does the same early.
   - During a timed session the header timer pill shows time left and **End**.
 - **Session countdown**:
   - Warns at 5 minutes left ("Finish this step and rinse your brush.") and plays a distinct two-note chime at zero.

@@ -480,11 +480,13 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 | Mix & blend | Mix Finder, Blend Ladder |
 | Your rack | Rack Map, Rack Audit |
 | Help | Read me, Take the tour |
+| Appearance | Theme |
 
 - 🎨 **Palette from Photo**: camera, gallery, paste, or task photo through the shared zoom/pan/crop viewport; k-means++ with white balance, glare removal, and backdrop exclusion; 3–6 paints with Complementary / Split-Complementary / Analogous / Triadic harmony labels, 60-30-10 roles, L* value check, owned-first `Owned` / `Mix` / `Buy?` badges, Save Palette, Make Recipe, + Shopping List, and Open in Generator.
 - 🎲 **Palette Generator**: from scratch or seeded from any saved palette or recipe; lock swatches with `L`, reroll unlocked with `Space`, apply Warmer / Cooler / Grimdark / Brighter / Higher Contrast variations, L* value check, owned-first matching, Save, Make Recipe, + Shopping List, and `#palette=` Link / QR sharing.
 - 📖 **Read me**: this feature list (FEATURES.md) inside the app. It is fetched next to the app, falling back to the repository's copy. The last copy read is kept on the device, so it opens offline too (marked "Offline copy"). A search box narrows the sheet to the sections that match and highlights the hits, and the Contents links jump within the sheet.
 - 🧭 **Take the tour**: replays the 5-step guided tour (see Welcome & guided tour).
+- 🎨 **Theme**: opens a sheet to pick the color scheme: the Default (dark slate with amber) or a dark or light Amber, Sage, Clay or Steel scheme. It changes colors only, applies at once and is remembered on this device.
 - Saving a palette from Tools jumps to Recipes › Palettes. Saving a recipe from Mix Finder or Blend Ladder jumps to it in Recipes.
 - Recipe from Photo, Convert and the plain-language parser stay in Recipes (see the Recipes header **+ New** menu).
 
@@ -942,6 +944,7 @@ All recipe tools share an **owned-first matching engine**:
   - Batch Matrix removed (multi-model tasks have no matrix toggle, checklist ticks persist, Focus has no per-model grid).
   - Welcome & tour (first visit only, automated browsers skip it, clean slate with Undo, replay and Escape).
   - Step time profile (timer pause/resume, sample recording, edit/exclude with Undo, Recipe/Task/Stats surfacing).
+  - Theme (Tools › Theme lists the schemes, picking one recolors the app and survives a reload).
   - Read me (Tools › Read me renders FEATURES.md, search narrows and highlights, Contents links jump, offline copy).
   - Session wizard (by time Plan→Build→Review→Pull→Focus, plan-led Done, reload survival, Home desk card, time-up auto-log, remembered last session; Queue toggle limits tasks, card ▶ pins a task, open-ended session ended from Home with Done from Home; by paint uses only palette paints, Always start with last choice), old Pomodoro data ignored.
   - Smart queueing (multi-task Desk tray from Queue, Color Run Banner, Suggested Order).

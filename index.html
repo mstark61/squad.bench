@@ -2387,6 +2387,14 @@ body.ra-open { overflow: hidden; }
     .pg-seg button.active { background: var(--accent); color: var(--on-accent); }
     .pg-select { width: auto; }
     .pg-tag { font-size: 0.78rem; font-weight: 600; color: var(--accent); padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+    .pg-paint-seed { position: relative; }
+    .pg-paint-seed .input { width: 170px; }
+    .pg-paint-results { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; width: 280px; max-height: 260px; overflow: auto; background: var(--bg-elevated); border: 1px solid var(--border-strong, var(--border-default)); border-radius: 10px; padding: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    .pg-paint-opt { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-size: .85rem; text-align: left; cursor: pointer; }
+    .pg-paint-opt:hover, .pg-paint-opt:focus-visible { background: var(--bg-inset); }
+    .pg-paint-opt .truncate { flex: 1; min-width: 0; }
+    .pg-paint-dot { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 1px solid rgba(255,255,255,.25); }
+    .pg-paint-none { padding: 8px; }
     .pg-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
     .pg-card { border-radius: 14px; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
     .pg-card:hover { transform: translateY(-2px); }
@@ -21402,6 +21410,10 @@ function openPaletteGeneratorModal(opts = {}) {
               ${savedPals.length ? `<optgroup label="Saved Palettes">${savedPals.map(p => `<option value="pal:${esc(p.id)}">${esc(p.name)}</option>`).join('')}</optgroup>` : ''}
               ${recs.length ? `<optgroup label="Recipes">${recs.slice(0, 20).map(r => `<option value="rec:${esc(r.id)}">${esc(r.name)}</option>`).join('')}</optgroup>` : ''}
             </select>
+            <div class="pg-paint-seed">
+              <input type="search" id="pg-paint-q" class="input input-sm" placeholder="Seed from a paint…" autocomplete="off" aria-label="Seed from a paint" aria-controls="pg-paint-results" />
+              <div id="pg-paint-results" class="pg-paint-results" role="listbox" hidden></div>
+            </div>
             <button type="button" id="pg-reroll" class="btn btn-sm btn-primary" title="Shortcut: Space">🎲 Reroll</button>
           </div>
         </div>
@@ -21472,6 +21484,39 @@ function openPaletteGeneratorModal(opts = {}) {
       render();
     });
     body.querySelector('#pg-reroll')?.addEventListener('click', () => { reroll(); render(); });
+    const pq = body.querySelector('#pg-paint-q');
+    const pres = body.querySelector('#pg-paint-results');
+    if (pq && pres) {
+      const showResults = () => {
+        const terms = pq.value.toLowerCase().split(/\s+/).filter(Boolean);
+        if (!terms.length) { pres.hidden = true; pres.innerHTML = ''; return; }
+        const hits = (store.state.paints || []).filter(pt => pt.hex && terms.every(w => `${pt.name} ${pt.brand || ''}`.toLowerCase().includes(w))).slice(0, 8);
+        pres.innerHTML = hits.length
+          ? hits.map(pt => `<button type="button" role="option" class="pg-paint-opt" data-pg-paint="${esc(pt.id)}"><span class="pg-paint-dot" style="background:${esc(pt.hex)}"></span><span class="truncate">${esc(pt.name)}</span><span class="muted text-xs">${esc(pt.brand || '')}</span></button>`).join('')
+          : '<div class="pg-paint-none muted text-xs">No paints match</div>';
+        pres.hidden = false;
+      };
+      pq.addEventListener('input', showResults);
+      pq.addEventListener('keydown', e => {
+        e.stopPropagation();
+        if (e.key === 'Escape') { pq.value = ''; pres.hidden = true; }
+        else if (e.key === 'Enter') { e.preventDefault(); pres.querySelector('[data-pg-paint]')?.click(); }
+      });
+      pres.addEventListener('click', e => {
+        const b = e.target.closest('[data-pg-paint]');
+        if (!b) return;
+        const paint = store.getPaint(b.dataset.pgPaint);
+        if (!paint || !paint.hex) return;
+        const seed = { id: uid('pcol'), hex: normalizeHex(paint.hex), locked: true };
+        s.colors = [seed, ...s.colors.filter((c, i) => i > 0)];
+        s.selectedIdx = 0;
+        reroll();
+        s.colors[0].locked = true;
+        s.name = s.name || `${paint.name} Palette`;
+        render();
+        toast(`Seeded from ${paint.name}`, 'success');
+      });
+    }
     body.querySelectorAll('[data-pg-var]').forEach(btn => {
       btn.addEventListener('click', () => {
         applyVariation(btn.dataset.pgVar);

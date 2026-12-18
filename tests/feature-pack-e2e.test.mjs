@@ -74,7 +74,7 @@ test('Paint Rack Coverage Map & Duplicate Detector: inspect cells, add gap to sh
   await page.locator('[data-nav-tab="paints"]:visible').first().click();
   assert.equal(await page.locator('#btn-rack-map, #btn-rack-audit').count(), 0, 'rack tools left the Paints header');
   await page.locator('#view-actions [data-menu-toggle]').click();
-  assert.deepEqual(await page.locator('#view-actions .menu-pop [id]').evaluateAll(els => els.map(e => e.id)), ['btn-new-paint-single', 'btn-import-paints-csv', 'btn-export-paints-csv']);
+  assert.deepEqual(await page.locator('#view-actions .menu-pop [id]').evaluateAll(els => els.map(e => e.id)), ['btn-new-paint-single', 'btn-scan-barcodes', 'btn-import-paints-csv', 'btn-export-paints-csv']);
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
   await page.locator('#tool-rack-map').click();
   await page.waitForSelector('.rack-map-grid');

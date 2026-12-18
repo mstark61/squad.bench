@@ -618,10 +618,10 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 12. Recipe sharing
 
-- **📱 Share / QR** opens a Share sheet with a preview of the **recipe card**: a cream, paint-chip style card with a strip of the recipe's paint colours across the top, the name, folder and tags, notes, a swatch chip for each paint (with its brand), numbered steps for each part with technique, medium and note, and a QR code in the footer.
-  - **🖼 Share card image** makes a PNG of the card. On phones and tablets it opens the share sheet; on computers it downloads.
-  - **📄 Save PDF** makes a one-page PDF of the same card (8.5 in wide, as tall as the recipe needs), shared or downloaded the same way.
-  - **🖨 Print Card** prints the same card, ink-friendly on a white page.
+- **📱 Share / QR** opens a Share sheet with a preview of the **recipe card**: a white paint-chip style card with the name, folder and tags, notes, a swatch chip for each paint (with its brand), numbered steps for each part with technique, medium and note, and a QR code in the footer.
+  - **🖼 Share card image** makes a PNG of the card (no QR code). On phones and tablets it opens the share sheet; on computers it downloads.
+  - **📄 Save PDF** makes a one-page US Letter PDF of the card in a compact two-column layout, shared or downloaded the same way. Only the PDF and the printed card carry the QR code; the shared image does not.
+  - **🖨 Print Card** prints the card on one Letter page (compact, two columns, scaled down to fit when a recipe is long).
   - **📋 Copy Link** copies the `#recipe=` link, compressed with deflate and Base64URL. Links contain no IDs or stock information.
   - The QR code is generated in the app with no library (error-correction level L, automatic mask selection), so no server or account is needed. If a recipe is too large for a QR code, the card has none and the sheet points you to the link or JSON.
 - **Opening a shared link**: an import preview shows each paint marked "In Rack" or "New (Out)". **Import Recipe** then adds the recipe and any missing paints.

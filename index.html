@@ -2186,13 +2186,11 @@ body.ra-open { overflow: hidden; }
 
 /* Recipe card: the shared image preview, the Share sheet thumbnail and the printed desk card */
 .rcard {
-  background: #f6f1e7; color: #1c1a16; border-radius: 6px; overflow: hidden;
+  background: #ffffff; color: #1c1a16; border-radius: 6px; overflow: hidden;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   display: flex; flex-direction: column; text-align: left;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
-.rcard-band { display: flex; height: 16px; flex-shrink: 0; }
-.rcard-band i { flex: 1; }
 .rcard-head { margin: 0 16px; padding: 14px 0 8px; border-bottom: 2px solid #1c1a16; }
 .rcard-title { margin: 0; font: 700 22px/1.15 Georgia, "Times New Roman", serif; }
 .rcard-meta { margin-top: 4px; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #6b6556; }
@@ -2216,11 +2214,24 @@ body.ra-open { overflow: hidden; }
 .rcard-thumb { display: flex; justify-content: center; background: var(--bg-inset); border-radius: var(--radius-md); padding: 12px; max-height: 52vh; overflow-y: auto; }
 .rcard-thumb .rcard { width: 100%; max-width: 340px; }
 .print-recipe-sheet { display: none; }
+.rcard-print .rcard-head { padding-top: 0; }
+.rcard-print .rcard-title { font-size: 26px; }
+.rcard-print .rcard-chip span { font-size: 10.5px; }
+.rcard-print .rcard-chip small { font-size: 9px; }
+.rcard-print .rcard-meta { font-size: 11.5px; }
+.rcard-print .rcard-chips { grid-template-columns: repeat(6, 1fr); gap: 5px; padding-top: 8px; }
+.rcard-print .rcard-chip i { height: 18px; }
+.rcard-print .rcard-steps { columns: 2; column-gap: 28px; font-size: 13px; padding-top: 2px; }
+.rcard-print .rcard-part h6 { margin-top: 8px; }
+.rcard-print .rcard-step { padding: 3px 0; }
+.rcard-print .rcard-foot { padding: 6px 16px; }
+.rcard-print .rcard-foot .qr-frame svg { width: 52px; height: 52px; }
+@page { size: letter; margin: 0.4in; }
 @media print {
   body { background: #ffffff !important; color: #1c1a16 !important; }
   header, main, nav, #modal-root, #desk-overlay-root, #toast-root { display: none !important; }
-  #print-recipe-sheet { display: block !important; max-width: 640px; margin: 0 auto; }
-  #print-recipe-sheet .rcard { font-size: 115%; border: 1px solid #d8cfba; }
+  #print-recipe-sheet { display: block !important; width: 7.7in; margin: 0 auto; }
+  #print-recipe-sheet .rcard { border-radius: 0; }
 }
 
 /* Bulk jobs: Mass Add + CSV (src/views/bulkJobs.js) */
@@ -20122,13 +20133,11 @@ function buildRecipeCardModel(rec) {
   return { title: rec.name, meta, notes: rec.notes || '', paints: [...paintMap.values()], parts };
 }
 
-function buildRecipeCardHtml(rec, { qrSvg = null, qrId = '' } = {}) {
+function buildRecipeCardHtml(rec, { qrSvg = null, qrId = '', print = false } = {}) {
   const m = buildRecipeCardModel(rec);
-  const band = m.paints.length ? m.paints : [{ hex: '#8a8472' }];
   const stepCount = m.parts.reduce((n, p) => n + p.steps.length, 0);
   return `
-    <div class="rcard">
-      <div class="rcard-band">${band.map(p => `<i style="background:${esc(p.hex)};"></i>`).join('')}</div>
+    <div class="rcard${print ? ' rcard-print' : ''}">
       <div class="rcard-head">
         <h1 class="rcard-title">${esc(m.title)}</h1>
         ${m.meta ? `<div class="rcard-meta">${esc(m.meta)}</div>` : ''}
@@ -20161,10 +20170,11 @@ function recipeShareUrl(token) {
   return `${baseUrl}#recipe=${token}`;
 }
 
-// Draws the same card to a canvas (no library) so it can be saved or shared as a PNG.
-function renderRecipeCardCanvas(rec, shareUrl) {
+// Draws the same card to a canvas (no library). compact is the wide, two-column layout used for the PDF.
+function renderRecipeCardCanvas(rec, shareUrl, { compact = false } = {}) {
   const m = buildRecipeCardModel(rec);
-  const W = 1080, pad = 54, SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+  const W = compact ? 1700 : 1080, pad = compact ? 70 : 54, cols = compact ? 6 : 4, gap = 18;
+  const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
   const measure = document.createElement('canvas').getContext('2d');
   const wrap = (text, font, maxW) => {
     measure.font = font;
@@ -20177,38 +20187,43 @@ function renderRecipeCardCanvas(rec, shareUrl) {
     return lines.length ? lines : [''];
   };
   const qr = shareUrl ? encodeQrMatrix(shareUrl) : null;
-  const colW = (W - pad * 2 - 3 * 18) / 4;
+  const colW = (W - pad * 2 - (cols - 1) * gap) / cols;
   const chipLines = m.paints.map(p => ({ p, name: wrap(p.name, `600 26px ${SANS}`, colW - 20).slice(0, 3) }));
   const chipRowH = r => 84 + Math.max(...r.map(c => c.name.length)) * 31 + 30;
   const chipRows = [];
-  for (let i = 0; i < chipLines.length; i += 4) chipRows.push(chipLines.slice(i, i + 4));
+  for (let i = 0; i < chipLines.length; i += cols) chipRows.push(chipLines.slice(i, i + cols));
   const titleLines = wrap(m.title, `700 68px ${SERIF}`, W - pad * 2);
   const noteLines = m.notes ? wrap(m.notes, `italic 30px ${SANS}`, W - pad * 2) : [];
-  const stepBlocks = m.parts.map(part => ({
-    part,
-    steps: part.steps.map(st => {
+  const stepsW = compact ? (W - pad * 2 - 60) / 2 : W - pad * 2;
+  const textW = stepsW - 100;
+  const blocks = m.parts.map(part => {
+    const steps = part.steps.map(st => {
       const head = `${st.label}${st.technique ? ' — ' + st.technique : ''}${st.medium ? ' (' + st.medium + ')' : ''}`;
-      return { st, head: wrap(head, `700 31px ${SANS}`, W - pad * 2 - 100), note: st.note ? wrap(st.note, `26px ${SANS}`, W - pad * 2 - 100) : [] };
-    })
-  }));
-  let H = 52 + 30 + titleLines.length * 78 + (m.meta ? 44 : 0) + 22 + (noteLines.length ? noteLines.length * 40 + 24 : 0);
-  H += chipRows.reduce((n, r) => n + chipRowH(r) + 16, 20);
-  for (const b of stepBlocks) {
-    H += 70;
-    for (const s of b.steps) H += s.head.length * 40 + s.note.length * 34 + 22;
-  }
-  const qCell = qr ? Math.max(4, Math.floor(150 / (qr.size + 8))) : 0;
+      return { st, head: wrap(head, `700 31px ${SANS}`, textW), note: st.note ? wrap(st.note, `26px ${SANS}`, textW) : [] };
+    });
+    const h = 70 + steps.reduce((n, s) => n + s.head.length * 40 + s.note.length * 34 + 22, 0);
+    return { part, steps, h };
+  });
+  // Compact: fill the left column with whole parts up to half the height, the rest go right.
+  const columns = compact ? [[], []] : [[]];
+  if (compact) {
+    const total = blocks.reduce((n, b) => n + b.h, 0);
+    let acc = 0;
+    blocks.forEach(b => { (acc + b.h / 2 <= total / 2 ? columns[0] : columns[1]).push(b); acc += b.h; });
+  } else columns[0] = blocks;
+  const stepsH = Math.max(0, ...columns.map(col => col.reduce((n, b) => n + b.h, 0)));
+  const qCell = qr ? Math.max(4, Math.floor((compact ? 130 : 150) / (qr.size + 8))) : 0;
   const qSide = qr ? qCell * (qr.size + 8) : 0;
-  const footH = Math.max(170, qSide + 40);
-  H += 30 + footH;
+  const footH = Math.max(compact ? 130 : 170, qSide + 24);
+  let H = 30 + titleLines.length * 78 + (m.meta ? 44 : 0) + 22 + (noteLines.length ? noteLines.length * 40 + 24 : 0);
+  H += chipRows.reduce((n, r) => n + chipRowH(r) + 16, 20);
+  H += stepsH + 30 + footH;
 
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
-  x.fillStyle = '#f6f1e7'; x.fillRect(0, 0, W, H);
-  const band = m.paints.length ? m.paints : [{ hex: '#8a8472' }];
-  band.forEach((p, i) => { x.fillStyle = p.hex; x.fillRect(Math.floor(i * W / band.length), 0, Math.ceil(W / band.length) + 1, 52); });
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
   x.textBaseline = 'alphabetic';
-  let y = 52 + 30;
+  let y = 30;
   x.fillStyle = '#1c1a16'; x.font = `700 68px ${SERIF}`;
   titleLines.forEach(l => { y += 68; x.fillText(l, pad, y); y += 10; });
   if (m.meta) { x.font = `600 26px ${SANS}`; x.fillStyle = '#6b6556'; y += 30; x.fillText(m.meta.toUpperCase(), pad, y); y += 14; }
@@ -20218,7 +20233,7 @@ function renderRecipeCardCanvas(rec, shareUrl) {
   for (const row of chipRows) {
     const h = chipRowH(row);
     row.forEach((cl, i) => {
-      const cx = pad + i * (colW + 18);
+      const cx = pad + i * (colW + gap);
       x.fillStyle = '#ffffff'; x.fillRect(cx, y, colW, h); x.strokeStyle = '#d8cfba'; x.lineWidth = 2; x.strokeRect(cx + 1, y + 1, colW - 2, h - 2);
       x.fillStyle = cl.p.hex; x.fillRect(cx, y, colW, 84);
       x.fillStyle = '#3a362d'; x.font = `600 26px ${SANS}`;
@@ -20227,31 +20242,34 @@ function renderRecipeCardCanvas(rec, shareUrl) {
     });
     y += h + 16;
   }
-  for (const b of stepBlocks) {
-    y += 50; x.fillStyle = '#1c1a16'; x.font = `800 27px ${SANS}`;
-    x.fillText(b.part.name.toUpperCase(), pad, y); y += 20;
-    b.steps.forEach((s, i) => {
-      y += 40;
-      x.fillStyle = '#6b6556'; x.font = `800 31px ${SANS}`; x.fillText(String(i + 1), pad, y);
-      x.beginPath(); x.arc(pad + 58, y - 10, 15, 0, Math.PI * 2); x.fillStyle = s.st.hex; x.fill(); x.strokeStyle = 'rgba(0,0,0,0.4)'; x.lineWidth = 2; x.stroke();
-      x.fillStyle = '#1c1a16'; x.font = `700 31px ${SANS}`;
-      s.head.forEach((l, k) => { if (k) y += 40; x.fillText(l, pad + 100, y); });
-      x.fillStyle = '#4b463a'; x.font = `26px ${SANS}`;
-      s.note.forEach(l => { y += 34; x.fillText(l, pad + 100, y); });
-      y += 12; x.strokeStyle = '#cfc6b2'; x.lineWidth = 2; x.setLineDash([2, 6]); x.beginPath(); x.moveTo(pad, y); x.lineTo(W - pad, y); x.stroke(); x.setLineDash([]);
-    });
-  }
+  columns.forEach((col, ci) => {
+    const x0 = pad + ci * (stepsW + 60);
+    let cy = y;
+    for (const b of col) {
+      cy += 50; x.fillStyle = '#1c1a16'; x.font = `800 27px ${SANS}`;
+      x.fillText(b.part.name.toUpperCase(), x0, cy); cy += 20;
+      b.steps.forEach((s, i) => {
+        cy += 40;
+        x.fillStyle = '#6b6556'; x.font = `800 31px ${SANS}`; x.fillText(String(i + 1), x0, cy);
+        x.beginPath(); x.arc(x0 + 58, cy - 10, 15, 0, Math.PI * 2); x.fillStyle = s.st.hex; x.fill(); x.strokeStyle = 'rgba(0,0,0,0.4)'; x.lineWidth = 2; x.stroke();
+        x.fillStyle = '#1c1a16'; x.font = `700 31px ${SANS}`;
+        s.head.forEach((l, k) => { if (k) cy += 40; x.fillText(l, x0 + 100, cy); });
+        x.fillStyle = '#4b463a'; x.font = `26px ${SANS}`;
+        s.note.forEach(l => { cy += 34; x.fillText(l, x0 + 100, cy); });
+        cy += 12; x.strokeStyle = '#cfc6b2'; x.lineWidth = 2; x.setLineDash([2, 6]); x.beginPath(); x.moveTo(x0, cy); x.lineTo(x0 + stepsW, cy); x.stroke(); x.setLineDash([]);
+      });
+    }
+  });
   const fy = H - footH;
   x.fillStyle = '#d8cfba'; x.fillRect(0, fy, W, 2);
   const steps = m.parts.reduce((n, p) => n + p.steps.length, 0);
   x.fillStyle = '#6b6556'; x.font = `26px ${SANS}`;
-  x.fillText(`${steps} step${steps === 1 ? '' : 's'} · ${m.paints.length} paint${m.paints.length === 1 ? '' : 's'}`, pad, fy + 70);
-  x.fillText('Squad Bench · squadbench.mstark.app', pad, fy + 110);
+  x.fillText(`${steps} step${steps === 1 ? '' : 's'} · ${m.paints.length} paint${m.paints.length === 1 ? '' : 's'}`, pad, fy + footH / 2 - 8);
+  x.fillText('Squad Bench · squadbench.mstark.app', pad, fy + footH / 2 + 32);
   if (qr) {
-    const q = 4, cell = qCell, side = qSide;
-    const qx = W - pad - side, qy = fy + Math.round((footH - side) / 2);
-    x.fillStyle = '#ffffff'; x.fillRect(qx, qy, side, side); x.fillStyle = '#0f172a';
-    for (let r = 0; r < qr.size; r++) for (let k = 0; k < qr.size; k++) if (qr.modules[r][k]) x.fillRect(qx + (k + q) * cell, qy + (r + q) * cell, cell, cell);
+    const qx = W - pad - qSide, qy = fy + Math.round((footH - qSide) / 2);
+    x.fillStyle = '#ffffff'; x.fillRect(qx, qy, qSide, qSide); x.fillStyle = '#0f172a';
+    for (let r = 0; r < qr.size; r++) for (let k = 0; k < qr.size; k++) if (qr.modules[r][k]) x.fillRect(qx + (k + 4) * qCell, qy + (r + 4) * qCell, qCell, qCell);
   }
   return c;
 }
@@ -20261,9 +20279,12 @@ function recipeCardFileName(rec, ext = 'png') {
   return `squadbench_${slug}_card.${ext}`;
 }
 
-// A one-page PDF (8.5 in wide, as tall as the card needs) around a JPEG, written by hand: no library.
+// A one-page US Letter PDF with the JPEG scaled to fit inside 0.4 in margins, written by hand: no library.
 function buildPdfFromJpeg(jpeg, imgW, imgH) {
-  const pageW = 612, pageH = Math.round(pageW * imgH / imgW * 100) / 100;
+  const pageW = 612, pageH = 792, margin = 29;
+  const scale = Math.min((pageW - margin * 2) / imgW, (pageH - margin * 2) / imgH);
+  const drawW = Math.round(imgW * scale * 100) / 100, drawH = Math.round(imgH * scale * 100) / 100;
+  const drawX = Math.round((pageW - drawW) / 2 * 100) / 100, drawY = Math.round((pageH - margin - drawH) * 100) / 100;
   const enc = new TextEncoder();
   const chunks = []; const offsets = []; let len = 0;
   const push = b => { const u = typeof b === 'string' ? enc.encode(b) : b; chunks.push(u); len += u.length; };
@@ -20275,7 +20296,7 @@ function buildPdfFromJpeg(jpeg, imgW, imgH) {
   offsets[4] = len;
   push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
   push(jpeg); push('\nendstream\nendobj\n');
-  const content = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q`;
+  const content = `q ${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm /Im0 Do Q`;
   obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
   const xref = len;
   push('xref\n0 6\n0000000000 65535 f \n');
@@ -20287,9 +20308,10 @@ function buildPdfFromJpeg(jpeg, imgW, imgH) {
 }
 
 // Phones get the share sheet (the file is shared alone); computers get a download.
-// kind is 'png' (card image) or 'pdf' (one-page PDF of the same card).
+// kind is 'png' (card image, no QR) or 'pdf' (one Letter page of the same card, with the QR).
 async function shareRecipeCard(rec, shareUrl, kind = 'png') {
-  const canvas = renderRecipeCardCanvas(rec, shareUrl);
+  // The shared image carries no QR code; the PDF does.
+  const canvas = kind === 'pdf' ? renderRecipeCardCanvas(rec, shareUrl, { compact: true }) : renderRecipeCardCanvas(rec, null);
   let blob;
   if (kind === 'pdf') {
     const jpg = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
@@ -20326,7 +20348,13 @@ async function printRecipeCard(recipeId) {
   if (!sheet) return;
   let qrSvg = null;
   try { qrSvg = generateQrSvg(recipeShareUrl(await encodeRecipeToHash(rec, store.state.paints))); } catch { /* print without a QR */ }
-  sheet.innerHTML = buildRecipeCardHtml(rec, { qrSvg });
+  sheet.innerHTML = buildRecipeCardHtml(rec, { qrSvg, print: true });
+  // Shrink to fit one Letter page (10.2 in of height inside the margins) when the recipe is long.
+  sheet.style.zoom = '';
+  sheet.style.cssText += ';display:block;visibility:hidden;position:absolute;left:-9999px;width:7.7in;';
+  const fit = Math.min(1, (10.2 * 96) / sheet.scrollHeight);
+  sheet.style.cssText = '';
+  if (fit < 1) sheet.style.zoom = String(Math.floor(fit * 100) / 100);
   window.print();
 }
 
@@ -20342,7 +20370,7 @@ async function openShareRecipeModal(recipeId, { onDownloadJson } = {}) {
       <div class="rcard-thumb">${buildRecipeCardHtml(rec, { qrSvg, qrId: 'share-qr-frame' })}</div>
       <p style="font-size:12px; color:var(--text-muted); text-align:center;">
         ${qrSvg
-          ? `Share the card as an image. The QR on it opens <strong>${esc(rec.name)}</strong> in Squad Bench on another phone, with no account or server needed.`
+          ? `Share the card as an image, or save or print it as a one-page PDF. The QR on the printed and PDF card opens <strong>${esc(rec.name)}</strong> in Squad Bench on another phone, with no account or server needed.`
           : `This recipe is too detailed for a QR code, so the card has none. Share the link below or download the portable JSON file instead.`}
       </p>
 

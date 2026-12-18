@@ -166,12 +166,13 @@ test('Printable Desk Card & Zero-Backend Recipe QR / Share Link round-trip impor
   // Stub window.print and click Print Card
   await page.evaluate(() => { window.__printed = false; window.print = () => { window.__printed = true; }; });
   await page.locator('[data-print-recipe]').first().click();
+  await page.waitForFunction(() => window.__printed === true);
   const printed = await page.evaluate(() => ({
     called: window.__printed,
     html: document.getElementById('print-recipe-sheet').innerHTML
   }));
   assert.equal(printed.called, true);
-  assert.match(printed.html, /Squad Bench · Desk Card/);
+  assert.match(printed.html, /Squad Bench · squadbench\.mstark\.app/);
   assert.match(printed.html, /Ultramarines/);
 
   // Open Share / QR modal and extract the #recipe=... hash

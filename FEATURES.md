@@ -618,18 +618,13 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 12. Recipe sharing
 
-- **📱 Share / QR**:
-  - A QR code is generated in the app with no library: an SVG, error-correction level L, with automatic mask selection.
-  - A `#recipe=` link, compressed with deflate and Base64URL. 📋 Copy Link copies it.
-  - No server or account is needed. Links contain no IDs or stock information.
-  - If a recipe is too large for a QR code, the app says so and points you to the link or JSON instead.
+- **📱 Share / QR** opens a Share sheet with a preview of the **recipe card**: a cream, paint-chip style card with a strip of the recipe's paint colours across the top, the name, folder and tags, notes, a swatch chip for each paint (with its brand), numbered steps for each part with technique, medium and note, and a QR code in the footer.
+  - **🖼 Share card image** makes a PNG of the card. On phones and tablets it opens the share sheet; on computers it downloads.
+  - **📄 Save PDF** makes a one-page PDF of the same card (8.5 in wide, as tall as the recipe needs), shared or downloaded the same way.
+  - **🖨 Print Card** prints the same card, ink-friendly on a white page.
+  - **📋 Copy Link** copies the `#recipe=` link, compressed with deflate and Base64URL. Links contain no IDs or stock information.
+  - The QR code is generated in the app with no library (error-correction level L, automatic mask selection), so no server or account is needed. If a recipe is too large for a QR code, the card has none and the sheet points you to the link or JSON.
 - **Opening a shared link**: an import preview shows each paint marked "In Rack" or "New (Out)". **Import Recipe** then adds the recipe and any missing paints.
-- **🖨 Print Desk Card**: an ink-friendly sheet containing:
-  - Name, folder and tags.
-  - Notes.
-  - A "Paints Used" swatch list.
-  - Numbered steps for each part, with technique and medium.
-  - A footer with the print date.
 - **⬇ Download JSON** (`.recipe.json`, format `squadbench_recipe_v2`) includes the paints the recipe uses. **⬆ Import Scheme** reads it back and matches or adds those paints.
 
 ## 13. Paint Rack, Shopping List & Master Catalog

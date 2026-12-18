@@ -2184,36 +2184,43 @@ body.ra-open { overflow: hidden; }
 }
 .qr-frame svg { display: block; width: 216px; height: 216px; }
 
-/* Printable Desk Reference Card */
+/* Recipe card: the shared image preview, the Share sheet thumbnail and the printed desk card */
+.rcard {
+  background: #f6f1e7; color: #1c1a16; border-radius: 6px; overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex; flex-direction: column; text-align: left;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.rcard-band { display: flex; height: 16px; flex-shrink: 0; }
+.rcard-band i { flex: 1; }
+.rcard-head { margin: 0 16px; padding: 14px 0 8px; border-bottom: 2px solid #1c1a16; }
+.rcard-title { margin: 0; font: 700 22px/1.15 Georgia, "Times New Roman", serif; }
+.rcard-meta { margin-top: 4px; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #6b6556; }
+.rcard-notes { margin: 10px 16px 0; font-size: 12px; color: #3a362d; font-style: italic; }
+.rcard-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 12px 16px 4px; }
+.rcard-chip { background: #ffffff; border: 1px solid #d8cfba; border-radius: 4px; overflow: hidden; min-width: 0; }
+.rcard-chip i { display: block; height: 28px; }
+.rcard-chip span { display: block; font-size: 9px; line-height: 1.25; padding: 3px 5px; color: #3a362d; overflow-wrap: anywhere; }
+.rcard-chip small { display: block; font-size: 8px; color: #8a8472; }
+.rcard-steps { padding: 6px 16px 10px; font-size: 12px; flex: 1; }
+.rcard-part { break-inside: avoid; }
+.rcard-part h6 { margin: 10px 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.rcard-step { display: flex; gap: 7px; align-items: flex-start; padding: 4px 0; border-bottom: 1px dotted #cfc6b2; }
+.rcard-step em { font-style: normal; font-weight: 800; color: #6b6556; min-width: 14px; }
+.rcard-dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.4); flex-shrink: 0; margin-top: 2px; }
+.rcard-step i { font-style: italic; color: #4b463a; }
+.rcard-note { display: block; font-size: 10.5px; color: #4b463a; margin-top: 1px; }
+.rcard-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid #d8cfba; font-size: 9.5px; color: #6b6556; }
+.rcard-foot .qr-frame { padding: 0; border: 0; box-shadow: none; border-radius: 0; background: transparent; }
+.rcard-foot .qr-frame svg { width: 64px; height: 64px; }
+.rcard-thumb { display: flex; justify-content: center; background: var(--bg-inset); border-radius: var(--radius-md); padding: 12px; max-height: 52vh; overflow-y: auto; }
+.rcard-thumb .rcard { width: 100%; max-width: 340px; }
 .print-recipe-sheet { display: none; }
 @media print {
-  body { background: #ffffff !important; color: var(--on-accent) !important; }
+  body { background: #ffffff !important; color: #1c1a16 !important; }
   header, main, nav, #modal-root, #desk-overlay-root, #toast-root { display: none !important; }
-  #print-recipe-sheet {
-    display: block !important;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: var(--on-accent);
-    background: #ffffff;
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 8px 4px;
-  }
-  .prs-header { border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-  .prs-title { font-size: 20px; font-weight: 800; margin: 0; }
-  .prs-meta { font-size: 11px; color: #4b5563; margin-top: 3px; }
-  .prs-notes { font-size: 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; }
-  .prs-paints { margin-bottom: 14px; }
-  .prs-paints-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #4b5563; margin-bottom: 5px; }
-  .prs-paint-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .prs-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 999px; padding: 2px 8px 2px 4px; }
-  .prs-swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.35); display: inline-block; flex-shrink: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .prs-section { break-inside: avoid; margin-bottom: 12px; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; }
-  .prs-sec-title { font-size: 13px; font-weight: 800; margin: 0 0 6px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
-  .prs-step { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; font-size: 12px; border-bottom: 1px dotted #e5e7eb; }
-  .prs-step:last-child { border-bottom: none; }
-  .prs-step-num { font-weight: 700; color: #6b7280; min-width: 18px; }
-  .prs-step-tech { font-size: 10px; font-weight: 700; text-transform: uppercase; border: 1px solid #9ca3af; border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
-  .prs-footer { margin-top: 12px; font-size: 10px; color: #6b7280; text-align: right; }
+  #print-recipe-sheet { display: block !important; max-width: 640px; margin: 0 auto; }
+  #print-recipe-sheet .rcard { font-size: 115%; border: 1px solid #d8cfba; }
 }
 
 /* Bulk jobs: Mass Add + CSV (src/views/bulkJobs.js) */
@@ -13468,7 +13475,7 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { hexToLab, deltaE2000, matchQuality, mixPaintsHex, normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 
 // --------------------------------------------------------------------------
 // Device-only matching preferences (kept out of the synced state)
@@ -15383,7 +15390,7 @@ __modules['src/views/schemeTools.js'] = (function () {
 const { normalizeHex, hexToLab, labToHex, deltaE2000, mixPaintsHex } = __modules['src/utils/color.js'];
 const { hexToLch, lchToHex, labHueToArtist, artistToLabHue } = __modules['src/utils/paletteEngine.js'];
 const RT = __modules['src/state/recipeTools.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 
 const picker = () => __modules['src/views/recipesView.js']?.openInventoryPaintPicker;
 
@@ -15658,7 +15665,7 @@ const { findMixRecipes } = __modules['src/utils/pigmentMix.js'];
 const { sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const RT = __modules['src/state/recipeTools.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 
 const PREFS_KEY = 'squadbench_mix_finder_v1';
 const DEFAULTS = { hex: '#7A8B5C', label: '', maxPaints: 4, fine: true };
@@ -17291,7 +17298,7 @@ __modules['src/views/sessionWizard.js'] = (function () {
 //     ticked). The user ticks which suggestions go in.
 // Start launches directly into "At the Desk" with the live session timer.
 // ==========================================================================
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 const planner = __modules['src/state/sessionPlanner.js'];
 const { formatStepMin } = __modules['src/state/stepProfile.js'];
 const timer = __modules['src/state/timer.js'];
@@ -19635,7 +19642,7 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 const { normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 
 // --- Minimal Standard QR Code Encoder (Byte Mode, Error Correction Level L, Versions 1..20) ---
 const QR_VER_L = [
@@ -20094,75 +20101,232 @@ async function decodeRecipeFromHash(token) {
   return unpackRecipeCompact(JSON.parse(json));
 }
 
-// --- Printable Desk Reference Card ---
-function buildPrintableRecipeHtml(rec) {
-  const folder = store.getFolderName(rec.folderId);
+// --- Recipe Card (shared image, Share sheet preview and printed desk card) ---
+// One plain model feeds the HTML card and the PNG, so they always match.
+function buildRecipeCardModel(rec) {
   const paintMap = new Map();
-  (rec.sections || []).forEach(sec => {
-    (sec.steps || []).forEach(st => {
+  const parts = (rec.sections || []).map(sec => ({
+    name: sec.partName || 'Part',
+    steps: (sec.steps || []).map(st => {
+      const info = store.resolveStepInfo(st);
       const comps = (st.components && st.components.length) ? st.components : (st.paintId ? [{ paintId: st.paintId, parts: 1 }] : []);
       comps.forEach(c => {
         const p = store.getPaint(c.paintId);
-        if (p && !paintMap.has(p.id)) paintMap.set(p.id, p);
+        if (p && !paintMap.has(p.id)) paintMap.set(p.id, { name: p.name, brand: p.brand, hex: p.hex });
       });
-    });
-  });
-  const uniquePaints = [...paintMap.values()].sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name));
-
-  return `
-    <div class="prs-header">
-      <div>
-        <h1 class="prs-title">${esc(rec.name)}</h1>
-        <div class="prs-meta">
-          ${esc(folder)}${(rec.tags || []).length ? ' · ' + (rec.tags || []).map(t => '#' + esc(t)).join(' ') : ''}
-        </div>
-      </div>
-      <div class="prs-meta" style="text-align:right;">Squad Bench · Desk Card</div>
-    </div>
-    ${rec.notes ? `<div class="prs-notes"><strong>Notes:</strong> ${esc(rec.notes)}</div>` : ''}
-    ${uniquePaints.length ? `
-      <div class="prs-paints">
-        <div class="prs-paints-title">Paints Used (${uniquePaints.length})</div>
-        <div class="prs-paint-chips">
-          ${uniquePaints.map(p => `
-            <span class="prs-chip">
-              <span class="prs-swatch" style="background-color:${esc(p.hex)};"></span>
-              <span><strong>${esc(p.name)}</strong> (${esc(p.brand)})</span>
-            </span>
-          `).join('')}
-        </div>
-      </div>
-    ` : ''}
-    ${(rec.sections || []).map(sec => `
-      <div class="prs-section">
-        <h2 class="prs-sec-title">${esc(sec.partName)}</h2>
-        ${(sec.steps || []).map((st, idx) => {
-          const info = store.resolveStepInfo(st);
-          return `
-            <div class="prs-step">
-              <span class="prs-step-num">${idx + 1}.</span>
-              <span class="prs-swatch" style="background-color:${esc(info.swatchHex)}; margin-top:2px;"></span>
-              <div style="flex:1;">
-                <strong>${esc(info.label)}</strong>
-                ${st.technique ? `<span class="prs-step-tech">${esc(st.technique)}</span>` : ''}
-                ${st.medium ? `<span style="color:#4b5563; margin-left:6px; font-size:11px;">(${esc(st.medium)})</span>` : ''}
-                ${st.note ? `<div style="color:#374151; font-size:11px; margin-top:2px;">${esc(st.note)}</div>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `).join('')}
-    <div class="prs-footer">Printed ${new Date().toLocaleDateString()} · squadbench.app</div>
-  `;
+      return { label: info.label, hex: info.swatchHex, technique: st.technique || '', medium: st.medium || '', note: st.note || '' };
+    })
+  }));
+  const folder = store.getFolderName(rec.folderId);
+  const meta = [folder, ...(rec.tags || []).map(t => '#' + t)].filter(Boolean).join(' · ');
+  return { title: rec.name, meta, notes: rec.notes || '', paints: [...paintMap.values()], parts };
 }
 
-function printRecipeCard(recipeId) {
+function buildRecipeCardHtml(rec, { qrSvg = null, qrId = '' } = {}) {
+  const m = buildRecipeCardModel(rec);
+  const band = m.paints.length ? m.paints : [{ hex: '#8a8472' }];
+  const stepCount = m.parts.reduce((n, p) => n + p.steps.length, 0);
+  return `
+    <div class="rcard">
+      <div class="rcard-band">${band.map(p => `<i style="background:${esc(p.hex)};"></i>`).join('')}</div>
+      <div class="rcard-head">
+        <h1 class="rcard-title">${esc(m.title)}</h1>
+        ${m.meta ? `<div class="rcard-meta">${esc(m.meta)}</div>` : ''}
+      </div>
+      ${m.notes ? `<div class="rcard-notes">${esc(m.notes)}</div>` : ''}
+      ${m.paints.length ? `<div class="rcard-chips">${m.paints.map(p => `
+        <div class="rcard-chip"><i style="background:${esc(p.hex)};"></i><span>${esc(p.name)}<small>${esc(p.brand)}</small></span></div>`).join('')}</div>` : ''}
+      <div class="rcard-steps">
+        ${m.parts.map(part => `
+          <div class="rcard-part">
+            <h6>${esc(part.name)}</h6>
+            ${part.steps.map((st, i) => `
+              <div class="rcard-step">
+                <em>${i + 1}</em>
+                <span class="rcard-dot" style="background:${esc(st.hex)};"></span>
+                <span><strong>${esc(st.label)}</strong>${st.technique ? ` — <i>${esc(st.technique)}</i>` : ''}${st.medium ? ` (${esc(st.medium)})` : ''}${st.note ? `<span class="rcard-note">${esc(st.note)}</span>` : ''}</span>
+              </div>`).join('')}
+          </div>`).join('')}
+      </div>
+      <div class="rcard-foot">
+        <span>${stepCount} step${stepCount === 1 ? '' : 's'} · ${m.paints.length} paint${m.paints.length === 1 ? '' : 's'}<br>Squad Bench · squadbench.mstark.app</span>
+        ${qrSvg ? `<div class="qr-frame"${qrId ? ` id="${qrId}"` : ''}>${qrSvg}</div>` : ''}
+      </div>
+    </div>`;
+}
+
+function recipeShareUrl(token) {
+  const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
+  const baseUrl = isWeb ? `${location.origin}${location.pathname}` : 'https://squadbench.mstark.app/';
+  return `${baseUrl}#recipe=${token}`;
+}
+
+// Draws the same card to a canvas (no library) so it can be saved or shared as a PNG.
+function renderRecipeCardCanvas(rec, shareUrl) {
+  const m = buildRecipeCardModel(rec);
+  const W = 1080, pad = 54, SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+  const measure = document.createElement('canvas').getContext('2d');
+  const wrap = (text, font, maxW) => {
+    measure.font = font;
+    const words = String(text).split(/\s+/); const lines = []; let line = '';
+    for (const w of words) {
+      const t = line ? line + ' ' + w : w;
+      if (line && measure.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t;
+    }
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  };
+  const qr = shareUrl ? encodeQrMatrix(shareUrl) : null;
+  const colW = (W - pad * 2 - 3 * 18) / 4;
+  const chipLines = m.paints.map(p => ({ p, name: wrap(p.name, `600 26px ${SANS}`, colW - 20).slice(0, 3) }));
+  const chipRowH = r => 84 + Math.max(...r.map(c => c.name.length)) * 31 + 30;
+  const chipRows = [];
+  for (let i = 0; i < chipLines.length; i += 4) chipRows.push(chipLines.slice(i, i + 4));
+  const titleLines = wrap(m.title, `700 68px ${SERIF}`, W - pad * 2);
+  const noteLines = m.notes ? wrap(m.notes, `italic 30px ${SANS}`, W - pad * 2) : [];
+  const stepBlocks = m.parts.map(part => ({
+    part,
+    steps: part.steps.map(st => {
+      const head = `${st.label}${st.technique ? ' — ' + st.technique : ''}${st.medium ? ' (' + st.medium + ')' : ''}`;
+      return { st, head: wrap(head, `700 31px ${SANS}`, W - pad * 2 - 100), note: st.note ? wrap(st.note, `26px ${SANS}`, W - pad * 2 - 100) : [] };
+    })
+  }));
+  let H = 52 + 30 + titleLines.length * 78 + (m.meta ? 44 : 0) + 22 + (noteLines.length ? noteLines.length * 40 + 24 : 0);
+  H += chipRows.reduce((n, r) => n + chipRowH(r) + 16, 20);
+  for (const b of stepBlocks) {
+    H += 70;
+    for (const s of b.steps) H += s.head.length * 40 + s.note.length * 34 + 22;
+  }
+  const qCell = qr ? Math.max(4, Math.floor(150 / (qr.size + 8))) : 0;
+  const qSide = qr ? qCell * (qr.size + 8) : 0;
+  const footH = Math.max(170, qSide + 40);
+  H += 30 + footH;
+
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#f6f1e7'; x.fillRect(0, 0, W, H);
+  const band = m.paints.length ? m.paints : [{ hex: '#8a8472' }];
+  band.forEach((p, i) => { x.fillStyle = p.hex; x.fillRect(Math.floor(i * W / band.length), 0, Math.ceil(W / band.length) + 1, 52); });
+  x.textBaseline = 'alphabetic';
+  let y = 52 + 30;
+  x.fillStyle = '#1c1a16'; x.font = `700 68px ${SERIF}`;
+  titleLines.forEach(l => { y += 68; x.fillText(l, pad, y); y += 10; });
+  if (m.meta) { x.font = `600 26px ${SANS}`; x.fillStyle = '#6b6556'; y += 30; x.fillText(m.meta.toUpperCase(), pad, y); y += 14; }
+  y += 8; x.fillStyle = '#1c1a16'; x.fillRect(pad, y, W - pad * 2, 5); y += 22;
+  if (noteLines.length) { x.font = `italic 30px ${SANS}`; x.fillStyle = '#3a362d'; noteLines.forEach(l => { y += 40; x.fillText(l, pad, y); }); y += 24; }
+  y += 20;
+  for (const row of chipRows) {
+    const h = chipRowH(row);
+    row.forEach((cl, i) => {
+      const cx = pad + i * (colW + 18);
+      x.fillStyle = '#ffffff'; x.fillRect(cx, y, colW, h); x.strokeStyle = '#d8cfba'; x.lineWidth = 2; x.strokeRect(cx + 1, y + 1, colW - 2, h - 2);
+      x.fillStyle = cl.p.hex; x.fillRect(cx, y, colW, 84);
+      x.fillStyle = '#3a362d'; x.font = `600 26px ${SANS}`;
+      cl.name.forEach((l, k) => x.fillText(l, cx + 10, y + 84 + 30 + k * 31));
+      x.fillStyle = '#8a8472'; x.font = `22px ${SANS}`; x.fillText(cl.p.brand, cx + 10, y + h - 10, colW - 20);
+    });
+    y += h + 16;
+  }
+  for (const b of stepBlocks) {
+    y += 50; x.fillStyle = '#1c1a16'; x.font = `800 27px ${SANS}`;
+    x.fillText(b.part.name.toUpperCase(), pad, y); y += 20;
+    b.steps.forEach((s, i) => {
+      y += 40;
+      x.fillStyle = '#6b6556'; x.font = `800 31px ${SANS}`; x.fillText(String(i + 1), pad, y);
+      x.beginPath(); x.arc(pad + 58, y - 10, 15, 0, Math.PI * 2); x.fillStyle = s.st.hex; x.fill(); x.strokeStyle = 'rgba(0,0,0,0.4)'; x.lineWidth = 2; x.stroke();
+      x.fillStyle = '#1c1a16'; x.font = `700 31px ${SANS}`;
+      s.head.forEach((l, k) => { if (k) y += 40; x.fillText(l, pad + 100, y); });
+      x.fillStyle = '#4b463a'; x.font = `26px ${SANS}`;
+      s.note.forEach(l => { y += 34; x.fillText(l, pad + 100, y); });
+      y += 12; x.strokeStyle = '#cfc6b2'; x.lineWidth = 2; x.setLineDash([2, 6]); x.beginPath(); x.moveTo(pad, y); x.lineTo(W - pad, y); x.stroke(); x.setLineDash([]);
+    });
+  }
+  const fy = H - footH;
+  x.fillStyle = '#d8cfba'; x.fillRect(0, fy, W, 2);
+  const steps = m.parts.reduce((n, p) => n + p.steps.length, 0);
+  x.fillStyle = '#6b6556'; x.font = `26px ${SANS}`;
+  x.fillText(`${steps} step${steps === 1 ? '' : 's'} · ${m.paints.length} paint${m.paints.length === 1 ? '' : 's'}`, pad, fy + 70);
+  x.fillText('Squad Bench · squadbench.mstark.app', pad, fy + 110);
+  if (qr) {
+    const q = 4, cell = qCell, side = qSide;
+    const qx = W - pad - side, qy = fy + Math.round((footH - side) / 2);
+    x.fillStyle = '#ffffff'; x.fillRect(qx, qy, side, side); x.fillStyle = '#0f172a';
+    for (let r = 0; r < qr.size; r++) for (let k = 0; k < qr.size; k++) if (qr.modules[r][k]) x.fillRect(qx + (k + q) * cell, qy + (r + q) * cell, cell, cell);
+  }
+  return c;
+}
+
+function recipeCardFileName(rec, ext = 'png') {
+  const slug = String(rec.name || 'recipe').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'recipe';
+  return `squadbench_${slug}_card.${ext}`;
+}
+
+// A one-page PDF (8.5 in wide, as tall as the card needs) around a JPEG, written by hand: no library.
+function buildPdfFromJpeg(jpeg, imgW, imgH) {
+  const pageW = 612, pageH = Math.round(pageW * imgH / imgW * 100) / 100;
+  const enc = new TextEncoder();
+  const chunks = []; const offsets = []; let len = 0;
+  const push = b => { const u = typeof b === 'string' ? enc.encode(b) : b; chunks.push(u); len += u.length; };
+  const obj = (n, body) => { offsets[n] = len; push(`${n} 0 obj\n`); push(body); push('\nendobj\n'); };
+  push('%PDF-1.4\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offsets[4] = len;
+  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+  push(jpeg); push('\nendstream\nendobj\n');
+  const content = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q`;
+  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xref = len;
+  push('xref\n0 6\n0000000000 65535 f \n');
+  for (let i = 1; i <= 5; i++) push(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  const out = new Uint8Array(len); let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
+}
+
+// Phones get the share sheet (the file is shared alone); computers get a download.
+// kind is 'png' (card image) or 'pdf' (one-page PDF of the same card).
+async function shareRecipeCard(rec, shareUrl, kind = 'png') {
+  const canvas = renderRecipeCardCanvas(rec, shareUrl);
+  let blob;
+  if (kind === 'pdf') {
+    const jpg = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+    if (!jpg) return 'failed';
+    const bytes = buildPdfFromJpeg(new Uint8Array(await jpg.arrayBuffer()), canvas.width, canvas.height);
+    blob = new Blob([bytes], { type: 'application/pdf' });
+  } else {
+    blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  }
+  if (!blob) return 'failed';
+  const filename = recipeCardFileName(rec, kind);
+  const ua = navigator.userAgent || '';
+  const isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && (isIos || coarse)) {
+    try {
+      const file = new File([blob], filename, { type: blob.type });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return 'shared';
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'cancelled';
+    }
+  }
+  downloadFile(filename, blob, blob.type);
+  return 'downloaded';
+}
+
+async function printRecipeCard(recipeId) {
   const rec = store.state.recipes.find(r => r.id === recipeId);
   if (!rec) return;
   const sheet = document.getElementById('print-recipe-sheet');
   if (!sheet) return;
-  sheet.innerHTML = buildPrintableRecipeHtml(rec);
+  let qrSvg = null;
+  try { qrSvg = generateQrSvg(recipeShareUrl(await encodeRecipeToHash(rec, store.state.paints))); } catch { /* print without a QR */ }
+  sheet.innerHTML = buildRecipeCardHtml(rec, { qrSvg });
   window.print();
 }
 
@@ -20170,47 +20334,50 @@ async function openShareRecipeModal(recipeId, { onDownloadJson } = {}) {
   const rec = store.state.recipes.find(r => r.id === recipeId);
   if (!rec) return;
   const token = await encodeRecipeToHash(rec, store.state.paints);
-  const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
-  const baseUrl = isWeb
-    ? `${location.origin}${location.pathname}`
-    : 'https://squadbench.app/';
-  const shareUrl = `${baseUrl}#recipe=${token}`;
+  const shareUrl = recipeShareUrl(token);
   const qrSvg = generateQrSvg(shareUrl);
 
   showModal(`📱 Share Recipe — ${rec.name}`, `
     <div class="stack-md">
-      <div style="display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;">
-        ${qrSvg ? `
-          <div class="qr-frame" id="share-qr-frame">${qrSvg}</div>
-          <p style="font-size:12px; color:var(--text-muted); max-width:420px;">
-            Scan this QR code on another phone to open and import <strong>${esc(rec.name)}</strong> directly — no account or server needed.
-          </p>
-        ` : `
-          <div class="panel-inset" style="max-width:440px;">
-            <p style="font-size:12.5px; font-weight:700;">Recipe is too detailed for a single QR code</p>
-            <p style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">You can still share it instantly with the link below or download the portable JSON file.</p>
-          </div>
-        `}
+      <div class="rcard-thumb">${buildRecipeCardHtml(rec, { qrSvg, qrId: 'share-qr-frame' })}</div>
+      <p style="font-size:12px; color:var(--text-muted); text-align:center;">
+        ${qrSvg
+          ? `Share the card as an image. The QR on it opens <strong>${esc(rec.name)}</strong> in Squad Bench on another phone, with no account or server needed.`
+          : `This recipe is too detailed for a QR code, so the card has none. Share the link below or download the portable JSON file instead.`}
+      </p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button id="share-card-image" type="button" class="btn btn-primary" style="grid-column:span 2;">🖼 Share card image</button>
+        <button id="share-card-pdf" type="button" class="btn btn-sm btn-secondary">📄 Save PDF</button>
+        <button id="share-print-card" type="button" class="btn btn-sm btn-secondary">🖨 Print Card</button>
+        <button id="share-copy-url" type="button" class="btn btn-sm btn-secondary" style="grid-column:span 2;">📋 Copy Link</button>
       </div>
 
       <div>
         <label class="field-label">Shareable Link</label>
-        <div style="display:flex; gap:6px;">
-          <input id="share-recipe-url" type="text" readonly value="${esc(shareUrl)}" class="input input-sm mono" style="font-size:11.5px;" />
-          <button id="share-copy-url" type="button" class="btn btn-sm btn-primary" style="flex-shrink:0;">📋 Copy Link</button>
-        </div>
+        <input id="share-recipe-url" type="text" readonly value="${esc(shareUrl)}" class="input input-sm mono" style="font-size:11.5px;" />
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border-subtle);">
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button id="share-print-card" type="button" class="btn btn-sm btn-soft">🖨 Print Desk Card</button>
-          <button id="share-download-json" type="button" class="btn btn-sm btn-secondary">⬇ Download JSON</button>
-        </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border-subtle);">
+        <button id="share-download-json" type="button" class="btn btn-sm btn-secondary">⬇ Download JSON</button>
         <button id="share-close-btn" type="button" class="btn btn-sm btn-ghost">Done</button>
       </div>
     </div>
   `);
 
+  for (const [id, kind, label] of [['share-card-image', 'png', 'image'], ['share-card-pdf', 'pdf', 'PDF']]) {
+    document.getElementById(id)?.addEventListener('click', async () => {
+      try {
+        const res = await shareRecipeCard(rec, qrSvg ? shareUrl : null, kind);
+        if (res === 'downloaded') toast(`Card ${label} saved`, 'success');
+        else if (res === 'shared') toast(`Card ${label} shared`, 'success');
+        else if (res === 'failed') toast(`Could not make the card ${label}`, 'error');
+      } catch (err) {
+        console.error('Recipe card export failed', err);
+        toast(`Could not make the card ${label}`, 'error');
+      }
+    });
+  }
   document.getElementById('share-copy-url')?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(shareUrl);

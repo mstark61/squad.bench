@@ -2378,6 +2378,37 @@ body.ra-open { overflow: hidden; }
     .pal-lock-btn.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     .pal-value-bar { padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg-elevated); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .pal-value-bar.is-flat { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+    /* Palette generator polish */
+    .pg { display: flex; flex-direction: column; gap: 16px; }
+    .pg-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .pg-bar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pg-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--bg-inset); border: 1px solid var(--border); }
+    .pg-seg button { min-width: 34px; min-height: 30px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted, inherit); font: inherit; font-weight: 700; cursor: pointer; }
+    .pg-seg button.active { background: var(--accent); color: var(--on-accent); }
+    .pg-select { width: auto; }
+    .pg-tag { font-size: 0.78rem; font-weight: 600; color: var(--accent); padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+    .pg-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+    .pg-card { border-radius: 14px; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+    .pg-card:hover { transform: translateY(-2px); }
+    .pg-card .pal-swatch-hero { height: 120px; padding: 8px; }
+    .pg-card .pal-role-pill { background: rgba(6, 9, 17, 0.6); font-weight: 600; font-size: 0.66rem; }
+    .pg-card .pal-lock-btn { opacity: .55; border-color: transparent; transition: opacity .12s; }
+    .pg-card:hover .pal-lock-btn, .pg-card .pal-lock-btn.active, .pg-card .pal-lock-btn:focus-visible { opacity: 1; }
+    .pg-hexrow { display: flex; align-items: center; gap: 8px; }
+    .pg-hex { font-weight: 700; flex: 1; letter-spacing: .02em; }
+    .pg-picker { width: 24px; height: 24px; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 6px; }
+    #pg-root .pal-value-bar { border: 0; background: transparent; padding: 0 2px; }
+    #pg-root .pal-value-bar.is-flat { background: transparent; }
+    #pg-root .pal-value-bar { font-size: 0.8rem; }
+    #pg-root .pal-value-bar .mono { font-size: 0.78rem; }
+    .pg-vars { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pg-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted, inherit); margin-right: 4px; }
+    .pg-chip { border: 1px solid var(--border-strong, var(--border-default)); background: transparent; color: inherit; font: inherit; font-size: 0.82rem; padding: 4px 12px; min-height: 30px; border-radius: 999px; cursor: pointer; }
+    .pg-chip:hover { border-color: var(--accent); }
+    .pg-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+    .pg-foot .input { flex: 1; min-width: 180px; }
+    .pg-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pg-hint { font-size: 0.72rem; color: var(--text-muted, inherit); opacity: .8; text-align: right; margin-top: -8px; }
     .pal-saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
     .pal-saved-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .pal-strip { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); }
@@ -21353,19 +21384,20 @@ function openPaletteGeneratorModal(opts = {}) {
     const recs = store.state.recipes || [];
 
     showModal('🎲 Palette Generator', `
-      <div class="stack-md" id="pg-root">
-        <div class="toolbar" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span class="text-xs muted" style="font-weight:700;">COUNT:</span>
-            ${[3, 4, 5, 6].map(n => `<button type="button" data-pg-count="${n}" class="btn btn-sm ${s.count === n ? 'btn-primary' : 'btn-secondary'}">${n}</button>`).join('')}
-            <select id="pg-harmony" class="select select-sm" style="width:auto;" aria-label="Harmony mode">
-              <option value="any" ${s.requestedHarmony === 'any' ? 'selected' : ''}>Any Harmony</option>
+      <div class="pg" id="pg-root">
+        <div class="pg-bar">
+          <div class="pg-bar-group">
+            <div class="pg-seg" role="group" aria-label="Number of colors">
+              ${[3, 4, 5, 6].map(n => `<button type="button" data-pg-count="${n}" class="${s.count === n ? 'active' : ''}" aria-pressed="${s.count === n}">${n}</button>`).join('')}
+            </div>
+            <select id="pg-harmony" class="select select-sm pg-select" aria-label="Harmony mode">
+              <option value="any" ${s.requestedHarmony === 'any' ? 'selected' : ''}>Any harmony</option>
               ${PE.HARMONY_KEYS.map(k => `<option value="${k}" ${s.requestedHarmony === k ? 'selected' : ''}>${esc(PE.HARMONY_LABELS[k])}</option>`).join('')}
             </select>
-            <span class="badge status-wip">${esc(PE.HARMONY_LABELS[s.harmony] || s.harmony)}</span>
+            <span class="pg-tag">${esc(PE.HARMONY_LABELS[s.harmony] || s.harmony)}</span>
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <select id="pg-seed" class="select select-sm" style="width:auto; max-width:200px;" aria-label="Seed from saved palette or recipe">
+          <div class="pg-bar-group">
+            <select id="pg-seed" class="select select-sm pg-select" style="max-width:170px;" aria-label="Seed from saved palette or recipe">
               <option value="">Seed from…</option>
               ${savedPals.length ? `<optgroup label="Saved Palettes">${savedPals.map(p => `<option value="pal:${esc(p.id)}">${esc(p.name)}</option>`).join('')}</optgroup>` : ''}
               ${recs.length ? `<optgroup label="Recipes">${recs.slice(0, 20).map(r => `<option value="rec:${esc(r.id)}">${esc(r.name)}</option>`).join('')}</optgroup>` : ''}
@@ -21374,19 +21406,9 @@ function openPaletteGeneratorModal(opts = {}) {
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="text-xs muted" style="font-weight:700;">VARIATIONS:</span>
-          ${Object.entries(PE.VARIATION_LABELS).map(([k, lbl]) =>
-            `<button type="button" data-pg-var="${k}" class="btn btn-sm btn-secondary">${esc(lbl)}</button>`
-          ).join('')}
-          <span class="text-xs muted" style="margin-left:auto;">Shortcuts: <kbd>Space</kbd> Reroll · <kbd>L</kbd> Lock selected</span>
-        </div>
-
-        ${s.valueCheck ? renderValueCheckHtml(s.valueCheck) : ''}
-
-        <div class="pal-swatch-grid">
+        <div class="pg-swatches">
           ${matched.map((c, idx) => `
-            <div class="pal-swatch-card ${c.locked ? 'is-locked' : ''} ${idx === s.selectedIdx ? 'is-selected' : ''}" data-pg-card="${idx}">
+            <div class="pal-swatch-card pg-card ${c.locked ? 'is-locked' : ''} ${idx === s.selectedIdx ? 'is-selected' : ''}" data-pg-card="${idx}">
               <div class="pal-swatch-hero" style="background:${esc(c.hex)};">
                 <span class="pal-role-pill">${esc(ROLE_LABELS[c.role] || c.role)}</span>
                 <button type="button" class="pal-lock-btn ${c.locked ? 'active' : ''}" data-pg-lock="${idx}" title="${c.locked ? 'Unlock swatch (L)' : 'Lock swatch (L)'}" aria-label="${c.locked ? 'Unlock' : 'Lock'} swatch ${idx + 1}">
@@ -21394,9 +21416,9 @@ function openPaletteGeneratorModal(opts = {}) {
                 </button>
               </div>
               <div class="pal-swatch-body">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                  <input type="color" data-pg-color="${idx}" value="${esc(c.hex.toLowerCase())}" aria-label="Adjust swatch ${idx + 1} color" style="width:28px; height:24px; border:0; background:none; padding:0; cursor:pointer;" />
-                  <span class="mono" style="font-weight:700; flex:1;">${esc(c.hex)}</span>
+                <div class="pg-hexrow">
+                  <input type="color" data-pg-color="${idx}" value="${esc(c.hex.toLowerCase())}" aria-label="Adjust swatch ${idx + 1} color" class="pg-picker" />
+                  <span class="mono pg-hex">${esc(c.hex)}</span>
                   <span class="badge ${c.match.badgeClass}">${esc(c.match.badge)}</span>
                 </div>
                 <div class="truncate text-xs muted" title="${esc(c.match.label)}">${esc(c.match.label)}</div>
@@ -21405,15 +21427,25 @@ function openPaletteGeneratorModal(opts = {}) {
           `).join('')}
         </div>
 
-        <div class="toolbar" style="justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px solid var(--border-subtle);">
-          <input id="pg-name" class="input input-sm" value="${esc(s.name)}" placeholder="Palette name (e.g. Emerald & Brass)" style="flex:1; min-width:180px;" />
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" id="pg-share" class="btn btn-sm btn-secondary">📱 Share / QR</button>
-            <button type="button" id="pg-shop" class="btn btn-sm btn-secondary">+ Shopping List</button>
-            <button type="button" id="pg-make-rec" class="btn btn-sm btn-soft">Make Recipe</button>
-            <button type="button" id="pg-save" class="btn btn-sm btn-primary">${s.editingId ? 'Update Palette' : 'Save Palette'}</button>
+        ${s.valueCheck ? renderValueCheckHtml(s.valueCheck) : ''}
+
+        <div class="pg-vars">
+          <span class="pg-label">Variations</span>
+          ${Object.entries(PE.VARIATION_LABELS).map(([k, lbl]) =>
+            `<button type="button" data-pg-var="${k}" class="pg-chip">${esc(lbl)}</button>`
+          ).join('')}
+        </div>
+
+        <div class="pg-foot">
+          <input id="pg-name" class="input input-sm" value="${esc(s.name)}" placeholder="Palette name (e.g. Emerald & Brass)" />
+          <div class="pg-actions">
+            <button type="button" id="pg-share" class="btn btn-sm btn-ghost">📱 Share</button>
+            <button type="button" id="pg-shop" class="btn btn-sm btn-ghost">+ Shopping list</button>
+            <button type="button" id="pg-make-rec" class="btn btn-sm btn-secondary">Make recipe</button>
+            <button type="button" id="pg-save" class="btn btn-sm btn-primary">${s.editingId ? 'Update palette' : 'Save palette'}</button>
           </div>
         </div>
+        <div class="pg-hint"><kbd>Space</kbd> reroll · <kbd>L</kbd> lock selected</div>
       </div>
     `, { xl: true });
 

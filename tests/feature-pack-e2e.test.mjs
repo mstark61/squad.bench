@@ -175,10 +175,10 @@ test('Printable Desk Card & Zero-Backend Recipe QR / Share Link round-trip impor
   assert.match(printed.html, /Squad Bench · squadbench\.mstark\.app/);
   assert.match(printed.html, /Ultramarines/);
 
-  // Open Share / QR modal and extract the #recipe=... hash
+  // Open Share modal and extract the #recipe=... hash
   await page.locator('#studio-more [data-menu-toggle]').click();
   await page.locator('[data-share-recipe]').first().click();
-  await page.waitForSelector('#share-qr-frame svg');
+  await page.waitForSelector('.rcard-thumb .rcard');
   const shareUrl = await page.locator('#share-recipe-url').inputValue();
   const hashIdx = shareUrl.indexOf('#recipe=');
   assert.ok(hashIdx >= 0, `expected #recipe= in share URL, got ${shareUrl}`);

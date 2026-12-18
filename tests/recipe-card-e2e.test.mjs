@@ -27,7 +27,7 @@ test('Share sheet previews the card and saves it as PNG and PDF', async () => {
   await page.locator('[data-select-recipe]').first().click();
   await page.locator('#studio-more [data-menu-toggle]').click();
   await page.locator('[data-share-recipe]').first().click();
-  await page.waitForSelector('#share-qr-frame svg');
+  await page.waitForSelector('.rcard-thumb .rcard');
 
   const card = page.locator('.rcard-thumb .rcard');
   assert.ok(await card.locator('.rcard-title').innerText());

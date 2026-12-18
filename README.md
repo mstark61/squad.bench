@@ -56,12 +56,12 @@ Inside any paint task (or from **Focus**), tap **🧰 Pull Paints** to get a con
 
 In a task's **Photo Studio Inspector**, switch between **Color**, **Luminance**, **3-Band Notan**, **5-Band Value**, **Saturation** heat map, **Squint** (tabletop distance blur), and **Contrast**. A live **Value & Contrast Check** strip below the photo breaks down shadow/midtone/highlight balance and dynamic range.
 
-## Printable Desk Cards & Zero-Backend Recipe QR Codes
+## Shareable Recipe Cards & Zero-Backend Recipe Links
 
 Open any recipe in **Recipes & Mixes** and use its **⋯** menu:
 
 - Tap **Print card** for a clean, ink-friendly desk reference sheet with color swatches, ratios, techniques, and notes.
-- Tap **Share / QR** to generate a scannable QR code and compressed `#recipe=...` link (plus portable JSON download) that anyone can open to import the scheme directly — no server or account required.
+- Tap **Share** to save the recipe card as an image or a one-page PDF, print it, or copy a compressed `#recipe=...` link (plus portable JSON download) that anyone can open to import the scheme directly — no server or account required.
 
 ## Achievements
 

@@ -585,7 +585,8 @@ All recipe tools share an **owned-first matching engine**:
 - **Options**:
   - Up to **2–5 paints** (default 4).
   - Ratios **Simple** (up to 6 parts) or **Finer** (up to 12 parts).
-  - Your options and last target are remembered on this device.
+  - **Brand**: limit the mix to paints from one brand (default **All brands**). If that brand can't mix anything, it says "No match from <brand>". The choice resets every time the finder opens, and the "closest single paint" line still looks across all brands.
+  - Your other options and last target are remembered on this device.
 - **Which paints it mixes**: only owned base, layer, air, dry and primer paints.
 - **How mixing is predicted**: a spectral pigment model (**Kubelka-Munk**, using spectral.js data), so blue and yellow make green.
   - It searches about 22 candidate paints for the target.
@@ -597,7 +598,8 @@ All recipe tools share an **owned-first matching engine**:
   - Proportion bar and parts for each paint.
   - Tips such as "add the black last" or "mix the complement in gradually".
   - Also shows the single closest paint you own, noting when it is a near-exact match.
-- 💾 **Save as recipe** creates a new recipe or adds the mix as a step in an existing one.
+- 💾 **Save as recipe** creates a new recipe, or adds the mix to an existing one. With **Add to a recipe**, a **Part** dropdown lists that recipe's parts (plus **+ New part**); picking a part adds the mix as a new step at the end of it.
+- 🎯 **Find a mix** on a recipe step (in the recipe editor) opens the Mix Finder aimed at that step's color. The recipe and part are preselected, and the result is added as a new step right after it. The original step is left unchanged.
 
 ### Paste / write recipe: plain-language recipe parser
 - Paste notes such as `Armor: Macragge Blue -> wash Nuln Oil -> Calgar Blue -> edge highlight Fenrisian Grey`. **Try Example** loads a sample.

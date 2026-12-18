@@ -8,11 +8,12 @@
  *
  * It never caches the sync JSON, user files, or anything from other sites.
  */
-const CACHE = 'squadbench-shell-v21';
+const CACHE = 'squadbench-shell-v22';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './vendor/zxing.min.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -138,7 +139,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   const rel = url.href.slice(self.registration.scope.length).split('?')[0];
-  if (SHELL.includes('./' + rel)) {
+  // The label-reading files are large, so they are saved the first time they
+  // are used instead of being downloaded with the app.
+  if (SHELL.includes('./' + rel) || rel.startsWith('vendor/tesseract/')) {
     event.respondWith(handleShellAsset(request));
   }
   // Everything else goes straight to the network.

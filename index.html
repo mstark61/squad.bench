@@ -18667,6 +18667,362 @@ function openRackMapModal() {
 return { buildRackCoverageMap, suggestGapPaints, findRackDuplicates, openRackMapModal };
 })();
 
+// --- Module: src/views/barcodeScan.js ---
+__modules['src/views/barcodeScan.js'] = (function () {
+// ==========================================================================
+// Barcode scanner for the Paint Rack. Scan the barcode on a pot to add it to
+// the rack. Barcodes are learned: the first time a code is seen the user
+// picks the paint (the pot's label can be read with on-device OCR to suggest
+// matches), and the code is stored on the rack paint (`barcode`) so it syncs
+// with the rest of the data. A small device-local copy lets a paint that was
+// removed from the rack be re-added by scan. No online lookups are involved.
+// ==========================================================================
+const { paintKey } = __modules['src/utils/paintKey.js'];
+const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
+const { uid } = __modules['src/db/storage.js'];
+const { store, esc, toast, showModal } = __modules['src/state/store.js'];
+
+const LOCAL_MAP_KEY = 'squadbench-barcodes';
+const COOLDOWN_MS = 2500;
+
+// Digits only. A 13-digit EAN that starts with 0 is the same product as its
+// 12-digit UPC-A, so both forms collapse to one key.
+function normalizeBarcode(raw) {
+  let d = String(raw == null ? '' : raw).replace(/\D/g, '');
+  if (d.length === 13 && d[0] === '0') d = d.slice(1);
+  return d;
+}
+
+// GTIN check digit (EAN-8, UPC-A, EAN-13). Rejects the occasional misread.
+function barcodeIsValid(code) {
+  const d = String(code || '');
+  if (!/^\d+$/.test(d) || ![8, 12, 13].includes(d.length)) return false;
+  const digits = d.split('').map(Number);
+  const check = digits.pop();
+  let sum = 0;
+  for (let i = digits.length - 1, w = 3; i >= 0; i--, w = 4 - w) sum += digits[i] * w;
+  return (10 - (sum % 10)) % 10 === check;
+}
+
+const words = s => (String(s || '').toLowerCase().match(/[a-z0-9]+/g) || []);
+
+// Rank catalog paints against free text (OCR output or a typed search).
+function scoreLabelMatches(text, paints = MASTER_PAINTS, limit = 6) {
+  const flat = words(text).join(' ');
+  if (!flat) return [];
+  const tokens = new Set(words(text).filter(w => w.length >= 3 || /\d/.test(w)));
+  const padded = ` ${flat} `;
+  const scored = [];
+  for (const p of paints) {
+    const nameWords = words(p.name);
+    if (!nameWords.length) continue;
+    const hit = nameWords.filter(w => tokens.has(w)).length;
+    let score = hit / nameWords.length;
+    // A whole-name hit counts for more the longer the name is, so "Abaddon Black" beats "Black".
+    if (padded.includes(` ${nameWords.join(' ')} `)) score += 0.6 + 0.15 * nameWords.length;
+    if (score < 0.5) continue;
+    if (words(p.brand).some(w => w.length >= 3 && tokens.has(w))) score += 0.3;
+    const num = String(p.productNumber || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (num.length >= 3 && flat.replace(/ /g, '').includes(num)) score += 0.5;
+    scored.push({ paint: p, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit);
+}
+
+function readLocalMap() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_MAP_KEY) || '{}') || {}; } catch { return {}; }
+}
+function rememberLocally(code, mp) {
+  try {
+    const map = readLocalMap();
+    map[code] = { catalogId: mp.catalogId, brand: mp.brand, name: mp.name };
+    localStorage.setItem(LOCAL_MAP_KEY, JSON.stringify(map));
+  } catch { /* storage full or blocked: the rack copy still works */ }
+}
+function findLocal(code) {
+  const hit = readLocalMap()[code];
+  if (!hit) return null;
+  return MASTER_PAINTS.find(p => p.catalogId === hit.catalogId)
+    || MASTER_PAINTS.find(p => p.brand === hit.brand && p.name === hit.name) || null;
+}
+
+// Put a catalog paint in the rack with this barcode. Returns what happened.
+async function attachBarcode(code, mp) {
+  const key = paintKey(mp);
+  let paint = store.state.paints.find(p => paintKey(p) === key);
+  let outcome = 'exists';
+  if (!paint) {
+    paint = {
+      id: uid('pnt'), brand: mp.brand, name: mp.name, productNumber: mp.productNumber,
+      setName: mp.setName, paintType: mp.paintType, hex: mp.hex, stock: 'in_stock'
+    };
+    store.state.paints.push(paint);
+    outcome = 'added';
+  } else if (paint.stock !== 'in_stock') {
+    paint.stock = 'in_stock';
+    outcome = 'restocked';
+  }
+  paint.barcode = code;
+  rememberLocally(code, mp);
+  await store.persist();
+  store.notify();
+  return { paint, outcome };
+}
+
+const scriptPromises = new Map();
+function loadScript(src) {
+  if (!scriptPromises.has(src)) {
+    scriptPromises.set(src, new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => { scriptPromises.delete(src); reject(new Error('Could not load ' + src)); };
+      document.head.appendChild(s);
+    }));
+  }
+  return scriptPromises.get(src);
+}
+
+// Returns async (video, canvas) => string | null. Uses the browser's own
+// detector where there is one and falls back to the bundled ZXing decoder,
+// which is what iPhone Safari needs.
+async function createDecoder() {
+  if ('BarcodeDetector' in window) {
+    try {
+      const supported = await window.BarcodeDetector.getSupportedFormats();
+      const formats = ['ean_13', 'ean_8', 'upc_a'].filter(f => supported.includes(f));
+      if (formats.length) {
+        const det = new window.BarcodeDetector({ formats });
+        return async video => {
+          const found = await det.detect(video);
+          return found.length ? found[0].rawValue : null;
+        };
+      }
+    } catch { /* fall through to ZXing */ }
+  }
+  await loadScript('vendor/zxing.min.js');
+  const Z = window.ZXing;
+  const hints = new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A]);
+  hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  const reader = new Z.MultiFormatReader();
+  reader.setHints(hints);
+  return async (video, canvas) => {
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh) return null;
+    const scale = Math.min(1, 960 / vw);
+    canvas.width = Math.round(vw * scale);
+    canvas.height = Math.round(vh * scale);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    try {
+      const bitmap = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
+      return reader.decode(bitmap).getText();
+    } catch { return null; }
+  };
+}
+
+let ocrWorkerPromise = null;
+async function getOcrWorker() {
+  if (!ocrWorkerPromise) {
+    ocrWorkerPromise = (async () => {
+      await loadScript('vendor/tesseract/tesseract.min.js');
+      const abs = p => new URL(p, location.href).href;
+      return window.Tesseract.createWorker('eng', 1, {
+        workerPath: abs('vendor/tesseract/worker.min.js'),
+        corePath: abs('vendor/tesseract/'),
+        langPath: abs('vendor/tesseract/'),
+        workerBlobURL: false
+      });
+    })().catch(err => { ocrWorkerPromise = null; throw err; });
+  }
+  return ocrWorkerPromise;
+}
+async function stopOcr() {
+  const p = ocrWorkerPromise;
+  ocrWorkerPromise = null;
+  if (p) { try { (await p).terminate(); } catch { /* already gone */ } }
+}
+
+function openBarcodeScanner() {
+  showModal('Scan paint barcodes', `
+    <div class="stack-md" id="bc-root">
+      <div style="position:relative; border-radius:12px; overflow:hidden; background:#000; aspect-ratio:4/3;">
+        <video id="bc-video" playsinline muted autoplay style="width:100%; height:100%; object-fit:cover;"></video>
+        <div style="position:absolute; left:10%; right:10%; top:50%; height:2px; background:rgba(255,80,80,.85); box-shadow:0 0 8px rgba(255,80,80,.7); pointer-events:none;"></div>
+      </div>
+      <div id="bc-status" class="muted" style="font-size:13px;" role="status" aria-live="polite">Starting camera…</div>
+      <div id="bc-panel"></div>
+      <form id="bc-manual" style="display:flex; gap:8px;">
+        <input id="bc-manual-input" class="input" inputmode="numeric" autocomplete="off" placeholder="Or type the barcode number" aria-label="Barcode number" style="flex:1; min-width:0;">
+        <button type="submit" class="btn btn-secondary">Look up</button>
+      </form>
+      <div id="bc-log" class="stack-sm" aria-label="Scanned paints"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span id="bc-count" class="muted" style="font-size:12px;"></span>
+        <button id="bc-done" type="button" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  `);
+
+  const $ = id => document.getElementById(id);
+  const video = $('bc-video'), status = $('bc-status'), panel = $('bc-panel'), log = $('bc-log');
+  const canvas = document.createElement('canvas');
+  let stream = null, timer = null, busy = false, pending = null, stopped = false;
+  let last = { code: '', at: 0 };
+  let added = 0, seen = 0;
+
+  const setStatus = t => { if (status.isConnected) status.textContent = t; };
+  const updateCount = () => { const c = $('bc-count'); if (c) c.textContent = seen ? `${seen} scanned · ${added} new in rack` : ''; };
+  const logLine = (text, tone) => {
+    seen++;
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.style.cssText = 'padding:8px 11px; font-size:13px;' + (tone === 'new' ? ' border-color:var(--accent-border);' : '');
+    d.textContent = text;
+    log.prepend(d);
+    updateCount();
+  };
+
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    clearInterval(timer);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stopOcr();
+  }
+  $('bc-done').addEventListener('click', () => { stop(); __modules['src/state/store.js'].closeModal(); });
+
+  function finishResolved(code, res) {
+    pending = null;
+    panel.innerHTML = '';
+    if (res.outcome === 'added') added++;
+    const verb = res.outcome === 'added' ? 'Added to rack' : res.outcome === 'restocked' ? 'Restocked' : 'Already in rack';
+    logLine(`${verb}: ${res.paint.name} (${res.paint.brand})`, res.outcome === 'added' ? 'new' : '');
+    setStatus('Point the camera at the next barcode.');
+    busy = false;
+  }
+
+  async function handleCode(raw) {
+    const code = normalizeBarcode(raw);
+    if (!barcodeIsValid(code)) return;
+    const now = Date.now();
+    if (code === last.code && now - last.at < COOLDOWN_MS) { last.at = now; return; }
+    last = { code, at: now };
+    if (busy) return;
+    busy = true;
+
+    const rackPaint = store.state.paints.find(p => normalizeBarcode(p.barcode) === code);
+    if (rackPaint) {
+      let outcome = 'exists';
+      if (rackPaint.stock !== 'in_stock') { rackPaint.stock = 'in_stock'; outcome = 'restocked'; await store.persist(); store.notify(); }
+      return finishResolved(code, { paint: rackPaint, outcome });
+    }
+    const remembered = findLocal(code);
+    if (remembered) return finishResolved(code, await attachBarcode(code, remembered));
+
+    pending = code;
+    setStatus('New barcode. Tell me which paint it is.');
+    showResolver(code);
+  }
+
+  function showResolver(code) {
+    panel.innerHTML = `
+      <div class="card stack-md" style="padding:12px;">
+        <div><strong>New barcode</strong> <span class="muted" style="font-size:12px;">${esc(code)}</span></div>
+        <div class="muted" style="font-size:12px;">Pick the paint once and it is remembered. Read the label to get suggestions, or search by name.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="bc-ocr" type="button" class="btn btn-secondary">Read the label</button>
+          <button id="bc-skip" type="button" class="btn btn-ghost">Skip</button>
+        </div>
+        <input id="bc-search" class="input" placeholder="Search paint name" autocomplete="off" aria-label="Search paint name">
+        <div id="bc-results" class="stack-sm"></div>
+      </div>`;
+    const results = $('bc-results');
+    const showResults = (matches, emptyText) => {
+      results.innerHTML = matches.length ? matches.map((m, i) => `
+        <button type="button" class="paint-picker-item" data-bc-pick="${i}" style="display:flex; align-items:center; gap:8px; width:100%; text-align:left;">
+          <span style="width:16px; height:16px; border-radius:50%; flex:none; background:${esc(m.paint.hex)}; border:1px solid rgba(255,255,255,.25);"></span>
+          <span style="flex:1; min-width:0;"><span style="display:block;">${esc(m.paint.name)}</span><span class="muted" style="font-size:11px;">${esc(m.paint.brand)}${m.paint.productNumber ? ' · ' + esc(m.paint.productNumber) : ''}${m.paint.setName ? ' · ' + esc(m.paint.setName) : ''}</span></span>
+        </button>`).join('') : `<div class="muted" style="font-size:12px;">${esc(emptyText)}</div>`;
+      results.querySelectorAll('[data-bc-pick]').forEach(btn => btn.addEventListener('click', async () => {
+        const mp = matches[Number(btn.dataset.bcPick)].paint;
+        btn.disabled = true;
+        finishResolved(code, await attachBarcode(code, mp));
+      }));
+    };
+    $('bc-skip').addEventListener('click', () => { pending = null; panel.innerHTML = ''; setStatus('Skipped. Point the camera at the next barcode.'); busy = false; });
+    $('bc-search').addEventListener('input', e => {
+      const q = e.target.value.trim();
+      if (q.length < 2) { results.innerHTML = ''; return; }
+      showResults(scoreLabelMatches(q, MASTER_PAINTS, 8), 'No catalog paint matches that.');
+    });
+    $('bc-ocr').addEventListener('click', async e => {
+      const btn = e.currentTarget;
+      if (!video.videoWidth) { results.innerHTML = '<div class="muted" style="font-size:12px;">The camera is not running. Search by name instead.</div>'; return; }
+      btn.disabled = true;
+      const old = btn.textContent;
+      btn.textContent = 'Reading…';
+      try {
+        const shot = document.createElement('canvas');
+        shot.width = video.videoWidth; shot.height = video.videoHeight;
+        shot.getContext('2d').drawImage(video, 0, 0);
+        const worker = await getOcrWorker();
+        const { data } = await worker.recognize(shot);
+        showResults(scoreLabelMatches(data.text, MASTER_PAINTS, 6), 'Could not match the label text. Hold the pot steady with the name in view, or search by name.');
+      } catch (err) {
+        results.innerHTML = '<div class="muted" style="font-size:12px;">Label reading is not available right now. Search by name instead.</div>';
+      }
+      btn.disabled = false;
+      btn.textContent = old;
+    });
+  }
+
+  $('bc-manual').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = $('bc-manual-input');
+    const code = normalizeBarcode(input.value);
+    if (!barcodeIsValid(code)) { setStatus('That is not a valid barcode number.'); return; }
+    input.value = '';
+    last = { code: '', at: 0 };
+    handleCode(code);
+  });
+
+  (async () => {
+    if (!navigator.mediaDevices?.getUserMedia) { setStatus('This browser has no camera access. Type the barcode number below.'); return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
+      });
+    } catch {
+      setStatus('Camera blocked. Allow camera access for this site, or type the barcode number below.');
+      return;
+    }
+    if (!video.isConnected) { stream.getTracks().forEach(t => t.stop()); return; }
+    video.srcObject = stream;
+    try { await video.play(); } catch { /* autoplay will start it */ }
+    let decode;
+    try { decode = await createDecoder(); } catch { setStatus('The scanner could not load. Type the barcode number below.'); return; }
+    setStatus('Point the camera at a barcode.');
+    let working = false;
+    timer = setInterval(async () => {
+      // The modal was closed some other way: let go of the camera.
+      if (!video.isConnected) { stop(); return; }
+      if (working || busy || pending) return;
+      working = true;
+      try {
+        const raw = await decode(video, canvas);
+        if (raw) await handleCode(raw);
+      } catch { /* a bad frame is not worth surfacing */ }
+      working = false;
+    }, 140);
+  })();
+}
+
+return { openBarcodeScanner, normalizeBarcode, barcodeIsValid, scoreLabelMatches };
+})();
+
 // --- Module: src/views/paintsView.js ---
 __modules['src/views/paintsView.js'] = (function () {
 const { paintKey } = __modules['src/utils/paintKey.js'];
@@ -18675,6 +19031,7 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 // "Shopping List" Shopping List, and CSV Spreadsheet Importer/Exporter
 // ==========================================================================
 const { MASTER_PAINTS, PAINT_TYPES } = __modules['src/data/masterPaints.js'];
+const { openBarcodeScanner } = __modules['src/views/barcodeScan.js'];
 const { normalizeHex, findClosestPaints } = __modules['src/utils/color.js'];
 const { uid, inferPaintType } = __modules['src/db/storage.js'];
 const { store, STOCK_LABELS, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
@@ -18687,6 +19044,7 @@ function renderPaintsActions() {
     id: 'btn-new-paint', label: '+ Add', title: 'Add a custom paint', ariaLabel: 'More ways to add paints',
     items: [
       { id: 'btn-new-paint-single', label: 'Add a paint', desc: 'One custom paint' },
+      { id: 'btn-scan-barcodes', label: 'Scan barcodes', desc: 'Add paints with the camera' },
       { id: 'btn-import-paints-csv', label: 'Import CSV', desc: 'Add paints from a spreadsheet' },
       { id: 'btn-export-paints-csv', label: 'Export CSV', desc: 'Download your rack as a spreadsheet' }
     ]
@@ -18694,6 +19052,7 @@ function renderPaintsActions() {
   if (!shown) return;
   document.getElementById('btn-new-paint').addEventListener('click', () => openPaintModal());
   document.getElementById('btn-new-paint-single')?.addEventListener('click', () => openPaintModal());
+  document.getElementById('btn-scan-barcodes')?.addEventListener('click', openBarcodeScanner);
   document.getElementById('btn-import-paints-csv').addEventListener('click', openCsvImportModal);
   document.getElementById('btn-export-paints-csv').addEventListener('click', exportPaintsCsv);
 }

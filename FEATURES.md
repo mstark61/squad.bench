@@ -84,7 +84,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 - The Sync button is an icon. A dot on it means there are unsynced changes, and it lights up when something needs your attention.
 - Each screen adds its own buttons to the header:
   - **Tasks**: **+ New Task** with a ▾ menu (New Task, Mass Add, Import / export CSV).
-  - **Paints**: **+ Add** (custom paint) with a ▾ for **Import CSV** and **Export CSV**, the same split button as the other tabs.
+  - **Paints**: **+ Add** (custom paint) with a ▾ for **Scan barcodes**, **Import CSV** and **Export CSV**, the same split button as the other tabs.
   - **Recipes**: **+ New** (blank recipe) with a ▾ menu (Blank recipe, Paste / write recipe, From a photo, Preset schemes, Import scheme file).
 - **+ New Task** appears in the header only on Tasks. The `N` shortcut works on every screen.
 - A small shortcut hint is shown: `[/] Search · [N] New · [D] Focus · [S] Start session`.
@@ -652,7 +652,8 @@ All recipe tools share an **owned-first matching engine**:
   - Air
 
 **Header buttons**
-- **+ Add** (custom paint) with a ▾ for Import CSV and Export CSV. Rack Map and Rack Audit are on the Tools tab.
+- **+ Add** (custom paint) with a ▾ for Scan barcodes, Import CSV and Export CSV. Rack Map and Rack Audit are on the Tools tab.
+- **Scan barcodes** (**+ Add ▾ › Scan barcodes**): point the camera at the barcode on a pot to add it to the rack, one after another. It works in iPhone Safari. The first time a barcode is seen the app asks which paint it is: **Read the label** reads the pot's label text on the device and suggests catalog matches, or search by name. Pick once and the barcode is remembered on that rack paint (it syncs with your data), so the next scan adds or restocks it instantly. A paint already in the rack is marked in stock again. You can also type the barcode number if the camera is blocked. Nothing is sent online. Label reading downloads about 10 MB the first time it is used, then works offline.
 
 **Sub-views**
 - Segmented tabs without counts: **Rack**, **Shopping** and **Catalog**.

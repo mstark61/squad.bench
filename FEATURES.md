@@ -18,7 +18,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
    - [Start session wizard](#start-session-wizard)
 10. [Recipes & Mixes](#10-recipes--mixes)
 11. [Recipe tools & Tools tab: From Photo, Convert, Blend Ladder, Mix Finder, Paste / write recipe](#11-recipe-tools)
-12. [Recipe sharing: QR, link, print card, JSON](#12-recipe-sharing)
+12. [Recipe sharing: card, PDF, link, JSON](#12-recipe-sharing)
 13. [Paint Rack, Shopping List & Master Catalog](#13-paint-rack-shopping-list--master-catalog)
 14. [Rack Audit & Rack Map](#14-rack-audit--rack-map)
 15. [Session Prep ("Pull Paints")](#15-session-prep-pull-paints)
@@ -443,7 +443,7 @@ Opens as the **Session** screen, a full tab like the others, from the **Session*
 - **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §11).
 - **Recipe screen**, top to bottom (one layout that fits a phone, tablet or computer):
   - **‹ Recipes** goes back to the list, next to the recipe's folder.
-  - **⋯ menu**: Convert to My Paints, Clone recipe, Print card, Share / QR, **Time per part** (shows `~X min/model`; opens the per-part breakdown with a confidence badge), and Delete recipe… (asks for confirmation first and says how many tasks use the recipe; can be undone).
+  - **⋯ menu**: Convert to My Paints, Clone recipe, Print card, Share, **Time per part** (shows `~X min/model`; opens the per-part breakdown with a confidence badge), and Delete recipe… (asks for confirmation first and says how many tasks use the recipe; can be undone).
   - Inline name.
   - A summary line: parts, steps and paints out. **Details** opens folder, tags and notes.
   - **Apply to Task**, full width.
@@ -621,18 +621,13 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 12. Recipe sharing
 
-- **📱 Share / QR**:
-  - A QR code is generated in the app with no library: an SVG, error-correction level L, with automatic mask selection.
-  - A `#recipe=` link, compressed with deflate and Base64URL. 📋 Copy Link copies it.
-  - No server or account is needed. Links contain no IDs or stock information.
-  - If a recipe is too large for a QR code, the app says so and points you to the link or JSON instead.
+- **📱 Share** opens a Share sheet with a preview of the **recipe card**: a white paint-chip style card with the name, folder and tags, notes, a swatch chip for each paint (with its brand), and numbered steps for each part with technique, medium and note.
+  - **🖼 Share card image** makes a PNG of the card. On phones and tablets it opens the share sheet; on computers it downloads.
+  - **📄 Save PDF** makes a one-page US Letter PDF of the card in a compact two-column layout, shared or downloaded the same way.
+  - **🖨 Print Card** prints the card on one Letter page (compact, two columns, scaled down to fit when a recipe is long).
+  - **📋 Copy Link** copies the `#recipe=` link, compressed with deflate and Base64URL. Links contain no IDs or stock information.
+  - Recipes have no QR code. Send the link or the JSON file instead (palettes still have a QR code).
 - **Opening a shared link**: an import preview shows each paint marked "In Rack" or "New (Out)". **Import Recipe** then adds the recipe and any missing paints.
-- **🖨 Print Desk Card**: an ink-friendly sheet containing:
-  - Name, folder and tags.
-  - Notes.
-  - A "Paints Used" swatch list.
-  - Numbered steps for each part, with technique and medium.
-  - A footer with the print date.
 - **⬇ Download JSON** (`.recipe.json`, format `squadbench_recipe_v2`) includes the paints the recipe uses. **⬆ Import Scheme** reads it back and matches or adds those paints.
 
 ## 13. Paint Rack, Shopping List & Master Catalog

@@ -15700,6 +15700,7 @@ const RT = __modules['src/state/recipeTools.js'];
 const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
 
 const PREFS_KEY = 'squadbench_mix_finder_v1';
+const NEW_PART = '__new';
 const DEFAULTS = { hex: '#7A8B5C', label: '', maxPaints: 4, fine: true };
 
 function loadPrefs() {
@@ -15715,9 +15716,9 @@ function savePrefs(p) {
 const validHex = v => /^#?[0-9a-f]{6}$/i.test(String(v || '').trim()) || /^#?[0-9a-f]{3}$/i.test(String(v || '').trim());
 
 /** Owned base/layer-style paints to mix from (in-stock first so duplicates keep the in-stock one). */
-function mixablePaints(includeLow) {
+function mixablePaints(includeLow, brand = '') {
   return RT.ownedPaints(includeLow)
-    .filter(p => p.hex && RT.familyPenalty('opaque', p.paintType) !== null)
+    .filter(p => p.hex && RT.familyPenalty('opaque', p.paintType) !== null && (!brand || p.brand === brand))
     .map(p => ({ ...p, __penalty: RT.familyPenalty('opaque', p.paintType) * 0.5 }))
     .sort((a, b) => (a.stock === 'low') - (b.stock === 'low'));
 }
@@ -15765,9 +15766,12 @@ function openMixFinder(opts = {}) {
     dest: 'new',
     name: '',
     folderId: store.state.folders[0]?.id || '',
-    targetRecipeId: store.state.recipes[0]?.id || '',
-    partName: 'Mixed color'
+    targetRecipeId: opts.recipeId && store.state.recipes.some(r => r.id === opts.recipeId) ? opts.recipeId : (store.state.recipes[0]?.id || ''),
+    partId: opts.recipeId && opts.sectionId ? opts.sectionId : NEW_PART,  // existing Part id, or NEW_PART
+    partName: 'Mixed color',
+    brand: ''          // '' = all brands; deliberately not remembered between visits
   };
+  if (opts.recipeId && store.state.recipes.some(r => r.id === opts.recipeId)) s.dest = 'add';
   let searchTimer = 0;
 
   const root = () => document.getElementById('mf-root');
@@ -15808,6 +15812,10 @@ function openMixFinder(opts = {}) {
             <button type="button" class="chip" data-mf-fine="0">Simple</button>
             <button type="button" class="chip" data-mf-fine="1">Finer</button>
           </div>
+          <div class="mf-opt-group">
+            <label class="field-label" style="margin:0;" for="mf-brand">Brand</label>
+            <select id="mf-brand" class="select" style="width:auto; min-width:150px;"></select>
+          </div>
         </div>
         <div id="mf-results" aria-live="polite"></div>
         <p class="mf-caveat">Predictions come from a pigment mixing model and the paints' listed colors, so treat a recipe as a starting point. Mix a small test on your wet palette, let it dry, and nudge it. Count parts as drops or equal brush loads.</p>
@@ -15843,6 +15851,9 @@ function openMixFinder(opts = {}) {
     body.querySelectorAll('[data-mf-fine]').forEach(b => b.addEventListener('click', () => {
       s.fine = b.dataset.mfFine === '1'; savePrefs(s); renderOptions(); scheduleSearch(0);
     }));
+    body.querySelector('#mf-brand').addEventListener('change', e => {
+      s.brand = e.target.value; s.saveIdx = -1; scheduleSearch(0);
+    });
     body.querySelector('#mf-close').addEventListener('click', () => { if (opts.onBack) opts.onBack(); else closeModal(); });
 
     renderTarget();
@@ -15877,6 +15888,12 @@ function openMixFinder(opts = {}) {
     if (!r) return;
     r.querySelectorAll('[data-mf-max]').forEach(b => b.classList.toggle('active', Number(b.dataset.mfMax) === s.maxPaints));
     r.querySelectorAll('[data-mf-fine]').forEach(b => b.classList.toggle('active', (b.dataset.mfFine === '1') === s.fine));
+    const sel = r.querySelector('#mf-brand');
+    if (sel) {
+      const brands = [...new Set(mixablePaints(s.includeLow).map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      if (s.brand && !brands.includes(s.brand)) s.brand = '';
+      sel.innerHTML = `<option value="">All brands</option>${brands.map(b => `<option value="${esc(b)}" ${b === s.brand ? 'selected' : ''}>${esc(b)}</option>`).join('')}`;
+    }
   }
 
   // ---------------- Target sources ----------------
@@ -15997,10 +16014,17 @@ function openMixFinder(opts = {}) {
 
   function runSearch() {
     if (!root()) return;
-    const paints = mixablePaints(s.includeLow);
+    const all = mixablePaints(s.includeLow);
+    const paints = s.brand ? all.filter(p => p.brand === s.brand) : all;
     s.result = paints.length >= 2
       ? findMixRecipes(s.hex, paints, { maxPaints: s.maxPaints, maxParts: s.fine ? 12 : 6, limit: 5 })
       : null;
+    // The closest single paint always looks across every brand you own.
+    if (s.brand && all.length) {
+      const closest = findMixRecipes(s.hex, all, { maxPaints: 2, maxParts: 2, limit: 1 }).closest;
+      if (s.result) s.result.closest = closest;
+      else s.result = { target: s.hex, closest, recipes: [] };
+    }
     s.ownedCount = paints.length;
     renderResults();
   }
@@ -16022,14 +16046,14 @@ function openMixFinder(opts = {}) {
         <span class="mf-q" data-tone="${esc(c.tone)}">${c.similarity}%</span>
       </div>` : '';
     if (!res.recipes.length) {
-      box.innerHTML = closestHtml + '<div class="mf-hint" style="padding:14px;">No useful mixes found from your paints.</div>';
+      box.innerHTML = closestHtml + `<div class="mf-hint" style="padding:14px;">${s.brand ? `No match from ${esc(s.brand)}.` : 'No useful mixes found from your paints.'}</div>`;
       return;
     }
     box.innerHTML = `
       ${closestHtml}
       <div class="mf-results-head">
         <span class="field-label" style="margin:0;">Try these mixes</span>
-        <span style="font-size:11.5px; color:var(--text-muted);">from ${s.ownedCount} paints you own</span>
+        <span style="font-size:11.5px; color:var(--text-muted);">from ${s.ownedCount} ${s.brand ? esc(s.brand) + ' ' : ''}paints you own</span>
       </div>
       <div class="mf-cards">
         ${res.recipes.map((rec, i) => cardHtml(rec, i)).join('')}
@@ -16084,6 +16108,17 @@ function openMixFinder(opts = {}) {
       </div>`;
   }
 
+  function targetSections() {
+    return store.state.recipes.find(r => r.id === s.targetRecipeId)?.sections || [];
+  }
+
+  function partOptionsHtml() {
+    const secs = targetSections();
+    if (s.partId !== NEW_PART && !secs.some(x => x.id === s.partId)) s.partId = NEW_PART;
+    return `${secs.map(sec => `<option value="${esc(sec.id)}" ${sec.id === s.partId ? 'selected' : ''}>${esc(sec.partName || 'Untitled part')}</option>`).join('')}
+      <option value="${NEW_PART}" ${s.partId === NEW_PART ? 'selected' : ''}>+ New part</option>`;
+  }
+
   function saveFormHtml() {
     return `
       <div class="mf-save stack-sm">
@@ -16098,7 +16133,8 @@ function openMixFinder(opts = {}) {
           </div>` : `
           <div class="bl-form">
             <div><label class="field-label" for="mf-save-target">Recipe</label><select id="mf-save-target" class="select">${store.state.recipes.map(r => `<option value="${esc(r.id)}" ${r.id === s.targetRecipeId ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></div>
-            <div><label class="field-label" for="mf-save-part">Part name</label><input id="mf-save-part" class="input" value="${esc(s.partName)}" /></div>
+            <div><label class="field-label" for="mf-save-partsel">Part</label><select id="mf-save-partsel" class="select">${partOptionsHtml()}</select></div>
+            ${s.partId === NEW_PART ? `<div><label class="field-label" for="mf-save-part">New part name</label><input id="mf-save-part" class="input" value="${esc(s.partName)}" /></div>` : ''}
           </div>`}
         <div style="display:flex; justify-content:flex-end;">
           <button type="button" class="btn btn-primary btn-sm" id="mf-save-go">Save</button>
@@ -16110,7 +16146,12 @@ function openMixFinder(opts = {}) {
     box.querySelectorAll('[data-mf-dest]').forEach(b => b.addEventListener('click', () => { s.dest = b.dataset.mfDest; renderResults(); }));
     box.querySelector('#mf-save-name')?.addEventListener('input', e => { s.name = e.target.value; });
     box.querySelector('#mf-save-folder')?.addEventListener('change', e => { s.folderId = e.target.value; });
-    box.querySelector('#mf-save-target')?.addEventListener('change', e => { s.targetRecipeId = e.target.value; });
+    box.querySelector('#mf-save-target')?.addEventListener('change', e => {
+      s.targetRecipeId = e.target.value;
+      s.partId = opts.recipeId === s.targetRecipeId && opts.sectionId ? opts.sectionId : NEW_PART;
+      renderResults();
+    });
+    box.querySelector('#mf-save-partsel')?.addEventListener('change', e => { s.partId = e.target.value; renderResults(); });
     box.querySelector('#mf-save-part')?.addEventListener('input', e => { s.partName = e.target.value; });
     box.querySelector('#mf-save-go')?.addEventListener('click', save);
   }
@@ -16137,10 +16178,21 @@ function openMixFinder(opts = {}) {
     };
     const { recipe } = RT.buildRecipeFromSpec(spec, { folderId: s.folderId });
     let savedId = recipe.id;
+    let addedTo = '';
     if (s.dest === 'add') {
       const target = store.state.recipes.find(r => r.id === s.targetRecipeId);
       if (!target) return toast('Pick a recipe to add the mix to', 'error');
-      target.sections = [...(target.sections || []), ...recipe.sections];
+      const part = s.partId !== NEW_PART ? (target.sections || []).find(x => x.id === s.partId) : null;
+      if (part) {
+        // Append to the chosen Part (right after the step "Find a mix" started from, when it came from there).
+        const steps = part.steps = part.steps || [];
+        const at = opts.afterStepId && opts.recipeId === target.id && opts.sectionId === part.id
+          ? steps.findIndex(x => x.id === opts.afterStepId) : -1;
+        steps.splice(at >= 0 ? at + 1 : steps.length, 0, ...recipe.sections[0].steps);
+        addedTo = part.partName || '';
+      } else {
+        target.sections = [...(target.sections || []), ...recipe.sections];
+      }
       savedId = target.id;
     } else {
       store.state.recipes.push(recipe);
@@ -16149,7 +16201,7 @@ function openMixFinder(opts = {}) {
     if (opts.onSaved) opts.onSaved(savedId);
     closeModal();
     store.notify();
-    toast(s.dest === 'add' ? `Added the mix to "${store.state.recipes.find(r => r.id === savedId)?.name}"` : `Saved "${recipe.name}"`, 'success');
+    toast(s.dest === 'add' ? `Added the mix to "${store.state.recipes.find(r => r.id === savedId)?.name}"${addedTo ? ` › ${addedTo}` : ''}` : `Saved "${recipe.name}"`, 'success');
   }
 
   showModal('🎯 Mix Finder', '<div></div>', { xl: true });
@@ -22259,6 +22311,7 @@ function renderStudioEditorHtml(rec, profiles) {
                           </div>
                           <div class="rec-step-links">
                             <button type="button" data-studio-add-mix="${sIdx}:${stIdx}" class="rec-link">+ Mix in a paint</button>
+                            <button type="button" data-studio-find-mix="${sIdx}:${stIdx}" class="rec-link">🎯 Find a mix</button>
                             ${firstOut ? `<button type="button" data-equiv-paint="${esc(firstOut.id)}" class="rec-link rec-link-rose">Swap for a substitute</button>` : ''}
                           </div>
                           <label class="rec-field">Technique
@@ -22674,6 +22727,23 @@ function bindStudioEditorEvents(rec) {
         if (!paintId) return;
         rec.sections[s].steps[st].components.push({ paintId, parts: 1 });
         saveStudio(true);
+      });
+      return;
+    }
+
+    const findMixBtn = e.target.closest('[data-studio-find-mix]');
+    if (findMixBtn) {
+      const [s, st] = findMixBtn.dataset.studioFindMix.split(':').map(Number);
+      const sec = rec.sections[s];
+      const step = sec.steps[st];
+      const info = store.resolveStepInfo(step);
+      __modules['src/views/mixFinder.js'].openMixFinder({
+        targetHex: info.swatchHex,
+        label: `${sec.partName || 'Part'}, step ${st + 1}`,
+        recipeId: rec.id,
+        sectionId: sec.id,
+        afterStepId: step.id,
+        onSaved: () => renderRecipesView()
       });
       return;
     }

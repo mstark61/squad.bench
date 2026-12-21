@@ -65,7 +65,8 @@ test('grow region from a tap stays inside the shaded red part', () => {
   const buf = PP.buildLabBuffer(rgba, w, h);
   const { mask, count } = growRegion(buf, 35, 45);
   const discArea = Math.PI * 25 * 25;
-  assert.ok(count > discArea * 0.8, `region too small: ${count}`);
+  // The starting region is deliberately conservative (half the automatic area); Size grows it
+  assert.ok(count > discArea * 0.4, `region too small: ${count}`);
   assert.ok(count < discArea * 1.1, `region leaked: ${count}`);
   assert.equal(mask[45 * w + 88], 0, 'leaked into the gold part');
   assert.equal(mask[5 * w + 5], 0, 'leaked into the background');
@@ -85,7 +86,7 @@ test('tones are read from the photo: shadow darker than midtone darker than high
 test('specular glare is kept in the part but excluded from its tones', () => {
   const { rgba, w, h } = makePhoto();
   const buf = PP.buildLabBuffer(rgba, w, h);
-  const { mask } = growRegion(buf, 88, 55);
+  const { mask } = growRegion(buf, 88, 55, { size: 0.5 });
   const t = PP.regionTones(buf, mask);
   assert.ok(t, 'gold region found');
   assert.ok(t.highlight.lab.L < 95, 'highlight should not be the white glare dot');

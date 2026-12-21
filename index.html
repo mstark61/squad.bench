@@ -8008,6 +8008,9 @@ function autoThreshold(geo, buf, sel, opts = {}) {
 }
 
 // Size slider value (-1..1) -> multiplier on the automatic cut-off
+// The automatic size tends to run into the neighbouring colours, so the
+// starting region is half of it; the Size slider grows it from there.
+const AUTO_AREA_BIAS = 0.5;
 function sizeFactor(size) {
   return Math.pow(3, Math.max(-1, Math.min(1, Number(size) || 0)));
 }
@@ -8026,7 +8029,7 @@ function buildPartMask(buf, part, sel = null) {
     // moves smoothly, and always changes the part.
     const { D, order, count } = s.geo;
     const k0 = idxAtCost(D, order, count, s.T);
-    const k = Math.max(1, Math.min(count, Math.round(k0 * f)));
+    const k = Math.max(1, Math.min(count, Math.round(k0 * f * AUTO_AREA_BIAS)));
     const T = k >= count ? GEO_INF : D[order[k - 1]];
     for (let i = 0; i < count; i++) {
       const p = order[i];
@@ -8164,8 +8167,18 @@ function bandMean(idx, buf, from, to) {
 function regionTones(buf, mask) {
   const idx = [];
   let total = 0, glareCount = 0;
+  // Pixels on the part's outline blend with the neighbouring colour (and the dark
+  // line between parts), so for a sizeable part they don't count towards its tones.
+  let area = 0;
+  for (let p = 0; p < mask.length; p++) area += mask[p];
+  const trimEdge = area > 300;
+  const { w } = buf;
   for (let p = 0; p < mask.length; p++) {
     if (!mask[p] || !buf.valid[p]) continue;
+    if (trimEdge) {
+      const x = p % w;
+      if (!mask[p - 1] || !mask[p + 1] || !mask[p - w] || !mask[p + w] || x === 0 || x === w - 1) continue;
+    }
     total++;
     if (buf.glare[p]) { glareCount++; continue; }
     idx.push(p);

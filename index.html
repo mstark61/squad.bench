@@ -7849,7 +7849,6 @@ function makeHeap(cap) {
 // Cheapest-path cost from a tap to every pixel (Dijkstra on the pixel grid)
 function geodesicFrom(buf, sel, sx, sy, opts = {}) {
   const combine = opts.combine || GEO_COMBINE;
-  const lw = opts.lw ?? GEO_L_WEIGHT;
   const { w, h } = buf;
   const n = w * h;
   sx = Math.max(0, Math.min(w - 1, Math.round(sx)));
@@ -7873,6 +7872,10 @@ function geodesicFrom(buf, sel, sx, sy, opts = {}) {
   // neutral, strong colours may wander a bit more as they're shaded.
   const chroma = Math.hypot(sA, sB);
   const abTol = 5 + 0.22 * chroma;
+  // Greys and blue-greys differ from their neighbours mostly in lightness, so
+  // for low-chroma taps lightness steps count nearly in full. Saturated paints
+  // keep the cheap-shading weight.
+  const lw = opts.lw ?? (GEO_L_WEIGHT + (1 - GEO_L_WEIGHT) * Math.max(0, 1 - chroma / 25));
 
   const D = new Float32Array(n).fill(GEO_INF);
   const order = new Int32Array(n);
@@ -8006,7 +8009,7 @@ function autoThreshold(geo, buf, sel, opts = {}) {
 
 // Size slider value (-1..1) -> multiplier on the automatic cut-off
 function sizeFactor(size) {
-  return Math.pow(2.2, Math.max(-1, Math.min(1, Number(size) || 0)));
+  return Math.pow(3, Math.max(-1, Math.min(1, Number(size) || 0)));
 }
 
 // Build a part's mask from its taps (add) and erase taps.
@@ -8017,8 +8020,14 @@ function buildPartMask(buf, part, sel = null) {
   const mask = new Uint8Array(n);
   const f = sizeFactor(part.size || 0);
   for (const s of part.seeds || []) {
-    const T = s.T * f;
+    // The slider scales the AREA of the automatic region (not its cost cut-off):
+    // cost values bunch up at part outlines, so a cut-off scale jumps from "tiny"
+    // to "the whole model". Cutting the cheapest-first order by pixel count
+    // moves smoothly, and always changes the part.
     const { D, order, count } = s.geo;
+    const k0 = idxAtCost(D, order, count, s.T);
+    const k = Math.max(1, Math.min(count, Math.round(k0 * f)));
+    const T = k >= count ? GEO_INF : D[order[k - 1]];
     for (let i = 0; i < count; i++) {
       const p = order[i];
       if (D[p] > T) break;
@@ -8026,7 +8035,7 @@ function buildPartMask(buf, part, sel = null) {
     }
   }
   // Same paint elsewhere: armour plates split by dark recesses, both legs, etc.
-  if (part.similar !== false && (part.seeds || []).length) {
+  if (part.similar !== false && (part.size || 0) > -0.3 && (part.seeds || []).length) {
     // Not when the tap is on the backdrop itself: then "elsewhere" is everywhere
     const bgSeeds = sel && sel.bg ? part.seeds.some(sd => sel.bg[sd.geo.seed]) : false;
     if (!bgSeeds) addSimilarColour(buf, mask, sel && sel.bg, part.size || 0);

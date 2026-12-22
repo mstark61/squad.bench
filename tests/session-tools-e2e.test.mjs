@@ -56,7 +56,7 @@ test('Design A1 Desktop: Sidekick Queue, 1-Sheet Plan Session (By Time & By Job)
   assert.ok(await page.locator('#home-queue-sidekick .hq-item').count() >= 2, 'queued jobs shown in Sidekick');
 
   // Single ▶ Plan Session button opens the 1-Sheet Plan Session modal (By Time & By Job only)
-  await page.locator('#btn-open-desk-top').click();
+  await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
   await page.locator('#session-wizard[data-step="sheet"]').waitFor();
   assert.equal(await page.locator('[data-sw-mode]').count(), 2, 'Queue as is and Smart queue');
   assert.equal(await page.locator('[data-sw-mode="time"], [data-sw-mode="job"], [data-sw-mode="paint"]').count(), 0, 'old modes removed');

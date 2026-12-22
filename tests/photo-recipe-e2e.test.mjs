@@ -302,7 +302,7 @@ test('Phone: a screenshot is trimmed to the photo, and the part tools work in th
   assert.equal(await lowerIn(), false, 'only the tapped plate without it');
   // Add area brings it back, Undo removes it again
   await page.click('[data-pw-tool="add"]');
-  await tapCanvas(page, 0.30, 0.65);
+  await tapCanvas(page, 0.30, 0.52);
   assert.equal(await lowerIn(), true, 'Add area joins the lower plate');
   await page.click('#pw-undo');
   assert.equal(await lowerIn(), false, 'Undo takes it back out');

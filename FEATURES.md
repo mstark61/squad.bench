@@ -8,28 +8,25 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 
 1. [Platform, storage & install](#1-platform-storage--install)
 2. [Navigation, header & shortcuts](#2-navigation-header--shortcuts)
-3. [Home: paint tasks](#3-home-paint-tasks)
+3. [Tasks: paint tasks](#3-tasks-paint-tasks)
 4. [Task Detail Studio](#4-task-detail-studio)
 5. [Photos: Photo Studio, Before/After](#5-photos)
 6. [Queue](#6-queue)
-7. ["At the Desk" Focus Mode](#7-at-the-desk-focus-mode)
-8. [Session timer & time tracking](#8-session-timer--time-tracking)
+7. [Goals Timeline](#7-goals-timeline)
+8. ["At the Desk" Focus Mode](#8-at-the-desk-focus-mode)
+9. [Session timer & time tracking](#9-session-timer--time-tracking)
    - [Start session wizard](#start-session-wizard)
-9. [Recipes & Mixes](#9-recipes--mixes)
-10. [Recipe tools & Tools tab: From Photo, Convert, Blend Ladder, Mix Finder, Paste / write recipe](#10-recipe-tools)
-11. [Recipe sharing: QR, link, print card, JSON](#11-recipe-sharing)
-12. [Paint Rack, Shopping List & Master Catalog](#12-paint-rack-shopping-list--master-catalog)
-13. [Rack Audit & Rack Map](#13-rack-audit--rack-map)
-14. [Session Prep ("Pull Paints")](#14-session-prep-pull-paints)
-15. [Stats & Momentum](#15-stats--momentum)
-16. [Achievements](#16-achievements)
-17. [Folders & army points goals](#17-folders--army-points-goals)
-18. [Multi-device sync, Smart Merge & backups](#18-multi-device-sync-smart-merge--backups)
-19. [Color science engine](#19-color-science-engine)
-20. [Built-in data: catalog, presets, techniques](#20-built-in-data)
-21. [Design, responsiveness & accessibility](#21-design-responsiveness--accessibility)
-22. [Tests & CI](#22-tests--ci)
-23. [Goals Timeline](#23-goals-timeline)
+10. [Recipes & Mixes](#10-recipes--mixes)
+11. [Recipe tools & Tools tab: From Photo, Convert, Blend Ladder, Mix Finder, Paste / write recipe](#11-recipe-tools)
+12. [Recipe sharing: card, PDF, link, JSON](#12-recipe-sharing)
+13. [Paint Rack, Shopping List & Master Catalog](#13-paint-rack-shopping-list--master-catalog)
+14. [Rack Audit & Rack Map](#14-rack-audit--rack-map)
+15. [Session Prep ("Pull Paints")](#15-session-prep-pull-paints)
+16. [Stats & Momentum](#16-stats--momentum)
+17. [Achievements](#17-achievements)
+18. [Folders & army points goals](#18-folders--army-points-goals)
+19. [Multi-device sync, Smart Merge & backups](#19-multi-device-sync-smart-merge--backups)
+20. [Color science engine](#20-color-science-engine)
 
 ---
 
@@ -51,15 +48,15 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 - Legacy task status words are mapped to the current stages (for example "wip" becomes Ready and "finished" becomes Complete).
 
 **Installable PWA**
-- Name: Squad Bench. Short name: Squad Bench. Icons are 192 px, 512 px, 512 px maskable and SVG. The theme is dark (#060911) and any screen orientation works.
-- The service worker (`squadbench-shell-v14`):
+- Name: Squad Bench. Short name: Squad Bench. Icons are 192 px, 512 px, 512 px maskable and SVG. The install theme color is dark and any screen orientation works. Inside the app, pick colors under Tools › Theme.
+- The service worker (`squadbench-shell-v21`):
   - Loads the page from the network first, with a 3-second timeout before it falls back to the cached copy.
   - Serves icons and the manifest from the cache first.
   - Never caches sync JSON or user files.
   - Shows an offline fallback page if nothing has been cached yet.
   - Deletes old caches automatically.
 - When a new version is found, a "A new version of Squad Bench is ready" banner appears with a Reload button. After an update, a "Squad Bench was updated" banner appears.
-- On iPhone and iPad, a one-time tip explains how to install: Share, then Add to Home Screen.
+- On phones and tablets (iPhone, iPad and Android) where the app isn't installed yet, **Tools › Help › Add to Home Screen** shows the steps for Safari or Chrome. It replaced the old one-time pop-up and is hidden once the app is installed.
 - The service worker only registers over HTTPS or localhost. Opening the file directly also works.
 
 ## 2. Navigation, header & shortcuts
@@ -70,13 +67,13 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
   - **Explore the sample army** (keeps the sample data)
   - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder, opens Paints, and offers Undo.
 - The sample data's achievements are recorded but not announced over the welcome.
-- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Home → Start session → Focus. The Start session step spotlights the Home **Start session** button: tick ✓ Queue on tasks, plan by paint, time or task, pull paints, and Focus opens. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns Home. Replay it from Tools › Help.
+- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Tasks → Session → Focus. The Session step spotlights the **Session** tab: stage tasks in your Queue, pick a length, choose My Queue or Smart queue, pull paints, and Focus opens. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Tasks. Replay it from Tools › Help.
 - Automated browsers skip the welcome unless the URL has `?welcome=auto` (normal first-visit rule) or `?welcome=1` (always); `?welcome=0` never shows it.
 
 **Main views**
-- Home, Recipes & Mixes, Paint Rack, Tools, and Stats & Momentum.
-- On desktop (820 px and wider) the tabs are Home, Recipes & Mixes, Paint Rack, Tools, Stats & Momentum. On phones there is a fixed bottom bar with five slots: Home, **Plan**, Recipes, Paints, **Tools**. Stats is not in the phone bar; open it with the 🏆 button in the header.
-- The Queue is not a tab. It lives on Home as the **Queue**.
+- Tasks, Session, Recipes & Mixes, Paint Rack, Tools, and Stats & Momentum.
+- On desktop (820 px and wider) the tabs are Tasks, Recipes & Mixes, Paint Rack, Tools, Stats & Momentum. On phones there is a fixed bottom bar with five slots: Tasks, **Session**, Recipes, Paints, **Tools**. Stats is not in the phone bar; open it with the 🏆 button in the header.
+- The Queue is not a tab. It lives on the Tasks tab, next to the task list.
 
 **Header**
 - SB logo and title. On phones the title is the current screen's name (My Tasks, Recipes, Paints, Tools or Stats) instead of "Squad Bench". It shows "Queue" while the queue is open from Tools.
@@ -86,10 +83,10 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 - Global buttons: Focus (Desk Mode), 🏆 (opens the Stats screen, where the achievements summary has a **View all** button; shows an x/120 count), and Sync/Backup.
 - The Sync button is an icon. A dot on it means there are unsynced changes, and it lights up when something needs your attention.
 - Each screen adds its own buttons to the header:
-  - **Home**: **+ New Task** with a ▾ menu (New Task, Mass Add, Import / export CSV).
+  - **Tasks**: **+ New Task** with a ▾ menu (New Task, Mass Add, Import / export CSV).
   - **Paints**: **+ Add** (custom paint) with a ▾ for **Import CSV** and **Export CSV**, the same split button as the other tabs.
   - **Recipes**: **+ New** (blank recipe) with a ▾ menu (Blank recipe, Paste / write recipe, From a photo, Preset schemes, Import scheme file).
-- **+ New Task** appears in the header only on Home. The `N` shortcut works on every screen.
+- **+ New Task** appears in the header only on Tasks. The `N` shortcut works on every screen.
 - A small shortcut hint is shown: `[/] Search · [N] New · [D] Focus · [S] Start session`.
 
 **Keyboard shortcuts**
@@ -126,7 +123,7 @@ These are ignored while you are typing in a field, except Esc.
   - Paint swaps
   - Step time sample edits and exclusions
 
-## 3. Home: paint tasks
+## 3. Tasks: paint tasks
 
 **Task status**
 
@@ -155,11 +152,11 @@ Status depends on whether the task has a recipe:
 - Pills: model count, ⚔ points, ⏱ time logged, and ⚠ N Out (the tooltip lists the missing paints).
 - Recipe progress bar showing done/total steps. It turns green at 100%.
 - Up to 7 paint swatch dots, then "+N".
-- Buttons: Details, ✓ Queue / + Queue, Focus, ▶ (shows Pause while timing). ▶ opens Plan Session with that task pinned first. The ✓ Queue toggle decides which tasks the planner offers.
+- Buttons: Details, ✓ Queue / + Queue, Focus, ▶ (shows Pause while timing). ▶ opens the Session planner with that task pinned first. The ✓ Queue toggle decides which tasks the planner offers.
 
 **Start session and On the desk**
-- **Tasks + Sidekick Queue**: On desktop, your **Queue** sits docked beside your Tasks grid with ↑ / ↓ priority reordering and remove controls. On phones, a top **Tasks | Queue** segmented switch toggles between them.
-- **▶ Plan Session** in the header is the single primary entry point to plan a session and enter **At the Desk**.
+- **Tasks, Queue and Goals**: A segmented control at the top of the Tasks tab switches between **Tasks**, **Queue** and **Goals** (see §7). On desktop the Queue is docked beside your Tasks grid with ↑ / ↓ priority reordering and remove controls, so the control shows Tasks and Goals only. On phones all three show.
+- The **Session** tab (bottom bar on phones, after Tasks on desktop) is the single primary entry point to plan a session and enter **At the Desk**. There is no Plan button in the header.
 
 **Bulk select mode**
 - Tap cards to select them. "Select All (N visible)" and "Clear Visible" are available.
@@ -205,7 +202,7 @@ Mass Add creates one task per pasted line.
   - Tags for every task
   - **Recipes for every task**: a searchable multi-select with color-dot previews
   - Add to Queue
-  - Skip names already on Home, which also skips duplicates within the pasted list
+  - Skip names already on Tasks, which also skips duplicates within the pasted list
 - Your group settings are remembered.
 - A live preview shows the task count, total models, total points, how many lines were skipped, and each row (first 40 shown).
 - The result can be undone.
@@ -291,65 +288,86 @@ Seven view modes:
 - **📍 Recipe Pins**:
   - Numbered pins on the photo, each with a label and an optional link to a recipe part.
   - In Desk Mode, tapping a pin jumps to the linked step.
-- **🎨 Palette from Photo** extracts a 3–6 paint color palette from the photo (see §9).
-- **📷 Build Recipe from This Photo** opens the photo recipe wizard with zoom/pan and pre-analysis crop (see §10).
+- **🎨 Palette from Photo** extracts a 3–6 paint color palette from the photo (see §10).
+- **📷 Build Recipe from This Photo** opens the photo recipe wizard with zoom/pan and pre-analysis crop (see §11).
 
 **Before / After slider**
 - Choose any two photos. Drag, click or use the range slider to wipe between them.
 
 ## 6. Queue
 
-- The queue lives on **Home**: beside the tasks on desktop, and under the **Queue** switch on phones. The old Painting queue screen in Tools was removed.
+- The queue lives on the **Tasks** tab: beside the tasks on desktop, and under the **Queue** switch on phones. The old Painting queue screen in Tools was removed.
 - **↑ / ↓** reorder, **✕** removes a task from the queue (the task is not deleted). **+ Queue / ✓ Queue** on task cards and **+ Queue / − Queue** in bulk select add and remove tasks.
-- The summary shows how many queued tasks are ready to plan. Plan Session's **Queue as is** follows this order.
+- The summary shows how many queued tasks are ready to plan. The Session planner's **My Queue** follows this order.
 
-## 7. "At the Desk" Focus Mode
+## 7. Goals Timeline
+Open it from the **Goals** segment on the **Tasks** tab (Tasks / Queue / Goals; on wide screens the Queue is the side panel, so the control shows Tasks / Goals). It is a month-by-month roadmap of your painting goals, with a pace forecast for each one.
+**Goal types** (tap **+ Goal**)
+- **One task**: finish a single task ("finish this squad"). Progress follows the task's recipe steps until it is Complete.
+- **Set of tasks**: finish several specific tasks.
+- **Task count**: finish N tasks from the goal's start date, optionally within one folder.
+- **Points**: finish N points of tasks, optionally within one folder.
+- **Time**: log N hours of painting.
+- **Recipe / colors**: finish N tasks that use chosen recipes or any chosen colors.
+- Count, points, time and recipe goals only count work done on or after the day the goal was created.
 
-A full-screen view for hands-free painting.
+**Dated or open-ended**
+- A dated goal shows on its due date. An open-ended goal has no deadline and shows at its projected finish date.
+- Filter chips switch between All, Dated and Open-ended.
 
-**Opening Focus Mode**
+**Forecast and nudge**
+- The forecast uses your finished work over the last 4 weeks. Each goal shows **On track**, **Behind** or **Open-ended**, plus the projected date.
+- Open-ended goals never show a warning. Goals with no recent work show "No forecast yet" instead of guessing.
+- When a dated goal is behind, a banner appears and a gentle "A small heads up" popup opens once when you visit the screen. **Not now** snoozes that goal for 3 days.
+- The popup shows your recent pace and the pace needed to hit the date.
+
+**Done goals**
+- A goal is marked **Done** the first time it is seen complete, with a short confirmation, and stays on the roadmap for 45 days.
+
+**Data**
+- Goals are saved with your data and sync between devices with Smart Merge (a goal's tasks, recipes and colors merge as sets). Deleting a goal never changes your tasks.
+
+## 8. "At the Desk" Focus Mode
+
+A full-screen view for painting one step at a time. Open it from the **Session** tab (a planned session lands on its first step), a task card's **Focus** button, the **Focus** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
+
+**Opening Focus**
 - If you don't open it from a specific task, it picks one: the last desk task, then the task being timed, then the top of the queue.
-- It opens on the first unfinished step.
+- It opens on the step you left off at, or the first unfinished step.
+- The screen stays awake while Focus is open (Wake Lock, where the browser supports it) and is re-acquired when you come back to the app.
 
-**Top bar & Multi-Task Desk Tray**
-- A compact top bar: a FOCUS label, the task name as a dropdown (task switcher), the stage pill, "Step X of Y", and a ✕ icon to exit.
-- A timer chip in the top bar shows session time left, or the running timer.
-- **Multi-Task Desk Tray (up to 3 tasks)**, labelled just "Tray": add tasks directly from Desk Mode. Each task remembers its current step, and switching tasks automatically logs the prior task's elapsed timer so time splits accurately across tasks.
+**Recording box (top)**
+- A live timer with a pulsing dot, and "Auto-logging to: <task>".
+- In a timed session it also shows the session length and the time left; an open-ended session shows "elapsed · Open".
+- **Pause / Resume** (or **Start Timer** if none is running) and **End & Log**.
+- **End & Log** opens a three-button dialog: **End & Log Time**, **End & Discard Time** or **Keep Painting**. It shows the total tracked, the steps done and how the time will be split across tasks. In a planned session, ending also stops the session.
+- When a timed session runs out, Focus plays the alarm and asks what to do next (see §9).
 
-**Bottom thumb bar**
-- A full-width dock, like the app's tab bar, with ‹ / › step buttons either side of the big button. A thin green line along its top edge fills as the session's steps get done, and the page fades out under the dock instead of being cut off.
-- **Skip** and a big **Done · Next** button. The button reads "Mark Done" when Auto-next is off, and "✓ Step Done" when the step is already done.
-- The screen stays awake automatically while Focus is open (Wake Lock). The lock is re-acquired when you come back to the app.
-- Voice control was removed from Focus.
+**Step card (left)**
+- A model band with the task name, model count and the recipe Part the step belongs to.
+- A large swatch, the paint name and brand, the technique and medium badges, and "Step X/N".
+- Mix steps show the **Mix Formula** with each paint's parts. The step's note is shown below.
+- If a step's paint is marked Out, a banner names the closest in-stock substitute from your rack.
+- A **Next up** cue shows the next step and says "Same paint next" or "Rinse next".
+- If the task has no recipe, you can pick one and **Attach Recipe** right here.
+- When every step is done, an "All N recipe steps complete!" banner offers **✓ Mark Complete**.
 
-**Smart Queueing: Color Runs & Suggested Order**
-- **Color Runs**: tracks paints currently "on palette" (used this session or ticked in Pull Paints, dropping off after a configurable idle window defaulting to 60 min). Completing a step checks for other unblocked steps (respecting recipe order) using the same paint in loaded tasks first, then queued tasks, offering **Add to session** or **Run them now**.
-- **Suggested Order (palette-change-minimizing)**: greedy + bounded local-search planner (<50 ms) that interleaves parts and tasks while strictly preserving within-part recipe order and sub-assembly constraints. Shows a "Saves ~N paint changes" summary, a **Use this order** toggle, and one-tap jumps.
+**Paint Runs (right)**
+- Always visible. Open steps are grouped by paint into runs, each showing the paint, how many steps (×N), the estimated minutes in a planned session, and which tasks and Parts they cover.
+- Tap a run to jump to its first step. In a planned session this can switch to another task and moves the timer to it, so time is logged to the right task.
+- A "N steps left" counter sits in the header, and "All Paint Runs Complete!" shows when nothing is left.
+- If you opened Focus on several tasks without a session plan, a **Tray** of task buttons appears under the recording box, with a suggested-order line. Switching tasks moves the timer too.
 
-**Multi-task session plan bar**
-- For sessions started from the wizard, the plan bar is a collapsible **session card**:
-  - It shows time left (or "Open session"), "Run X of Y · <paint>", and a progress bar.
-  - Expanded, it lists each paint run with its steps marked done / now / next, then "N of M steps done · last 5 min to clean up", and **End now**.
-  - Tapping a step jumps to it, switching to that task and logging the prior task's elapsed time automatically.
-- **Done follows the plan**: after you mark a planned step done (with Auto-next on), Focus moves to the plan's next open step, even if it is on another task, and switches the timer to that task.
+**Bottom dock**
+- Full width, like the app's tab bar, with a thin line along its top edge that fills as the session's steps get done.
+- **‹** and **›** step back and forward. The big button reads **✓ Done · Next Step**, or **↺ Done · Mark Not Done** when the step is already done. With nothing left to paint it becomes **End & Log Session**.
+- Marking a step done records when it happened (these times feed the step time estimates), and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
+- **Auto-advance** is on: after Done, Focus moves to the next unfinished step. In a planned session it follows the plan, even onto another task, keeping a paint run going.
+- A toast with **Undo** follows each Done.
 
-**Step card**
-- Large swatch, paint name, technique, medium, hex and note. Shows "Step X of N (P%)".
-- **Auto-next** jumps to the next unfinished step after you mark one done. It is on by default.
-- Mix steps list each component's parts and stock. Tap a stock badge to cycle In Stock, Low, Out.
-- If a step's paint is Out, a banner suggests the closest in-stock substitute.
-- ← Prev and Skip to next are in the step card. Marking a step done is the big button in the bottom thumb bar.
-- Jump list of every step in the recipe.
-- When every step is done, an "All N steps complete!" banner appears with ✓ Mark Complete.
+**Keys**: `←` / `→` previous or next step, `C` done or not done, `S` / `T` back to the session or the Session planner, `Esc` closes the End dialog, then leaves Focus.
 
-**Side panel**
-- Live session timer (Start, Pause / Resume, Stop & Log).
-- A session's time left shows in the top-bar timer chip and the session card, not in the side panel.
-- **Reference & Value Check**: Color, Luminance or 5-Band view of the task photo. 📷 Snap and + Photo are available, and the photo shows its pins.
-- Sub-assembly checklist.
-- If no recipe is attached, you can pick one and attach it from here.
-
-## 8. Session timer & time tracking
+## 9. Session timer & time tracking
 
 - One timer runs at a time, and it keeps running if you reload the page. Starting a timer on another task stops the first one and logs its time.
 - **Pause / Resume** pauses the timer without ending the session; paused intervals are recorded and subtracted from both the logged session and any measured step durations.
@@ -357,8 +375,8 @@ A full-screen view for hands-free painting.
 - Manual entries are supported.
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
-  - Open the Start session wizard (see below) from Home's **Start session** button, a task card's ▶, or the `S` / `T` key.
-  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a message says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** on Home or in the header) does the same early.
+  - Open the Start session wizard (see below) from the **Session** tab, a task card's ▶, or the `S` / `T` key.
+  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a message says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** on Tasks or in the header) does the same early.
   - During a timed session the header timer pill shows time left and **End**.
 - **Session countdown**:
   - Warns at 5 minutes left ("Finish this step and rinse your brush.") and plays a distinct two-note chime at zero.
@@ -378,10 +396,10 @@ A full-screen view for hands-free painting.
 
 ### Start session wizard
 
-Opens as the **Plan Session** screen, a full tab like the others, from the header's **▶ Plan** button, the bottom bar's **Plan**, a task card's ▶, or `S` / `T`. The bottom tab bar stays on screen and **Plan** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
+Opens as the **Session** screen, a full tab like the others, from the **Session** tab, a task card's ▶, or `S` / `T`. The bottom tab bar stays on screen and **Session** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
 
 - **How long?** 30 / 60 / 90 min or Open (no countdown and no time-up alarm).
-- **Queue as is** paints your Queue in order: the first task's next steps, then the next task. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the tasks this session reaches are marked.
+- **My Queue** paints your Queue in order: the first task's next steps, then the next task. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the tasks this session reaches are marked.
 - **Smart queue** looks at the top 3 queued tasks, takes the paints of each one's next three due steps, and suggests up to **10** queued tasks that use the same paint within two steps. A top-3 task that shares nothing can be pushed out of the pool. The first 3 suggestions start ticked; tick or untick any to change the session. **Include similar paints** also counts close colours of the same kind of paint (CIEDE2000 ≤ 8). The ticked tasks are batched into shared-paint runs.
 - The screen shows queued / ready to plan / in this session counts. Queued tasks with no recipe (or every step done) are listed with **Attach to all N** to add a recipe in one tap.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged, as before.
@@ -396,13 +414,13 @@ Opens as the **Plan Session** screen, a full tab like the others, from the heade
 **Pull**
 - The bottles the plan needs, grouped by task. Tick each one onto the desk ("On desk X / Y", Reset).
 - **⇄ Swap** replaces a Low or Out paint with an in-stock substitute.
-- Ticks are shared with Pull Paints in task details (see §14).
+- Ticks are shared with Pull Paints in task details (see §15).
 
 **Start**
 - **Start · N min** (or open-ended) starts the timer, arms the countdown, loads the session's tasks (max 3) into Focus and opens the first planned step.
 - If no queued task has steps left, an empty state explains how to queue tasks.
 
-## 9. Recipes & Mixes
+## 10. Recipes & Mixes
 
 **Recipe structure**
 - A recipe has a name, folder, tags and notes, and a list of **Parts / Areas**.
@@ -422,10 +440,10 @@ Opens as the **Plan Session** screen, a full tab like the others, from the heade
 - **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes) (synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete with Undo).
 - **Header buttons**:
   - **+ New** creates a blank recipe and opens it. Its ▾ menu has: Blank recipe, **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (38), and ⬆ **Import scheme file**.
-- **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §10).
+- **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §11).
 - **Recipe screen**, top to bottom (one layout that fits a phone, tablet or computer):
   - **‹ Recipes** goes back to the list, next to the recipe's folder.
-  - **⋯ menu**: Convert to My Paints, Clone recipe, Print card, Share / QR, **Time per part** (shows `~X min/model`; opens the per-part breakdown with a confidence badge), and Delete recipe… (asks for confirmation first and says how many tasks use the recipe; can be undone).
+  - **⋯ menu**: Convert to My Paints, Clone recipe, Print card, Share, **Time per part** (shows `~X min/model`; opens the per-part breakdown with a confidence badge), and Delete recipe… (asks for confirmation first and says how many tasks use the recipe; can be undone).
   - Inline name.
   - A summary line: parts, steps and paints out. **Details** opens folder, tags and notes.
   - **Apply to Task**, full width.
@@ -468,7 +486,7 @@ Opens as the **Plan Session** screen, a full tab like the others, from the heade
   - **🔄 Load with My Paints** converts it to your own paints.
 - Recipes record where they came from. Photo recipes show the outlined photo thumbnail and the shadow/mid/highlight colors for each part. Converted recipes show "Converted from X".
 
-## 10. Recipe tools
+## 11. Recipe tools
 
 **Tools tab**
 
@@ -476,16 +494,19 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 
 | Group | Cards |
 |---|---|
-| Plan your hobby | Goals Timeline (see §23) |
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |
 | Your rack | Rack Map, Rack Audit |
-| Help | Read me, Take the tour |
+| Help | Read me, Take the tour, Send feedback, Add to Home Screen (phones and tablets, until installed) |
+| Appearance | Theme |
 
 - 🎨 **Palette from Photo**: camera, gallery, paste, or task photo through the shared zoom/pan/crop viewport; k-means++ with white balance, glare removal, and backdrop exclusion; 3–6 paints with Complementary / Split-Complementary / Analogous / Triadic harmony labels, 60-30-10 roles, L* value check, owned-first `Owned` / `Mix` / `Buy?` badges, Save Palette, Make Recipe, + Shopping List, and Open in Generator.
 - 🎲 **Palette Generator**: from scratch or seeded from any saved palette or recipe; lock swatches with `L`, reroll unlocked with `Space`, apply Warmer / Cooler / Grimdark / Brighter / Higher Contrast variations, L* value check, owned-first matching, Save, Make Recipe, + Shopping List, and `#palette=` Link / QR sharing.
 - 📖 **Read me**: this feature list (FEATURES.md) inside the app. It is fetched next to the app, falling back to the repository's copy. The last copy read is kept on the device, so it opens offline too (marked "Offline copy"). A search box narrows the sheet to the sections that match and highlights the hits, and the Contents links jump within the sheet.
+- ✉️ **Send feedback**: opens your email app with a new message to feedback@mstark.app (subject "Squad Bench feedback"). If nothing opens, write to that address directly.
+- 📲 **Add to Home Screen**: shown only on phones and tablets where the app isn't installed yet. Opens short steps for Safari (iOS) or Chrome (Android).
 - 🧭 **Take the tour**: replays the 5-step guided tour (see Welcome & guided tour).
+- 🎨 **Theme**: opens a sheet to pick the color scheme: the default Slate Amber (dark slate with amber) or a dark or light Amber, Sage, Clay or Steel scheme. It changes colors only, applies at once and is remembered on this device.
 - Saving a palette from Tools jumps to Recipes › Palettes. Saving a recipe from Mix Finder or Blend Ladder jumps to it in Recipes.
 - Recipe from Photo, Convert and the plain-language parser stay in Recipes (see the Recipes header **+ New** menu).
 
@@ -564,7 +585,8 @@ All recipe tools share an **owned-first matching engine**:
 - **Options**:
   - Up to **2–5 paints** (default 4).
   - Ratios **Simple** (up to 6 parts) or **Finer** (up to 12 parts).
-  - Your options and last target are remembered on this device.
+  - **Brand**: limit the mix to paints from one brand (default **All brands**). If that brand can't mix anything, it says "No match from <brand>". The choice resets every time the finder opens, and the "closest single paint" line still looks across all brands.
+  - Your other options and last target are remembered on this device.
 - **Which paints it mixes**: only owned base, layer, air, dry and primer paints.
 - **How mixing is predicted**: a spectral pigment model (**Kubelka-Munk**, using spectral.js data), so blue and yellow make green.
   - It searches about 22 candidate paints for the target.
@@ -576,7 +598,8 @@ All recipe tools share an **owned-first matching engine**:
   - Proportion bar and parts for each paint.
   - Tips such as "add the black last" or "mix the complement in gradually".
   - Also shows the single closest paint you own, noting when it is a near-exact match.
-- 💾 **Save as recipe** creates a new recipe or adds the mix as a step in an existing one.
+- 💾 **Save as recipe** creates a new recipe, or adds the mix to an existing one. With **Add to a recipe**, a **Part** dropdown lists that recipe's parts (plus **+ New part**); picking a part adds the mix as a new step at the end of it.
+- 🎯 **Find a mix** on a recipe step (in the recipe editor) opens the Mix Finder aimed at that step's color. The recipe and part are preselected, and the result is added as a new step right after it. The original step is left unchanged.
 
 ### Paste / write recipe: plain-language recipe parser
 - Paste notes such as `Armor: Macragge Blue -> wash Nuln Oil -> Calgar Blue -> edge highlight Fenrisian Grey`. **Try Example** loads a sample.
@@ -596,23 +619,18 @@ All recipe tools share an **owned-first matching engine**:
 - The live preview tags each paint In Rack, Master Catalog or Unmatched.
 - **Saving**: create a new recipe or append to the selected one. Paints that came from the catalog are added as Out or In Stock (your choice). Unmatched names are kept in the step note.
 
-## 11. Recipe sharing
+## 12. Recipe sharing
 
-- **📱 Share / QR**:
-  - A QR code is generated in the app with no library: an SVG, error-correction level L, with automatic mask selection.
-  - A `#recipe=` link, compressed with deflate and Base64URL. 📋 Copy Link copies it.
-  - No server or account is needed. Links contain no IDs or stock information.
-  - If a recipe is too large for a QR code, the app says so and points you to the link or JSON instead.
+- **📱 Share** opens a Share sheet with a preview of the **recipe card**: a white paint-chip style card with the name, folder and tags, notes, a swatch chip for each paint (with its brand), and numbered steps for each part with technique, medium and note.
+  - **🖼 Share card image** makes a PNG of the card. On phones and tablets it opens the share sheet; on computers it downloads.
+  - **📄 Save PDF** makes a one-page US Letter PDF of the card in a compact two-column layout, shared or downloaded the same way.
+  - **🖨 Print Card** prints the card on one Letter page (compact, two columns, scaled down to fit when a recipe is long).
+  - **📋 Copy Link** copies the `#recipe=` link, compressed with deflate and Base64URL. Links contain no IDs or stock information.
+  - Recipes have no QR code. Send the link or the JSON file instead (palettes still have a QR code).
 - **Opening a shared link**: an import preview shows each paint marked "In Rack" or "New (Out)". **Import Recipe** then adds the recipe and any missing paints.
-- **🖨 Print Desk Card**: an ink-friendly sheet containing:
-  - Name, folder and tags.
-  - Notes.
-  - A "Paints Used" swatch list.
-  - Numbered steps for each part, with technique and medium.
-  - A footer with the print date.
 - **⬇ Download JSON** (`.recipe.json`, format `squadbench_recipe_v2`) includes the paints the recipe uses. **⬆ Import Scheme** reads it back and matches or adds those paints.
 
-## 12. Paint Rack, Shopping List & Master Catalog
+## 13. Paint Rack, Shopping List & Master Catalog
 
 **Stock states and paint types**
 - Stock: In Stock, Low, Out / Need. Tap a stock badge anywhere to cycle through them.
@@ -677,7 +695,7 @@ All recipe tools share an **owned-first matching engine**:
   - Infers the paint type when it is missing.
   - A sample CSV is available to download.
 
-## 13. Rack Audit & Rack Map
+## 14. Rack Audit & Rack Map
 
 **✅ Rack Audit**
 - Go through your paints card by card and mark each one.
@@ -702,7 +720,7 @@ All recipe tools share an **owned-first matching engine**:
   - Finds pairs of paints in the same finish group that look almost the same.
   - A ΔE threshold slider runs from 2 to 8 (default 4). Pairs are sorted closest first, up to 150.
 
-## 14. Session Prep ("Pull Paints")
+## 15. Session Prep ("Pull Paints")
 
 - Opens from task details (🧰 Pull Paints). The Start session wizard's Pull step uses the same ticks.
 - A checklist of every bottle needed for **Remaining Steps** or **All Task Paints**, including each component of mixed steps.
@@ -715,7 +733,7 @@ All recipe tools share an **owned-first matching engine**:
   - **⇄ Swap to Owned Sub** replaces that paint in the task and in its attached recipes. The swap can be undone.
   - If no substitute is close enough, it offers **+ Shopping List**.
 
-## 15. Stats & Momentum
+## 16. Stats & Momentum
 
 - **KPI cards**:
   - Models Painted (done / total, and tasks completed).
@@ -732,7 +750,7 @@ All recipe tools share an **owned-first matching engine**:
 - **Army Force Milestones**: progress for each folder, by models and by points goal.
 - **Paint Rack by Brand & Finish**: in stock / total for each brand, with counts by type.
 
-## 16. Achievements
+## 17. Achievements
 
 - **120 achievements in 9 categories**:
 
@@ -781,14 +799,14 @@ All recipe tools share an **owned-first matching engine**:
   - All / Unlocked / Locked filters.
   - Progress bars on locked achievements.
 
-## 17. Folders & army points goals
+## 18. Folders & army points goals
 
 - Create, rename or delete folders, for example "40K / Blood Angels" or "Star Wars / Shatterpoint".
 - Each folder can have an optional **points goal**, set in steps of 50.
 - You must keep at least one folder. Tasks and recipes in a deleted folder move to the first remaining folder.
-- Folders appear as filters on Home, Queue and Recipes, and as milestones in Stats.
+- Folders appear as filters on Tasks, Queue and Recipes, and as milestones in Stats.
 
-## 18. Multi-device sync, Smart Merge & backups
+## 19. Multi-device sync, Smart Merge & backups
 
 **Smart Merge**
 - Every change is timestamped, down to individual fields and list items. The most recent edit wins, field by field.
@@ -819,7 +837,7 @@ All recipe tools share an **owned-first matching engine**:
   - The demo data has 4 folders, 14 paints, the "Ultramarines Parade Armor" recipe and 4 tasks.
   - A snapshot is saved before the reset.
 
-## 19. Color science engine
+## 20. Color science engine
 
 - **CIELAB (D65) and CIEDE2000** are used for every color match. Match labels:
 
@@ -848,134 +866,3 @@ All recipe tools share an **owned-first matching engine**:
   - k-means++ main colors.
   - Automatic screenshot cropping.
   - Processing is capped at about 110k pixels so it stays fast on phones.
-
-## 20. Built-in data
-
-**Master Catalog: 2,750 paints from 10 brands**
-
-| Brand | Paints | Product lines |
-|---|---|---|
-| Citadel / Warhammer | 287 | Base, Layer, Edge, Shade, Contrast, Dry, Technical, Spray |
-| Warhammer Tone Pro | 150 | 30 color families × 5 tones |
-| Vallejo | 513 | Model Color, Game Color (incl. Metallic), Ink, Fluo, FX, Extra Opaque, Wash, Metal Color, True Metallic Metal (Light, Base, Shade, Airbrush), Surface Primer, Xpress Color (+ Intense) |
-| AK Interactive | 636 | 3rd Gen (incl. Intense, Pastel, Fluo, Metallic, Ink, Color Punch, AFV, Figures, Air), Quick Gen, Enamel Washes/Effects/Streaking/Weathering/Filters |
-| Pro Acryl | 176 | Core, Metallics, Transparent, Wash, Fluo, Signature, Prime, Spray, 1-Step sets |
-| Army Painter | 460 | Warpaints Fanatic (triads, Metallic, Wash), Speedpaint 2.0, Warpaints Air, John Blanche Masterclass Vols 1–4 |
-| Two Thin Coats | 210 | Waves 1–3, Metallics, Washes, Glazes, Dark Arts, Inks |
-| Golden | 60 | SoFlat Matte |
-| Liquitex | 55 | Professional Acrylic Ink (Core, Iridescent, Fluorescent, Muted) |
-| Tamiya | 203 | Acrylic (X Gloss, XF Flat, Metallic, Clear, Varnish), Lacquer (LP), Panel Line Accent, Surface Primer |
-
-**38 preset schemes** (99 parts, 461 steps)
-- Generic and technique schemes:
-  - Black Templars and Blood Angels.
-  - Hive Fleet Leviathan (fast, batch-ready).
-  - Star Wars Legion Clone Trooper white.
-  - Plasma coil & OSL glow.
-  - Display-grade NMM gold.
-- **32 'Eavy Archive box-art schemes**:
-  - **Space Marines**: Ultramarines, Dark Angels, Imperial Fists, Space Wolves, Blood Angels, Black Templars, Salamanders, Raven Guard.
-  - **Chaos Space Marines**: Black Legion, Death Guard, Thousand Sons, Alpha Legion.
-  - **Astra Militarum**: Cadians, Krieg.
-  - **T'au**: T'au Sept, Vior'la, Farsight.
-  - **Tyranids**: Leviathan, Behemoth, Kraken.
-  - **Other 40K factions**: Sororitas, Necrons, Goff Orks, Mechanicus, Votann, Drukhari.
-  - **Age of Sigmar**: Hammers of Sigmar, Blood Knights, Freeguild Steelhelms, Chaos Warriors, Seraphon, Fyreslayers.
-
-**13 techniques**
-- Primer, Basecoat, Layer, Recess Shade, All-Over Wash, Contrast / Speedpaint, Glaze, Edge Highlight, Drybrush, Airbrush, Wet Blend, Stipple / Sponge, Weathering / Enamel.
-
-## 21. Design, responsiveness & accessibility
-
-**Visual design**
-- A single dark "studio" theme: navy surfaces with an amber accent.
-- Inter for text and JetBrains Mono for numbers, using system fallbacks so no fonts are downloaded.
-
-**Phone layout**
-- Modals open as bottom sheets, and the bottom bar handles navigation.
-- Layout respects iPhone notch and home-indicator areas.
-- Inputs use 16 px text so iOS doesn't zoom in.
-- Buttons are at least 40 px tall.
-- Off-screen cards are skipped when rendering, which keeps scrolling fast.
-
-**Desktop layout**
-- Tab row, centered dialogs (760 px, or 980 px for XL), and content up to 1200 px wide.
-
-**Other**
-- A print stylesheet produces the white Desk Reference Card.
-- Accessibility touches:
-  - `lang`.
-  - An aria-label on the achievements button.
-  - Title tooltips on most buttons.
-  - Amber focus rings on inputs.
-  - `prefers-reduced-motion` support for achievement toasts.
-
-## 22. Tests & CI
-
-- There are **36 test files**, using Node's built-in test runner and Playwright with Chromium. The tests load the app's code straight from `index.html`.
-- **Unit tests**:
-  - Sync engine (21 tests, including step timestamps/samples merge, same-name paints from different ranges kept apart, synced palettes with tombstones, and a randomized 300-run convergence test).
-  - Photo palette engine.
-  - Feature pack: contrast analysis, Rack Map, QR, link codec, backlog analytics.
-  - Recipe parser.
-  - Step time profile: pause subtraction, idle-gap exclusion, 4 profiles, 5-level fallback chain, edit/exclude overrides.
-  - Session planner: low-confidence flags (window fit is covered by the session wizard tests).
-  - `readme.test.mjs`: the Read me Markdown renderer (headings, nested lists, tables, escaping, safe links) and that every Contents link in FEATURES.md has a target.
-  - `session-wizard.test.mjs`: time fit with 5-min clean-up and 3-task cap, queued-only, out-of-stock blocking, by task order, by paint palette-only, unlock preview, paint ranking, pinned task, paint runs grouping.
-  - `goals.test.mjs`: goal progress, pace and forecast for every goal type, plus goals through Smart Merge.
-  - Smart queueing: next-step ranking, color-run order preservation, and palette-change-minimizing optimizer (<50 ms for 4 tasks / ~40 steps).
-  - Palette tools: viewport zoom/pan coordinate inversion, crop aspect presets, harmony classification, 60-30-10 roles, L* value check, generator lock preservation & variations, and `#palette=` link/QR codec.
-- **End-to-end tests**:
-  - Two-device sync.
-  - iCloud / share-sheet sync.
-  - Photo recipes and Convert.
-  - Master Catalog.
-  - Rack Audit (touch).
-  - Goals Timeline: add, edit, delete, filters, the nudge, and Done.
-  - Blend Ladder.
-  - Mix Finder.
-  - Achievements.
-  - Feature pack.
-  - Task statuses.
-  - Mass Add / CSV.
-  - Recipe delete (confirm, Cancel keeps it, Delete removes it, Undo restores it).
-  - Recipe editor (recipe screen with inline step editing, part reordering from the part menu).
-  - Task linked paints (pick and save, chips in the task, discard guard, unlink with Undo, Save as Recipe).
-  - Batch Matrix removed (multi-model tasks have no matrix toggle, checklist ticks persist, Focus has no per-model grid).
-  - Welcome & tour (first visit only, automated browsers skip it, clean slate with Undo, replay and Escape).
-  - Step time profile (timer pause/resume, sample recording, edit/exclude with Undo, Recipe/Task/Stats surfacing).
-  - Read me (Tools › Read me renders FEATURES.md, search narrows and highlights, Contents links jump, offline copy).
-  - Session wizard (by time Plan→Build→Review→Pull→Focus, plan-led Done, reload survival, Home desk card, time-up auto-log, remembered last session; Queue toggle limits tasks, card ▶ pins a task, open-ended session ended from Home with Done from Home; by paint uses only palette paints, Always start with last choice), old Pomodoro data ignored.
-  - Smart queueing (multi-task Desk tray from Queue, Color Run Banner, Suggested Order).
-  - Palette tools (photo zoom/crop, Palette from Photo extraction & Save, Random Palette Generator `L` lock / `Space` reroll / variations, and `#palette=` share link import).
-- **CI**: GitHub Actions on Node 22 runs every unit test, then every Playwright E2E test, on every push to main and every pull request. `tests/run-tests.mjs` finds the `*.test.mjs` files itself, so a new test file can't be left out.
-
-## 23. Goals Timeline
-
-The first card on the **Tools** tab. It opens a month-by-month roadmap of your painting goals, with a pace forecast for each one.
-
-**Goal types** (tap **+ Goal**)
-- **One task**: finish a single task ("finish this squad"). Progress follows the task's recipe steps until it is Complete.
-- **Set of tasks**: finish several specific tasks.
-- **Task count**: finish N tasks from the goal's start date, optionally within one folder.
-- **Points**: finish N points of tasks, optionally within one folder.
-- **Time**: log N hours of painting.
-- **Recipe / colors**: finish N tasks that use chosen recipes or any chosen colors.
-- Count, points, time and recipe goals only count work done on or after the day the goal was created.
-
-**Dated or open-ended**
-- A dated goal shows on its due date. An open-ended goal has no deadline and shows at its projected finish date.
-- Filter chips switch between All, Dated and Open-ended.
-
-**Forecast and nudge**
-- The forecast uses your finished work over the last 4 weeks. Each goal shows **On track**, **Behind** or **Open-ended**, plus the projected date.
-- Open-ended goals never show a warning. Goals with no recent work show "No forecast yet" instead of guessing.
-- When a dated goal is behind, a banner appears and a gentle "A small heads up" popup opens once when you visit the screen. **Not now** snoozes that goal for 3 days.
-- The popup shows your recent pace and the pace needed to hit the date.
-
-**Milestones**
-- Achievements earned in the last 45 days appear on the roadmap. Up to two upcoming minis-painted achievements appear at the date your pace would reach them. Tap one to open the achievements sheet.
-- A goal is marked **Done** the first time it is seen complete, with a short confirmation, and stays on the roadmap for 45 days.
-
-**Data**
-- Goals are saved with your data and sync between devices with Smart Merge (a goal's tasks, recipes and colors merge as sets). Deleting a goal never changes your tasks.

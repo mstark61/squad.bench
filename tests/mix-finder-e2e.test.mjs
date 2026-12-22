@@ -166,3 +166,75 @@ test('Mix Finder samples a target color from a photo', async () => {
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('brand dropdown limits the mixer to one brand, shows no match, and resets each visit', async () => {
+  const { page, errors, context } = await openRecipes({ width: 1280, height: 900 });
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-mix-finder');
+  await page.waitForSelector('#mf-root');
+  await page.waitForFunction(() => document.querySelectorAll('.mf-card').length >= 1);
+  const brands = await page.locator('#mf-brand option').evaluateAll(o => o.map(x => x.value));
+  assert.equal(brands[0], '', 'first option is All brands');
+  assert.ok(brands.length >= 3, 'lists the brands you own');
+  const brand = brands[1];
+  await page.selectOption('#mf-brand', brand);
+  await page.waitForFunction(() => !document.querySelector('.mf-results-head') || document.querySelector('.mf-results-head').textContent.length > 0);
+  const rowBrands = await page.locator('.mf-card .mf-row span.truncate span').allTextContents();
+  assert.ok(rowBrands.every(b => b.trim() === brand), `every mixed paint is ${brand}: ${[...new Set(rowBrands)]}`);
+
+  // A brand with a single paint cannot mix: no match, with no suggestions
+  await page.evaluate(() => {
+    const st = window.__modules['src/state/store.js'].store;
+    st.state.paints.push({ id: 'solo1', name: 'Solo Red', brand: 'Zzz Solo', hex: '#AA2222', paintType: 'Base', stock: 'in_stock' });
+  });
+  await page.click('#mf-close');
+  await page.click('#tool-mix-finder');
+  await page.waitForSelector('#mf-root');
+  assert.equal(await page.locator('#mf-brand').inputValue(), '', 'brand choice is not remembered');
+  await page.selectOption('#mf-brand', 'Zzz Solo');
+  await page.waitForSelector('text=No match from Zzz Solo');
+  assert.equal(await page.locator('.mf-card').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('add a mix to a specific Part, right after the step Find a mix started from', async () => {
+  const { page, errors, context } = await openRecipes({ width: 1280, height: 900 });
+  const ids = await page.evaluate(() => {
+    const st = window.__modules['src/state/store.js'].store;
+    const pid = st.state.paints.find(p => p.hex).id;
+    const mk = (id, name, n) => ({ id, partName: name, steps: Array.from({ length: n }, (_, i) => ({ id: `${id}-s${i}`, technique: 'Layer', components: [{ paintId: pid, parts: 1 }], paintId: pid })) });
+    st.state.recipes.push({ id: 'rec-test', name: 'Test recipe', folderId: st.state.folders[0]?.id || '', sections: [mk('secA', 'Armor', 2), mk('secB', 'Cloak', 2)] });
+    window.__modules['src/views/mixFinder.js'].openMixFinder({ targetHex: '#5E8A9C', recipeId: 'rec-test', sectionId: 'secA', afterStepId: 'secA-s0' });
+    return { pid };
+  });
+  await page.waitForSelector('#mf-root');
+  await page.waitForFunction(() => document.querySelectorAll('.mf-card').length >= 1);
+  await page.click('[data-mf-save="0"]');
+  assert.equal(await page.locator('#mf-save-target').inputValue(), 'rec-test', 'recipe preselected');
+  assert.equal(await page.locator('#mf-save-partsel').inputValue(), 'secA', 'part preselected');
+  const labels = await page.locator('#mf-save-partsel option').allTextContents();
+  assert.deepEqual(labels.map(l => l.trim()), ['Armor', 'Cloak', '+ New part']);
+  await page.click('#mf-save-go');
+  await page.waitForSelector('#mf-root', { state: 'detached' });
+  const rec = (await recipes(page)).find(r => r.id === 'rec-test');
+  assert.equal(rec.sections.length, 2, 'no new part created');
+  assert.equal(rec.sections[0].steps.length, 3);
+  assert.equal(rec.sections[0].steps[0].id, 'secA-s0', 'original step untouched');
+  assert.ok(rec.sections[0].steps[1].components.length >= 2, 'new mix step lands right after it');
+  assert.equal(rec.sections[0].steps[2].id, 'secA-s1');
+
+  // From the Tools tab: choose another Part in the dropdown
+  await page.evaluate(() => window.__modules['src/views/mixFinder.js'].openMixFinder({}));
+  await page.waitForFunction(() => document.querySelectorAll('.mf-card').length >= 1);
+  await page.click('[data-mf-save="0"]');
+  await page.click('[data-mf-dest="add"]');
+  await page.selectOption('#mf-save-target', 'rec-test');
+  await page.selectOption('#mf-save-partsel', 'secB');
+  await page.click('#mf-save-go');
+  await page.waitForSelector('#mf-root', { state: 'detached' });
+  const rec2 = (await recipes(page)).find(r => r.id === 'rec-test');
+  assert.equal(rec2.sections[1].steps.length, 3, 'appended to the end of Cloak');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

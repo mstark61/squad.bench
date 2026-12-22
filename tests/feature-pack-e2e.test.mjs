@@ -55,7 +55,7 @@ test('Session Prep Pull Paints tray: check-off, swap owned sub, and Desk Mode ac
   // Pulling paints happens before Focus now (job details or the session
   // wizard): Focus itself has no Pull, Timer, Voice or Awake buttons.
   await page.locator('#modal-close').click();
-  await page.locator('#btn-open-desk-top').click();
+  await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
   await page.locator('#sw-start').waitFor();
   await page.locator('#sw-start').click();
   await page.waitForSelector('#desk-check-step');
@@ -166,18 +166,19 @@ test('Printable Desk Card & Zero-Backend Recipe QR / Share Link round-trip impor
   // Stub window.print and click Print Card
   await page.evaluate(() => { window.__printed = false; window.print = () => { window.__printed = true; }; });
   await page.locator('[data-print-recipe]').first().click();
+  await page.waitForFunction(() => window.__printed === true);
   const printed = await page.evaluate(() => ({
     called: window.__printed,
     html: document.getElementById('print-recipe-sheet').innerHTML
   }));
   assert.equal(printed.called, true);
-  assert.match(printed.html, /Squad Bench · Desk Card/);
+  assert.match(printed.html, /Squad Bench · squadbench\.mstark\.app/);
   assert.match(printed.html, /Ultramarines/);
 
-  // Open Share / QR modal and extract the #recipe=... hash
+  // Open Share modal and extract the #recipe=... hash
   await page.locator('#studio-more [data-menu-toggle]').click();
   await page.locator('[data-share-recipe]').first().click();
-  await page.waitForSelector('#share-qr-frame svg');
+  await page.waitForSelector('.rcard-thumb .rcard');
   const shareUrl = await page.locator('#share-recipe-url').inputValue();
   const hashIdx = shareUrl.indexOf('#recipe=');
   assert.ok(hashIdx >= 0, `expected #recipe= in share URL, got ${shareUrl}`);

@@ -65,7 +65,8 @@ test('grow region from a tap stays inside the shaded red part', () => {
   const buf = PP.buildLabBuffer(rgba, w, h);
   const { mask, count } = growRegion(buf, 35, 45);
   const discArea = Math.PI * 25 * 25;
-  assert.ok(count > discArea * 0.8, `region too small: ${count}`);
+  // The starting region is deliberately conservative (half the automatic area); Size grows it
+  assert.ok(count > discArea * 0.4, `region too small: ${count}`);
   assert.ok(count < discArea * 1.1, `region leaked: ${count}`);
   assert.equal(mask[45 * w + 88], 0, 'leaked into the gold part');
   assert.equal(mask[5 * w + 5], 0, 'leaked into the background');
@@ -85,7 +86,7 @@ test('tones are read from the photo: shadow darker than midtone darker than high
 test('specular glare is kept in the part but excluded from its tones', () => {
   const { rgba, w, h } = makePhoto();
   const buf = PP.buildLabBuffer(rgba, w, h);
-  const { mask } = growRegion(buf, 88, 55);
+  const { mask } = growRegion(buf, 88, 55, { size: 0.5 });
   const t = PP.regionTones(buf, mask);
   assert.ok(t, 'gold region found');
   assert.ok(t.highlight.lab.L < 95, 'highlight should not be the white glare dot');
@@ -212,3 +213,27 @@ test('a phone screenshot is cropped to the photo between the app bars', () => {
   assert.equal(PP.cropFromRgba(busy, W, H), null);
 });
 
+
+test('Size slider changes a low-chroma (blue-grey) part smoothly instead of all-or-nothing', () => {
+  // Blue-grey ramp (light on the left, darker to the right) on a dark floor
+  const w = 160, h = 100;
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    const inPanel = x > 20 && x < 140 && y > 20 && y < 80;
+    const t = (x - 20) / 120;
+    const c = inPanel ? [120 - 50 * t, 135 - 50 * t, 160 - 50 * t] : [28, 30, 36];
+    rgba[i] = c[0]; rgba[i + 1] = c[1]; rgba[i + 2] = c[2]; rgba[i + 3] = 255;
+  }
+  const buf = PP.buildLabBuffer(rgba, w, h);
+  const sel = PP.prepareSelection(buf);
+  const geo = PP.geodesicFrom(buf, sel, 40, 50);
+  const T = PP.autoThreshold(geo, buf, sel, {});
+  const areaAt = size => {
+    const mask = PP.buildPartMask(buf, { seeds: [{ geo, T }], erases: [], size, similar: false }, sel);
+    let c = 0; for (const v of mask) c += v; return c;
+  };
+  const a = [-1, -0.5, 0, 0.5].map(areaAt);
+  for (let i = 1; i < a.length; i++) assert.ok(a[i] >= a[i - 1], `size ${i} not smaller than previous: ${a}`);
+  assert.ok(a[0] < a[2], `slider should shrink the part: ${a}`);
+});

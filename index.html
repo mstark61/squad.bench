@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060911" />
+  <meta name="theme-color" content="#0a0c0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Squad Bench</title>
@@ -11,6 +11,27 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="Squad Bench" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <script>
+    // Color theme: applied before first paint so a saved choice never flashes the default.
+    (function () {
+      var THEMES = [{"id":"default","name":"Default","mode":"dark","vars":{}},{"id":"dark-amber","name":"Amber","mode":"dark","vars":{"--bg-canvas":"#0e0e0e","--bg-inset":"#121212","--bg-surface":"#1b1b1b","--bg-elevated":"#262626","--bg-hover":"#323232","--border-subtle":"#333333","--border-default":"#494949","--border-strong":"#676767","--text-primary":"#ffffff","--text-secondary":"#dad7d7","--text-muted":"#ada6a6","--accent":"#eea01c","--accent-hover":"#f0ae3d","--accent-soft":"rgba(238,160,28,0.16)","--accent-border":"rgba(238,160,28,0.5)","--accent-text":"#eac587","--on-accent":"#0a0c10","--ok-t":"#6ed8a7","--ok-bg":"rgba(48,145,100,0.2)","--ok-bd":"rgba(74,207,145,0.45)","--info-t":"#8fc6e1","--info-bg":"rgba(48,113,145,0.2)","--info-bd":"rgba(74,162,207,0.45)","--warn-t":"#dcc07d","--warn-bg":"rgba(145,116,48,0.2)","--warn-bd":"rgba(207,167,74,0.45)","--bad-t":"#e7a5ae","--bad-bg":"rgba(145,48,61,0.2)","--bad-bd":"rgba(207,74,91,0.45)","--vio-t":"#c7a9e8","--vio-bg":"rgba(94,48,145,0.2)","--vio-bd":"rgba(136,74,207,0.45)","--emerald":"#6ed8a7","--emerald-soft":"rgba(48,145,100,0.2)","--emerald-border":"rgba(74,207,145,0.45)","--sky":"#8fc6e1","--sky-soft":"rgba(48,113,145,0.2)","--sky-border":"rgba(74,162,207,0.45)","--rose":"#e7a5ae","--rose-soft":"rgba(145,48,61,0.2)","--rose-border":"rgba(207,74,91,0.45)","--shadow-lg":"0 20px 45px -12px rgba(0, 0, 0, 0.65)","--bg-canvas-rgb":"14, 14, 14"}},{"id":"dark-sage","name":"Sage","mode":"dark","vars":{"--bg-canvas":"#0e0e0e","--bg-inset":"#121212","--bg-surface":"#1b1b1b","--bg-elevated":"#262626","--bg-hover":"#323232","--border-subtle":"#333333","--border-default":"#494949","--border-strong":"#676767","--text-primary":"#ffffff","--text-secondary":"#dad7d7","--text-muted":"#ada6a6","--accent":"#8fb08a","--accent-hover":"#a3be9f","--accent-soft":"rgba(143,176,138,0.16)","--accent-border":"rgba(143,176,138,0.5)","--accent-text":"#bbcfb7","--on-accent":"#0a0c10","--ok-t":"#6ed8a7","--ok-bg":"rgba(48,145,100,0.2)","--ok-bd":"rgba(74,207,145,0.45)","--info-t":"#8fc6e1","--info-bg":"rgba(48,113,145,0.2)","--info-bd":"rgba(74,162,207,0.45)","--warn-t":"#dcc07d","--warn-bg":"rgba(145,116,48,0.2)","--warn-bd":"rgba(207,167,74,0.45)","--bad-t":"#e7a5ae","--bad-bg":"rgba(145,48,61,0.2)","--bad-bd":"rgba(207,74,91,0.45)","--vio-t":"#c7a9e8","--vio-bg":"rgba(94,48,145,0.2)","--vio-bd":"rgba(136,74,207,0.45)","--emerald":"#6ed8a7","--emerald-soft":"rgba(48,145,100,0.2)","--emerald-border":"rgba(74,207,145,0.45)","--sky":"#8fc6e1","--sky-soft":"rgba(48,113,145,0.2)","--sky-border":"rgba(74,162,207,0.45)","--rose":"#e7a5ae","--rose-soft":"rgba(145,48,61,0.2)","--rose-border":"rgba(207,74,91,0.45)","--shadow-lg":"0 20px 45px -12px rgba(0, 0, 0, 0.65)","--bg-canvas-rgb":"14, 14, 14"}},{"id":"dark-clay","name":"Clay","mode":"dark","vars":{"--bg-canvas":"#0e0e0e","--bg-inset":"#121212","--bg-surface":"#1b1b1b","--bg-elevated":"#262626","--bg-hover":"#323232","--border-subtle":"#333333","--border-default":"#494949","--border-strong":"#676767","--text-primary":"#ffffff","--text-secondary":"#dad7d7","--text-muted":"#ada6a6","--accent":"#d08868","--accent-hover":"#d89d83","--accent-soft":"rgba(208,136,104,0.16)","--accent-border":"rgba(208,136,104,0.5)","--accent-text":"#e5bdab","--on-accent":"#0a0c10","--ok-t":"#6ed8a7","--ok-bg":"rgba(48,145,100,0.2)","--ok-bd":"rgba(74,207,145,0.45)","--info-t":"#8fc6e1","--info-bg":"rgba(48,113,145,0.2)","--info-bd":"rgba(74,162,207,0.45)","--warn-t":"#dcc07d","--warn-bg":"rgba(145,116,48,0.2)","--warn-bd":"rgba(207,167,74,0.45)","--bad-t":"#e7a5ae","--bad-bg":"rgba(145,48,61,0.2)","--bad-bd":"rgba(207,74,91,0.45)","--vio-t":"#c7a9e8","--vio-bg":"rgba(94,48,145,0.2)","--vio-bd":"rgba(136,74,207,0.45)","--emerald":"#6ed8a7","--emerald-soft":"rgba(48,145,100,0.2)","--emerald-border":"rgba(74,207,145,0.45)","--sky":"#8fc6e1","--sky-soft":"rgba(48,113,145,0.2)","--sky-border":"rgba(74,162,207,0.45)","--rose":"#e7a5ae","--rose-soft":"rgba(145,48,61,0.2)","--rose-border":"rgba(207,74,91,0.45)","--shadow-lg":"0 20px 45px -12px rgba(0, 0, 0, 0.65)","--bg-canvas-rgb":"14, 14, 14"}},{"id":"dark-steel","name":"Steel","mode":"dark","vars":{"--bg-canvas":"#0e0e0e","--bg-inset":"#121212","--bg-surface":"#1b1b1b","--bg-elevated":"#262626","--bg-hover":"#323232","--border-subtle":"#333333","--border-default":"#494949","--border-strong":"#676767","--text-primary":"#ffffff","--text-secondary":"#dad7d7","--text-muted":"#ada6a6","--accent":"#7ba2cf","--accent-hover":"#95b4d9","--accent-soft":"rgba(123,162,207,0.16)","--accent-border":"rgba(123,162,207,0.5)","--accent-text":"#b3cae3","--on-accent":"#0a0c10","--ok-t":"#6ed8a7","--ok-bg":"rgba(48,145,100,0.2)","--ok-bd":"rgba(74,207,145,0.45)","--info-t":"#8fc6e1","--info-bg":"rgba(48,113,145,0.2)","--info-bd":"rgba(74,162,207,0.45)","--warn-t":"#dcc07d","--warn-bg":"rgba(145,116,48,0.2)","--warn-bd":"rgba(207,167,74,0.45)","--bad-t":"#e7a5ae","--bad-bg":"rgba(145,48,61,0.2)","--bad-bd":"rgba(207,74,91,0.45)","--vio-t":"#c7a9e8","--vio-bg":"rgba(94,48,145,0.2)","--vio-bd":"rgba(136,74,207,0.45)","--emerald":"#6ed8a7","--emerald-soft":"rgba(48,145,100,0.2)","--emerald-border":"rgba(74,207,145,0.45)","--sky":"#8fc6e1","--sky-soft":"rgba(48,113,145,0.2)","--sky-border":"rgba(74,162,207,0.45)","--rose":"#e7a5ae","--rose-soft":"rgba(145,48,61,0.2)","--rose-border":"rgba(207,74,91,0.45)","--shadow-lg":"0 20px 45px -12px rgba(0, 0, 0, 0.65)","--bg-canvas-rgb":"14, 14, 14"}},{"id":"light-amber","name":"Amber","mode":"light","vars":{"--bg-canvas":"#efeeeb","--bg-inset":"#e6e4e0","--bg-surface":"#fcfbfb","--bg-elevated":"#f4f3f1","--bg-hover":"#ebe9e5","--border-subtle":"#d2cec6","--border-default":"#beb8ac","--border-strong":"#99907d","--text-primary":"#211e18","--text-secondary":"#3d382c","--text-muted":"#655b49","--accent":"#a8610a","--accent-hover":"#864e08","--accent-soft":"rgba(168,97,10,0.12)","--accent-border":"rgba(168,97,10,0.5)","--accent-text":"#694213","--on-accent":"#ffffff","--ok-t":"#0f5735","--ok-bg":"rgba(43,171,111,0.14)","--ok-bd":"rgba(31,173,107,0.5)","--info-t":"#134f6c","--info-bg":"rgba(43,129,171,0.14)","--info-bd":"rgba(31,126,173,0.5)","--warn-t":"#5f4811","--warn-bg":"rgba(171,133,43,0.14)","--warn-bd":"rgba(173,131,31,0.5)","--bad-t":"#891827","--bad-bg":"rgba(171,43,60,0.14)","--bad-bd":"rgba(173,31,50,0.5)","--vio-t":"#5e1da7","--vio-bg":"rgba(103,43,171,0.14)","--vio-bd":"rgba(97,31,173,0.5)","--emerald":"#0f5735","--emerald-soft":"rgba(43,171,111,0.14)","--emerald-border":"rgba(31,173,107,0.5)","--sky":"#134f6c","--sky-soft":"rgba(43,129,171,0.14)","--sky-border":"rgba(31,126,173,0.5)","--rose":"#891827","--rose-soft":"rgba(171,43,60,0.14)","--rose-border":"rgba(173,31,50,0.5)","--shadow-lg":"0 20px 45px -12px rgba(40, 32, 22, 0.28)","--bg-canvas-rgb":"239, 238, 235"}},{"id":"light-sage","name":"Sage","mode":"light","vars":{"--bg-canvas":"#eceeec","--bg-inset":"#e2e5e1","--bg-surface":"#fbfbfb","--bg-elevated":"#f2f3f1","--bg-hover":"#e7e9e7","--border-subtle":"#cacfc9","--border-default":"#b3bbb2","--border-strong":"#889486","--text-primary":"#1a1f19","--text-secondary":"#313a30","--text-muted":"#52604f","--accent":"#47723f","--accent-hover":"#395b32","--accent-soft":"rgba(71,114,63,0.12)","--accent-border":"rgba(71,114,63,0.5)","--accent-text":"#33512d","--on-accent":"#ffffff","--ok-t":"#0f5735","--ok-bg":"rgba(43,171,111,0.14)","--ok-bd":"rgba(31,173,107,0.5)","--info-t":"#134e6b","--info-bg":"rgba(43,129,171,0.14)","--info-bd":"rgba(31,126,173,0.5)","--warn-t":"#5e4711","--warn-bg":"rgba(171,133,43,0.14)","--warn-bd":"rgba(173,131,31,0.5)","--bad-t":"#891827","--bad-bg":"rgba(171,43,60,0.14)","--bad-bd":"rgba(173,31,50,0.5)","--vio-t":"#5d1da6","--vio-bg":"rgba(103,43,171,0.14)","--vio-bd":"rgba(97,31,173,0.5)","--emerald":"#0f5735","--emerald-soft":"rgba(43,171,111,0.14)","--emerald-border":"rgba(31,173,107,0.5)","--sky":"#134e6b","--sky-soft":"rgba(43,129,171,0.14)","--sky-border":"rgba(31,126,173,0.5)","--rose":"#891827","--rose-soft":"rgba(171,43,60,0.14)","--rose-border":"rgba(173,31,50,0.5)","--shadow-lg":"0 20px 45px -12px rgba(40, 32, 22, 0.28)","--bg-canvas-rgb":"236, 238, 236"}},{"id":"light-clay","name":"Clay","mode":"light","vars":{"--bg-canvas":"#efeceb","--bg-inset":"#e6e2e0","--bg-surface":"#fcfbfb","--bg-elevated":"#f4f2f1","--bg-hover":"#eae7e6","--border-subtle":"#d1c9c7","--border-default":"#c1b7b3","--border-strong":"#9d8d88","--text-primary":"#221c1a","--text-secondary":"#413531","--text-muted":"#6b5751","--accent":"#a9502e","--accent-hover":"#8d4326","--accent-soft":"rgba(169,80,46,0.12)","--accent-border":"rgba(169,80,46,0.5)","--accent-text":"#753820","--on-accent":"#ffffff","--ok-t":"#0f5735","--ok-bg":"rgba(43,171,111,0.14)","--ok-bd":"rgba(31,173,107,0.5)","--info-t":"#134e6b","--info-bg":"rgba(43,129,171,0.14)","--info-bd":"rgba(31,126,173,0.5)","--warn-t":"#5e4711","--warn-bg":"rgba(171,133,43,0.14)","--warn-bd":"rgba(173,131,31,0.5)","--bad-t":"#891827","--bad-bg":"rgba(171,43,60,0.14)","--bad-bd":"rgba(173,31,50,0.5)","--vio-t":"#5d1da6","--vio-bg":"rgba(103,43,171,0.14)","--vio-bd":"rgba(97,31,173,0.5)","--emerald":"#0f5735","--emerald-soft":"rgba(43,171,111,0.14)","--emerald-border":"rgba(31,173,107,0.5)","--sky":"#134e6b","--sky-soft":"rgba(43,129,171,0.14)","--sky-border":"rgba(31,126,173,0.5)","--rose":"#891827","--rose-soft":"rgba(171,43,60,0.14)","--rose-border":"rgba(173,31,50,0.5)","--shadow-lg":"0 20px 45px -12px rgba(40, 32, 22, 0.28)","--bg-canvas-rgb":"239, 236, 235"}},{"id":"light-steel","name":"Steel","mode":"light","vars":{"--bg-canvas":"#ebedef","--bg-inset":"#e0e2e6","--bg-surface":"#fbfbfc","--bg-elevated":"#f1f2f4","--bg-hover":"#e6e8ea","--border-subtle":"#c7cbd1","--border-default":"#b3b9c1","--border-strong":"#88919e","--text-primary":"#1a1d22","--text-secondary":"#313841","--text-muted":"#515c6c","--accent":"#3d6aa3","--accent-hover":"#335989","--accent-soft":"rgba(61,106,163,0.12)","--accent-border":"rgba(61,106,163,0.5)","--accent-text":"#2b4b73","--on-accent":"#ffffff","--ok-t":"#0f5635","--ok-bg":"rgba(43,171,111,0.14)","--ok-bd":"rgba(31,173,107,0.5)","--info-t":"#134e6b","--info-bg":"rgba(43,129,171,0.14)","--info-bd":"rgba(31,126,173,0.5)","--warn-t":"#5e4711","--warn-bg":"rgba(171,133,43,0.14)","--warn-bd":"rgba(173,131,31,0.5)","--bad-t":"#871827","--bad-bg":"rgba(171,43,60,0.14)","--bad-bd":"rgba(173,31,50,0.5)","--vio-t":"#5d1da6","--vio-bg":"rgba(103,43,171,0.14)","--vio-bd":"rgba(97,31,173,0.5)","--emerald":"#0f5635","--emerald-soft":"rgba(43,171,111,0.14)","--emerald-border":"rgba(31,173,107,0.5)","--sky":"#134e6b","--sky-soft":"rgba(43,129,171,0.14)","--sky-border":"rgba(31,126,173,0.5)","--rose":"#871827","--rose-soft":"rgba(171,43,60,0.14)","--rose-border":"rgba(173,31,50,0.5)","--shadow-lg":"0 20px 45px -12px rgba(40, 32, 22, 0.28)","--bg-canvas-rgb":"235, 237, 239"}}];
+      window.__SB_THEMES = THEMES;
+      window.__sbApplyTheme = function (id) {
+        var t = THEMES.filter(function (x) { return x.id === id; })[0] || THEMES[0];
+        var st = document.documentElement.style;
+        THEMES.forEach(function (x) { for (var k in x.vars) st.removeProperty(k); });
+        for (var k in t.vars) st.setProperty(k, t.vars[k]);
+        st.colorScheme = t.mode;
+        var bg = t.vars['--bg-canvas'] || '#0a0c0f';
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', bg);
+        return t.id;
+      };
+      var saved = null;
+      try { saved = localStorage.getItem('squadbench_theme_v1'); } catch (e) { /* storage blocked */ }
+      if (saved) window.__sbApplyTheme(saved);
+    })();
+  </script>
   <script>
     if (location.protocol === 'https:' || location.protocol === 'http:') {
       var ml = document.createElement('link');
@@ -26,37 +47,60 @@
    ========================================================================== */
 
 :root {
-  --bg-canvas: #060911;
-  --bg-surface: #0d1321;
-  --bg-elevated: #141c2f;
-  --bg-inset: #080c16;
-  --bg-hover: #1b253d;
+  /* The one page/view background. Every full-screen layer (app, At the Desk,
+     rack audit) paints this; cards/panels use --bg-surface and up. */
+  --bg-canvas: #0a0c0f;
+  --bg-canvas-rgb: 10, 12, 15;
+  --bg-glow:
+    radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 34%),
+    radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--info-t) 4%, transparent), transparent 34%);
+  --bg-surface: #14191f;
+  --bg-elevated: #1e242c;
+  --bg-inset: #0d1014;
+  --bg-hover: #272f3a;
 
-  --border-subtle: #1e293b;
-  --border-default: #293548;
-  --border-strong: #3b4c66;
+  --border-subtle: #29313d;
+  --border-default: #3c485a;
+  --border-strong: #556780;
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #7c8da6;
+  --text-primary: #f9fafc;
+  --text-secondary: #ccd5e0;
+  --text-muted: #95a6be;
 
-  --accent: #f59e0b;
-  --accent-hover: #fbbf24;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --accent-border: rgba(245, 158, 11, 0.38);
-  --accent-text: #fcd34d;
+  --accent: #f0a020;
+  --accent-hover: #f2ae41;
+  --accent-soft: rgba(240,160,32,0.16);
+  --accent-border: rgba(240,160,32,0.5);
+  --accent-text: #e9c080;
 
-  --emerald: #10b981;
-  --emerald-soft: rgba(16, 185, 129, 0.14);
-  --emerald-border: rgba(16, 185, 129, 0.36);
+  --emerald: #66d6a2;
+  --emerald-soft: rgba(48,145,100,0.2);
+  --emerald-border: rgba(74,207,145,0.45);
 
-  --sky: #38bdf8;
-  --sky-soft: rgba(56, 189, 248, 0.14);
-  --sky-border: rgba(56, 189, 248, 0.36);
+  --sky: #8bc4e0;
+  --sky-soft: rgba(48,113,145,0.2);
+  --sky-border: rgba(74,162,207,0.45);
 
-  --rose: #fb7185;
-  --rose-soft: rgba(251, 113, 133, 0.14);
-  --rose-border: rgba(251, 113, 133, 0.36);
+  --rose: #e6a1aa;
+  --rose-soft: rgba(145,48,61,0.2);
+  --rose-border: rgba(207,74,91,0.45);
+
+  --on-accent: #0a0c10;
+  --ok-t: #66d6a2;
+  --ok-bg: rgba(48,145,100,0.2);
+  --ok-bd: rgba(74,207,145,0.45);
+  --info-t: #8bc4e0;
+  --info-bg: rgba(48,113,145,0.2);
+  --info-bd: rgba(74,162,207,0.45);
+  --warn-t: #dbbc76;
+  --warn-bg: rgba(145,116,48,0.2);
+  --warn-bd: rgba(207,167,74,0.45);
+  --bad-t: #e6a1aa;
+  --bad-bg: rgba(145,48,61,0.2);
+  --bad-bd: rgba(207,74,91,0.45);
+  --vio-t: #c5a6e7;
+  --vio-bg: rgba(94,48,145,0.2);
+  --vio-bd: rgba(136,74,207,0.45);
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -89,14 +133,15 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-image:
-    radial-gradient(circle at 15% 0%, rgba(245, 158, 11, 0.05), transparent 34%),
-    radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.04), transparent 34%);
+  background-image: var(--bg-glow);
+  /* Sized to the screen, not the page, so a long screen is not brighter than a short one. */
+  background-size: 100% 100vh;
+  background-repeat: no-repeat;
 }
 
 ::selection {
-  background: rgba(245, 158, 11, 0.28);
-  color: #fef3c7;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--text-primary);
 }
 
 ::-webkit-scrollbar {
@@ -156,7 +201,7 @@ button:disabled {
   padding-top: env(safe-area-inset-top, 0px);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
-  background: rgba(6, 9, 17, 0.9);
+  background: color-mix(in srgb, var(--bg-canvas) 90%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
@@ -184,15 +229,15 @@ button:disabled {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #fbbf24, #d97706);
-  color: #090d16;
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+  color: var(--on-accent);
   font-weight: 800;
   font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .brand-title {
@@ -247,6 +292,7 @@ button:disabled {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.4; transform: scale(0.82); }
 }
+@media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; } }
 
 .header-actions {
   display: flex;
@@ -258,7 +304,7 @@ button:disabled {
 .desktop-nav {
   display: none;
   border-top: 1px solid rgba(30, 41, 59, 0.75);
-  background: rgba(13, 19, 33, 0.65);
+  background: color-mix(in srgb, var(--bg-surface) 65%, transparent);
 }
 
 .desktop-nav-inner {
@@ -294,7 +340,7 @@ button:disabled {
 }
 
 .nav-tab.active {
-  color: var(--accent-hover);
+  color: var(--accent-text);
   border-bottom-color: var(--accent);
 }
 
@@ -305,7 +351,7 @@ button:disabled {
   left: 0;
   right: 0;
   z-index: 30;
-  background: rgba(6, 9, 17, 0.96);
+  background: color-mix(in srgb, var(--bg-canvas) 96%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border-subtle);
@@ -369,7 +415,7 @@ button:disabled {
 }
 
 .mobile-nav-btn.active {
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 .mobile-nav-btn svg {
@@ -459,7 +505,7 @@ button:disabled {
 
 .btn-primary {
   background: var(--accent);
-  color: #090d16;
+  color: var(--on-accent);
   font-weight: 700;
 }
 .btn-primary:hover:not(:disabled) {
@@ -555,7 +601,7 @@ button:disabled {
   color: var(--accent-text);
 }
 .btn-soft:hover:not(:disabled) {
-  background: rgba(245, 158, 11, 0.22);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .btn-sky {
@@ -564,25 +610,25 @@ button:disabled {
   color: var(--sky);
 }
 .btn-sky:hover:not(:disabled) {
-  background: rgba(56, 189, 248, 0.22);
+  background: color-mix(in srgb, var(--info-t) 22%, transparent);
 }
 
 .btn-emerald {
   background: var(--emerald-soft);
   border: 1px solid var(--emerald-border);
-  color: #6ee7b7;
+  color: var(--ok-t);
 }
 .btn-emerald:hover:not(:disabled) {
-  background: rgba(16, 185, 129, 0.24);
+  background: color-mix(in srgb, var(--ok-t) 24%, transparent);
 }
 
 .btn-danger {
   background: var(--rose-soft);
   border: 1px solid var(--rose-border);
-  color: #fda4af;
+  color: var(--bad-t);
 }
 .btn-danger:hover:not(:disabled) {
-  background: rgba(251, 113, 133, 0.24);
+  background: color-mix(in srgb, var(--bad-t) 24%, transparent);
 }
 
 .btn-ghost {
@@ -621,7 +667,7 @@ button:disabled {
 .input:focus, .select:focus, .textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .input::placeholder, .textarea::placeholder {
@@ -693,7 +739,7 @@ button:disabled {
 .chip.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #090d16;
+  color: var(--on-accent);
   font-weight: 700;
 }
 
@@ -800,7 +846,7 @@ button:disabled {
 .empty-state {
   text-align: center;
   padding: 42px 20px;
-  background: rgba(13, 19, 33, 0.55);
+  background: color-mix(in srgb, var(--bg-surface) 55%, transparent);
   border: 1px dashed var(--border-default);
   border-radius: var(--radius-xl);
 }
@@ -817,26 +863,26 @@ button:disabled {
   flex-shrink: 0;
 }
 
-.status-not_ready      { background: #1e293b; color: #cbd5e1; border-color: #334155; }
-.status-ready          { background: rgba(14, 116, 144, 0.25); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
-.status-part           { background: rgba(180, 83, 9, 0.26); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
-.status-unbuilt        { background: #1e293b; color: #cbd5e1; border-color: #334155; }
-.status-built          { background: rgba(71, 85, 105, 0.35); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.35); }
-.status-primed         { background: rgba(14, 116, 144, 0.25); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
-.status-base           { background: rgba(180, 83, 9, 0.26); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
-.status-shade          { background: rgba(109, 40, 217, 0.25); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.4); }
-.status-highlight      { background: rgba(14, 165, 233, 0.22); color: #bae6fd; border-color: rgba(125, 211, 252, 0.4); }
-.status-details        { background: rgba(13, 148, 136, 0.24); color: #99f6e4; border-color: rgba(45, 212, 191, 0.4); }
-.status-edge_highlight { background: rgba(190, 24, 93, 0.24); color: #f9a8d4; border-color: rgba(244, 114, 182, 0.4); }
-.status-basing         { background: rgba(126, 34, 206, 0.25); color: #d8b4fe; border-color: rgba(192, 132, 252, 0.4); }
-.status-varnished      { background: rgba(8, 145, 178, 0.26); color: #67e8f9; border-color: rgba(34, 211, 238, 0.42); }
-.status-wip            { background: rgba(180, 83, 9, 0.26); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
-.status-based          { background: rgba(126, 34, 206, 0.25); color: #d8b4fe; border-color: rgba(192, 132, 252, 0.4); }
-.status-done    { background: rgba(6, 95, 70, 0.3); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+.status-not_ready      { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-strong); }
+.status-ready          { background: var(--info-bg); color: var(--info-t); border-color: var(--info-bd); }
+.status-part           { background: var(--warn-bg); color: var(--warn-t); border-color: var(--warn-bd); }
+.status-unbuilt        { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-strong); }
+.status-built          { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-strong); }
+.status-primed         { background: var(--info-bg); color: var(--info-t); border-color: var(--info-bd); }
+.status-base           { background: var(--warn-bg); color: var(--warn-t); border-color: var(--warn-bd); }
+.status-shade          { background: var(--vio-bg); color: var(--vio-t); border-color: var(--vio-bd); }
+.status-highlight      { background: var(--info-bg); color: var(--info-t); border-color: var(--info-bd); }
+.status-details        { background: var(--ok-bg); color: var(--ok-t); border-color: var(--ok-bd); }
+.status-edge_highlight { background: var(--bad-bg); color: var(--bad-t); border-color: var(--bad-bd); }
+.status-basing         { background: var(--vio-bg); color: var(--vio-t); border-color: var(--vio-bd); }
+.status-varnished      { background: var(--info-bg); color: var(--info-t); border-color: var(--info-bd); }
+.status-wip            { background: var(--warn-bg); color: var(--warn-t); border-color: var(--warn-bd); }
+.status-based          { background: var(--vio-bg); color: var(--vio-t); border-color: var(--vio-bd); }
+.status-done    { background: var(--ok-bg); color: var(--ok-t); border-color: var(--ok-bd); }
 
-.stock-in_stock { background: rgba(6, 95, 70, 0.3); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
-.stock-low      { background: rgba(180, 83, 9, 0.26); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
-.stock-out      { background: rgba(159, 18, 57, 0.28); color: #fda4af; border-color: rgba(251, 113, 133, 0.42); }
+.stock-in_stock { background: var(--ok-bg); color: var(--ok-t); border-color: var(--ok-bd); }
+.stock-low      { background: var(--warn-bg); color: var(--warn-t); border-color: var(--warn-bd); }
+.stock-out      { background: var(--bad-bg); color: var(--bad-t); border-color: var(--bad-bd); }
 
 .pill-meta {
   display: inline-flex;
@@ -888,13 +934,13 @@ button:disabled {
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
   border-radius: 999px;
   transition: width 0.25s ease;
 }
 
 .progress-fill.emerald {
-  background: linear-gradient(90deg, #059669, #34d399);
+  background: linear-gradient(90deg, var(--ok-bd), var(--ok-t));
 }
 
 /* ============================
@@ -923,7 +969,7 @@ button:disabled {
 }
 
 .spotlight-card {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(13, 19, 33, 0.96) 55%, rgba(13, 19, 33, 1) 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent) 0%, var(--bg-surface) 55%, var(--bg-surface) 100%);
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-xl);
   padding: 18px;
@@ -992,7 +1038,7 @@ button:disabled {
 .rm-doc th, .rm-doc td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
 .rm-doc th { color: var(--text-primary); background: var(--bg-elevated); font-weight: 700; }
 .rm-doc tr:last-child td { border-bottom: 0; }
-.rm-doc mark.rm-hit { background: rgba(245,158,11,.35); color: var(--text-primary); border-radius: 3px; padding: 0 1px; }
+.rm-doc mark.rm-hit { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--text-primary); border-radius: 3px; padding: 0 1px; }
 .rm-section[hidden] { display: none; }
 /* Session wizard: Plan → Build → Review → Pull */
 .sw-root { display: flex; flex-direction: column; gap: 14px; }
@@ -1018,7 +1064,7 @@ button:disabled {
 .sw-mins { flex: none; font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
 .sw-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: middle; }
 .sw-badge.low { background: var(--accent-soft); color: var(--accent-text); }
-.sw-badge.out { background: var(--rose-soft); color: #fda4af; border: 1px solid var(--rose-border); }
+.sw-badge.out { background: var(--rose-soft); color: var(--bad-t); border: 1px solid var(--rose-border); }
 .sw-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--text-secondary); cursor: pointer; }
 .sw-check input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex: none; }
 .sw-check.chip-like { min-height: 40px; padding: 0 12px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--border-default); font-size: 13px; }
@@ -1028,7 +1074,7 @@ button:disabled {
 .sw-mode { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; text-align: left; border-radius: 18px; background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-primary); font: inherit; cursor: pointer; }
 .sw-mode:hover, .sw-mode.last { border-color: var(--accent-border); }
 .sw-mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.sw-mode-art { position: relative; flex: none; width: 60px; height: 60px; border-radius: 16px; background: #0f1a2e; border: 1px solid var(--border-default); box-sizing: border-box; }
+.sw-mode-art { position: relative; flex: none; width: 60px; height: 60px; border-radius: 16px; background: var(--bg-inset); border: 1px solid var(--border-default); box-sizing: border-box; }
 .sw-mode-art.paint i { position: absolute; width: 24px; height: 24px; border-radius: 50%; }
 .sw-mode-art.time { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 10px; }
 .sw-mode-art.time i { display: block; height: 7px; border-radius: 3px; }
@@ -1053,16 +1099,16 @@ button:disabled {
 .sw-pill.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
 .sw-pill:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
 /* Wet palette */
-.sw-palette { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; padding: 14px 8px; border-radius: 18px; border: 1px solid var(--border-default); background-color: #0f1a2e; background-image: linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px); background-size: 16px 16px; }
+.sw-palette { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; padding: 14px 8px; border-radius: 18px; border: 1px solid var(--border-default); background-color: var(--bg-inset); background-image: linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px); background-size: 16px 16px; }
 .sw-blob { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 2px; background: none; border: 0; color: var(--text-secondary); font: inherit; cursor: pointer; min-height: 44px; }
 .sw-blob-dot { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.08); box-shadow: inset 0 -6px 10px rgba(0,0,0,.25); }
-.sw-blob-dot svg { width: 22px; height: 22px; color: #111827; background: var(--accent); border-radius: 50%; padding: 3px; position: absolute; top: 40px; left: calc(50% + 12px); }
-.sw-blob.on .sw-blob-dot { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,158,11,.35); }
+.sw-blob-dot svg { width: 22px; height: 22px; color: var(--on-accent); background: var(--accent); border-radius: 50%; padding: 3px; position: absolute; top: 40px; left: calc(50% + 12px); }
+.sw-blob.on .sw-blob-dot { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
 .sw-blob-name { font-size: 12px; line-height: 1.25; text-align: center; }
 .sw-blob.on .sw-blob-name { color: var(--accent-text); font-weight: 700; }
 .sw-blob-flag { position: absolute; top: 0; left: calc(50% + 4px); padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 700; }
 .sw-blob-flag.low { background: #3b2a07; color: var(--accent-text); }
-.sw-blob-flag.out { background: #3b0d16; color: #fda4af; }
+.sw-blob-flag.out { background: #3b0d16; color: var(--bad-t); }
 .sw-blob:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
 .sw-unlocks { display: flex; flex-direction: column; gap: 6px; }
 .sw-unlock { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
@@ -1104,20 +1150,20 @@ button:disabled {
 .sw-tl-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
 .sw-tl-text span { font-size: 11.5px; color: var(--text-muted); }
 .sw-tl-marker { align-self: flex-end; margin: -2px 6px; padding: 1px 8px; border-radius: 999px; font-size: 10.5px; background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-secondary); }
-.sw-tl-marker.same { background: #0b2a22; border-color: var(--emerald-border); color: #6ee7b7; }
+.sw-tl-marker.same { background: var(--ok-bg); border-color: var(--emerald-border); color: var(--ok-t); }
 /* Pull */
 .sw-ondesk { font-size: 13px; color: var(--text-secondary); font-family: var(--font-mono); }
 .sw-ondesk strong { color: var(--accent-text); }
 .sw-pull-list { display: flex; flex-direction: column; gap: 8px; }
 .sw-pull { border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; }
-.sw-pull.out { background: rgba(251,113,133,.08); border-color: var(--rose-border); }
+.sw-pull.out { background: color-mix(in srgb, var(--bad-t) 8%, transparent); border-color: var(--rose-border); }
 .sw-pull-main { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 12px; cursor: pointer; }
 .sw-pull-main input { width: 22px; height: 22px; accent-color: var(--accent); margin: 0; flex: none; }
 .sw-pull-swatch { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); }
 .sw-pull-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .sw-pull-name { font-weight: 700; font-size: 14.5px; }
 .sw-pull-sub { font-size: 12px; color: var(--text-muted); }
-.sw-swap { margin: 0 12px 10px; min-height: 40px; background: var(--rose-soft); border: 1px solid var(--rose-border); color: #fda4af; font-weight: 600; }
+.sw-swap { margin: 0 12px 10px; min-height: 40px; background: var(--rose-soft); border: 1px solid var(--rose-border); color: var(--bad-t); font-weight: 600; }
 .sw-empty { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text-secondary); }
 .sw-empty p { margin: 0; }
 /* Footer sticks to the bottom of the sheet */
@@ -1132,7 +1178,7 @@ button:disabled {
 .desk-home-card { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: var(--radius-xl); background: var(--bg-surface); border: 1px solid var(--accent-border); }
 .desk-home-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .desk-home-kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.desk-home-chip { flex: none; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: #6ee7b7; font-family: var(--font-mono); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.desk-home-chip { flex: none; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--ok-t); font-family: var(--font-mono); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
 .desk-home-step { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .desk-home-swatch { flex: none; width: 48px; height: 48px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); }
 .desk-home-step-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -1164,8 +1210,8 @@ button:disabled {
 .welcome-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .welcome-tile { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .welcome-tile strong { font-size: 14px; font-weight: 700; }
-.welcome-tile span { font-size: 12px; line-height: 1.4; color: #a3b1c6; }
-.welcome-fine { margin: 0; font-size: 12px; line-height: 1.45; color: #a3b1c6; }
+.welcome-tile span { font-size: 12px; line-height: 1.4; color: var(--text-muted); }
+.welcome-fine { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-muted); }
 .welcome-sign { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: 14px; color: var(--text-secondary); }
 .welcome-signature { font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', 'Brush Script MT', cursive; font-size: 24px; font-weight: 600; line-height: 1; color: var(--accent-text); }
 .welcome-actions { display: flex; flex-direction: column; gap: 8px; }
@@ -1179,7 +1225,7 @@ button:disabled {
 .tour-card { position: fixed; width: min(358px, calc(100vw - 32px)); box-sizing: border-box; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
 .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tour-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
-.tour-skip { min-height: 44px; margin: -12px -8px -12px 0; padding: 0 8px; border: 0; background: transparent; color: #a3b1c6; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tour-skip { min-height: 44px; margin: -12px -8px -12px 0; padding: 0 8px; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .tour-skip:hover { color: var(--text-primary); }
 .tour-card h2 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; }
 .tour-card p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
@@ -1229,7 +1275,7 @@ button:disabled {
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
-  background: rgba(13, 19, 33, 0.95);
+  background: color-mix(in srgb, var(--bg-surface) 95%, transparent);
 }
 
 .modal-body {
@@ -1243,7 +1289,7 @@ button:disabled {
    ============================ */
 .studio-stage {
   position: relative;
-  background: #04060c;
+  background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -1279,7 +1325,7 @@ button:disabled {
   height: 26px;
   border-radius: 50%;
   background: var(--accent);
-  color: #090d16;
+  color: var(--on-accent);
   border: 2px solid #fff;
   font-size: 11px;
   font-weight: 800;
@@ -1302,7 +1348,7 @@ button:disabled {
   position: relative;
   width: 100%;
   height: 360px;
-  background: #04060c;
+  background: var(--bg-canvas);
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--border-subtle);
@@ -1340,7 +1386,7 @@ button:disabled {
   height: 34px;
   border-radius: 50%;
   background: var(--accent);
-  color: #090d16;
+  color: var(--on-accent);
   font-weight: 800;
   font-size: 13px;
   display: flex;
@@ -1357,7 +1403,8 @@ button:disabled {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: #050811;
+  background-color: var(--bg-canvas);
+  background-image: var(--bg-glow);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1391,17 +1438,17 @@ button:disabled {
    stay centred in a comfortable column on wide screens. */
 .desk-dock {
   flex-shrink: 0; position: relative; z-index: 2; width: 100%;
-  background: rgba(6, 9, 17, 0.94);
+  background: color-mix(in srgb, var(--bg-canvas) 94%, transparent);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--border-subtle);
 }
 /* Soft fade so content slides under the dock instead of being cut off */
 .desk-dock::before {
   content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px;
-  background: linear-gradient(to bottom, rgba(5, 8, 17, 0), #050811); pointer-events: none;
+  background: linear-gradient(to bottom, rgba(var(--bg-canvas-rgb), 0), var(--bg-canvas)); pointer-events: none;
 }
 .desk-dock-progress { position: absolute; top: -1px; left: 0; right: 0; height: 3px; background: rgba(148, 163, 184, 0.12); }
-.desk-dock-progress > span { display: block; height: 100%; background: linear-gradient(90deg, #10b981, #6ee7b7); border-radius: 0 3px 3px 0; transition: width .35s ease; }
+.desk-dock-progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--ok-bd), var(--ok-t)); border-radius: 0 3px 3px 0; transition: width .35s ease; }
 .desk-dock .desk-thumbbar { background: transparent; border: 0; padding: 10px 14px 12px; }
 .desk-title-select {
   appearance: none; -webkit-appearance: none; background: transparent; border: 0; color: var(--text-primary);
@@ -1475,9 +1522,9 @@ button:disabled {
   background: var(--bg-inset);
   border: 1px solid rgba(255, 255, 255, 0.04);
 }
-.heat-lvl-1 { background: rgba(245, 158, 11, 0.25); border-color: rgba(245, 158, 11, 0.35); }
-.heat-lvl-2 { background: rgba(245, 158, 11, 0.5); border-color: rgba(245, 158, 11, 0.6); }
-.heat-lvl-3 { background: rgba(245, 158, 11, 0.78); border-color: #f59e0b; }
+.heat-lvl-1 { background: color-mix(in srgb, var(--accent) 25%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.heat-lvl-2 { background: color-mix(in srgb, var(--accent) 50%, transparent); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.heat-lvl-3 { background: color-mix(in srgb, var(--accent) 78%, transparent); border-color: #f59e0b; }
 .heat-lvl-4 { background: #fbbf24; border-color: #fde68a; }
 
 /* ============================
@@ -1501,7 +1548,7 @@ button:disabled {
   padding: 11px 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
-  background: rgba(13, 19, 33, 0.96);
+  background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-lg);
   font-size: 12.5px;
@@ -1513,15 +1560,15 @@ button:disabled {
   transition: opacity 0.25s, transform 0.25s;
 }
 
-.toast-success { border-color: var(--emerald-border); color: #a7f3d0; }
-.toast-error   { border-color: var(--rose-border); color: #fecdd3; }
+.toast-success { border-color: var(--emerald-border); color: var(--ok-t); }
+.toast-error   { border-color: var(--rose-border); color: var(--bad-t); }
 .toast-info    { border-color: var(--border-strong); color: var(--text-primary); }
 
 .toast-undo-btn {
   padding: 4px 9px;
   border-radius: 6px;
   background: var(--accent);
-  color: #090d16;
+  color: var(--on-accent);
   font-size: 11px;
   font-weight: 800;
   flex-shrink: 0;
@@ -1627,7 +1674,7 @@ button:disabled {
 }
 .rec-step-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .rec-step-title { font-size: 14.5px; font-weight: 600; color: var(--text-primary); line-height: 1.35; overflow-wrap: anywhere; }
-.rec-step-tech { font-size: 12.5px; font-weight: 600; color: var(--accent-hover); }
+.rec-step-tech { font-size: 12.5px; font-weight: 600; color: var(--accent-text); }
 .rec-step-note { font-size: 13px; color: var(--text-secondary); line-height: 1.4; overflow-wrap: anywhere; }
 .rec-step-chev { flex: none; width: 12px; color: var(--text-muted); font-size: 12px; }
 .rec-out-tag {
@@ -1737,10 +1784,10 @@ button:disabled {
 .pw-stage { position: relative; border-radius: 16px; overflow: hidden; background: #000; display: flex; justify-content: center; }
 .pw-stage canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 72vh; }
 .pw-rail { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 8px; }
-.pw-rail button { width: 44px; height: 44px; border-radius: 12px; border: none; background: rgba(6, 9, 17, 0.82); color: var(--text-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.pw-rail button.on { background: var(--accent); color: #111827; }
+.pw-rail button { width: 44px; height: 44px; border-radius: 12px; border: none; background: rgba(6, 9, 17, 0.82); color: #f1f5f9; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.pw-rail button.on { background: var(--accent); color: var(--on-accent); }
 .pw-rail button:disabled { opacity: 0.35; cursor: default; }
-.pw-hint { position: absolute; left: 10px; bottom: 10px; right: 64px; padding: 7px 11px; border-radius: 12px; background: rgba(6, 9, 17, 0.85); font-size: 12.5px; color: var(--text-secondary); pointer-events: none; }
+.pw-hint { position: absolute; left: 10px; bottom: 10px; right: 64px; padding: 7px 11px; border-radius: 12px; background: rgba(6, 9, 17, 0.85); font-size: 12.5px; color: #cbd5e1; pointer-events: none; }
 .pw-sheet { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 18px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .pw-handle { display: none; align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--border-strong); }
 .pw-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
@@ -2024,7 +2071,7 @@ body.ra-open { overflow: hidden; }
   align-items: end;
   padding: 14px 16px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(56,189,248,0.06));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--info-t) 6%, transparent));
   border: 1px solid var(--accent-border);
 }
 .ach-summary-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
@@ -2039,7 +2086,7 @@ body.ra-open { overflow: hidden; }
 
 .ach-progress { height: 6px; border-radius: 999px; background: var(--bg-inset); overflow: hidden; border: 1px solid var(--border-subtle); }
 .ach-progress.big { height: 9px; }
-.ach-progress > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #fde68a); }
+.ach-progress > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-hover)); }
 
 .ach-section-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); }
 .ach-section-title span { color: var(--text-muted); font-weight: 600; margin-left: 4px; }
@@ -2064,7 +2111,7 @@ body.ra-open { overflow: hidden; }
 .ach-tier-tag { font-size: 10.5px; font-weight: 700; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.03em; }
 .ach-card-desc { font-size: 12px; color: var(--text-muted); }
 .ach-card-meta { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.ach-card-meta.ach-earned { color: #6ee7b7; font-weight: 600; }
+.ach-card-meta.ach-earned { color: var(--ok-t); font-weight: 600; }
 
 .ach-toast {
   justify-content: flex-start; gap: 12px; text-align: left; width: 100%; cursor: pointer;
@@ -2074,7 +2121,7 @@ body.ra-open { overflow: hidden; }
 }
 .ach-toast .ach-medal { width: 40px; height: 40px; font-size: 19px; }
 .ach-toast-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.ach-toast-kicker { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tier); }
+.ach-toast-kicker { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: color-mix(in srgb, var(--tier) 55%, var(--text-primary)); }
 .ach-toast strong { font-size: 14px; }
 .ach-toast-body { font-size: 12px; color: var(--text-secondary); }
 @keyframes ach-pop { from { transform: translateY(-10px) scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -2138,36 +2185,51 @@ body.ra-open { overflow: hidden; }
 }
 .qr-frame svg { display: block; width: 216px; height: 216px; }
 
-/* Printable Desk Reference Card */
+/* Recipe card: the shared image preview, the Share sheet thumbnail and the printed desk card */
+.rcard {
+  background: #ffffff; color: #1c1a16; border-radius: 6px; overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex; flex-direction: column; text-align: left;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.rcard-head { margin: 0 16px; padding: 14px 0 8px; border-bottom: 2px solid #1c1a16; }
+.rcard-title { margin: 0; font: 700 22px/1.15 Georgia, "Times New Roman", serif; }
+.rcard-meta { margin-top: 4px; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #6b6556; }
+.rcard-notes { margin: 10px 16px 0; font-size: 12px; color: #3a362d; font-style: italic; }
+.rcard-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 12px 16px 4px; }
+.rcard-chip { background: #ffffff; border: 1px solid #d8cfba; border-radius: 4px; overflow: hidden; min-width: 0; }
+.rcard-chip i { display: block; height: 28px; }
+.rcard-chip span { display: block; font-size: 9px; line-height: 1.25; padding: 3px 5px; color: #3a362d; overflow-wrap: anywhere; }
+.rcard-chip small { display: block; font-size: 8px; color: #8a8472; }
+.rcard-steps { padding: 6px 16px 10px; font-size: 12px; flex: 1; }
+.rcard-part { break-inside: avoid; }
+.rcard-part h6 { margin: 10px 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.rcard-step { display: flex; gap: 7px; align-items: flex-start; padding: 4px 0; border-bottom: 1px dotted #cfc6b2; }
+.rcard-step em { font-style: normal; font-weight: 800; color: #6b6556; min-width: 14px; }
+.rcard-dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.4); flex-shrink: 0; margin-top: 2px; }
+.rcard-step i { font-style: italic; color: #4b463a; }
+.rcard-note { display: block; font-size: 10.5px; color: #4b463a; margin-top: 1px; }
+.rcard-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid #d8cfba; font-size: 9.5px; color: #6b6556; }
+.rcard-thumb { display: flex; justify-content: center; background: var(--bg-inset); border-radius: var(--radius-md); padding: 12px; max-height: 52vh; overflow-y: auto; }
+.rcard-thumb .rcard { width: 100%; max-width: 340px; }
 .print-recipe-sheet { display: none; }
+.rcard-print .rcard-head { padding-top: 0; }
+.rcard-print .rcard-title { font-size: 26px; }
+.rcard-print .rcard-chip span { font-size: 10.5px; }
+.rcard-print .rcard-chip small { font-size: 9px; }
+.rcard-print .rcard-meta { font-size: 11.5px; }
+.rcard-print .rcard-chips { grid-template-columns: repeat(6, 1fr); gap: 5px; padding-top: 8px; }
+.rcard-print .rcard-chip i { height: 18px; }
+.rcard-print .rcard-steps { columns: 2; column-gap: 28px; font-size: 13px; padding-top: 2px; }
+.rcard-print .rcard-part h6 { margin-top: 8px; }
+.rcard-print .rcard-step { padding: 3px 0; }
+.rcard-print .rcard-foot { padding: 6px 16px; }
+@page { size: letter; margin: 0.4in; }
 @media print {
-  body { background: #ffffff !important; color: #111827 !important; }
+  body { background: #ffffff !important; color: #1c1a16 !important; }
   header, main, nav, #modal-root, #desk-overlay-root, #toast-root { display: none !important; }
-  #print-recipe-sheet {
-    display: block !important;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: #111827;
-    background: #ffffff;
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 8px 4px;
-  }
-  .prs-header { border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-  .prs-title { font-size: 20px; font-weight: 800; margin: 0; }
-  .prs-meta { font-size: 11px; color: #4b5563; margin-top: 3px; }
-  .prs-notes { font-size: 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; }
-  .prs-paints { margin-bottom: 14px; }
-  .prs-paints-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #4b5563; margin-bottom: 5px; }
-  .prs-paint-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .prs-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 999px; padding: 2px 8px 2px 4px; }
-  .prs-swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.35); display: inline-block; flex-shrink: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .prs-section { break-inside: avoid; margin-bottom: 12px; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; }
-  .prs-sec-title { font-size: 13px; font-weight: 800; margin: 0 0 6px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
-  .prs-step { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; font-size: 12px; border-bottom: 1px dotted #e5e7eb; }
-  .prs-step:last-child { border-bottom: none; }
-  .prs-step-num { font-weight: 700; color: #6b7280; min-width: 18px; }
-  .prs-step-tech { font-size: 10px; font-weight: 700; text-transform: uppercase; border: 1px solid #9ca3af; border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
-  .prs-footer { margin-top: 12px; font-size: 10px; color: #6b7280; text-align: right; }
+  #print-recipe-sheet { display: block !important; width: 7.7in; margin: 0 auto; }
+  #print-recipe-sheet .rcard { border-radius: 0; }
 }
 
 /* Bulk jobs: Mass Add + CSV (src/views/bulkJobs.js) */
@@ -2178,8 +2240,8 @@ body.ra-open { overflow: hidden; }
 .bulk-check input { accent-color: var(--accent); width: 18px; height: 18px; }
 .bulk-preview { background: var(--bg-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 10px 12px; max-height: 38vh; overflow-y: auto; }
 .bulk-summary { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
-.bulk-warn { color: #fcd34d; font-size: 12px; }
-.bulk-error { color: #fda4af; font-size: 13px; }
+.bulk-warn { color: var(--warn-t); font-size: 12px; }
+.bulk-error { color: var(--bad-t); font-size: 13px; }
 .bulk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .bulk-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; border-top: 1px solid var(--border-subtle); font-size: 13px; }
 .bulk-list li:first-child { border-top: 0; }
@@ -2188,12 +2250,12 @@ body.ra-open { overflow: hidden; }
 .bulk-list li .badge { margin-left: auto; }
 .bulk-plan .bulk-warn { flex-basis: 100%; }
 .bulk-kind { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 1px 7px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-secondary); }
-.kind-new .bulk-kind { background: rgba(6, 95, 70, 0.3); color: #6ee7b7; }
-.kind-update .bulk-kind { background: rgba(14, 116, 144, 0.25); color: #7dd3fc; }
-.kind-error .bulk-kind { background: rgba(159, 18, 57, 0.28); color: #fda4af; }
+.kind-new .bulk-kind { background: var(--ok-bg); color: var(--ok-t); }
+.kind-update .bulk-kind { background: var(--info-bg); color: var(--info-t); }
+.kind-error .bulk-kind { background: var(--bad-bg); color: var(--bad-t); }
 .bulk-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .bulk-count { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-secondary); }
-.bulk-count.is-new { color: #6ee7b7; } .bulk-count.is-upd { color: #7dd3fc; } .bulk-count.is-err { color: #fda4af; }
+.bulk-count.is-new { color: var(--ok-t); } .bulk-count.is-upd { color: var(--info-t); } .bulk-count.is-err { color: var(--bad-t); }
 .bulk-section-title { font-weight: 700; font-size: 14px; }
 .bulk-file-btn { position: relative; overflow: hidden; cursor: pointer; }
 .bulk-file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -2205,13 +2267,13 @@ body.ra-open { overflow: hidden; }
 .bulk-recipe-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .bulk-recipe-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .bulk-recipe-chips:empty { display: none; }
-.bulk-recipe-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: var(--accent-text); }
+.bulk-recipe-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent-text); }
 .bulk-recipe-chip button { width: 26px; height: 26px; border-radius: 999px; font-size: 16px; line-height: 1; color: inherit; background: transparent; }
 .bulk-recipe-picker { display: flex; flex-direction: column; gap: 6px; }
 .bulk-recipe-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; background: var(--bg-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 4px; }
 .bulk-recipe-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: var(--radius-md); text-align: left; background: transparent; color: var(--text-primary); font-size: 13.5px; border: 1px solid transparent; }
 .bulk-recipe-opt:hover { background: var(--bg-elevated); }
-.bulk-recipe-opt.is-on { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.1); color: var(--accent-text); }
+.bulk-recipe-opt.is-on { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent-text); }
 .bulk-recipe-name { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .bulk-recipe-dots { display: inline-flex; gap: 3px; flex-shrink: 0; }
 
@@ -2232,7 +2294,7 @@ body.ra-open { overflow: hidden; }
   transition: filter 0.12s ease, transform 0.1s ease;
 }
 .status-select-pill:hover { filter: brightness(1.15); }
-.status-select-pill option { background: #111827; color: #f1f5f9; }
+.status-select-pill option { background: var(--bg-surface); color: var(--text-primary); }
 .status-pill-group { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .status-step-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 .status-step-label { font-size: 11px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
@@ -2243,20 +2305,20 @@ body.ra-open { overflow: hidden; }
   color: var(--text-secondary); font-size: 12px; font-weight: 700;
   transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
-.status-adv-btn:hover { background: var(--emerald-soft); border-color: var(--emerald-border); color: #6ee7b7; }
+.status-adv-btn:hover { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--ok-t); }
 
 /* Home Bulk Select Mode */
 .card.bulk-selected {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .bulk-select-bar {
   position: sticky;
   top: 66px;
   z-index: 25;
-  background: rgba(15, 23, 42, 0.96);
+  background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(245, 158, 11, 0.45);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   border-radius: var(--radius-lg);
   padding: 10px 12px;
   display: flex;
@@ -2275,7 +2337,7 @@ body.ra-open { overflow: hidden; }
 .desk-done-banner {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px 14px; border-radius: var(--radius-lg);
-  background: rgba(6, 95, 70, 0.25); border: 1px solid rgba(16, 185, 129, 0.45);
+  background: var(--ok-bg); border: 1px solid color-mix(in srgb, var(--ok-t) 45%, transparent);
 }
 
 /* Quick-Add Master Catalog Divider & Paste Recipe Preview */
@@ -2296,16 +2358,16 @@ body.ra-open { overflow: hidden; }
 .parse-match-badge {
   font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
 }
-.parse-match-rack { background: rgba(6, 95, 70, 0.3); color: #6ee7b7; }
-.parse-match-master { background: rgba(14, 116, 144, 0.3); color: #7dd3fc; }
-.parse-match-none { background: rgba(159, 18, 57, 0.28); color: #fda4af; }
+.parse-match-rack { background: var(--ok-bg); color: var(--ok-t); }
+.parse-match-master { background: var(--info-bg); color: var(--info-t); }
+.parse-match-none { background: var(--bad-bg); color: var(--bad-t); }
     /* --- Phase 5: Shared Photo Viewport (Zoom/Pan/Crop) & Palette Tools --- */
     .pv-root { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; }
-    .pv-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
+    .pv-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
     .pv-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .pv-toolbar .btn { min-height: 40px; padding: 6px 10px; font-size: 0.82rem; }
     .pv-zoom-label { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); min-width: 44px; text-align: center; }
-    .pv-stage { position: relative; width: 100%; min-height: 280px; max-height: 58vh; aspect-ratio: 4 / 3; background: #070a12; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+    .pv-stage { position: relative; width: 100%; min-height: 280px; max-height: 58vh; aspect-ratio: 4 / 3; background: #070a12; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
     .pv-stage.is-panning { cursor: grabbing; }
     .pv-layer { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; display: flex; align-items: center; justify-content: center; pointer-events: none; }
     .pv-canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; pointer-events: none; }
@@ -2314,26 +2376,65 @@ body.ra-open { overflow: hidden; }
     .pv-crop-overlay { position: absolute; inset: 0; pointer-events: auto; background: rgba(4, 7, 15, 0.55); }
     .pv-crop-box { position: absolute; border: 2px solid var(--accent); box-shadow: 0 0 0 9999px rgba(4, 7, 15, 0.55); cursor: move; background: transparent; touch-action: none; }
     .pv-crop-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.18) 1px, transparent 1px); background-size: 33.33% 33.33%; }
-    .pv-crop-handle { position: absolute; width: 22px; height: 22px; background: var(--accent); border: 2px solid #090d16; border-radius: 50%; touch-action: none; }
+    .pv-crop-handle { position: absolute; width: 22px; height: 22px; background: var(--accent); border: 2px solid var(--bg-canvas); border-radius: 50%; touch-action: none; }
     .pv-crop-handle[data-h="nw"] { left: -11px; top: -11px; cursor: nwse-resize; }
     .pv-crop-handle[data-h="ne"] { right: -11px; top: -11px; cursor: nesw-resize; }
     .pv-crop-handle[data-h="sw"] { left: -11px; bottom: -11px; cursor: nesw-resize; }
     .pv-crop-handle[data-h="se"] { right: -11px; bottom: -11px; cursor: nwse-resize; }
-    .pv-crop-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius); }
+    .pv-crop-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: var(--radius-md); }
 
     .pal-swatch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .pal-swatch-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
-    .pal-swatch-card.is-locked { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+    .pal-swatch-card { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; }
+    .pal-swatch-card.is-locked { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
     .pal-swatch-card.is-selected { outline: 2px solid var(--accent); outline-offset: 1px; }
     .pal-swatch-hero { height: 78px; position: relative; display: flex; align-items: flex-start; justify-content: space-between; padding: 6px; }
     .pal-swatch-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; }
     .pal-role-pill { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 999px; background: rgba(6, 9, 17, 0.78); color: #f8fafc; backdrop-filter: blur(4px); }
     .pal-lock-btn { min-width: 36px; min-height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(6, 9, 17, 0.75); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem; }
-    .pal-lock-btn.active { background: var(--accent); color: #090d16; border-color: var(--accent); }
-    .pal-value-bar { padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg-elevated); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .pal-value-bar.is-flat { border-color: rgba(245, 158, 11, 0.6); background: rgba(245, 158, 11, 0.1); }
+    .pal-lock-btn.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .pal-value-bar { padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-elevated); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .pal-value-bar.is-flat { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+    /* Palette generator polish */
+    .pg { display: flex; flex-direction: column; gap: 16px; }
+    .pg-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .pg-bar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pg-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--bg-inset); border: 1px solid var(--border-subtle); }
+    .pg-seg button { min-width: 34px; min-height: 30px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted, inherit); font: inherit; font-weight: 700; cursor: pointer; }
+    .pg-seg button.active { background: var(--accent); color: var(--on-accent); }
+    .pg-select { width: auto; }
+    .pg-tag { font-size: 0.78rem; font-weight: 600; color: var(--accent); padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+    .pg-paint-seed { position: relative; }
+    .pg-paint-seed .input { width: 170px; }
+    .pg-paint-results { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; width: 280px; max-height: 260px; overflow: auto; background: var(--bg-elevated); border: 1px solid var(--border-strong, var(--border-default)); border-radius: 10px; padding: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    .pg-paint-opt { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-size: .85rem; text-align: left; cursor: pointer; }
+    .pg-paint-opt:hover, .pg-paint-opt:focus-visible { background: var(--bg-inset); }
+    .pg-paint-opt .truncate { flex: 1; min-width: 0; }
+    .pg-paint-dot { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 1px solid rgba(255,255,255,.25); }
+    .pg-paint-none { padding: 8px; }
+    .pg-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+    .pg-card { border-radius: 14px; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+    .pg-card:hover { transform: translateY(-2px); }
+    .pg-card .pal-swatch-hero { height: 120px; padding: 8px; }
+    .pg-card .pal-role-pill { background: rgba(6, 9, 17, 0.6); font-weight: 600; font-size: 0.66rem; }
+    .pg-card .pal-lock-btn { opacity: .55; border-color: transparent; transition: opacity .12s; }
+    .pg-card:hover .pal-lock-btn, .pg-card .pal-lock-btn.active, .pg-card .pal-lock-btn:focus-visible { opacity: 1; }
+    .pg-hexrow { display: flex; align-items: center; gap: 8px; }
+    .pg-hex { font-weight: 700; flex: 1; letter-spacing: .02em; }
+    .pg-picker { width: 24px; height: 24px; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 6px; }
+    #pg-root .pal-value-bar { border: 0; background: transparent; padding: 0 2px; }
+    #pg-root .pal-value-bar.is-flat { background: transparent; }
+    #pg-root .pal-value-bar { font-size: 0.8rem; }
+    #pg-root .pal-value-bar .mono { font-size: 0.78rem; }
+    .pg-vars { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pg-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted, inherit); margin-right: 4px; }
+    .pg-chip { border: 1px solid var(--border-strong, var(--border-default)); background: transparent; color: inherit; font: inherit; font-size: 0.82rem; padding: 4px 12px; min-height: 30px; border-radius: 999px; cursor: pointer; }
+    .pg-chip:hover { border-color: var(--accent); }
+    .pg-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+    .pg-foot .input { flex: 1; min-width: 180px; }
+    .pg-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pg-hint { font-size: 0.72rem; color: var(--text-muted, inherit); opacity: .8; text-align: right; margin-top: -8px; }
     .pal-saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-    .pal-saved-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .pal-saved-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .pal-strip { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); }
     .pal-strip > div { flex: 1; }
 
@@ -2348,14 +2449,8 @@ body.ra-open { overflow: hidden; }
     .icon-btn { width: 40px; min-width: 40px; padding: 0 !important; justify-content: center; }
     .icon-btn svg { width: 18px; height: 18px; }
     .header-icon-btn { min-height: 40px; }
-    /* Plan Session stays in the header on phones too (it used to be hidden
-       below 600px, so iPhones only showed it after rotating to landscape). */
-    .header-plan-btn { gap: 6px; flex-shrink: 0; white-space: nowrap; }
-    .header-plan-btn.on-plan { display: none; }
     .header-start-btn { gap: 6px; flex-shrink: 0; white-space: nowrap; font-weight: 800; }
     @media (max-width: 600px) { .header-start-btn { min-height: 40px; padding: 0 12px; } }
-    @media (max-width: 600px) { .header-plan-btn { min-height: 40px; padding: 0 10px; } }
-    @media (max-width: 380px) { .header-plan-short { display: none !important; } .header-plan-btn { width: 40px; padding: 0; justify-content: center; } }
     /* Let the title give way (ellipsis) instead of wrapping the header onto a
        second row when a tab has wide header actions. */
     @media (max-width: 600px) {
@@ -2386,7 +2481,7 @@ body.ra-open { overflow: hidden; }
       font-size: 14px; font-weight: 600; cursor: pointer; background: transparent; border: 0;
     }
     .menu-item:hover, .menu-item:focus-visible { background: var(--bg-hover); outline: none; }
-    .menu-item-desc { font-size: 12px; font-weight: 400; color: #94a3b8; line-height: 1.35; }
+    .menu-item-desc { font-size: 12px; font-weight: 400; color: var(--text-muted); line-height: 1.35; }
     .menu-item.danger { color: var(--rose); }
     .menu-sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
     .split-btn { display: inline-flex; }
@@ -2395,7 +2490,7 @@ body.ra-open { overflow: hidden; }
     .split-btn .menu-wrap > .btn svg { width: 14px; height: 14px; }
 
     .seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--border-subtle); }
-    .seg-btn { flex: 1 1 0; min-width: 0; min-height: 36px; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: #94a3b8; background: transparent; border: 0; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+    .seg-btn { flex: 1 1 0; min-width: 0; min-height: 36px; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: var(--text-muted); background: transparent; border: 0; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
     .seg-btn.active { background: var(--border-subtle); color: var(--accent-text); font-weight: 600; }
     @media (min-width: 820px) { .seg { max-width: 460px; } }
 
@@ -2403,15 +2498,15 @@ body.ra-open { overflow: hidden; }
     .search-row .search-wrap { min-width: 0; }
     .filter-btn { position: relative; flex-shrink: 0; }
     .filter-btn svg { width: 16px; height: 16px; }
-    .count-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #090d16; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .count-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
     .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .filter-chips:empty { display: none; }
     .filter-chip { min-height: 30px; padding: 0 10px; border-radius: 15px; font-size: 12.5px; font-weight: 600; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent-text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .filter-sheet-group + .filter-sheet-group { margin-top: 16px; }
-    .filter-sheet-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #94a3b8; margin-bottom: 8px; }
+    .filter-sheet-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
     .chips-fade { position: relative; }
-    .chips-fade::after { content: ''; position: absolute; top: 0; right: 0; bottom: 4px; width: 32px; background: linear-gradient(90deg, rgba(6, 9, 17, 0), var(--bg-canvas)); pointer-events: none; }
-    .chip.warn { background: var(--rose-soft); border-color: var(--rose-border); color: #fda4af; }
+    .chips-fade::after { content: ''; position: absolute; top: 0; right: 0; bottom: 4px; width: 32px; background: linear-gradient(90deg, rgba(var(--bg-canvas-rgb), 0), var(--bg-canvas)); pointer-events: none; }
+    .chip.warn { background: var(--rose-soft); border-color: var(--rose-border); color: var(--bad-t); }
     .chip.warn.active { background: var(--rose); border-color: var(--rose); color: #1a0508; }
 
     .card.has-menu { overflow: visible; }
@@ -2419,7 +2514,7 @@ body.ra-open { overflow: hidden; }
     .row-menu-btn { width: 36px; min-width: 36px; min-height: 36px; padding: 0; color: var(--text-secondary); }
     .row-menu-btn svg { width: 16px; height: 16px; }
     .tool-section + .tool-section { margin-top: 20px; }
-    .tool-section-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #94a3b8; margin-bottom: 8px; }
+    .tool-section-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
     .tool-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
     @media (min-width: 720px) { .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .tool-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px; border-radius: 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
@@ -2427,8 +2522,16 @@ body.ra-open { overflow: hidden; }
     .tool-icon { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
     .tool-icon svg { width: 22px; height: 22px; }
     .tool-name { font-size: 15px; font-weight: 700; }
-    .tool-desc { font-size: 13px; color: #94a3b8; margin-top: 2px; line-height: 1.4; }
+    .tool-desc { font-size: 13px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
     .tool-chev { margin-left: auto; color: var(--text-muted); flex-shrink: 0; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .theme-opt { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 56px; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-primary); text-align: left; cursor: pointer; }
+    .theme-opt.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+    .theme-name { font-size: 14px; font-weight: 600; }
+    .theme-prev { flex: none; width: 44px; height: 36px; border-radius: 8px; border: 1px solid; padding: 5px; display: block; }
+    .theme-prev > span { display: flex; flex-direction: column; justify-content: center; gap: 3px; width: 100%; height: 100%; border-radius: 4px; border: 1px solid; padding: 0 4px; }
+    .theme-prev i { display: block; height: 3px; border-radius: 2px; }
+    .theme-prev i:last-child { width: 55%; }
     .tool-card-new { border-color: var(--accent-border); background: linear-gradient(90deg, var(--accent-soft), var(--bg-surface) 70%); }
     .goals-wrap { max-width: 640px; }
     .goal-sub { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -2441,7 +2544,7 @@ body.ra-open { overflow: hidden; }
     .goal-banner { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 12px; }
     .goal-banner > div { flex: 1; font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); }
     .goal-banner b { color: var(--text-primary); }
-    .goal-mon { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #94a3b8; margin: 18px 0 8px 34px; }
+    .goal-mon { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); margin: 18px 0 8px 34px; }
     .goal-rail { position: relative; padding-left: 34px; margin-bottom: 10px; }
     .goal-rail::before { content: ''; position: absolute; left: 11px; top: 0; bottom: -10px; width: 2px; background: var(--border-default); }
     .goal-rail.today::before { background: linear-gradient(var(--border-default), var(--accent)); }
@@ -2452,28 +2555,13 @@ body.ra-open { overflow: hidden; }
     .goal-icon { width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 32%, transparent); }
     .goal-t { flex: 1; min-width: 0; }
     .goal-t b { display: block; font-size: 14px; line-height: 1.25; }
-    .goal-t small { display: block; margin-top: 1px; font-size: 12px; color: #94a3b8; }
+    .goal-t small { display: block; margin-top: 1px; font-size: 12px; color: var(--text-muted); }
     .goal-foot { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: 12px; }
     .goal-fcst { margin-left: auto; color: var(--text-muted); }
-    .goal-fcst.late { color: #fda4af; }
-    .goal-ach { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-subtle); cursor: pointer; }
-    .goal-ach.future { border-style: dashed; background: rgba(13, 19, 33, 0.55); }
-    .goal-ach b { display: block; font-size: 13.5px; }
-    .goal-ach small { display: block; font-size: 12px; color: #94a3b8; }
-    .goal-ach .ach-medal { width: 38px; height: 38px; font-size: 18px; }
-    .goal-medal-future { border-style: dashed; opacity: 0.7; filter: grayscale(0.4); box-shadow: none; }
+    .goal-fcst.late { color: var(--bad-t); }
     .goal-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
     .goal-sw.on { border: 2px solid #fff; }
     /* ---- Design A1: Home Sidekick Queue, 1-Sheet Plan Session & At the Desk ---- */
-    .home-phone-seg {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
-      border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--border-subtle);
-    }
-    .home-phone-seg button {
-      border: 0; border-radius: 9px; padding: 8px 10px; font-size: 13px; font-weight: 700;
-      background: transparent; color: var(--text-muted); cursor: pointer;
-    }
-    .home-phone-seg button.on { background: var(--bg-elevated); color: var(--accent-text); }
     .home-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
     .home-jobs-col, .home-queue-sidekick { display: none; min-width: 0; }
     .home-jobs-col.mobile-show, .home-queue-sidekick.mobile-show { display: flex; flex-direction: column; }
@@ -2482,7 +2570,7 @@ body.ra-open { overflow: hidden; }
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
     }
     @media (min-width: 860px) {
-      .home-phone-seg { display: none; }
+      .home-seg-wrap [data-home-sub="queue"] { display: none; } /* the Queue is the side panel on wide screens */
       .home-split { grid-template-columns: minmax(0, 1fr) 330px; }
       .home-jobs-col, .home-queue-sidekick { display: flex; flex-direction: column; }
       /* Capped so a long queue scrolls inside the panel instead of pushing
@@ -2526,7 +2614,7 @@ body.ra-open { overflow: hidden; }
     .sw-time-pill span { font-size: 10.5px; opacity: 0.72; font-weight: 500; }
     .sw-strategy-callout {
       padding: 9px 12px; border-radius: 11px; font-size: 12px; line-height: 1.4;
-      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #a7f3d0;
+      background: color-mix(in srgb, var(--ok-t) 12%, transparent); border: 1px solid color-mix(in srgb, var(--ok-t) 30%, transparent); color: var(--ok-t);
     }
     .sw-model-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .sw-model-chip {
@@ -2553,11 +2641,11 @@ body.ra-open { overflow: hidden; }
     .sw-needs-bulk .select { flex: 1 1 160px; width: auto; min-width: 0; }
     .sw-needs-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
     .sw-needs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 6px 8px; border-radius: 9px; background: var(--bg-elevated); font-size: 12.5px; }
-    .sw-needs-row.in-plan { border: 1px solid rgba(16, 185, 129, 0.35); }
+    .sw-needs-row.in-plan { border: 1px solid color-mix(in srgb, var(--ok-t) 35%, transparent); }
     .sw-needs-title { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; grid-column: 1; }
     .sw-needs-row > .sw-muted { grid-column: 1; font-size: 11px; }
     .sw-needs-row > .btn { grid-column: 2; grid-row: 1 / span 2; }
-    .sw-in-plan { color: #6ee7b7; font-weight: 700; }
+    .sw-in-plan { color: var(--ok-t); font-weight: 700; }
     .timeup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .timeup-actions .btn { min-height: 48px; }
     .timeup-actions #timeup-end { grid-column: 1 / -1; }
@@ -2572,7 +2660,7 @@ body.ra-open { overflow: hidden; }
     .sw-pool-title { display: block; font-weight: 700; font-size: 14.5px; line-height: 1.3; }
     .sw-pool-title .sw-muted { font-weight: 500; font-size: 12px; }
     .sw-pool-title .sw-badge { margin-left: 4px; }
-    .sw-badge.top { background: rgba(96, 165, 250, 0.16); color: #93c5fd; }
+    .sw-badge.top { background: color-mix(in srgb, var(--info-t) 16%, transparent); color: var(--info-t); }
     .sw-jobs { max-height: 380px; overflow-y: auto; }
 
     /* At the Desk (Design A1) */
@@ -2589,17 +2677,18 @@ body.ra-open { overflow: hidden; }
     }
     .desk-rec-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .desk-rec-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--text-muted); flex-shrink: 0; }
-    .desk-rec-dot.live { background: #f43f5e; box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.25); animation: deskRecPulse 1.6s ease-in-out infinite; }
+    .desk-rec-dot.live { background: #f43f5e; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad-t) 25%, transparent); animation: deskRecPulse 1.6s ease-in-out infinite; }
     @keyframes deskRecPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    @media (prefers-reduced-motion: reduce) { .desk-rec-dot.live { animation: none; } }
     .desk-rec-time { font-size: 13.5px; font-weight: 800; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
     .desk-rec-subtime { font-family: inherit; font-size: 12px; font-weight: 500; color: var(--text-muted); }
     .desk-rec-job { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
     .desk-rec-job strong { color: var(--text-primary); }
     .desk-rec-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .desk-btn-danger {
-      background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.42);
+      background: color-mix(in srgb, var(--bad-t) 14%, transparent); color: var(--bad-t); border: 1px solid color-mix(in srgb, var(--bad-t) 42%, transparent);
     }
-    .desk-btn-danger:hover { background: rgba(244, 63, 94, 0.24); }
+    .desk-btn-danger:hover { background: color-mix(in srgb, var(--bad-t) 24%, transparent); }
 
     .desk-a1-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; flex: 1; }
     .desk-a1-main, .desk-runs-panel { min-width: 0; }
@@ -2623,9 +2712,9 @@ body.ra-open { overflow: hidden; }
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
     }
     .desk-next-cue.same-paint {
-      background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35);
+      background: color-mix(in srgb, var(--ok-t) 12%, transparent); border-color: color-mix(in srgb, var(--ok-t) 35%, transparent);
     }
-    .desk-next-cue.same-paint strong { color: #6ee7b7; }
+    .desk-next-cue.same-paint strong { color: var(--ok-t); }
 
     .desk-runs-panel {
       display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px;
@@ -2638,7 +2727,7 @@ body.ra-open { overflow: hidden; }
       width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; cursor: pointer;
       background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);
     }
-    .desk-run-card.active { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.5); }
+    .desk-run-card.active { background: color-mix(in srgb, var(--accent) 13%, transparent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
     .desk-run-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .desk-run-card-paint { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; min-width: 0; }
     .desk-run-card-meta { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
@@ -2656,7 +2745,7 @@ body.ra-open { overflow: hidden; }
     }
     .desk-end-card {
       width: 100%; max-width: 380px; padding: 18px; border-radius: 16px;
-      background: var(--bg-surface); border: 1px solid rgba(245, 158, 11, 0.42);
+      background: var(--bg-surface); border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
       max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto;
       display: flex; flex-direction: column; gap: 14px;
     }
@@ -2695,15 +2784,12 @@ body.ra-open { overflow: hidden; }
       </div>
 
       <!-- Fixed-Window Countdown Pill -->
-      <div id="global-countdown-pill" class="timer-pill hidden" style="border-color:rgba(56,189,248,0.4); background:rgba(14,165,233,0.12);">
+      <div id="global-countdown-pill" class="timer-pill hidden" style="border-color:color-mix(in srgb, var(--info-t) 40%, transparent); background:var(--info-bg);">
         <span id="global-countdown-label" class="truncate mono" style="color:var(--sky); font-weight:700;">⏳ 00:00</span>
         <button id="global-countdown-stop" type="button" class="btn btn-sm btn-ghost" style="min-height:24px; padding:0 6px; font-size:11px; color:var(--text-muted);" title="Clear countdown">✕</button>
       </div>
 
       <div class="header-actions">
-        <button id="btn-open-desk-top" type="button" class="btn btn-sm btn-primary header-plan-btn" title="Plan Session &amp; paint At the Desk (Press S)" aria-label="Plan Session">
-          <span aria-hidden="true">▶</span><span class="hide-xs" aria-hidden="true">Plan Session</span><span class="show-xs header-plan-short" aria-hidden="true">Plan</span>
-        </button>
         <div id="view-actions" class="view-actions"></div>
         <button id="btn-achievements" type="button" class="btn btn-sm btn-ghost ach-header-btn" title="Stats &amp; achievements" aria-label="Stats and achievements">
           <span>🏆</span>
@@ -2720,7 +2806,8 @@ body.ra-open { overflow: hidden; }
     <nav class="desktop-nav">
       <div class="desktop-nav-inner">
         <div class="nav-tabs-row">
-          <button type="button" data-nav-tab="catalog" class="nav-tab active">Home</button>
+          <button type="button" data-nav-tab="catalog" class="nav-tab active">Tasks</button>
+          <button id="btn-open-desk-tab" type="button" class="nav-tab" title="Plan a session (Press S)">Session</button>
           <button type="button" data-nav-tab="recipes" class="nav-tab">Recipes &amp; Mixes</button>
           <button type="button" data-nav-tab="paints" class="nav-tab">Paint Rack</button>
           <button type="button" data-nav-tab="tools" class="nav-tab">Tools</button>
@@ -2746,11 +2833,11 @@ body.ra-open { overflow: hidden; }
     <div class="mobile-nav-grid">
       <button type="button" data-nav-tab="catalog" class="mobile-nav-btn active">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        <span>Home</span>
+        <span>Tasks</span>
       </button>
       <button id="btn-open-desk-mobile" type="button" class="mobile-nav-btn">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-        <span>Plan</span>
+        <span>Session</span>
       </button>
       <button type="button" data-nav-tab="recipes" class="mobile-nav-btn">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
@@ -7975,7 +8062,6 @@ function makeHeap(cap) {
 // Cheapest-path cost from a tap to every pixel (Dijkstra on the pixel grid)
 function geodesicFrom(buf, sel, sx, sy, opts = {}) {
   const combine = opts.combine || GEO_COMBINE;
-  const lw = opts.lw ?? GEO_L_WEIGHT;
   const { w, h } = buf;
   const n = w * h;
   sx = Math.max(0, Math.min(w - 1, Math.round(sx)));
@@ -7999,6 +8085,10 @@ function geodesicFrom(buf, sel, sx, sy, opts = {}) {
   // neutral, strong colours may wander a bit more as they're shaded.
   const chroma = Math.hypot(sA, sB);
   const abTol = 5 + 0.22 * chroma;
+  // Greys and blue-greys differ from their neighbours mostly in lightness, so
+  // for low-chroma taps lightness steps count nearly in full. Saturated paints
+  // keep the cheap-shading weight.
+  const lw = opts.lw ?? (GEO_L_WEIGHT + (1 - GEO_L_WEIGHT) * Math.max(0, 1 - chroma / 25));
 
   const D = new Float32Array(n).fill(GEO_INF);
   const order = new Int32Array(n);
@@ -8131,8 +8221,11 @@ function autoThreshold(geo, buf, sel, opts = {}) {
 }
 
 // Size slider value (-1..1) -> multiplier on the automatic cut-off
+// The automatic size tends to run into the neighbouring colours, so the
+// starting region is half of it; the Size slider grows it from there.
+const AUTO_AREA_BIAS = 0.5;
 function sizeFactor(size) {
-  return Math.pow(2.2, Math.max(-1, Math.min(1, Number(size) || 0)));
+  return Math.pow(3, Math.max(-1, Math.min(1, Number(size) || 0)));
 }
 
 // Build a part's mask from its taps (add) and erase taps.
@@ -8143,8 +8236,14 @@ function buildPartMask(buf, part, sel = null) {
   const mask = new Uint8Array(n);
   const f = sizeFactor(part.size || 0);
   for (const s of part.seeds || []) {
-    const T = s.T * f;
+    // The slider scales the AREA of the automatic region (not its cost cut-off):
+    // cost values bunch up at part outlines, so a cut-off scale jumps from "tiny"
+    // to "the whole model". Cutting the cheapest-first order by pixel count
+    // moves smoothly, and always changes the part.
     const { D, order, count } = s.geo;
+    const k0 = idxAtCost(D, order, count, s.T);
+    const k = Math.max(1, Math.min(count, Math.round(k0 * f * AUTO_AREA_BIAS)));
+    const T = k >= count ? GEO_INF : D[order[k - 1]];
     for (let i = 0; i < count; i++) {
       const p = order[i];
       if (D[p] > T) break;
@@ -8152,7 +8251,7 @@ function buildPartMask(buf, part, sel = null) {
     }
   }
   // Same paint elsewhere: armour plates split by dark recesses, both legs, etc.
-  if (part.similar !== false && (part.seeds || []).length) {
+  if ((part.similar === true || (part.similar !== false && (part.size || 0) > -0.3)) && (part.seeds || []).length) {
     // Not when the tap is on the backdrop itself: then "elsewhere" is everywhere
     const bgSeeds = sel && sel.bg ? part.seeds.some(sd => sel.bg[sd.geo.seed]) : false;
     if (!bgSeeds) addSimilarColour(buf, mask, sel && sel.bg, part.size || 0);
@@ -8281,8 +8380,18 @@ function bandMean(idx, buf, from, to) {
 function regionTones(buf, mask) {
   const idx = [];
   let total = 0, glareCount = 0;
+  // Pixels on the part's outline blend with the neighbouring colour (and the dark
+  // line between parts), so for a sizeable part they don't count towards its tones.
+  let area = 0;
+  for (let p = 0; p < mask.length; p++) area += mask[p];
+  const trimEdge = area > 300;
+  const { w } = buf;
   for (let p = 0; p < mask.length; p++) {
     if (!mask[p] || !buf.valid[p]) continue;
+    if (trimEdge) {
+      const x = p % w;
+      if (!mask[p - 1] || !mask[p + 1] || !mask[p - w] || !mask[p + w] || x === 0 || x === w - 1) continue;
+    }
     total++;
     if (buf.glare[p]) { glareCount++; continue; }
     idx.push(p);
@@ -9726,7 +9835,7 @@ function normalizeAchievements(list) {
   return [...out.values()];
 }
 
-// Goals (Tools > Goals Timeline). Dates are YYYY-MM-DD; see src/state/goals.js
+// Goals (Tasks > Goals). Dates are YYYY-MM-DD; see src/state/goals.js
 const GOAL_TYPE_IDS = ['task', 'set', 'count', 'points', 'time', 'recipe'];
 function normalizeGoals(list) {
   const seen = new Set();
@@ -11327,7 +11436,7 @@ function generateSessionPlan(state, opts = {}) {
   let strategy;
   let strategyNote = '';
   if (mode === 'asis') {
-    strategy = { label: 'Queue as is' };
+    strategy = { label: 'My Queue' };
     strategyNote = 'Following your Queue: task by task, recipe step by step';
   } else if (mode === 'job' || mode === 'smart') {
     const ids = [...new Set(opts.jobIds || [])].slice(0, maxJobs);
@@ -12456,7 +12565,7 @@ const store = {
   _fileQueue: Promise.resolve(),
 
   activeTab: 'catalog',
-  toolsScreen: '', // '' = the tool list, 'goals' = Goals Timeline
+  homeSub: 'jobs', // Tasks tab segment: 'jobs' | 'queue' | 'goals'
   activeJobId: null,
 
   catalogFilters: { search: '', folder: 'all', status: 'all', readiness: 'all' },
@@ -13648,7 +13757,7 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { hexToLab, deltaE2000, matchQuality, mixPaintsHex, normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 
 // --------------------------------------------------------------------------
 // Device-only matching preferences (kept out of the synced state)
@@ -15385,8 +15494,16 @@ async function openPhotoRecipeWizard(opts = {}) {
     body.querySelectorAll('[data-pw-size]').forEach(inp => {
       const part = s.parts.find(p => p.id === inp.dataset.pwSize);
       // Live outline while dragging, full refresh (tones + paints) on release
-      inp.addEventListener('input', e => { if (!part) return; part.size = Number(e.target.value); part.mask = partMask(part); s.activeId = part.id; drawCanvas(); });
-      inp.addEventListener('change', e => { if (!part) return; part.size = Number(e.target.value); refreshPart(part); render(); });
+      // Small sizes switch "Same color elsewhere" off (the engine ignores it there anyway);
+      // keep the checkbox honest, and turn it back on if we were the ones who turned it off.
+      const syncSimilar = () => {
+        if (part.size <= -0.3 && part.similar !== false) { part.similar = false; part.similarAuto = true; }
+        else if (part.size > -0.3 && part.similarAuto) { part.similar = true; part.similarAuto = false; }
+        const cb = body.querySelector(`[data-pw-similar="${part.id}"]`);
+        if (cb) cb.checked = part.similar !== false;
+      };
+      inp.addEventListener('input', e => { if (!part) return; part.size = Number(e.target.value); syncSimilar(); part.mask = partMask(part); s.activeId = part.id; drawCanvas(); });
+      inp.addEventListener('change', e => { if (!part) return; part.size = Number(e.target.value); syncSimilar(); refreshPart(part); render(); });
     });
 
     const vpMount = body.querySelector('#pw-vp-mount');
@@ -15451,7 +15568,7 @@ async function openPhotoRecipeWizard(opts = {}) {
     body.querySelectorAll('[data-pw-similar]').forEach(cb => cb.addEventListener('change', e => {
       const part = s.parts.find(x => x.id === cb.dataset.pwSimilar);
       if (!part) return;
-      part.similar = e.target.checked;
+      part.similar = e.target.checked; part.similarAuto = false;
       refreshPart(part); render();
     }));
     body.querySelectorAll('[data-pw-metal]').forEach(cb => cb.addEventListener('change', e => {
@@ -15563,7 +15680,7 @@ __modules['src/views/schemeTools.js'] = (function () {
 const { normalizeHex, hexToLab, labToHex, deltaE2000, mixPaintsHex } = __modules['src/utils/color.js'];
 const { hexToLch, lchToHex, labHueToArtist, artistToLabHue } = __modules['src/utils/paletteEngine.js'];
 const RT = __modules['src/state/recipeTools.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 
 const picker = () => __modules['src/views/recipesView.js']?.openInventoryPaintPicker;
 
@@ -15838,9 +15955,10 @@ const { findMixRecipes } = __modules['src/utils/pigmentMix.js'];
 const { sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const RT = __modules['src/state/recipeTools.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 
 const PREFS_KEY = 'squadbench_mix_finder_v1';
+const NEW_PART = '__new';
 const DEFAULTS = { hex: '#7A8B5C', label: '', maxPaints: 4, fine: true };
 
 function loadPrefs() {
@@ -15856,9 +15974,9 @@ function savePrefs(p) {
 const validHex = v => /^#?[0-9a-f]{6}$/i.test(String(v || '').trim()) || /^#?[0-9a-f]{3}$/i.test(String(v || '').trim());
 
 /** Owned base/layer-style paints to mix from (in-stock first so duplicates keep the in-stock one). */
-function mixablePaints(includeLow) {
+function mixablePaints(includeLow, brand = '') {
   return RT.ownedPaints(includeLow)
-    .filter(p => p.hex && RT.familyPenalty('opaque', p.paintType) !== null)
+    .filter(p => p.hex && RT.familyPenalty('opaque', p.paintType) !== null && (!brand || p.brand === brand))
     .map(p => ({ ...p, __penalty: RT.familyPenalty('opaque', p.paintType) * 0.5 }))
     .sort((a, b) => (a.stock === 'low') - (b.stock === 'low'));
 }
@@ -15906,9 +16024,12 @@ function openMixFinder(opts = {}) {
     dest: 'new',
     name: '',
     folderId: store.state.folders[0]?.id || '',
-    targetRecipeId: store.state.recipes[0]?.id || '',
-    partName: 'Mixed color'
+    targetRecipeId: opts.recipeId && store.state.recipes.some(r => r.id === opts.recipeId) ? opts.recipeId : (store.state.recipes[0]?.id || ''),
+    partId: opts.recipeId && opts.sectionId ? opts.sectionId : NEW_PART,  // existing Part id, or NEW_PART
+    partName: 'Mixed color',
+    brand: ''          // '' = all brands; deliberately not remembered between visits
   };
+  if (opts.recipeId && store.state.recipes.some(r => r.id === opts.recipeId)) s.dest = 'add';
   let searchTimer = 0;
 
   const root = () => document.getElementById('mf-root');
@@ -15949,6 +16070,10 @@ function openMixFinder(opts = {}) {
             <button type="button" class="chip" data-mf-fine="0">Simple</button>
             <button type="button" class="chip" data-mf-fine="1">Finer</button>
           </div>
+          <div class="mf-opt-group">
+            <label class="field-label" style="margin:0;" for="mf-brand">Brand</label>
+            <select id="mf-brand" class="select" style="width:auto; min-width:150px;"></select>
+          </div>
         </div>
         <div id="mf-results" aria-live="polite"></div>
         <p class="mf-caveat">Predictions come from a pigment mixing model and the paints' listed colors, so treat a recipe as a starting point. Mix a small test on your wet palette, let it dry, and nudge it. Count parts as drops or equal brush loads.</p>
@@ -15984,6 +16109,9 @@ function openMixFinder(opts = {}) {
     body.querySelectorAll('[data-mf-fine]').forEach(b => b.addEventListener('click', () => {
       s.fine = b.dataset.mfFine === '1'; savePrefs(s); renderOptions(); scheduleSearch(0);
     }));
+    body.querySelector('#mf-brand').addEventListener('change', e => {
+      s.brand = e.target.value; s.saveIdx = -1; scheduleSearch(0);
+    });
     body.querySelector('#mf-close').addEventListener('click', () => { if (opts.onBack) opts.onBack(); else closeModal(); });
 
     renderTarget();
@@ -16018,6 +16146,12 @@ function openMixFinder(opts = {}) {
     if (!r) return;
     r.querySelectorAll('[data-mf-max]').forEach(b => b.classList.toggle('active', Number(b.dataset.mfMax) === s.maxPaints));
     r.querySelectorAll('[data-mf-fine]').forEach(b => b.classList.toggle('active', (b.dataset.mfFine === '1') === s.fine));
+    const sel = r.querySelector('#mf-brand');
+    if (sel) {
+      const brands = [...new Set(mixablePaints(s.includeLow).map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      if (s.brand && !brands.includes(s.brand)) s.brand = '';
+      sel.innerHTML = `<option value="">All brands</option>${brands.map(b => `<option value="${esc(b)}" ${b === s.brand ? 'selected' : ''}>${esc(b)}</option>`).join('')}`;
+    }
   }
 
   // ---------------- Target sources ----------------
@@ -16138,10 +16272,17 @@ function openMixFinder(opts = {}) {
 
   function runSearch() {
     if (!root()) return;
-    const paints = mixablePaints(s.includeLow);
+    const all = mixablePaints(s.includeLow);
+    const paints = s.brand ? all.filter(p => p.brand === s.brand) : all;
     s.result = paints.length >= 2
       ? findMixRecipes(s.hex, paints, { maxPaints: s.maxPaints, maxParts: s.fine ? 12 : 6, limit: 5 })
       : null;
+    // The closest single paint always looks across every brand you own.
+    if (s.brand && all.length) {
+      const closest = findMixRecipes(s.hex, all, { maxPaints: 2, maxParts: 2, limit: 1 }).closest;
+      if (s.result) s.result.closest = closest;
+      else s.result = { target: s.hex, closest, recipes: [] };
+    }
     s.ownedCount = paints.length;
     renderResults();
   }
@@ -16163,14 +16304,14 @@ function openMixFinder(opts = {}) {
         <span class="mf-q" data-tone="${esc(c.tone)}">${c.similarity}%</span>
       </div>` : '';
     if (!res.recipes.length) {
-      box.innerHTML = closestHtml + '<div class="mf-hint" style="padding:14px;">No useful mixes found from your paints.</div>';
+      box.innerHTML = closestHtml + `<div class="mf-hint" style="padding:14px;">${s.brand ? `No match from ${esc(s.brand)}.` : 'No useful mixes found from your paints.'}</div>`;
       return;
     }
     box.innerHTML = `
       ${closestHtml}
       <div class="mf-results-head">
         <span class="field-label" style="margin:0;">Try these mixes</span>
-        <span style="font-size:11.5px; color:var(--text-muted);">from ${s.ownedCount} paints you own</span>
+        <span style="font-size:11.5px; color:var(--text-muted);">from ${s.ownedCount} ${s.brand ? esc(s.brand) + ' ' : ''}paints you own</span>
       </div>
       <div class="mf-cards">
         ${res.recipes.map((rec, i) => cardHtml(rec, i)).join('')}
@@ -16225,6 +16366,17 @@ function openMixFinder(opts = {}) {
       </div>`;
   }
 
+  function targetSections() {
+    return store.state.recipes.find(r => r.id === s.targetRecipeId)?.sections || [];
+  }
+
+  function partOptionsHtml() {
+    const secs = targetSections();
+    if (s.partId !== NEW_PART && !secs.some(x => x.id === s.partId)) s.partId = NEW_PART;
+    return `${secs.map(sec => `<option value="${esc(sec.id)}" ${sec.id === s.partId ? 'selected' : ''}>${esc(sec.partName || 'Untitled part')}</option>`).join('')}
+      <option value="${NEW_PART}" ${s.partId === NEW_PART ? 'selected' : ''}>+ New part</option>`;
+  }
+
   function saveFormHtml() {
     return `
       <div class="mf-save stack-sm">
@@ -16239,7 +16391,8 @@ function openMixFinder(opts = {}) {
           </div>` : `
           <div class="bl-form">
             <div><label class="field-label" for="mf-save-target">Recipe</label><select id="mf-save-target" class="select">${store.state.recipes.map(r => `<option value="${esc(r.id)}" ${r.id === s.targetRecipeId ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></div>
-            <div><label class="field-label" for="mf-save-part">Part name</label><input id="mf-save-part" class="input" value="${esc(s.partName)}" /></div>
+            <div><label class="field-label" for="mf-save-partsel">Part</label><select id="mf-save-partsel" class="select">${partOptionsHtml()}</select></div>
+            ${s.partId === NEW_PART ? `<div><label class="field-label" for="mf-save-part">New part name</label><input id="mf-save-part" class="input" value="${esc(s.partName)}" /></div>` : ''}
           </div>`}
         <div style="display:flex; justify-content:flex-end;">
           <button type="button" class="btn btn-primary btn-sm" id="mf-save-go">Save</button>
@@ -16251,7 +16404,12 @@ function openMixFinder(opts = {}) {
     box.querySelectorAll('[data-mf-dest]').forEach(b => b.addEventListener('click', () => { s.dest = b.dataset.mfDest; renderResults(); }));
     box.querySelector('#mf-save-name')?.addEventListener('input', e => { s.name = e.target.value; });
     box.querySelector('#mf-save-folder')?.addEventListener('change', e => { s.folderId = e.target.value; });
-    box.querySelector('#mf-save-target')?.addEventListener('change', e => { s.targetRecipeId = e.target.value; });
+    box.querySelector('#mf-save-target')?.addEventListener('change', e => {
+      s.targetRecipeId = e.target.value;
+      s.partId = opts.recipeId === s.targetRecipeId && opts.sectionId ? opts.sectionId : NEW_PART;
+      renderResults();
+    });
+    box.querySelector('#mf-save-partsel')?.addEventListener('change', e => { s.partId = e.target.value; renderResults(); });
     box.querySelector('#mf-save-part')?.addEventListener('input', e => { s.partName = e.target.value; });
     box.querySelector('#mf-save-go')?.addEventListener('click', save);
   }
@@ -16278,10 +16436,21 @@ function openMixFinder(opts = {}) {
     };
     const { recipe } = RT.buildRecipeFromSpec(spec, { folderId: s.folderId });
     let savedId = recipe.id;
+    let addedTo = '';
     if (s.dest === 'add') {
       const target = store.state.recipes.find(r => r.id === s.targetRecipeId);
       if (!target) return toast('Pick a recipe to add the mix to', 'error');
-      target.sections = [...(target.sections || []), ...recipe.sections];
+      const part = s.partId !== NEW_PART ? (target.sections || []).find(x => x.id === s.partId) : null;
+      if (part) {
+        // Append to the chosen Part (right after the step "Find a mix" started from, when it came from there).
+        const steps = part.steps = part.steps || [];
+        const at = opts.afterStepId && opts.recipeId === target.id && opts.sectionId === part.id
+          ? steps.findIndex(x => x.id === opts.afterStepId) : -1;
+        steps.splice(at >= 0 ? at + 1 : steps.length, 0, ...recipe.sections[0].steps);
+        addedTo = part.partName || '';
+      } else {
+        target.sections = [...(target.sections || []), ...recipe.sections];
+      }
       savedId = target.id;
     } else {
       store.state.recipes.push(recipe);
@@ -16290,7 +16459,7 @@ function openMixFinder(opts = {}) {
     if (opts.onSaved) opts.onSaved(savedId);
     closeModal();
     store.notify();
-    toast(s.dest === 'add' ? `Added the mix to "${store.state.recipes.find(r => r.id === savedId)?.name}"` : `Saved "${recipe.name}"`, 'success');
+    toast(s.dest === 'add' ? `Added the mix to "${store.state.recipes.find(r => r.id === savedId)?.name}"${addedTo ? ` › ${addedTo}` : ''}` : `Saved "${recipe.name}"`, 'success');
   }
 
   showModal('🎯 Mix Finder', '<div></div>', { xl: true });
@@ -16935,7 +17104,7 @@ async function renderDeskOverlay() {
     const best = subs[0];
     subBannerHtml = `
       <div class="panel-inset" style="border-color:var(--rose-border); background:var(--rose-soft); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <span style="font-size:12.5px; color:#fecdd3;">
+        <span style="font-size:12.5px; color:var(--bad-t);">
           <strong>${esc(outP.name)}</strong> is marked Out of Stock.
           ${best ? `In-Stock Sub: <strong>${esc(best.paint.name)}</strong> (${esc(best.paint.brand)} · ${best.similarity}% match)` : ''}
         </span>
@@ -17079,7 +17248,7 @@ async function renderDeskOverlay() {
               ${endBreakdown.length ? endBreakdown.map(e => `
                 <div class="desk-end-row">
                   <span class="truncate" style="font-weight:600;">${esc(e.job.title)}</span>
-                  <span class="mono" style="color:#6ee7b7; font-weight:700;">+${e.minutes}m</span>
+                  <span class="mono" style="color:var(--ok-t); font-weight:700;">+${e.minutes}m</span>
                 </div>`).join('') : `<p style="font-size:12px; color:var(--text-muted);">No active timer running yet</p>`}
             </div>
             <div class="desk-end-actions">
@@ -17122,7 +17291,7 @@ async function renderDeskOverlay() {
 
       ${showLegacyTray ? `
         <div id="desk-multi-job-tray" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 16px;">
-          <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:#94a3b8; letter-spacing:0.05em;">Tray</span>
+          <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em;">Tray</span>
           ${loadedJobs.map(lj => {
             const isActive = lj.id === job.id;
             return `<button type="button" data-desk-tray-job="${esc(lj.id)}" class="btn btn-sm ${isActive ? 'btn-soft' : 'btn-secondary'}" style="min-height:30px;">${esc(lj.title)}</button>`;
@@ -17136,7 +17305,7 @@ async function renderDeskOverlay() {
           ${allStepsDone && job.status !== 'done' ? `
             <div class="desk-done-banner">
               <div>
-                <p style="font-size:13.5px; font-weight:800; color:#6ee7b7;">All ${steps.length} recipe steps complete!</p>
+                <p style="font-size:13.5px; font-weight:800; color:var(--ok-t);">All ${steps.length} recipe steps complete!</p>
                 <p style="font-size:12px; color:var(--text-secondary);">Ready to mark "${esc(job.title)}" as Complete?</p>
               </div>
               <button id="desk-mark-job-done" type="button" class="btn btn-sm btn-emerald">✓ Mark Complete</button>
@@ -17246,7 +17415,7 @@ async function renderDeskOverlay() {
                 </button>`).join('')}
             </div>` : `
             <div class="empty-state" style="padding:20px 12px;">
-              <p style="font-size:13px; font-weight:700; color:#6ee7b7;">All Paint Runs Complete!</p>
+              <p style="font-size:13px; font-weight:700; color:var(--ok-t);">All Paint Runs Complete!</p>
               <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Tap <strong>⏹ End &amp; Log</strong> above to save your session time.</p>
             </div>`}
 
@@ -17471,7 +17640,7 @@ __modules['src/views/sessionWizard.js'] = (function () {
 //     ticked). The user ticks which suggestions go in.
 // Start launches directly into "At the Desk" with the live session timer.
 // ==========================================================================
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 const planner = __modules['src/state/sessionPlanner.js'];
 const { formatStepMin } = __modules['src/state/stepProfile.js'];
 const timer = __modules['src/state/timer.js'];
@@ -17793,7 +17962,7 @@ function renderSheet(plan, bd) {
       </div>
 
       <div class="sw-seg" role="radiogroup" aria-label="How to fill the session">
-        <button type="button" role="radio" aria-checked="${wz.mode === 'asis'}" data-sw-mode="asis" class="${wz.mode === 'asis' ? 'on' : ''}">☰ Queue as is</button>
+        <button type="button" role="radio" aria-checked="${wz.mode === 'asis'}" data-sw-mode="asis" class="${wz.mode === 'asis' ? 'on' : ''}">☰ My Queue</button>
         <button type="button" role="radio" aria-checked="${wz.mode === 'smart'}" data-sw-mode="smart" class="${wz.mode === 'smart' ? 'on' : ''}">✨ Smart queue</button>
       </div>
       <p class="sw-note" style="margin-top:-4px;">${wz.mode === 'asis'
@@ -18902,7 +19071,7 @@ function renderRackSubView(container) {
         ${filterButtonHtml('rack-filter-btn', chips.length)}
       </div>
       ${chips.length ? filterChipsHtml(chips) : ''}
-      ${narrowed ? `<p style="font-size:12.5px; color:#94a3b8;">Showing ${filtered.length} of ${store.state.paints.length} paints</p>` : ''}
+      ${narrowed ? `<p style="font-size:12.5px; color:var(--text-muted);">Showing ${filtered.length} of ${store.state.paints.length} paints</p>` : ''}
 
       ${filtered.length ? `
         <div class="grid-cards">
@@ -19022,7 +19191,7 @@ function renderShoppingSubView(container, shop) {
         </div>
       `).join('') : `
         <div class="empty-state stack-sm">
-          <p style="font-weight:600; color:#6ee7b7;">Your paint rack is fully stocked!</p>
+          <p style="font-weight:600; color:var(--ok-t);">Your paint rack is fully stocked!</p>
           <p style="font-size:12.5px; color:var(--text-muted);">Mark any paint as <strong>Low</strong> or <strong>Out</strong>, or add wishlist paints from the Master Catalog before your next store trip.</p>
         </div>
       `}
@@ -19815,7 +19984,7 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 const { normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal } = __modules['src/state/store.js'];
+const { store, esc, toast, showModal, closeModal, downloadFile } = __modules['src/state/store.js'];
 
 // --- Minimal Standard QR Code Encoder (Byte Mode, Error Correction Level L, Versions 1..20) ---
 const QR_VER_L = [
@@ -20274,67 +20443,224 @@ async function decodeRecipeFromHash(token) {
   return unpackRecipeCompact(JSON.parse(json));
 }
 
-// --- Printable Desk Reference Card ---
-function buildPrintableRecipeHtml(rec) {
-  const folder = store.getFolderName(rec.folderId);
+// --- Recipe Card (shared image, Share sheet preview and printed desk card) ---
+// One plain model feeds the HTML card and the PNG, so they always match.
+function buildRecipeCardModel(rec) {
   const paintMap = new Map();
-  (rec.sections || []).forEach(sec => {
-    (sec.steps || []).forEach(st => {
+  const parts = (rec.sections || []).map(sec => ({
+    name: sec.partName || 'Part',
+    steps: (sec.steps || []).map(st => {
+      const info = store.resolveStepInfo(st);
       const comps = (st.components && st.components.length) ? st.components : (st.paintId ? [{ paintId: st.paintId, parts: 1 }] : []);
       comps.forEach(c => {
         const p = store.getPaint(c.paintId);
-        if (p && !paintMap.has(p.id)) paintMap.set(p.id, p);
+        if (p && !paintMap.has(p.id)) paintMap.set(p.id, { name: p.name, brand: p.brand, hex: p.hex });
       });
-    });
-  });
-  const uniquePaints = [...paintMap.values()].sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name));
+      return { label: info.label, hex: info.swatchHex, technique: st.technique || '', medium: st.medium || '', note: st.note || '' };
+    })
+  }));
+  const folder = store.getFolderName(rec.folderId);
+  const meta = [folder, ...(rec.tags || []).map(t => '#' + t)].filter(Boolean).join(' · ');
+  return { title: rec.name, meta, notes: rec.notes || '', paints: [...paintMap.values()], parts };
+}
 
+function buildRecipeCardHtml(rec, { print = false } = {}) {
+  const m = buildRecipeCardModel(rec);
+  const stepCount = m.parts.reduce((n, p) => n + p.steps.length, 0);
   return `
-    <div class="prs-header">
-      <div>
-        <h1 class="prs-title">${esc(rec.name)}</h1>
-        <div class="prs-meta">
-          ${esc(folder)}${(rec.tags || []).length ? ' · ' + (rec.tags || []).map(t => '#' + esc(t)).join(' ') : ''}
-        </div>
+    <div class="rcard${print ? ' rcard-print' : ''}">
+      <div class="rcard-head">
+        <h1 class="rcard-title">${esc(m.title)}</h1>
+        ${m.meta ? `<div class="rcard-meta">${esc(m.meta)}</div>` : ''}
       </div>
-      <div class="prs-meta" style="text-align:right;">Squad Bench · Desk Card</div>
-    </div>
-    ${rec.notes ? `<div class="prs-notes"><strong>Notes:</strong> ${esc(rec.notes)}</div>` : ''}
-    ${uniquePaints.length ? `
-      <div class="prs-paints">
-        <div class="prs-paints-title">Paints Used (${uniquePaints.length})</div>
-        <div class="prs-paint-chips">
-          ${uniquePaints.map(p => `
-            <span class="prs-chip">
-              <span class="prs-swatch" style="background-color:${esc(p.hex)};"></span>
-              <span><strong>${esc(p.name)}</strong> (${esc(p.brand)})</span>
-            </span>
-          `).join('')}
-        </div>
+      ${m.notes ? `<div class="rcard-notes">${esc(m.notes)}</div>` : ''}
+      ${m.paints.length ? `<div class="rcard-chips">${m.paints.map(p => `
+        <div class="rcard-chip"><i style="background:${esc(p.hex)};"></i><span>${esc(p.name)}<small>${esc(p.brand)}</small></span></div>`).join('')}</div>` : ''}
+      <div class="rcard-steps">
+        ${m.parts.map(part => `
+          <div class="rcard-part">
+            <h6>${esc(part.name)}</h6>
+            ${part.steps.map((st, i) => `
+              <div class="rcard-step">
+                <em>${i + 1}</em>
+                <span class="rcard-dot" style="background:${esc(st.hex)};"></span>
+                <span><strong>${esc(st.label)}</strong>${st.technique ? ` — <i>${esc(st.technique)}</i>` : ''}${st.medium ? ` (${esc(st.medium)})` : ''}${st.note ? `<span class="rcard-note">${esc(st.note)}</span>` : ''}</span>
+              </div>`).join('')}
+          </div>`).join('')}
       </div>
-    ` : ''}
-    ${(rec.sections || []).map(sec => `
-      <div class="prs-section">
-        <h2 class="prs-sec-title">${esc(sec.partName)}</h2>
-        ${(sec.steps || []).map((st, idx) => {
-          const info = store.resolveStepInfo(st);
-          return `
-            <div class="prs-step">
-              <span class="prs-step-num">${idx + 1}.</span>
-              <span class="prs-swatch" style="background-color:${esc(info.swatchHex)}; margin-top:2px;"></span>
-              <div style="flex:1;">
-                <strong>${esc(info.label)}</strong>
-                ${st.technique ? `<span class="prs-step-tech">${esc(st.technique)}</span>` : ''}
-                ${st.medium ? `<span style="color:#4b5563; margin-left:6px; font-size:11px;">(${esc(st.medium)})</span>` : ''}
-                ${st.note ? `<div style="color:#374151; font-size:11px; margin-top:2px;">${esc(st.note)}</div>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('')}
+      <div class="rcard-foot">
+        <span>${stepCount} step${stepCount === 1 ? '' : 's'} · ${m.paints.length} paint${m.paints.length === 1 ? '' : 's'}</span>
+        <span>Squad Bench · squadbench.mstark.app</span>
       </div>
-    `).join('')}
-    <div class="prs-footer">Printed ${new Date().toLocaleDateString()} · squadbench.app</div>
-  `;
+    </div>`;
+}
+
+function recipeShareUrl(token) {
+  const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
+  const baseUrl = isWeb ? `${location.origin}${location.pathname}` : 'https://squadbench.mstark.app/';
+  return `${baseUrl}#recipe=${token}`;
+}
+
+// Draws the same card to a canvas (no library). compact is the wide, two-column layout used for the PDF.
+function renderRecipeCardCanvas(rec, { compact = false } = {}) {
+  const m = buildRecipeCardModel(rec);
+  const W = compact ? 1700 : 1080, pad = compact ? 70 : 54, cols = compact ? 6 : 4, gap = 18;
+  const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+  const measure = document.createElement('canvas').getContext('2d');
+  const wrap = (text, font, maxW) => {
+    measure.font = font;
+    const words = String(text).split(/\s+/); const lines = []; let line = '';
+    for (const w of words) {
+      const t = line ? line + ' ' + w : w;
+      if (line && measure.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t;
+    }
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  };
+  const colW = (W - pad * 2 - (cols - 1) * gap) / cols;
+  const chipLines = m.paints.map(p => ({ p, name: wrap(p.name, `600 26px ${SANS}`, colW - 20).slice(0, 3) }));
+  const chipRowH = r => 84 + Math.max(...r.map(c => c.name.length)) * 31 + 30;
+  const chipRows = [];
+  for (let i = 0; i < chipLines.length; i += cols) chipRows.push(chipLines.slice(i, i + cols));
+  const titleLines = wrap(m.title, `700 68px ${SERIF}`, W - pad * 2);
+  const noteLines = m.notes ? wrap(m.notes, `italic 30px ${SANS}`, W - pad * 2) : [];
+  const stepsW = compact ? (W - pad * 2 - 60) / 2 : W - pad * 2;
+  const textW = stepsW - 100;
+  const blocks = m.parts.map(part => {
+    const steps = part.steps.map(st => {
+      const head = `${st.label}${st.technique ? ' — ' + st.technique : ''}${st.medium ? ' (' + st.medium + ')' : ''}`;
+      return { st, head: wrap(head, `700 31px ${SANS}`, textW), note: st.note ? wrap(st.note, `26px ${SANS}`, textW) : [] };
+    });
+    const h = 70 + steps.reduce((n, s) => n + s.head.length * 40 + s.note.length * 34 + 22, 0);
+    return { part, steps, h };
+  });
+  // Compact: fill the left column with whole parts up to half the height, the rest go right.
+  const columns = compact ? [[], []] : [[]];
+  if (compact) {
+    const total = blocks.reduce((n, b) => n + b.h, 0);
+    let acc = 0;
+    blocks.forEach(b => { (acc + b.h / 2 <= total / 2 ? columns[0] : columns[1]).push(b); acc += b.h; });
+  } else columns[0] = blocks;
+  const stepsH = Math.max(0, ...columns.map(col => col.reduce((n, b) => n + b.h, 0)));
+  const footH = compact ? 110 : 130;
+  let H = 30 + titleLines.length * 78 + (m.meta ? 44 : 0) + 22 + (noteLines.length ? noteLines.length * 40 + 24 : 0);
+  H += chipRows.reduce((n, r) => n + chipRowH(r) + 16, 20);
+  H += stepsH + 30 + footH;
+
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+  x.textBaseline = 'alphabetic';
+  let y = 30;
+  x.fillStyle = '#1c1a16'; x.font = `700 68px ${SERIF}`;
+  titleLines.forEach(l => { y += 68; x.fillText(l, pad, y); y += 10; });
+  if (m.meta) { x.font = `600 26px ${SANS}`; x.fillStyle = '#6b6556'; y += 30; x.fillText(m.meta.toUpperCase(), pad, y); y += 14; }
+  y += 8; x.fillStyle = '#1c1a16'; x.fillRect(pad, y, W - pad * 2, 5); y += 22;
+  if (noteLines.length) { x.font = `italic 30px ${SANS}`; x.fillStyle = '#3a362d'; noteLines.forEach(l => { y += 40; x.fillText(l, pad, y); }); y += 24; }
+  y += 20;
+  for (const row of chipRows) {
+    const h = chipRowH(row);
+    row.forEach((cl, i) => {
+      const cx = pad + i * (colW + gap);
+      x.fillStyle = '#ffffff'; x.fillRect(cx, y, colW, h); x.strokeStyle = '#d8cfba'; x.lineWidth = 2; x.strokeRect(cx + 1, y + 1, colW - 2, h - 2);
+      x.fillStyle = cl.p.hex; x.fillRect(cx, y, colW, 84);
+      x.fillStyle = '#3a362d'; x.font = `600 26px ${SANS}`;
+      cl.name.forEach((l, k) => x.fillText(l, cx + 10, y + 84 + 30 + k * 31));
+      x.fillStyle = '#8a8472'; x.font = `22px ${SANS}`; x.fillText(cl.p.brand, cx + 10, y + h - 10, colW - 20);
+    });
+    y += h + 16;
+  }
+  columns.forEach((col, ci) => {
+    const x0 = pad + ci * (stepsW + 60);
+    let cy = y;
+    for (const b of col) {
+      cy += 50; x.fillStyle = '#1c1a16'; x.font = `800 27px ${SANS}`;
+      x.fillText(b.part.name.toUpperCase(), x0, cy); cy += 20;
+      b.steps.forEach((s, i) => {
+        cy += 40;
+        x.fillStyle = '#6b6556'; x.font = `800 31px ${SANS}`; x.fillText(String(i + 1), x0, cy);
+        x.beginPath(); x.arc(x0 + 58, cy - 10, 15, 0, Math.PI * 2); x.fillStyle = s.st.hex; x.fill(); x.strokeStyle = 'rgba(0,0,0,0.4)'; x.lineWidth = 2; x.stroke();
+        x.fillStyle = '#1c1a16'; x.font = `700 31px ${SANS}`;
+        s.head.forEach((l, k) => { if (k) cy += 40; x.fillText(l, x0 + 100, cy); });
+        x.fillStyle = '#4b463a'; x.font = `26px ${SANS}`;
+        s.note.forEach(l => { cy += 34; x.fillText(l, x0 + 100, cy); });
+        cy += 12; x.strokeStyle = '#cfc6b2'; x.lineWidth = 2; x.setLineDash([2, 6]); x.beginPath(); x.moveTo(x0, cy); x.lineTo(x0 + stepsW, cy); x.stroke(); x.setLineDash([]);
+      });
+    }
+  });
+  const fy = H - footH;
+  x.fillStyle = '#d8cfba'; x.fillRect(0, fy, W, 2);
+  const steps = m.parts.reduce((n, p) => n + p.steps.length, 0);
+  x.fillStyle = '#6b6556'; x.font = `26px ${SANS}`;
+  x.fillText(`${steps} step${steps === 1 ? '' : 's'} · ${m.paints.length} paint${m.paints.length === 1 ? '' : 's'}`, pad, fy + footH / 2 + 8);
+  x.textAlign = 'right'; x.fillText('Squad Bench · squadbench.mstark.app', W - pad, fy + footH / 2 + 8); x.textAlign = 'left';
+  return c;
+}
+
+function recipeCardFileName(rec, ext = 'png') {
+  const slug = String(rec.name || 'recipe').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'recipe';
+  return `squadbench_${slug}_card.${ext}`;
+}
+
+// A one-page US Letter PDF with the JPEG scaled to fit inside 0.4 in margins, written by hand: no library.
+function buildPdfFromJpeg(jpeg, imgW, imgH) {
+  const pageW = 612, pageH = 792, margin = 29;
+  const scale = Math.min((pageW - margin * 2) / imgW, (pageH - margin * 2) / imgH);
+  const drawW = Math.round(imgW * scale * 100) / 100, drawH = Math.round(imgH * scale * 100) / 100;
+  const drawX = Math.round((pageW - drawW) / 2 * 100) / 100, drawY = Math.round((pageH - margin - drawH) * 100) / 100;
+  const enc = new TextEncoder();
+  const chunks = []; const offsets = []; let len = 0;
+  const push = b => { const u = typeof b === 'string' ? enc.encode(b) : b; chunks.push(u); len += u.length; };
+  const obj = (n, body) => { offsets[n] = len; push(`${n} 0 obj\n`); push(body); push('\nendobj\n'); };
+  push('%PDF-1.4\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offsets[4] = len;
+  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+  push(jpeg); push('\nendstream\nendobj\n');
+  const content = `q ${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm /Im0 Do Q`;
+  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xref = len;
+  push('xref\n0 6\n0000000000 65535 f \n');
+  for (let i = 1; i <= 5; i++) push(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  const out = new Uint8Array(len); let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
+}
+
+// Phones get the share sheet (the file is shared alone); computers get a download.
+// kind is 'png' (card image) or 'pdf' (one Letter page of the same card).
+async function shareRecipeCard(rec, kind = 'png') {
+  const canvas = renderRecipeCardCanvas(rec, { compact: kind === 'pdf' });
+  let blob;
+  if (kind === 'pdf') {
+    const jpg = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+    if (!jpg) return 'failed';
+    const bytes = buildPdfFromJpeg(new Uint8Array(await jpg.arrayBuffer()), canvas.width, canvas.height);
+    blob = new Blob([bytes], { type: 'application/pdf' });
+  } else {
+    blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  }
+  if (!blob) return 'failed';
+  const filename = recipeCardFileName(rec, kind);
+  const ua = navigator.userAgent || '';
+  const isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && (isIos || coarse)) {
+    try {
+      const file = new File([blob], filename, { type: blob.type });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return 'shared';
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'cancelled';
+    }
+  }
+  downloadFile(filename, blob, blob.type);
+  return 'downloaded';
 }
 
 function printRecipeCard(recipeId) {
@@ -20342,7 +20668,13 @@ function printRecipeCard(recipeId) {
   if (!rec) return;
   const sheet = document.getElementById('print-recipe-sheet');
   if (!sheet) return;
-  sheet.innerHTML = buildPrintableRecipeHtml(rec);
+  sheet.innerHTML = buildRecipeCardHtml(rec, { print: true });
+  // Shrink to fit one Letter page (10.2 in of height inside the margins) when the recipe is long.
+  sheet.style.zoom = '';
+  sheet.style.cssText += ';display:block;visibility:hidden;position:absolute;left:-9999px;width:7.7in;';
+  const fit = Math.min(1, (10.2 * 96) / sheet.scrollHeight);
+  sheet.style.cssText = '';
+  if (fit < 1) sheet.style.zoom = String(Math.floor(fit * 100) / 100);
   window.print();
 }
 
@@ -20350,47 +20682,47 @@ async function openShareRecipeModal(recipeId, { onDownloadJson } = {}) {
   const rec = store.state.recipes.find(r => r.id === recipeId);
   if (!rec) return;
   const token = await encodeRecipeToHash(rec, store.state.paints);
-  const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
-  const baseUrl = isWeb
-    ? `${location.origin}${location.pathname}`
-    : 'https://squadbench.app/';
-  const shareUrl = `${baseUrl}#recipe=${token}`;
-  const qrSvg = generateQrSvg(shareUrl);
+  const shareUrl = recipeShareUrl(token);
 
   showModal(`📱 Share Recipe — ${rec.name}`, `
     <div class="stack-md">
-      <div style="display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;">
-        ${qrSvg ? `
-          <div class="qr-frame" id="share-qr-frame">${qrSvg}</div>
-          <p style="font-size:12px; color:var(--text-muted); max-width:420px;">
-            Scan this QR code on another phone to open and import <strong>${esc(rec.name)}</strong> directly — no account or server needed.
-          </p>
-        ` : `
-          <div class="panel-inset" style="max-width:440px;">
-            <p style="font-size:12.5px; font-weight:700;">Recipe is too detailed for a single QR code</p>
-            <p style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">You can still share it instantly with the link below or download the portable JSON file.</p>
-          </div>
-        `}
+      <div class="rcard-thumb">${buildRecipeCardHtml(rec)}</div>
+      <p style="font-size:12px; color:var(--text-muted); text-align:center;">
+        Share the card as an image, or save or print it as a one-page PDF. To send the recipe itself, copy the link below: opening it on another device imports <strong>${esc(rec.name)}</strong> with no account or server needed.
+      </p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button id="share-card-image" type="button" class="btn btn-primary" style="grid-column:span 2;">🖼 Share card image</button>
+        <button id="share-card-pdf" type="button" class="btn btn-sm btn-secondary">📄 Save PDF</button>
+        <button id="share-print-card" type="button" class="btn btn-sm btn-secondary">🖨 Print Card</button>
+        <button id="share-copy-url" type="button" class="btn btn-sm btn-secondary" style="grid-column:span 2;">📋 Copy Link</button>
       </div>
 
       <div>
         <label class="field-label">Shareable Link</label>
-        <div style="display:flex; gap:6px;">
-          <input id="share-recipe-url" type="text" readonly value="${esc(shareUrl)}" class="input input-sm mono" style="font-size:11.5px;" />
-          <button id="share-copy-url" type="button" class="btn btn-sm btn-primary" style="flex-shrink:0;">📋 Copy Link</button>
-        </div>
+        <input id="share-recipe-url" type="text" readonly value="${esc(shareUrl)}" class="input input-sm mono" style="font-size:11.5px;" />
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border-subtle);">
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button id="share-print-card" type="button" class="btn btn-sm btn-soft">🖨 Print Desk Card</button>
-          <button id="share-download-json" type="button" class="btn btn-sm btn-secondary">⬇ Download JSON</button>
-        </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border-subtle);">
+        <button id="share-download-json" type="button" class="btn btn-sm btn-secondary">⬇ Download JSON</button>
         <button id="share-close-btn" type="button" class="btn btn-sm btn-ghost">Done</button>
       </div>
     </div>
   `);
 
+  for (const [id, kind, label] of [['share-card-image', 'png', 'image'], ['share-card-pdf', 'pdf', 'PDF']]) {
+    document.getElementById(id)?.addEventListener('click', async () => {
+      try {
+        const res = await shareRecipeCard(rec, kind);
+        if (res === 'downloaded') toast(`Card ${label} saved`, 'success');
+        else if (res === 'shared') toast(`Card ${label} shared`, 'success');
+        else if (res === 'failed') toast(`Could not make the card ${label}`, 'error');
+      } catch (err) {
+        console.error('Recipe card export failed', err);
+        toast(`Could not make the card ${label}`, 'error');
+      }
+    });
+  }
   document.getElementById('share-copy-url')?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(shareUrl);
@@ -21533,40 +21865,35 @@ function openPaletteGeneratorModal(opts = {}) {
     const recs = store.state.recipes || [];
 
     showModal('🎲 Palette Generator', `
-      <div class="stack-md" id="pg-root">
-        <div class="toolbar" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span class="text-xs muted" style="font-weight:700;">COUNT:</span>
-            ${[3, 4, 5, 6].map(n => `<button type="button" data-pg-count="${n}" class="btn btn-sm ${s.count === n ? 'btn-primary' : 'btn-secondary'}">${n}</button>`).join('')}
-            <select id="pg-harmony" class="select select-sm" style="width:auto;" aria-label="Harmony mode">
-              <option value="any" ${s.requestedHarmony === 'any' ? 'selected' : ''}>Any Harmony</option>
+      <div class="pg" id="pg-root">
+        <div class="pg-bar">
+          <div class="pg-bar-group">
+            <div class="pg-seg" role="group" aria-label="Number of colors">
+              ${[3, 4, 5, 6].map(n => `<button type="button" data-pg-count="${n}" class="${s.count === n ? 'active' : ''}" aria-pressed="${s.count === n}">${n}</button>`).join('')}
+            </div>
+            <select id="pg-harmony" class="select select-sm pg-select" aria-label="Harmony mode">
+              <option value="any" ${s.requestedHarmony === 'any' ? 'selected' : ''}>Any harmony</option>
               ${PE.HARMONY_KEYS.map(k => `<option value="${k}" ${s.requestedHarmony === k ? 'selected' : ''}>${esc(PE.HARMONY_LABELS[k])}</option>`).join('')}
             </select>
-            <span class="badge status-wip">${esc(PE.HARMONY_LABELS[s.harmony] || s.harmony)}</span>
+            <span class="pg-tag">${esc(PE.HARMONY_LABELS[s.harmony] || s.harmony)}</span>
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <select id="pg-seed" class="select select-sm" style="width:auto; max-width:200px;" aria-label="Seed from saved palette or recipe">
+          <div class="pg-bar-group">
+            <select id="pg-seed" class="select select-sm pg-select" style="max-width:170px;" aria-label="Seed from saved palette or recipe">
               <option value="">Seed from…</option>
               ${savedPals.length ? `<optgroup label="Saved Palettes">${savedPals.map(p => `<option value="pal:${esc(p.id)}">${esc(p.name)}</option>`).join('')}</optgroup>` : ''}
               ${recs.length ? `<optgroup label="Recipes">${recs.slice(0, 20).map(r => `<option value="rec:${esc(r.id)}">${esc(r.name)}</option>`).join('')}</optgroup>` : ''}
             </select>
+            <div class="pg-paint-seed">
+              <input type="search" id="pg-paint-q" class="input input-sm" placeholder="Seed from a paint…" autocomplete="off" aria-label="Seed from a paint" aria-controls="pg-paint-results" />
+              <div id="pg-paint-results" class="pg-paint-results" role="listbox" hidden></div>
+            </div>
             <button type="button" id="pg-reroll" class="btn btn-sm btn-primary" title="Shortcut: Space">🎲 Reroll</button>
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="text-xs muted" style="font-weight:700;">VARIATIONS:</span>
-          ${Object.entries(PE.VARIATION_LABELS).map(([k, lbl]) =>
-            `<button type="button" data-pg-var="${k}" class="btn btn-sm btn-secondary">${esc(lbl)}</button>`
-          ).join('')}
-          <span class="text-xs muted" style="margin-left:auto;">Shortcuts: <kbd>Space</kbd> Reroll · <kbd>L</kbd> Lock selected</span>
-        </div>
-
-        ${s.valueCheck ? renderValueCheckHtml(s.valueCheck) : ''}
-
-        <div class="pal-swatch-grid">
+        <div class="pg-swatches">
           ${matched.map((c, idx) => `
-            <div class="pal-swatch-card ${c.locked ? 'is-locked' : ''} ${idx === s.selectedIdx ? 'is-selected' : ''}" data-pg-card="${idx}">
+            <div class="pal-swatch-card pg-card ${c.locked ? 'is-locked' : ''} ${idx === s.selectedIdx ? 'is-selected' : ''}" data-pg-card="${idx}">
               <div class="pal-swatch-hero" style="background:${esc(c.hex)};">
                 <span class="pal-role-pill">${esc(ROLE_LABELS[c.role] || c.role)}</span>
                 <button type="button" class="pal-lock-btn ${c.locked ? 'active' : ''}" data-pg-lock="${idx}" title="${c.locked ? 'Unlock swatch (L)' : 'Lock swatch (L)'}" aria-label="${c.locked ? 'Unlock' : 'Lock'} swatch ${idx + 1}">
@@ -21574,9 +21901,9 @@ function openPaletteGeneratorModal(opts = {}) {
                 </button>
               </div>
               <div class="pal-swatch-body">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                  <input type="color" data-pg-color="${idx}" value="${esc(c.hex.toLowerCase())}" aria-label="Adjust swatch ${idx + 1} color" style="width:28px; height:24px; border:0; background:none; padding:0; cursor:pointer;" />
-                  <span class="mono" style="font-weight:700; flex:1;">${esc(c.hex)}</span>
+                <div class="pg-hexrow">
+                  <input type="color" data-pg-color="${idx}" value="${esc(c.hex.toLowerCase())}" aria-label="Adjust swatch ${idx + 1} color" class="pg-picker" />
+                  <span class="mono pg-hex">${esc(c.hex)}</span>
                   <span class="badge ${c.match.badgeClass}">${esc(c.match.badge)}</span>
                 </div>
                 <div class="truncate text-xs muted" title="${esc(c.match.label)}">${esc(c.match.label)}</div>
@@ -21585,15 +21912,25 @@ function openPaletteGeneratorModal(opts = {}) {
           `).join('')}
         </div>
 
-        <div class="toolbar" style="justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px solid var(--border-subtle);">
-          <input id="pg-name" class="input input-sm" value="${esc(s.name)}" placeholder="Palette name (e.g. Emerald & Brass)" style="flex:1; min-width:180px;" />
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" id="pg-share" class="btn btn-sm btn-secondary">📱 Share / QR</button>
-            <button type="button" id="pg-shop" class="btn btn-sm btn-secondary">+ Shopping List</button>
-            <button type="button" id="pg-make-rec" class="btn btn-sm btn-soft">Make Recipe</button>
-            <button type="button" id="pg-save" class="btn btn-sm btn-primary">${s.editingId ? 'Update Palette' : 'Save Palette'}</button>
+        ${s.valueCheck ? renderValueCheckHtml(s.valueCheck) : ''}
+
+        <div class="pg-vars">
+          <span class="pg-label">Variations</span>
+          ${Object.entries(PE.VARIATION_LABELS).map(([k, lbl]) =>
+            `<button type="button" data-pg-var="${k}" class="pg-chip">${esc(lbl)}</button>`
+          ).join('')}
+        </div>
+
+        <div class="pg-foot">
+          <input id="pg-name" class="input input-sm" value="${esc(s.name)}" placeholder="Palette name (e.g. Emerald & Brass)" />
+          <div class="pg-actions">
+            <button type="button" id="pg-share" class="btn btn-sm btn-ghost">📱 Share</button>
+            <button type="button" id="pg-shop" class="btn btn-sm btn-ghost">+ Shopping list</button>
+            <button type="button" id="pg-make-rec" class="btn btn-sm btn-secondary">Make recipe</button>
+            <button type="button" id="pg-save" class="btn btn-sm btn-primary">${s.editingId ? 'Update palette' : 'Save palette'}</button>
           </div>
         </div>
+        <div class="pg-hint"><kbd>Space</kbd> reroll · <kbd>L</kbd> lock selected</div>
       </div>
     `, { xl: true });
 
@@ -21620,6 +21957,39 @@ function openPaletteGeneratorModal(opts = {}) {
       render();
     });
     body.querySelector('#pg-reroll')?.addEventListener('click', () => { reroll(); render(); });
+    const pq = body.querySelector('#pg-paint-q');
+    const pres = body.querySelector('#pg-paint-results');
+    if (pq && pres) {
+      const showResults = () => {
+        const terms = pq.value.toLowerCase().split(/\s+/).filter(Boolean);
+        if (!terms.length) { pres.hidden = true; pres.innerHTML = ''; return; }
+        const hits = (store.state.paints || []).filter(pt => pt.hex && terms.every(w => `${pt.name} ${pt.brand || ''}`.toLowerCase().includes(w))).slice(0, 8);
+        pres.innerHTML = hits.length
+          ? hits.map(pt => `<button type="button" role="option" class="pg-paint-opt" data-pg-paint="${esc(pt.id)}"><span class="pg-paint-dot" style="background:${esc(pt.hex)}"></span><span class="truncate">${esc(pt.name)}</span><span class="muted text-xs">${esc(pt.brand || '')}</span></button>`).join('')
+          : '<div class="pg-paint-none muted text-xs">No paints match</div>';
+        pres.hidden = false;
+      };
+      pq.addEventListener('input', showResults);
+      pq.addEventListener('keydown', e => {
+        e.stopPropagation();
+        if (e.key === 'Escape') { pq.value = ''; pres.hidden = true; }
+        else if (e.key === 'Enter') { e.preventDefault(); pres.querySelector('[data-pg-paint]')?.click(); }
+      });
+      pres.addEventListener('click', e => {
+        const b = e.target.closest('[data-pg-paint]');
+        if (!b) return;
+        const paint = store.getPaint(b.dataset.pgPaint);
+        if (!paint || !paint.hex) return;
+        const seed = { id: uid('pcol'), hex: normalizeHex(paint.hex), locked: true };
+        s.colors = [seed, ...s.colors.filter((c, i) => i > 0)];
+        s.selectedIdx = 0;
+        reroll();
+        s.colors[0].locked = true;
+        s.name = s.name || `${paint.name} Palette`;
+        render();
+        toast(`Seeded from ${paint.name}`, 'success');
+      });
+    }
     body.querySelectorAll('[data-pg-var]').forEach(btn => {
       btn.addEventListener('click', () => {
         applyVariation(btn.dataset.pgVar);
@@ -22243,7 +22613,7 @@ function renderStudioEditorHtml(rec, profiles) {
     { label: 'Convert to My Paints', desc: 'Rewrite it with paints you own', attrs: `data-convert-recipe="${rid}"` },
     { label: 'Clone recipe', attrs: `data-dup-recipe="${rid}"` },
     { label: 'Print card', desc: 'Ink-friendly desk reference', attrs: `data-print-recipe="${rid}"` },
-    { label: 'Share / QR', desc: 'Link, QR code or .json file', attrs: `data-share-recipe="${rid}"` },
+    { label: 'Share', desc: 'Card image, PDF, link or .json file', attrs: `data-share-recipe="${rid}"` },
     ...(timeEst.totalSteps > 0 ? [{ id: 'studio-time-btn', label: 'Time per part', desc: `~${Math.round(timeEst.perModelMin)} min/model` }] : []),
     { sep: true },
     { label: 'Delete recipe…', danger: true, attrs: `data-delete-recipe="${rid}"` }
@@ -22362,6 +22732,7 @@ function renderStudioEditorHtml(rec, profiles) {
                           </div>
                           <div class="rec-step-links">
                             <button type="button" data-studio-add-mix="${sIdx}:${stIdx}" class="rec-link">+ Mix in a paint</button>
+                            <button type="button" data-studio-find-mix="${sIdx}:${stIdx}" class="rec-link">🎯 Find a mix</button>
                             ${firstOut ? `<button type="button" data-equiv-paint="${esc(firstOut.id)}" class="rec-link rec-link-rose">Swap for a substitute</button>` : ''}
                           </div>
                           <label class="rec-field">Technique
@@ -22652,7 +23023,7 @@ function bindStudioEditorEvents(rec) {
               <span style="font-size:12px; font-weight:700;">${esc(m.name)}</span>
               <span style="font-size:11px; color:var(--text-muted);">${esc(m.brand)}</span>
             </div>
-            <span style="font-size:11px; color:#7dd3fc;">+ Rack &amp; Step</span>
+            <span style="font-size:11px; color:var(--info-t);">+ Rack &amp; Step</span>
           </button>
         `).join('')}
       ` : '';
@@ -22777,6 +23148,23 @@ function bindStudioEditorEvents(rec) {
         if (!paintId) return;
         rec.sections[s].steps[st].components.push({ paintId, parts: 1 });
         saveStudio(true);
+      });
+      return;
+    }
+
+    const findMixBtn = e.target.closest('[data-studio-find-mix]');
+    if (findMixBtn) {
+      const [s, st] = findMixBtn.dataset.studioFindMix.split(':').map(Number);
+      const sec = rec.sections[s];
+      const step = sec.steps[st];
+      const info = store.resolveStepInfo(step);
+      __modules['src/views/mixFinder.js'].openMixFinder({
+        targetHex: info.swatchHex,
+        label: `${sec.partName || 'Part'}, step ${st + 1}`,
+        recipeId: rec.id,
+        sectionId: sec.id,
+        afterStepId: step.id,
+        onSaved: () => renderRecipesView()
       });
       return;
     }
@@ -23083,7 +23471,7 @@ function openPasteTextRecipeModal(targetRecId = null) {
     }
 
     const { totalSteps, rackMatches, masterMatches, unmatched } = parsed.stats;
-    summaryEl.innerHTML = `<strong>${parsed.sections.length}</strong> part(s) · <strong>${totalSteps}</strong> step(s) · <span style="color:#6ee7b7;">${rackMatches} in Rack</span>${masterMatches ? ` · <span style="color:#7dd3fc;">${masterMatches} from Master Catalog</span>` : ''}${unmatched ? ` · <span style="color:#fda4af;">${unmatched} unmatched</span>` : ''}`;
+    summaryEl.innerHTML = `<strong>${parsed.sections.length}</strong> part(s) · <strong>${totalSteps}</strong> step(s) · <span style="color:var(--ok-t);">${rackMatches} in Rack</span>${masterMatches ? ` · <span style="color:var(--info-t);">${masterMatches} from Master Catalog</span>` : ''}${unmatched ? ` · <span style="color:var(--bad-t);">${unmatched} unmatched</span>` : ''}`;
 
     previewEl.innerHTML = parsed.sections.map(sec => `
       <div class="parse-sec-card">
@@ -24437,7 +24825,7 @@ const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas, analyzePhotoValues, sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, splitButtonHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
 const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
@@ -24449,7 +24837,6 @@ const bulkSelectedIds = new Set();
 const BULK_NO_RECIPE = '__none__';
 let bulkRecipeChoice = '';
 let bulkStatusChoice = '';
-let homePhoneSub = 'jobs'; // 'jobs' | 'queue'
 let lastUsedFolderId = '';
 let lastUsedRecipeId = '';
 
@@ -24534,7 +24921,7 @@ function renderCatalogView() {
   }).length;
 
   const sidekickQueueHtml = `
-    <aside id="home-queue-sidekick" class="home-queue-sidekick ${homePhoneSub === 'queue' ? 'mobile-show' : ''}" aria-label="Queue">
+    <aside id="home-queue-sidekick" class="home-queue-sidekick ${store.homeSub === 'queue' ? 'mobile-show' : ''}" aria-label="Queue">
       <div class="hq-head">
         <div>
           <p class="hq-kicker">QUEUE (${queuedJobs.length})</p>
@@ -24564,10 +24951,10 @@ function renderCatalogView() {
         <div class="hq-summary">
           <div class="hq-summary-top">
             <span>READY TO PLAN</span>
-            <strong style="color:#6ee7b7;">${queuedReadyCount} of ${queuedJobs.length} task${queuedJobs.length === 1 ? '' : 's'}</strong>
+            <strong style="color:var(--ok-t);">${queuedReadyCount} of ${queuedJobs.length} task${queuedJobs.length === 1 ? '' : 's'}</strong>
           </div>
           ${queuedReadyCount < queuedJobs.length ? `<p class="hq-summary-note">${queuedJobs.length - queuedReadyCount} need a recipe (or have every step checked off). Plan Session can attach one to all of them at once.</p>` : ''}
-          <p class="hq-summary-note">Tap <strong>▶ Plan Session</strong> in the header to pick your session length or models and enter At the Desk.</p>
+          <p class="hq-summary-note">Tap <strong>Session</strong> to pick your session length or models and enter At the Desk.</p>
         </div>
       ` : `
         <div class="empty-state" style="padding:20px 12px;">
@@ -24580,14 +24967,12 @@ function renderCatalogView() {
   root.innerHTML = `
     <div class="stack-md">
       <!-- Phone Segmented Toggle: Tasks | Up Next -->
-      <div class="home-phone-seg" role="tablist" aria-label="Home view">
-        <button type="button" role="tab" aria-selected="${homePhoneSub === 'jobs'}" data-home-sub="jobs" class="${homePhoneSub === 'jobs' ? 'on' : ''}">Tasks (${filtered.length})</button>
-        <button type="button" role="tab" aria-selected="${homePhoneSub === 'queue'}" data-home-sub="queue" class="${homePhoneSub === 'queue' ? 'on' : ''}">Queue (${queuedJobs.length})</button>
-      </div>
+      <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: `Tasks (${filtered.length})` }, { value: 'queue', label: `Queue (${queuedJobs.length})` }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Tasks views')}</div>
+      <div id="home-goals-host" class="${store.homeSub === 'goals' ? '' : 'hidden'}"></div>
 
-      <div class="home-split">
+      <div class="home-split ${store.homeSub === 'goals' ? 'hidden' : ''}">
         <!-- Main Column: Search, Filters & Tasks Grid -->
-        <div class="home-jobs-col stack-md ${homePhoneSub === 'jobs' ? 'mobile-show' : ''}">
+        <div class="home-jobs-col stack-md ${store.homeSub === 'jobs' ? 'mobile-show' : ''}">
           <!-- Search, Filter & Select -->
           <div class="search-row">
             <div class="search-wrap">
@@ -24682,9 +25067,13 @@ function renderCatalogView() {
   document.getElementById('btn-jobs-csv')?.addEventListener('click', openCsvModal);
   document.getElementById('cat-filter-btn').addEventListener('click', openCatalogFilterSheet);
   root.querySelectorAll('[data-home-sub]').forEach(btn => btn.addEventListener('click', () => {
-    homePhoneSub = btn.dataset.homeSub === 'queue' ? 'queue' : 'jobs';
+    store.homeSub = ['queue', 'goals'].includes(btn.dataset.homeSub) ? btn.dataset.homeSub : 'jobs';
     renderCatalogView();
   }));
+  if (store.homeSub === 'goals') {
+    const host = document.getElementById('home-goals-host');
+    if (host) __modules['src/views/goalsView.js'].renderGoalsScreen(host);
+  }
   root.querySelectorAll('[data-hq-move]').forEach(btn => btn.addEventListener('click', async () => {
     const id = btn.dataset.hqMove;
     const dir = Number(btn.dataset.dir);
@@ -24948,9 +25337,9 @@ function renderJobCardHtml(job) {
         ? `<div style="height:152px; background:#04060c; position:relative; overflow:hidden; cursor:pointer;" ${bulkSelectMode ? '' : `data-open-job="${esc(job.id)}"`}>
              <img src="${coverPhoto.dataUrl}" alt="${esc(job.title)}" style="width:100%; height:100%; object-fit:cover;" />
              <span class="badge" style="position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.75); color:#f8fafc; text-transform:uppercase; font-size:10px;">${esc(coverPhoto.label)}</span>
-             ${(job.photos || []).length > 1 ? `<span class="badge" style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.75); color:#cbd5e1; font-size:10px;">📷 ${job.photos.length}</span>` : ''}
+             ${(job.photos || []).length > 1 ? `<span class="badge" style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.75); color:#f8fafc; font-size:10px;">📷 ${job.photos.length}</span>` : ''}
            </div>`
-        : `<div style="height:8px; background:linear-gradient(90deg, #1e293b, rgba(245,158,11,0.35));"></div>`
+        : `<div style="height:8px; background:linear-gradient(90deg, var(--bg-elevated), color-mix(in srgb, var(--accent) 35%, transparent));"></div>`
       }
 
       <div class="card-pad" style="flex:1; display:flex; flex-direction:column; gap:11px;">
@@ -25433,8 +25822,8 @@ function openJobModal(jobId) {
               <div style="position:relative; aspect-ratio:1/1; border-radius:12px; overflow:hidden; border:1px solid var(--border-default); background:#04060c;">
                 <img src="${ph.dataUrl}" alt="${esc(ph.label)}" data-open-studio-photo="${esc(ph.id)}" style="width:100%; height:100%; object-fit:cover; cursor:pointer;" />
                 <span class="badge" style="position:absolute; top:6px; left:6px; background:rgba(0,0,0,0.75); color:#fff; font-size:9.5px; text-transform:uppercase;">${esc(ph.label)}</span>
-                ${(ph.pins || []).length ? `<span class="badge" style="position:absolute; bottom:6px; left:6px; background:rgba(245,158,11,0.9); color:#090d16; font-size:9.5px;">📍 ${ph.pins.length}</span>` : ''}
-                <button type="button" data-del-photo="${esc(ph.id)}" style="position:absolute; top:6px; right:6px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.75); color:var(--rose); font-size:11px;">✕</button>
+                ${(ph.pins || []).length ? `<span class="badge" style="position:absolute; bottom:6px; left:6px; background:color-mix(in srgb, var(--accent) 90%, transparent); color:var(--on-accent); font-size:9.5px;">📍 ${ph.pins.length}</span>` : ''}
+                <button type="button" data-del-photo="${esc(ph.id)}" style="position:absolute; top:6px; right:6px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.75); color:#fecdd3; font-size:11px;">✕</button>
               </div>
             `).join('')}
           </div>
@@ -27087,7 +27476,7 @@ function renderModalBody() {
         </div>
         <div>
           <p class="ach-summary-label">Hobby Score</p>
-          <p class="ach-summary-num" style="color:var(--accent-hover);"><span data-ach-score>${res.score}</span> <span>/ ${res.maxScore}</span></p>
+          <p class="ach-summary-num" style="color:var(--accent-text);"><span data-ach-score>${res.score}</span> <span>/ ${res.maxScore}</span></p>
         </div>
         <div class="ach-tier-row">
           ${tierCounts.map(x => `<span class="ach-tier-chip" style="color:${TIERS[x.t].color};"><span class="ach-dot ach-tier-${x.t}"></span>${TIERS[x.t].label} ${x.have}/${x.total}</span>`).join('')}
@@ -27315,13 +27704,13 @@ function renderStatsView() {
       <div class="grid-kpis">
         <div class="card card-pad">
           <p style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Models Painted</p>
-          <p style="font-size:28px; font-weight:800; color:#34d399; margin-top:4px;">${modelsDone} <span style="font-size:14px; font-weight:500; color:var(--text-muted);">/ ${modelsTotal}</span></p>
+          <p style="font-size:28px; font-weight:800; color:var(--ok-t); margin-top:4px;">${modelsDone} <span style="font-size:14px; font-weight:500; color:var(--text-muted);">/ ${modelsTotal}</span></p>
           <p style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${doneJobs.length} completed task(s)</p>
         </div>
 
         <div class="card card-pad">
           <p style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Pile of Potential</p>
-          <p style="font-size:28px; font-weight:800; color:var(--accent-hover); margin-top:4px;">${modelsQueued}</p>
+          <p style="font-size:28px; font-weight:800; color:var(--accent-text); margin-top:4px;">${modelsQueued}</p>
           <p style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${unbuiltModels} not ready yet · ${modelsQueued - unbuiltModels} in progress</p>
         </div>
 
@@ -27333,7 +27722,7 @@ function renderStatsView() {
 
         <div class="card card-pad">
           <p style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Force Points Painted</p>
-          <p style="font-size:28px; font-weight:800; color:#d8b4fe; margin-top:4px;">${pointsDone} <span style="font-size:14px; font-weight:500; color:var(--text-muted);">pts</span></p>
+          <p style="font-size:28px; font-weight:800; color:var(--vio-t); margin-top:4px;">${pointsDone} <span style="font-size:14px; font-weight:500; color:var(--text-muted);">pts</span></p>
           <p style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${pointsTotal} pts across all rosters</p>
         </div>
       </div>
@@ -27432,7 +27821,7 @@ function renderStatsView() {
               </div>
               <div>
                 <p style="font-size:11px; color:var(--text-muted);">6-Mo Pace</p>
-                <p style="font-size:18px; font-weight:800; color:#34d399;">${backlog.modelsPerMonth} <span style="font-size:11px; font-weight:500; color:var(--text-muted);">mdl/mo</span></p>
+                <p style="font-size:18px; font-weight:800; color:var(--ok-t);">${backlog.modelsPerMonth} <span style="font-size:11px; font-weight:500; color:var(--text-muted);">mdl/mo</span></p>
               </div>
             </div>
             <p style="font-size:12px; color:var(--text-secondary);">
@@ -27477,7 +27866,7 @@ function renderStatsView() {
                   </div>
                   ${goal > 0 ? `
                     <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-secondary); padding-top:2px;">
-                      <span>⚔ Force Goal: <strong style="color:#d8b4fe;">${fPtsDone} / ${goal} pts</strong> painted (${fPtsTotal} pts owned)</span>
+                      <span>⚔ Force Goal: <strong style="color:var(--vio-t);">${fPtsDone} / ${goal} pts</strong> painted (${fPtsTotal} pts owned)</span>
                       <span>${ptsPct}%</span>
                     </div>
                   ` : fPtsTotal > 0 ? `
@@ -27547,14 +27936,14 @@ const WELCOME_ICONS = {
   grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>'
 };
-const icon = (name, color, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WELCOME_ICONS[name]}</svg>`;
+const icon = (name, color, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="stroke:${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WELCOME_ICONS[name]}</svg>`;
 
 const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
-  { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Tap + New Task for each unit or model, apply a recipe, and move it from Not Ready to Complete as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Plan a session', body: 'Stage tasks in your Queue, then tap ▶ Plan Session. Pick a length, then Queue as is (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
-  { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-top'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
+  { tab: 'catalog', label: 'Tasks', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Tap + New Task for each unit or model, apply a recipe, and move it from Not Ready to Complete as you work.' },
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Plan a session', body: 'Stage tasks in your Queue, then open the Session tab. Pick a length, then My Queue (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
+  { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
 ];
 
 // ---------------------------------------------------------------- Welcome
@@ -27587,17 +27976,17 @@ function openWelcome() {
     <div class="welcome-sheet">
       <p class="welcome-lead">Your hobby desk, organised. Track every model from box to done, and keep your recipes and paints in one place.</p>
       <div class="welcome-tiles">
-        <div class="welcome-tile">${icon('jobs', '#fcd34d')}<strong>Tasks &amp; queue</strong><span>Follow each task from Not Ready to Complete and line up what’s next.</span></div>
-        <div class="welcome-tile">${icon('recipes', '#6ee7b7')}<strong>Recipes</strong><span>Save step-by-step schemes, even from a forum post or photo.</span></div>
-        <div class="welcome-tile">${icon('paints', '#7dd3fc')}<strong>Paint rack</strong><span>Know what you own. Missing paints land on your shopping list.</span></div>
-        <div class="welcome-tile">${icon('desk', '#fda4af')}<strong>Focus mode</strong><span>One step at a time, with a timer.</span></div>
+        <div class="welcome-tile">${icon('jobs', 'var(--warn-t)')}<strong>Tasks &amp; queue</strong><span>Follow each task from Not Ready to Complete and line up what’s next.</span></div>
+        <div class="welcome-tile">${icon('recipes', 'var(--ok-t)')}<strong>Recipes</strong><span>Save step-by-step schemes, even from a forum post or photo.</span></div>
+        <div class="welcome-tile">${icon('paints', 'var(--info-t)')}<strong>Paint rack</strong><span>Know what you own. Missing paints land on your shopping list.</span></div>
+        <div class="welcome-tile">${icon('desk', 'var(--bad-t)')}<strong>Focus mode</strong><span>One step at a time, with a timer.</span></div>
       </div>
       <p class="welcome-fine">Works offline. Everything stays on this device unless you turn on sync.</p>
       <div class="welcome-sign"><span>Thanks and enjoy painting.</span><span class="welcome-signature">– Matthew</span></div>
       <div class="welcome-actions">
         <button id="welcome-tour-btn" type="button" class="btn btn-primary">${icon('play', 'currentColor', 18)}Take the 1-minute tour</button>
-        <button id="welcome-sample-btn" type="button" class="btn btn-secondary">${icon('grid', '#fcd34d', 18)}Explore the sample army</button>
-        <button id="welcome-clean-btn" type="button" class="btn btn-secondary">${icon('plus', '#fcd34d', 18)}Start with a clean slate</button>
+        <button id="welcome-sample-btn" type="button" class="btn btn-secondary">${icon('grid', 'var(--warn-t)', 18)}Explore the sample army</button>
+        <button id="welcome-clean-btn" type="button" class="btn btn-secondary">${icon('plus', 'var(--warn-t)', 18)}Start with a clean slate</button>
       </div>
     </div>
   `);
@@ -27767,7 +28156,7 @@ __modules['src/views/readMe.js'] = (function () {
 const { esc, showModal, toast } = __modules['src/state/store.js'];
 
 const README_LS_KEY = 'squadbench_readme_cache_v1';
-const SOURCES = ['./FEATURES.md', 'https://raw.githubusercontent.com/mstark61/minipaint.studio/main/FEATURES.md'];
+const SOURCES = ['./FEATURES.md', 'https://raw.githubusercontent.com/mstark61/squad.bench/main/FEATURES.md'];
 
 // GitHub-style heading anchor: lowercase, drop punctuation, spaces to hyphens.
 function slugify(text) {
@@ -27988,21 +28377,18 @@ return { openReadMe, markdownToHtml, slugify };
 // --- Module: src/views/goalsView.js ---
 __modules['src/views/goalsView.js'] = (function () {
 // ==========================================================================
-// Tools › Goals Timeline: a month-by-month roadmap of goals (dated and
+// Tasks › Goals: a month-by-month roadmap of goals (dated and
 // open-ended), pace forecasts, a gentle "running behind" nudge, and
 // achievement markers. Goals live in state.goals (see src/state/goals.js).
 // ==========================================================================
 const { store, esc, showModal, closeModal, confirmDialog, toast } = __modules['src/state/store.js'];
 const { uid } = __modules['src/db/storage.js'];
 const { GOAL_TYPES, dayIndex, isoOf, todayDay, goalForecast, goalLabel } = __modules['src/state/goals.js'];
-const { computeAchievements } = __modules['src/views/achievementsView.js'];
 
 const COLORS = ['#f59e0b', '#38bdf8', '#10b981', '#a78bfa', '#fb7185', '#f472b6'];
-const TIER_COLORS = { bronze: '#d08b4f', silver: '#cbd5e1', gold: '#fbbf24', platinum: '#a5f3fc' };
 const NUDGE_KEY = 'squadbench_goal_nudges_v1';
 const NUDGE_SNOOZE_DAYS = 3;
 const SHOW_DONE_DAYS = 45;
-const SHOW_EARNED_DAYS = 45;
 
 const fmtDay = (day, o = { month: 'short', day: 'numeric' }) =>
   new Date(day * 86400000).toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
@@ -28044,34 +28430,6 @@ function summary() {
   return { active: infos.length, behind, nextDue: next ? next.f.dueDay : null };
 }
 
-function achievementEvents(today) {
-  const res = computeAchievements();
-  const out = [];
-  for (const a of res.list) {
-    if (a.unlocked && a.record && !a.record.retro) {
-      const day = Math.floor(a.record.unlockedAt / 86400000);
-      if (today - day <= SHOW_EARNED_DAYS) out.push({ t: day, kind: 'ach', a, earned: true });
-    }
-  }
-  // Up to two painting milestones still ahead, dated from the last 4 weeks of finished minis
-  const from = today - 27;
-  let models = 0;
-  for (const j of store.state.jobs || []) {
-    const d = dayIndex(j.completedAt);
-    if (j.status === 'done' && d !== null && d >= from && d <= today) models += Math.max(1, Number(j.modelCount) || 1);
-  }
-  const perWeek = models / 4;
-  if (perWeek > 0) {
-    res.list.filter(a => !a.unlocked && a.def.cat === 'painting')
-      .sort((x, y) => y.pct - x.pct).slice(0, 2).forEach(a => {
-        const left = a.def.target - a.value;
-        const day = today + Math.ceil(left / perWeek * 7);
-        if (day - today <= 240) out.push({ t: day, kind: 'ach', a, earned: false });
-      });
-  }
-  return out;
-}
-
 function goalCard(i) {
   const { g, f } = i, p = f.progress, pct = Math.round(p.fraction * 100);
   const st = g.completedAt ? 'done' : f.state;
@@ -28093,14 +28451,6 @@ function goalCard(i) {
   </div>`;
 }
 
-function achRow(e) {
-  const def = e.a.def, color = TIER_COLORS[def.tier] || '#d08b4f';
-  return `<div class="goal-ach ${e.earned ? '' : 'future'}" data-goals-ach role="button" tabindex="0">
-    <span class="ach-medal ${e.earned ? '' : 'goal-medal-future'}" style="--tier:${color}">${esc(def.icon)}</span>
-    <div style="min-width:0;"><b>${esc(def.name)}</b><small>${esc(def.desc)}</small></div>
-    <span class="pill-tag" style="margin-left:auto; flex-shrink:0;">${e.earned ? 'Earned ' + fmtDay(e.t) : '~' + fmtDay(e.t)}</span></div>`;
-}
-
 function timelineHtml(infos, today) {
   const events = [{ t: today, kind: 'today' }];
   for (const i of infos) {
@@ -28112,7 +28462,6 @@ function timelineHtml(infos, today) {
     } else if (i.f.dueDay !== null) events.push({ t: i.f.dueDay, kind: 'goal', i });
     else events.push({ t: i.f.projectedDay !== null ? i.f.projectedDay : today + 3650, kind: 'goal', i, open: true, noDate: i.f.projectedDay === null });
   }
-  if (session.filter === 'all') events.push(...achievementEvents(today));
   events.sort((a, b) => a.t - b.t || (a.kind === 'today' ? -1 : 1));
   let h = '', mon = '', undated = false;
   for (const e of events) {
@@ -28123,7 +28472,6 @@ function timelineHtml(infos, today) {
       if (m !== mon) { mon = m; h += `<div class="goal-mon">${esc(m)}</div>`; }
     }
     if (e.kind === 'today') { h += `<div class="goal-rail today"><span class="btn btn-sm btn-soft goal-today">● Today · ${fmtDay(today)}</span></div>`; continue; }
-    if (e.kind === 'ach') { h += `<div class="goal-rail">${achRow(e)}</div>`; continue; }
     h += `<div class="goal-rail" style="--c:${esc(e.i.g.color)}"><span class="goal-node ${e.open ? 'proj' : ''}"></span>${goalCard(e.i)}</div>`;
   }
   return h;
@@ -28133,7 +28481,7 @@ function emptyHtml() {
   return `<div class="empty-state">
     <div style="font-size:34px;">🏁</div>
     <h3 style="margin:10px 0 6px; font-size:16px;">No goals yet</h3>
-    <p style="font-size:13px; color:#94a3b8; line-height:1.5; margin-bottom:16px;">Set a squad to finish, a points target or an hours goal. Your pace and milestones show up here.</p>
+    <p style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:16px;">Set a squad to finish, a points target or an hours goal. Your pace and milestones show up here.</p>
     <button type="button" class="btn btn-primary" data-goal-new>+ Add your first goal</button></div>
     <div class="tool-section-label" style="margin:18px 0 8px;">Ideas to start with</div>
     <div class="chips-row">
@@ -28149,8 +28497,7 @@ function renderGoalsScreen(root) {
   const infos = all.map(g => infoFor(g));
   const open = infos.filter(i => !i.g.completedAt);
   const sum = summary();
-  let h = `<div class="goal-sub"><button type="button" class="btn btn-sm btn-ghost" data-goals-back style="padding:0 6px 0 0; color:#94a3b8;">‹ Tools</button>
-    <h2>Goals Timeline</h2>${all.length ? '<button type="button" class="btn btn-sm btn-primary" data-goal-new>+ Goal</button>' : ''}</div>`;
+  let h = `<div class="goal-sub"><h2>Goals Timeline</h2>${all.length ? '<button type="button" class="btn btn-sm btn-primary" data-goal-new>+ Goal</button>' : ''}</div>`;
   if (!all.length) { root.innerHTML = `<div class="goals-wrap">${h}${emptyHtml()}</div>`; bind(root); return; }
   h += `<div class="goal-stats">
     <div class="card"><b>${sum.active}</b><span>Active goals</span></div>
@@ -28172,7 +28519,6 @@ function renderGoalsScreen(root) {
 }
 
 function bind(root) {
-  root.querySelector('[data-goals-back]')?.addEventListener('click', () => { store.toolsScreen = ''; store.notify(); });
   root.querySelectorAll('[data-goal-new]').forEach(b => b.addEventListener('click', () => openGoalSheet(null, b.dataset.goalNew || 'task')));
   root.querySelectorAll('[data-goal-filter]').forEach(b => b.addEventListener('click', () => { session.filter = b.dataset.goalFilter; store.notify(); }));
   root.querySelectorAll('[data-goal-open]').forEach(el => {
@@ -28180,9 +28526,6 @@ function bind(root) {
     el.addEventListener('click', go);
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
-  root.querySelectorAll('[data-goals-ach]').forEach(el => el.addEventListener('click', () => {
-    document.getElementById('btn-achievements')?.click();
-  }));
   root.querySelector('[data-goal-nudge]')?.addEventListener('click', e => openNudge(e.currentTarget.dataset.goalNudge));
 }
 
@@ -28194,7 +28537,7 @@ function maybeNudge(behind) {
   if (!pick) return;
   setTimeout(() => {
     const modalOpen = !document.getElementById('modal-root')?.classList.contains('hidden');
-    if (store.activeTab === 'tools' && store.toolsScreen === 'goals' && !modalOpen) openNudge(pick.g.id);
+    if (store.activeTab === 'catalog' && store.homeSub === 'goals' && !modalOpen) openNudge(pick.g.id);
   }, 900);
 }
 
@@ -28213,7 +28556,7 @@ function openNudge(id) {
   showModal('A small heads up', `<div style="text-align:center; padding:4px 0 2px;">
     <div style="font-size:34px;">🌤️</div>
     <p style="font-size:13.5px; line-height:1.55; color:var(--text-secondary); margin-top:8px;">${msg}</p>
-    <div class="panel-inset" style="margin-top:12px; text-align:left; font-size:12.5px; line-height:1.7; color:#94a3b8;">${lines.join('')}</div>
+    <div class="panel-inset" style="margin-top:12px; text-align:left; font-size:12.5px; line-height:1.7; color:var(--text-muted);">${lines.join('')}</div>
     <div style="display:flex; gap:8px; margin-top:14px;">
       <button type="button" class="btn btn-secondary" style="flex:1;" data-nudge-later>Not now</button>
       <button type="button" class="btn btn-primary" style="flex:1;" data-nudge-see>See goal</button></div></div>`);
@@ -28232,7 +28575,7 @@ function openGoalDetail(id) {
     const pace = Math.round(f.pace * 10) / 10, unit = p.unit === 'pts' || p.unit === 'hrs' ? p.unit : 'tasks';
     fc = `At <b>${pace} ${unit}/week</b> you finish around <b>${fmtDay(f.projectedDay, { month: 'long', day: 'numeric' })}</b>`;
     if (f.dueDay === null) fc += '. No date is set, so this is only a pace.';
-    else if (st === 'risk') fc += `, <span style="color:#fda4af;">${f.lateDays} day${f.lateDays === 1 ? '' : 's'} after</span> your ${fmtDay(f.dueDay)} date.`;
+    else if (st === 'risk') fc += `, <span style="color:var(--bad-t);">${f.lateDays} day${f.lateDays === 1 ? '' : 's'} after</span> your ${fmtDay(f.dueDay)} date.`;
     else fc += `, ${Math.max(0, f.earlyDays)} day${f.earlyDays === 1 ? '' : 's'} before your ${fmtDay(f.dueDay)} date.`;
   }
   const jobsById = new Map(store.state.jobs.map(j => [j.id, j]));
@@ -28252,11 +28595,11 @@ function openGoalDetail(id) {
     <div class="stack-md">
       <div style="display:flex; gap:6px; align-items:center;"><span class="pill-meta">${esc(typeOf(g).label)}</span><span class="badge ${STATUS_CLASS[st]}">${STATUS_TEXT[st]}</span></div>
       <div><div style="font-size:30px; font-weight:800; font-variant-numeric:tabular-nums;">${pct}%</div>
-        <div style="font-size:12.5px; color:#94a3b8; margin-bottom:8px;">${esc(goalLabel(g, p))}</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">${esc(goalLabel(g, p))}</div>
         <div class="progress-track"><div class="progress-fill ${st === 'done' ? 'emerald' : ''}" style="width:${pct}%"></div></div></div>
       <div><div class="tool-section-label">Forecast</div><div class="panel-inset" style="font-size:13px; line-height:1.55; color:var(--text-secondary);">${fc}</div></div>
-      ${counts ? `<div><div class="tool-section-label">Counts</div><p style="font-size:13px; color:#94a3b8; line-height:1.6;">${counts}</p></div>` : ''}
-      ${p.missing ? '<p style="font-size:12.5px; color:#fda4af;">One or more tasks in this goal were deleted.</p>' : ''}
+      ${counts ? `<div><div class="tool-section-label">Counts</div><p style="font-size:13px; color:var(--text-muted); line-height:1.6;">${counts}</p></div>` : ''}
+      ${p.missing ? '<p style="font-size:12.5px; color:var(--bad-t);">One or more tasks in this goal were deleted.</p>' : ''}
       <div style="display:flex; gap:8px;"><button type="button" class="btn btn-secondary" style="flex:1;" data-goal-close>Close</button>
         <button type="button" class="btn btn-primary" style="flex:1;" data-goal-edit>Edit goal</button></div></div>`);
   document.querySelector('[data-goal-close]').addEventListener('click', closeModal);
@@ -28366,7 +28709,7 @@ function openGoalSheet(id, startType = 'task') {
     session.nudged = true;
     await store.persist();
     closeModal();
-    store.toolsScreen = 'goals';
+    store.homeSub = 'goals';
     store.notify();
     toast(editing ? 'Goal saved' : `Goal added: ${name}`, 'success');
   }
@@ -28382,8 +28725,7 @@ __modules['src/views/toolsView.js'] = (function () {
 // Tools hub: the colour helpers that used to crowd the Recipes header,
 // each with a plain-language line on what it is for.
 // ==========================================================================
-const { store, esc, setViewActions } = __modules['src/state/store.js'];
-const { renderGoalsScreen, summary: goalsSummary } = __modules['src/views/goalsView.js'];
+const { store, esc, setViewActions, showModal } = __modules['src/state/store.js'];
 
 const TOOL_ICONS = {
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>',
@@ -28395,28 +28737,73 @@ const TOOL_ICONS = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   check: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  install: '<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/>',
+  theme: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7" r="1" fill="currentColor"/>'
 };
+
+const FEEDBACK_MAILTO = 'mailto:feedback@mstark.app?subject=' + encodeURIComponent('Squad Bench feedback');
 
 // tint: [background, icon colour]
 const TOOL_SECTIONS = [
   { label: 'Plan a palette', tools: [
-    { id: 'tool-palette-photo', name: 'Palette from Photo', desc: 'Pull 3–6 paint colors out of any photo or artwork.', icon: 'photo', tint: ['rgba(56,189,248,0.14)', '#7dd3fc'] },
-    { id: 'tool-palette-gen', name: 'Palette Generator', desc: 'Roll color-theory palettes and remix them with your paints.', icon: 'dice', tint: ['rgba(192,132,252,0.14)', '#d8b4fe'] }
+    { id: 'tool-palette-photo', name: 'Palette from Photo', desc: 'Pull 3–6 paint colors out of any photo or artwork.', icon: 'photo', tint: ['color-mix(in srgb, var(--info-t) 14%, transparent)', 'var(--info-t)'] },
+    { id: 'tool-palette-gen', name: 'Palette Generator', desc: 'Roll color-theory palettes and remix them with your paints.', icon: 'dice', tint: ['color-mix(in srgb, var(--vio-t) 14%, transparent)', 'var(--vio-t)'] }
   ] },
   { label: 'Mix & blend', tools: [
-    { id: 'tool-mix-finder', name: 'Mix Finder', desc: 'Pick a target color and get mixes you can make from your rack.', icon: 'target', tint: ['rgba(245,158,11,0.14)', '#fcd34d'] },
-    { id: 'tool-blend-ladder', name: 'Blend Ladder', desc: 'Mix two paints into an even shadow-to-highlight ramp.', icon: 'ladder', tint: ['rgba(251,113,133,0.14)', '#fda4af'] }
+    { id: 'tool-mix-finder', name: 'Mix Finder', desc: 'Pick a target color and get mixes you can make from your rack.', icon: 'target', tint: ['color-mix(in srgb, var(--accent) 14%, transparent)', 'var(--warn-t)'] },
+    { id: 'tool-blend-ladder', name: 'Blend Ladder', desc: 'Mix two paints into an even shadow-to-highlight ramp.', icon: 'ladder', tint: ['color-mix(in srgb, var(--bad-t) 14%, transparent)', 'var(--bad-t)'] }
   ] },
   { label: 'Your rack', tools: [
-    { id: 'tool-rack-map', name: 'Rack Map', desc: 'See color coverage gaps and duplicate paints.', icon: 'grid', tint: ['rgba(16,185,129,0.14)', '#6ee7b7'] },
-    { id: 'tool-rack-audit', name: 'Rack Audit', desc: 'Walk your shelf and confirm what you really own.', icon: 'check', tint: ['rgba(16,185,129,0.14)', '#6ee7b7'] }
+    { id: 'tool-rack-map', name: 'Rack Map', desc: 'See color coverage gaps and duplicate paints.', icon: 'grid', tint: ['color-mix(in srgb, var(--ok-t) 14%, transparent)', 'var(--ok-t)'] },
+    { id: 'tool-rack-audit', name: 'Rack Audit', desc: 'Walk your shelf and confirm what you really own.', icon: 'check', tint: ['color-mix(in srgb, var(--ok-t) 14%, transparent)', 'var(--ok-t)'] }
   ] },
   { label: 'Help', tools: [
-    { id: 'tool-readme', name: 'Read me', desc: 'Everything Squad Bench does, feature by feature, with search.', icon: 'book', tint: ['rgba(96,165,250,0.14)', '#93c5fd'] },
-    { id: 'tool-tour', name: 'Take the tour', desc: 'A quick 5-step walk through the app, from your paints to Focus.', icon: 'compass', tint: ['rgba(245,158,11,0.14)', '#fcd34d'] }
+    { id: 'tool-readme', name: 'Read me', desc: 'Everything Squad Bench does, feature by feature, with search.', icon: 'book', tint: ['color-mix(in srgb, var(--info-t) 14%, transparent)', 'var(--info-t)'] },
+    { id: 'tool-tour', name: 'Take the tour', desc: 'A quick 5-step walk through the app, from your paints to Focus.', icon: 'compass', tint: ['color-mix(in srgb, var(--accent) 14%, transparent)', 'var(--warn-t)'] },
+    { id: 'tool-feedback', name: 'Send feedback', desc: 'Email feedback@mstark.app with ideas, bugs or questions.', icon: 'mail', tint: ['color-mix(in srgb, var(--ok-t) 14%, transparent)', 'var(--ok-t)'] }
+  ] },
+  { label: 'Appearance', tools: [
+    { id: 'tool-theme', name: 'Theme', desc: 'Pick a dark or light color scheme.', icon: 'theme', tint: ['color-mix(in srgb, var(--accent) 14%, transparent)', 'var(--accent-text)'] }
   ] }
 ];
+
+// --- Add to Home Screen: instructions only, same on iOS and Android.
+// Shown only on phones/tablets where it applies and the app isn't installed yet. ---
+function installIsStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+function installPlatform() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  return null;
+}
+function installIsHosted() {
+  return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+}
+function installPlatformShown() {
+  if (installIsStandalone() || !installIsHosted()) return null;
+  return installPlatform();
+}
+function openInstallSheet() {
+  const ios = installPlatform() === 'ios';
+  const steps = ios
+    ? ['Tap the <strong>Share</strong> button <span aria-hidden="true">(a square with an arrow pointing up)</span> in Safari\'s toolbar.', 'Scroll down and tap <strong>Add to Home Screen</strong>.', 'Tap <strong>Add</strong> in the top corner.']
+    : ['Tap the <strong>menu</strong> button <span aria-hidden="true">(three dots)</span> in Chrome\'s toolbar.', 'Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>).', 'Tap <strong>Install</strong> or <strong>Add</strong> to confirm.'];
+  const hint = ios ? "Don't see it? Make sure you're in Safari, not inside another app's browser." : "Don't see it? Make sure you're in Chrome, not inside another app's browser.";
+  showModal('Add to Home Screen', `<div style="display:flex; flex-direction:column; gap:12px;">
+    <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">It takes three taps. Once added, Squad Bench opens full screen, works offline, and your data is kept safer.</p>
+    <ol style="margin:0; padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:14px; line-height:1.45;">${steps.map(x => `<li>${x}</li>`).join('')}</ol>
+    <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">${hint}</p>
+  </div>`);
+}
+function visibleToolSections() {
+  if (!installPlatformShown()) return TOOL_SECTIONS;
+  const install = { id: 'tool-install', name: 'Add to Home Screen', desc: 'Install Squad Bench like an app. Works offline.', icon: 'install', tint: ['color-mix(in srgb, var(--ok-t) 14%, transparent)', 'var(--ok-t)'] };
+  return TOOL_SECTIONS.map(sec => sec.label === 'Help' ? { ...sec, tools: [...sec.tools, install] } : sec);
+}
 
 function toolCardHtml(t) {
   return `<button id="${esc(t.id)}" type="button" class="tool-card">
@@ -28432,30 +28819,55 @@ function showSavedRecipe(id) {
   store.navigate?.('recipes');
 }
 
-function goalsCardHtml() {
-  const sum = goalsSummary();
-  const parts = [];
-  parts.push(sum.active ? `${sum.active} goal${sum.active === 1 ? '' : 's'}` : 'Set a goal and see it on a timeline');
-  if (sum.nextDue !== null) parts.push('next deadline ' + new Date(sum.nextDue * 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }));
-  const behind = sum.behind ? ` · <span style="color:#fda4af;">${sum.behind} behind</span>` : '';
-  return `<section class="tool-section"><h2 class="tool-section-label">Plan your hobby</h2><div class="tool-grid">
-    <button id="tool-goals" type="button" class="tool-card tool-card-new">
-      <span class="tool-icon" style="background:rgba(245,158,11,0.14); color:#fcd34d;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>
-      <span style="min-width:0;"><span class="tool-name" style="display:block;">Goals Timeline</span><span class="tool-desc" style="display:block;">${esc(parts.join(' · '))}${behind}</span></span>
-      ${CHEVRON}</button></div></section>`;
-}
 const CHEVRON = '<svg class="tool-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+
+// --- Theme sheet: choose the app's color scheme (saved on this device) ---
+const THEME_LS_KEY = 'squadbench_theme_v1';
+function currentThemeId() {
+  try { return localStorage.getItem(THEME_LS_KEY) || 'default'; } catch { return 'default'; }
+}
+function openThemeSheet() {
+  const themes = window.__SB_THEMES || [];
+  const dot = (t, k, fallback) => (t.vars && t.vars[k]) || fallback;
+  const option = (t, sel) => {
+    const canvas = dot(t, '--bg-canvas', 'var(--bg-canvas)');
+    const surface = dot(t, '--bg-surface', 'var(--bg-surface)');
+    const accent = dot(t, '--accent', 'var(--accent)');
+    const text = dot(t, '--text-primary', 'var(--text-primary)');
+    const edge = dot(t, '--border-strong', 'var(--border-strong)');
+    return `<button type="button" class="theme-opt ${t.id === sel ? 'active' : ''}" data-theme-id="${esc(t.id)}" aria-pressed="${t.id === sel}">
+      <span class="theme-prev" style="background:${canvas}; border-color:${edge};"><span style="background:${surface}; border-color:${edge};"><i style="background:${text};"></i><i style="background:${accent};"></i></span></span>
+      <span class="theme-name">${esc(t.name)}</span>
+    </button>`;
+  };
+  const draw = () => {
+    const sel = currentThemeId();
+    const group = (label, list) => `<div class="tool-section-label" style="margin:14px 0 8px;">${label}</div><div class="theme-grid">${list.map(t => option(t, sel)).join('')}</div>`;
+    document.getElementById('modal-body').innerHTML = `<div style="display:flex; flex-direction:column;">
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">Changes the colors only. Your choice is kept on this device.</p>
+      ${group('Default', themes.filter(t => t.id === 'default'))}
+      ${group('Dark', themes.filter(t => t.mode === 'dark' && t.id !== 'default'))}
+      ${group('Light', themes.filter(t => t.mode === 'light'))}
+    </div>`;
+    document.querySelectorAll('#modal-body [data-theme-id]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.themeId;
+      window.__sbApplyTheme?.(id);
+      try { localStorage.setItem(THEME_LS_KEY, id); } catch { /* storage blocked */ }
+      draw();
+    }));
+  };
+  showModal('Theme', '');
+  draw();
+}
 
 function renderToolsView() {
   const root = document.getElementById('view-tools');
   if (!root) return;
   setViewActions('tools', '');
-  if (store.toolsScreen === 'goals') { renderGoalsScreen(root); return; }
   root.innerHTML = `
     <div style="max-width:820px;">
-      <p style="font-size:13.5px; color:#94a3b8; margin-bottom:16px;">Goals, color helpers for planning schemes, and keeping your rack in order.</p>
-      ${goalsCardHtml()}
-      ${TOOL_SECTIONS.map(sec => `
+      <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">Color helpers for planning schemes, and keeping your rack in order.</p>
+      ${visibleToolSections().map(sec => `
         <section class="tool-section">
           <h2 class="tool-section-label">${esc(sec.label)}</h2>
           <div class="tool-grid">${sec.tools.map(toolCardHtml).join('')}</div>
@@ -28463,7 +28875,6 @@ function renderToolsView() {
     </div>
   `;
   const on = (id, fn) => document.getElementById(id)?.addEventListener('click', fn);
-  on('tool-goals', () => { store.toolsScreen = 'goals'; store.notify(); });
   on('tool-palette-photo', () => __modules['src/views/paletteTools.js'].openPaletteFromPhotoModal());
   on('tool-palette-gen', () => __modules['src/views/paletteTools.js'].openPaletteGeneratorModal());
   on('tool-mix-finder', () => __modules['src/views/mixFinder.js'].openMixFinder({ onSaved: showSavedRecipe }));
@@ -28472,6 +28883,9 @@ function renderToolsView() {
   on('tool-rack-audit', () => __modules['src/views/rackAudit.js'].openRackAudit());
   on('tool-tour', () => __modules['src/views/welcomeTour.js'].startTour());
   on('tool-readme', () => __modules['src/views/readMe.js'].openReadMe());
+  on('tool-feedback', () => { window.location.href = FEEDBACK_MAILTO; });
+  on('tool-theme', openThemeSheet);
+  on('tool-install', openInstallSheet);
 }
 
 return { renderToolsView };
@@ -28515,7 +28929,7 @@ function switchTab(tab) {
   });
   // Plan Session is a tab too; its buttons open it instead of switching to it.
   document.getElementById('btn-open-desk-mobile')?.classList.toggle('active', tab === 'plan' || Boolean(store.deskState?.open));
-  document.getElementById('btn-open-desk-top')?.classList.toggle('on-plan', tab === 'plan');
+  document.getElementById('btn-open-desk-tab')?.classList.toggle('active', tab === 'plan' || Boolean(store.deskState?.open));
 
   renderActiveView();
 }
@@ -29139,7 +29553,7 @@ function bindGlobalEvents() {
   document.getElementById('btn-open-data')?.addEventListener('click', openBackupSyncModal);
   // Stats left the bottom nav to make room for Tools: the trophy opens it.
   document.getElementById('btn-achievements')?.addEventListener('click', () => switchTab('stats'));
-  document.getElementById('btn-open-desk-top')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
+  document.getElementById('btn-open-desk-tab')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
   document.getElementById('btn-open-desk-mobile')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
 
   document.getElementById('global-timer-stop')?.addEventListener('click', () => {
@@ -29504,21 +29918,6 @@ async function requestPersistentStorage() {
   }
 }
 
-function maybeShowIosInstallTip() {
-  const ua = navigator.userAgent || '';
-  const isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!isIos || isStandaloneApp() || !isHostedOverHttp()) return;
-  try {
-    if (localStorage.getItem('squadbench_ios_install_tip_v1')) return;
-  } catch {
-    return;
-  }
-  const remember = () => { try { localStorage.setItem('squadbench_ios_install_tip_v1', String(Date.now())); } catch { /* storage blocked (private mode) */ } };
-  setTimeout(() => {
-    showPwaBanner('Install Squad Bench: tap Share, then "Add to Home Screen". It then works offline and your data is kept safer.', 'Got it', remember, { id: 'pwa-ios-tip', onDismiss: remember });
-  }, 4000);
-}
-
 function registerPwaServiceWorker() {
   if (!('serviceWorker' in navigator) || !isHostedOverHttp()) return;
   const hadController = Boolean(navigator.serviceWorker.controller);
@@ -29546,7 +29945,6 @@ function registerPwaServiceWorker() {
   if (document.readyState === 'complete') register();
   else window.addEventListener('load', register);
 
-  maybeShowIosInstallTip();
 }
 
 async function bootstrap() {

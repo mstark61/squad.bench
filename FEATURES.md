@@ -650,7 +650,7 @@ All recipe tools share an **owned-first matching engine**:
   - ⇄ Sub checks whether you already own an equivalent.
 - **📋 Copy Text List** copies a store checklist. If the clipboard isn't available, it downloads a `.txt` file instead.
 
-**📚 Master Catalog (2,547 paints)**
+**📚 Master Catalog (2,750 paints)**
 - Search, plus brand and finish filters.
 - Card buttons:
   - **+ Rack** adds the paint as In Stock. The card then shows "✓ In Rack".
@@ -851,7 +851,7 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 20. Built-in data
 
-**Master Catalog: 2,547 paints from 9 brands**
+**Master Catalog: 2,750 paints from 10 brands**
 
 | Brand | Paints | Product lines |
 |---|---|---|
@@ -864,6 +864,7 @@ All recipe tools share an **owned-first matching engine**:
 | Two Thin Coats | 210 | Waves 1–3, Metallics, Washes, Glazes, Dark Arts, Inks |
 | Golden | 60 | SoFlat Matte |
 | Liquitex | 55 | Professional Acrylic Ink (Core, Iridescent, Fluorescent, Muted) |
+| Tamiya | 203 | Acrylic (X Gloss, XF Flat, Metallic, Clear, Varnish), Lacquer (LP), Panel Line Accent, Surface Primer |
 
 **38 preset schemes** (99 parts, 461 steps)
 - Generic and technique schemes:

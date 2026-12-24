@@ -67,26 +67,26 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
   - **Explore the sample army** (keeps the sample data)
   - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder, opens Paints, and offers Undo.
 - The sample data's achievements are recorded but not announced over the welcome.
-- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Tasks → Session → Focus. The Session step spotlights the **Session** tab: stage tasks in your Queue, pick a length, choose My Queue or Smart queue, pull paints, and Focus opens. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Tasks. Replay it from Tools › Help.
+- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Home → Session → Focus. The Session step spotlights the **Session** tab: stage tasks in your Queue, pick a length, choose My Queue or Smart queue, pull paints, and Focus opens. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Home. Replay it from Tools › Help.
 - Automated browsers skip the welcome unless the URL has `?welcome=auto` (normal first-visit rule) or `?welcome=1` (always); `?welcome=0` never shows it.
 
 **Main views**
-- Tasks, Session, Recipes & Mixes, Paint Rack, Tools, and Stats & Momentum.
-- On desktop (820 px and wider) the tabs are Tasks, Recipes & Mixes, Paint Rack, Tools, Stats & Momentum. On phones there is a fixed bottom bar with five slots: Tasks, **Session**, Recipes, Paints, **Tools**. Stats is not in the phone bar; open it with the 🏆 button in the header.
-- The Queue is not a tab. It lives on the Tasks tab, next to the task list.
+- Home, Session, Recipes & Mixes, Paint Rack, Tools, and Stats & Momentum.
+- On desktop (820 px and wider) the tabs are Home, Session, Recipes & Mixes, Paint Rack, Tools, with **Goals** and **Stats** buttons at the right of the header. At 1180 px and wider the tabs and buttons share one row. On phones there is a fixed bottom bar with five slots: Home, **Session**, Recipes, Paints, **Tools**; Stats is the chart button in the header, and Goals is the third switch on Home.
+- The Queue is not a tab. It lives on Home.
 
 **Header**
-- SB logo and title. On phones the title is the current screen's name (My Tasks, Recipes, Paints, Tools or Stats) instead of "Squad Bench". It shows "Queue" while the queue is open from Tools.
+- SB logo and title. On phones the title is the current screen's name (Home, Recipes, Paints, Tools or Stats) instead of "Squad Bench". It shows "Queue" while the queue is open from Tools.
 - Storage/sync status text line. The line shows the linked file name and messages such as "Synced 5m ago", "Unsynced changes", "Changes to review" or "Tap Sync to reconnect". It is hidden on phones and still shown on desktop.
 - A live timer pill appears while a timer runs: "Task · HH:MM:SS", with Focus and Log buttons.
 - During a timed session the pill shows time left and **End**.
-- Global buttons: Focus (Desk Mode), 🏆 (opens the Stats screen, where the achievements summary has a **View all** button; shows an x/120 count), and Sync/Backup.
+- Global buttons: Focus (Desk Mode), **Goals** (desktop), **Stats** (opens the Stats screen, where the achievements summary has a **View all** button), and Sync/Backup.
 - The Sync button is an icon. A dot on it means there are unsynced changes, and it lights up when something needs your attention.
 - Each screen adds its own buttons to the header:
-  - **Tasks**: **+ New Task** with a ▾ menu (New Task, Mass Add, Import / export CSV).
+  - **Home**: **+ New Task** with a ▾ menu (New Task, Mass Add, Import / export CSV).
   - **Paints**: **+ Add** (custom paint) with a ▾ for **Import CSV** and **Export CSV**, the same split button as the other tabs.
   - **Recipes**: **+ New** (blank recipe) with a ▾ menu (Blank recipe, Paste / write recipe, From a photo, Preset schemes, Import scheme file).
-- **+ New Task** appears in the header only on Tasks. The `N` shortcut works on every screen.
+- **+ New Task** appears in the header only on Home. The `N` shortcut works on every screen.
 - A small shortcut hint is shown: `[/] Search · [N] New · [D] Focus · [S] Start session`.
 
 **Keyboard shortcuts**
@@ -125,6 +125,11 @@ These are ignored while you are typing in a field, except Esc.
 
 ## 3. Tasks: paint tasks
 
+**Home layout**
+- **Wide screens (900 px and wider):** Up Next and the Queue stay on the left while the tasks scroll on the right. At 1180 px and wider a folder rail with counts sits between them; folders named "Group / Name" are grouped under the group. Narrower screens show the folders as a row of chips.
+- **Phones and narrow tablets:** Up Next, then a **Queue** bar (tap it to open the queue), then the **Tasks / Queue / Goals** switch.
+- **Up Next** is the first queued task: its folder, a paint strip with one block per recipe step (finished steps are dimmed), the current step, the paint to use and the next one, and the estimated time left. **Start painting** opens Focus on it. **Later** moves it to the back of the queue (with Undo). A task without a recipe offers **Add a recipe** instead.
+
 **Task status**
 
 Status depends on whether the task has a recipe:
@@ -136,27 +141,22 @@ Status depends on whether the task has a recipe:
 - Moving a task to Complete records today's date. Moving it out of Complete clears that date.
 
 **Toolbar and filters**
-- Live search across title, notes, tags and folder. Press `/` to focus it.
-- A single **Filter** button next to the search bar, with a badge showing the number of active filters. It opens a sheet with:
-  - **Folder**, plus a "Manage folders & goals…" link (this replaces the old Folders & Goals button).
-  - **Paint stock**: Any, All paints on hand, or Missing paint (formerly the "Readiness" dropdown). "All paints on hand" means every paint the task needs is in stock.
-- Active filters show as removable chips.
-- Status chips: All, Not Ready, Ready, In Progress (any recipe Part) and Complete, without counts. A rose **Missing paint N** chip appears when any unfinished task needs an out-of-stock paint. Tapping it toggles the Missing paint filter.
+- Live search across title, notes, tags, folder and paint names. Press `/` to focus it.
+- A **Filter** button with a badge showing the number of active filters. It opens a sheet with **Folder** (plus "Manage folders & goals…"), **Status**, **Sort** and **Paint stock** (Any, All paints on hand, Missing paint).
+- On wide screens the statuses are also chips with counts: All, In queue, In progress, Ready, Not ready, Complete, and a rose **Missing paint** chip when an unfinished task needs an out-of-stock paint.
+- **Sort:** Folder (the default, grouped by folder), Queue order, Name or Recently updated. The choice is remembered on the device.
+- Active status and stock filters show as removable chips.
 - **Select** is an icon button next to Filter. Mass Add and CSV import/export are in the header's **+ New Task ▾** menu.
-- Tasks are sorted by their queue order.
 
-**Task cards**
-- Cover photo: the "finished" photo if there is one, otherwise the first photo. It carries a label badge, and a 📷 count when there are two or more photos.
-- Folder name and title.
-- Inline **status dropdown** (the task's Parts for a task with a recipe) and a **→ Advance to next status** button.
-- Pills: model count, ⚔ points, ⏱ time logged, and ⚠ N Out (the tooltip lists the missing paints).
-- Recipe progress bar showing done/total steps. It turns green at 100%.
-- Up to 7 paint swatch dots, then "+N".
-- Buttons: Details, ✓ Queue / + Queue, Focus, ▶ (shows Pause while timing). ▶ opens the Session planner with that task pinned first. The ✓ Queue toggle decides which tasks the planner offers.
+**Task rows**
+- A swatch block of up to four of the task's paint colors (its photo instead, if it has one; the "finished" photo first).
+- Title, folder, and an inline **current step** picker (the task's Parts for a task with a recipe).
+- "N out" when paints are missing (the tooltip lists them), and "Timing" while its timer runs.
+- **+ Queue / ✓ Queued** adds or removes it. Tapping the row opens the task, where **Launch Focus** and **▶ Start session** are.
 
 **Start session and On the desk**
-- **Tasks, Queue and Goals**: A segmented control at the top of the Tasks tab switches between **Tasks**, **Queue** and **Goals** (see §7). On desktop the Queue is docked beside your Tasks grid with ↑ / ↓ priority reordering and remove controls, so the control shows Tasks and Goals only. On phones all three show.
-- The **Session** tab (bottom bar on phones, after Tasks on desktop) is the single primary entry point to plan a session and enter **At the Desk**. There is no Plan button in the header.
+- **Tasks, Queue and Goals**: On phones a switch on Home moves between **Tasks**, **Queue** and **Goals** (see §7). On wide screens the Queue is always on the left and Goals opens from the header button.
+- The **Session** tab (bottom bar on phones, after Home on desktop) is the single primary entry point to plan a session and enter **At the Desk**. There is no Plan button in the header.
 
 **Bulk select mode**
 - Tap cards to select them. "Select All (N visible)" and "Clear Visible" are available.
@@ -296,9 +296,9 @@ Seven view modes:
 
 ## 6. Queue
 
-- The queue lives on the **Tasks** tab: beside the tasks on desktop, and under the **Queue** switch on phones. The old Painting queue screen in Tools was removed.
-- **↑ / ↓** reorder, **✕** removes a task from the queue (the task is not deleted). **+ Queue / ✓ Queue** on task cards and **+ Queue / − Queue** in bulk select add and remove tasks.
-- The summary shows how many queued tasks are ready to plan. The Session planner's **My Queue** follows this order.
+- The queue lives on **Home**: under Up Next on wide screens (it starts at number 2), and under the **Queue** switch or bar on phones.
+- Drag the grip to reorder, or focus it and press ↑ / ↓. **✕** removes a task from the queue (the task is not deleted). **+ Queue / ✓ Queued** on task rows and **+ Queue / − Queue** in bulk select add and remove tasks.
+- **Plan session** opens the session planner. The panel shows the estimated painting time left and how many queued tasks still need a recipe. The Session planner's **My Queue** follows this order.
 
 ## 7. Goals Timeline
 Open it from the **Goals** segment on the **Tasks** tab (Tasks / Queue / Goals; on wide screens the Queue is the side panel, so the control shows Tasks / Goals). It is a month-by-month roadmap of your painting goals, with a pace forecast for each one.
@@ -740,7 +740,7 @@ All recipe tools share an **owned-first matching engine**:
   - Pile of Potential (models still in the box and models in progress).
   - Paint Time & Velocity (total time and average per model).
   - Force Points Painted.
-- **Achievements summary** (opened with the 🏆 header button; has a **View all** button): unlocked count, Hobby Score, the 6 most recent medals, and the closest one to unlocking.
+- **Achievements summary** (opened with the **Stats** header button; has a **View all** button): unlocked count, Hobby Score, the 6 most recent medals, and the closest one to unlocking.
 - **Hobby Momentum heatmap**:
   - The last 16 weeks (112 days), shaded by minutes painted: 0, under 30, under 60, under 120, 120 or more.
   - **Current streak** (still alive if you painted yesterday but not yet today), **best streak**, and **active days**.

@@ -2562,49 +2562,10 @@ body.ra-open { overflow: hidden; }
     .goal-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
     .goal-sw.on { border: 2px solid #fff; }
     /* ---- Design A1: Home Sidekick Queue, 1-Sheet Plan Session & At the Desk ---- */
-    .home-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
-    .home-jobs-col, .home-queue-sidekick { display: none; min-width: 0; }
-    .home-jobs-col.mobile-show, .home-queue-sidekick.mobile-show { display: flex; flex-direction: column; }
-    .home-queue-sidekick {
-      gap: 12px; padding: 14px; border-radius: 16px;
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-    }
-    @media (min-width: 860px) {
-      .home-seg-wrap [data-home-sub="queue"] { display: none; } /* the Queue is the side panel on wide screens */
-      .home-split { grid-template-columns: minmax(0, 1fr) 330px; }
-      .home-jobs-col, .home-queue-sidekick { display: flex; flex-direction: column; }
-      /* Capped so a long queue scrolls inside the panel instead of pushing
-         its bottom (and the summary) out of reach of the sticky panel. */
-      .home-queue-sidekick { position: sticky; top: 108px; max-height: calc(100vh - 124px); max-height: calc(100dvh - 124px); }
-      .home-queue-sidekick .hq-list { overflow-y: auto; min-height: 0; flex: 1 1 auto; }
-    }
-    .hq-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--accent-text); }
-    .hq-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
-    .hq-list { display: flex; flex-direction: column; gap: 6px; }
-    .hq-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 11px;
-      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
-    }
-    .hq-item-main { min-width: 0; flex: 1; cursor: pointer; }
-    .hq-item-title { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hq-item-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
-    .hq-item-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-    .hq-act { min-height: 26px !important; padding: 0 6px !important; font-size: 12px !important; }
-    @media (pointer: coarse) {
-      .hq-act { min-height: 40px !important; min-width: 40px; font-size: 14px !important; }
-      .hq-item-actions { gap: 4px; }
-    }
     /* iOS Safari zooms the page into any focused field under 16px. */
     @media (hover: none) and (pointer: coarse) {
       .input, .select, .textarea, .input-sm, .select-sm { font-size: 16px; }
     }
-    .hq-summary {
-      padding: 11px 12px; border-radius: 12px;
-      background: var(--bg-inset); border: 1px solid var(--border-subtle);
-    }
-    .hq-summary-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-muted); }
-    .hq-summary-note { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
 
     /* 1-Sheet Plan Session additions */
     .sw-time-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -2757,9 +2718,252 @@ body.ra-open { overflow: hidden; }
     .desk-end-kicker { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
     .desk-end-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
     .desk-end-actions { display: flex; flex-direction: column; gap: 8px; }
+    /* ============================
+       Home: Up Next + Queue | folders | tasks
+       ============================ */
+    .home { display: flex; flex-direction: column; min-width: 0; }
+    .home-bench { display: contents; }
+    .home-next { order: 1; }
+    .home-qbar { order: 2; }
+    .home-seg-wrap { order: 3; }
+    .home-queue-sidekick { order: 4; }
+    .home-lib { order: 5; min-width: 0; }
+    .home em { font-style: normal; font-weight: 500; color: var(--text-muted); }
+
+    /* Up Next */
+    .home-next { padding: 18px; border-radius: 18px; background: var(--bg-surface); border: 1px solid var(--border-subtle); min-width: 0; }
+    .hn-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent-text); }
+    .hn-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); margin-left: 3px; }
+    .hn-title { cursor: pointer; }
+    .home-next h2 { font-size: 23px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; margin-top: 10px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .hn-folder { font-size: 13px; color: var(--text-muted); margin-top: 4px; overflow-wrap: anywhere; }
+    .hn-note { font-size: 13px; color: var(--text-muted); margin-top: 14px; }
+    .hn-warn { font-size: 13px; color: var(--bad-t); margin-top: 8px; }
+    .hn-ribbon { display: flex; align-items: stretch; gap: 3px; height: 36px; margin: 18px 2px 0; }
+    .hn-ribbon.dense { gap: 1px; }
+    .hn-seg { flex: 1 1 0; min-width: 0; border-radius: 6px; position: relative; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 14%, transparent); }
+    .hn-seg.done { opacity: 0.5; }
+    .hn-seg.done::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--text-primary); }
+    .hn-seg.cur { flex: 1.9 1 0; min-width: 22px; margin: 0 3px; box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent); }
+    .hn-stepline { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; }
+    .hn-step { font-size: 14.5px; font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
+    .hn-step em { font-weight: 500; }
+    .hn-time { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+    .hn-paint { display: none; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+    .hn-paint i { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 18%, transparent); }
+    .hn-cta { display: flex; gap: 10px; margin-top: 18px; }
+    .hn-primary { flex: 1; min-height: 48px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 750; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 9px; }
+    .hn-primary:hover { background: var(--accent-hover); }
+    .hn-primary svg { width: 15px; height: 15px; }
+    .hn-ghost { min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--border-subtle); color: var(--text-secondary); font-weight: 600; font-size: 14px; }
+    .hn-ghost:hover { background: var(--bg-elevated); }
+
+    /* Swatch block */
+    .hsw { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; display: grid; grid-template-columns: 3fr 2fr; grid-auto-rows: 1fr; flex: none; position: relative; background: var(--bg-elevated); }
+    .hsw::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 14%, transparent); }
+    .hsw i { display: block; }
+    .hsw.n1 { grid-template-columns: 1fr; }
+    .hsw.n3 i:first-child { grid-row: span 2; }
+    .hsw.n4 i:first-child { grid-row: span 3; }
+    .hsw img { grid-column: 1 / -1; width: 38px; height: 38px; object-fit: cover; }
+
+    /* Queue bar (narrow screens) */
+    .home-qbar { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin-top: 12px; padding: 0 14px; text-align: left; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary); }
+    .hq-stack { display: flex; flex: none; }
+    .hq-stack .hsw { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 2px var(--bg-surface); }
+    .hq-stack .hsw img { width: 28px; height: 28px; }
+    .hq-stack .hsw + .hsw { margin-left: -9px; }
+    .hq-bar-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
+    .hq-bar-text span { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hq-bar-go { display: flex; align-items: center; gap: 4px; color: var(--accent-text); font-weight: 650; font-size: 13.5px; }
+    .hq-bar-go svg, .hq-plan svg { width: 15px; height: 15px; }
+
+    /* Tasks / Queue / Goals (narrow screens) */
+    .home-seg-wrap { margin: 22px 0 12px; scroll-margin-top: 80px; }
+    .home-seg-wrap .seg { gap: 22px; padding: 0; background: none; border: 0; max-width: none; }
+    .home-seg-wrap .seg-btn { flex: 0 1 auto; padding: 0; min-height: 40px; font-size: 19px; font-weight: 700; border-radius: 0; }
+    .home-seg-wrap .seg-btn.active { background: none; color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--accent); }
+
+    /* Queue list */
+    .home-queue-sidekick { display: none; min-width: 0; }
+    .home-queue-sidekick.mobile-show { display: block; }
+    .hq-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; }
+    .hq-title { font-size: 16px; font-weight: 700; }
+    .hq-sub { font-size: 12.5px; color: var(--text-muted); }
+    .hq-plan { display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 10px; border-radius: 10px; color: var(--accent-text); font-weight: 650; font-size: 13.5px; white-space: nowrap; }
+    .hq-plan:hover { background: var(--accent-soft); }
+    .hq-list { list-style: none; margin: 0; padding: 0; }
+    .hq-item { display: flex; align-items: center; gap: 4px; min-height: 60px; border-radius: 12px; }
+    .hq-item.dragging { background: var(--bg-elevated); box-shadow: var(--shadow-lg); }
+    .hq-n { width: 18px; flex: none; text-align: right; font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .hq-item-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding-left: 8px; cursor: pointer; }
+    .hq-tx { min-width: 0; }
+    .hq-item-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hq-item-sub { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hq-item-sub.warn { color: var(--bad-t); }
+    .hq-item-actions { display: flex; align-items: center; flex: none; }
+    .hq-act, .hq-grip { display: grid; place-items: center; width: 34px; min-height: 40px; border-radius: 9px; color: var(--text-muted); font-size: 14px; }
+    .hq-act:hover, .hq-grip:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .hq-grip { cursor: grab; touch-action: none; }
+    .hq-grip svg { width: 16px; height: 16px; }
+    .hq-arrow { display: none; }
+    .hq-more { width: 100%; min-height: 40px; margin-top: 6px; border: 1px dashed var(--border-subtle); border-radius: 10px; color: var(--text-muted); font-size: 13px; font-weight: 550; display: none; }
+    .hq-note, .hq-empty { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; line-height: 1.45; }
+
+    /* Task library */
+    .home-jobs-col { display: none; min-width: 0; }
+    .home-jobs-col.mobile-show { display: block; }
+    .home-lib-head h2 { display: none; }
+    .home-lib-head .search-row { flex: 1; min-width: 0; }
+    .home-lib-head .search-row .search-wrap { flex: 1; }
+    .home-lib-head .search-row .input { min-height: 44px; }
+    .home-lib-head .search-row .btn { min-height: 44px; }
+    .home-lib-head .filter-btn { min-width: 44px; }
+    .home-lib-head .filter-btn > span:not(.count-badge) { display: none; }
+    .home-toolbar { display: none; }
+    .home-rail { display: none; }
+    .home-list { min-width: 0; container-type: inline-size; }
+    .home-list > * + * { margin-top: 8px; }
+    .home-folder-chips { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-top: 8px; }
+    .home-folder-chips::-webkit-scrollbar { display: none; }
+    .hfc { flex: none; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 40px; padding: 0 12px; border-radius: 11px; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+    .hfc.on { background: var(--bg-elevated); color: var(--text-primary); }
+    .home-back { min-height: 40px; margin-bottom: 8px; color: var(--accent-text); font-weight: 650; font-size: 13.5px; }
+
+    .home-group + .home-group { margin-top: 18px; }
+    .hg-head { display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 6px 4px; font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+    .hg-head::after { content: ''; flex: 1; height: 1px; background: var(--border-subtle); }
+    .hg-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 18px; }
+    /* Two columns when there is room. The group heading already names the folder there. */
+    @container (min-width: 660px) {
+      .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .home-group .hr-folder { display: none; }
+      .home-group .hr-status { margin-left: -4px; }
+    }
+    .card.home-row { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 6px 4px; background: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 60%, transparent); border-radius: 0; overflow: visible; }
+    .card.home-row.bulk-selected { border-radius: 12px; }
+    .hr-sw { cursor: pointer; }
+    .hr-tx { flex: 1; min-width: 0; }
+    .home-row h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .hr-sub { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-muted); white-space: nowrap; min-width: 0; }
+    .hr-folder { min-width: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; cursor: pointer; }
+    .hr-status { position: relative; display: inline-flex; align-items: center; gap: 3px; flex: 0 1 auto; min-width: 48px; min-height: 26px; padding: 0 4px; border-radius: 6px; color: var(--text-secondary); }
+    .hr-status > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .hr-status svg { width: 11px; height: 11px; flex: none; color: var(--text-muted); }
+    .hr-status:hover, .hr-status:focus-within { background: var(--bg-elevated); }
+    .hr-status:focus-within { outline: 2px solid var(--accent); }
+    .hr-status select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+    .hr-status option { background: var(--bg-surface); color: var(--text-primary); }
+    .hr-out { color: var(--bad-t); flex: none; }
+    .hr-timing { color: var(--accent-text); flex: none; font-weight: 650; }
+    .home-row.done h3 { color: var(--text-muted); }
+    .home-row.done .hsw { opacity: 0.55; }
+    .hr-queue { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 12.5px; font-weight: 650; }
+    .hr-queue svg { width: 18px; height: 18px; }
+    .hr-queue span { display: none; }
+    .hr-queue:hover { background: var(--bg-elevated); }
+    .hr-queue.in { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+
+    @media (max-width: 819px) {
+      body.on-home .header-inner .brand-logo { display: flex; }
+    }
+    @media (min-width: 600px) and (max-width: 899px) {
+      .hn-paint { display: flex; }
+      .hr-queue { width: auto; min-width: 96px; height: 38px; padding: 0 14px; border-radius: 999px; }
+      .hr-queue svg { width: 14px; height: 14px; }
+      .hr-queue span { display: inline; }
+    }
+
+    /* Wide: the bench stays put on the left while the tasks scroll. */
+    @media (min-width: 900px) {
+      body.on-home .app-main { max-width: none; padding: 0; display: flex; flex-direction: column; }
+      body.on-home #view-catalog { flex: 1; display: flex; flex-direction: column; }
+      body.on-home #view-catalog.hidden { display: none !important; }
+      .home { flex: 1; display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: stretch; }
+      .home-bench { display: block; align-self: start; position: sticky; top: var(--home-header-h, 108px); height: calc(100vh - var(--home-header-h, 108px)); height: calc(100dvh - var(--home-header-h, 108px)); overflow-y: auto; border-right: 1px solid var(--border-subtle); }
+      .home-seg-wrap, .home-qbar { display: none; }
+      .home-next { border: 0; border-radius: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent); padding: 26px 24px 24px; border-bottom: 1px solid var(--border-subtle); }
+      .hn-seg.cur { box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent); }
+      .hn-ribbon { height: 44px; }
+      .hn-paint { display: flex; }
+      .home-queue-sidekick, .home-queue-sidekick.mobile-show { display: block; padding: 20px 14px 28px; }
+      .home-queue-sidekick .hq-head { padding: 0 8px 10px; }
+      .home-queue-sidekick .hq-item.is-first, .home-queue-sidekick .hq-item.is-extra { display: none; }
+      .home-queue-sidekick.expanded .hq-item.is-extra { display: flex; }
+      .hq-more { display: block; }
+      .home-lib { padding: 0 24px 48px; }
+      .home-jobs-col, .home-jobs-col.mobile-show { display: block; }
+      .home-back { margin-top: 16px; }
+      #home-goals-host:not(.hidden) { padding-top: 16px; max-width: 900px; }
+      .home-lib-head { display: flex; align-items: center; gap: 16px; padding: 20px 0 0; }
+      .home-lib-head h2 { display: block; flex: none; font-size: 22px; font-weight: 750; letter-spacing: -0.015em; }
+      .home-lib-head h2 em { font-size: 14px; }
+      .home-lib-head .search-row { max-width: 560px; margin-left: auto; }
+      .home-toolbar { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0 12px; border-bottom: 1px solid var(--border-subtle); }
+      .home-status-chips { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+      .hsc { min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+      .hsc em { font-size: 12.5px; margin-left: 3px; }
+      .hsc.on { background: var(--bg-elevated); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+      .hsc.queue { color: var(--accent-text); }
+      .hsc.warn { color: var(--bad-t); }
+      .home-sort { flex: none; display: flex; align-items: center; gap: 6px; min-height: 34px; font-size: 13px; color: var(--text-muted); }
+      .home-sort select { background: var(--bg-canvas); border: 0; color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; text-align-last: right; }
+      .home-list { padding-top: 10px; }
+      .hr-queue { width: auto; min-width: 92px; height: 36px; padding: 0 12px; border-radius: 999px; }
+      .hr-queue svg { width: 14px; height: 14px; }
+      .hr-queue span { display: inline; }
+    }
+    /* Mouse users see the grip; the arrows and remove button appear on hover or keyboard focus. */
+    @media (min-width: 900px) and (hover: hover) {
+      .hq-item-actions .hq-act { display: none; }
+      .hq-item:hover { background: var(--bg-surface); }
+      .hq-item:hover .hq-act, .hq-item:focus-within .hq-act { display: grid; width: 28px; }
+    }
+    @media (min-width: 1180px) {
+      .home { grid-template-columns: 392px minmax(0, 1fr); }
+      .home-lib { padding: 0 28px 48px 0; }
+      .home-lib-head, .home-toolbar { padding-left: 28px; }
+      .home-back, #home-goals-host:not(.hidden) { margin-left: 28px; }
+      .home-body { display: grid; grid-template-columns: 212px minmax(0, 1fr); align-items: stretch; }
+      .home-rail { display: block; align-self: start; position: sticky; top: var(--home-header-h, 64px); max-height: calc(100vh - var(--home-header-h, 64px)); max-height: calc(100dvh - var(--home-header-h, 64px)); overflow-y: auto; padding: 14px 12px 24px; }
+      .home-body { border-left: 0; }
+      .home-list { border-left: 1px solid var(--border-subtle); padding: 12px 0 0 24px; }
+      .home-folder-chips { display: none; }
+      .hf { width: 100%; min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 10px; text-align: left; font-size: 13.5px; font-weight: 550; color: var(--text-secondary); }
+      .hf i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+      .hf span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hf em { font-size: 12.5px; }
+      .hf:hover { background: var(--bg-surface); }
+      .hf.on { background: var(--accent-soft); color: var(--text-primary); }
+      .hf.on em { color: var(--accent-text); }
+      .hf-group { padding: 14px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+      .hf-manage { margin-top: 12px; min-height: 36px; padding: 0 10px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+    }
+
+    /* Wide header: brand, tabs and actions on one row. */
+    @media (min-width: 1180px) {
+      .app-header { display: flex; align-items: center; gap: 24px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+      .header-inner { display: contents; }
+      .brand-mark { order: 1; min-height: 64px; }
+      .desktop-nav { order: 2; border: 0; background: none; align-self: stretch; }
+      .desktop-nav-inner { height: 100%; padding: 0; }
+      .desktop-nav .nav-tabs-row { align-self: stretch; }
+      .desktop-nav .nav-tab { font-size: 14px; padding: 0 12px; align-self: stretch; border-top: 2px solid transparent; }
+      .desktop-nav-inner > span { display: none; }
+      .app-header .timer-pill { order: 3; }
+      .header-actions { order: 4; margin-left: auto; }
+    }
+    .header-actions > .view-actions { order: 5; }
+    body.on-home .header-actions #btn-open-data:not(.sync-behind) { background: none; border-color: transparent; }
+    .header-nav-btn { gap: 7px; }
+    .header-nav-btn svg { width: 17px; height: 17px; }
+    #btn-goals.on, #btn-achievements.active { color: var(--accent-text); background: var(--accent-soft); }
+    @media (max-width: 819px) { #btn-goals { display: none; } }
+    @media (max-width: 1079px) { .header-nav-btn .header-nav-label { display: none; } }
   </style>
 </head>
-<body>
+<body class="on-home">
 
   <!-- Top App Bar -->
   <header class="app-header">
@@ -2769,7 +2973,7 @@ body.ra-open { overflow: hidden; }
         <div class="truncate">
           <h1 class="brand-title truncate">
             <span class="hide-xs">Squad Bench</span>
-            <span id="view-title" class="show-xs">My Tasks</span>
+            <span id="view-title" class="show-xs">Home</span>
           </h1>
           <p id="storage-badge" class="brand-sub truncate hide-xs"></p>
         </div>
@@ -2791,9 +2995,14 @@ body.ra-open { overflow: hidden; }
 
       <div class="header-actions">
         <div id="view-actions" class="view-actions"></div>
-        <button id="btn-achievements" type="button" class="btn btn-sm btn-ghost ach-header-btn" title="Stats &amp; achievements" aria-label="Stats and achievements">
-          <span>🏆</span>
-          <span data-ach-count class="hide-xs">0</span>
+        <button id="btn-goals" type="button" class="btn btn-sm btn-ghost header-icon-btn header-nav-btn" title="Goals" aria-label="Goals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+          <span class="header-nav-label">Goals</span>
+        </button>
+        <button id="btn-achievements" type="button" data-nav-tab="stats" class="btn btn-sm btn-ghost ach-header-btn header-icon-btn header-nav-btn" title="Stats &amp; achievements" aria-label="Stats and achievements">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-8M12 20V5M18 20v-9"/></svg>
+          <span class="header-nav-label">Stats</span>
+          <span data-ach-count class="hidden">0</span>
         </button>
         <button id="btn-open-data" type="button" class="btn btn-sm btn-secondary header-icon-btn" title="Linked Local File &amp; JSON Backup" aria-label="Sync and backup">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>
@@ -2806,12 +3015,11 @@ body.ra-open { overflow: hidden; }
     <nav class="desktop-nav">
       <div class="desktop-nav-inner">
         <div class="nav-tabs-row">
-          <button type="button" data-nav-tab="catalog" class="nav-tab active">Tasks</button>
+          <button type="button" data-nav-tab="catalog" class="nav-tab active">Home</button>
           <button id="btn-open-desk-tab" type="button" class="nav-tab" title="Plan a session (Press S)">Session</button>
           <button type="button" data-nav-tab="recipes" class="nav-tab">Recipes &amp; Mixes</button>
           <button type="button" data-nav-tab="paints" class="nav-tab">Paint Rack</button>
           <button type="button" data-nav-tab="tools" class="nav-tab">Tools</button>
-          <button type="button" data-nav-tab="stats" class="nav-tab">Stats &amp; Momentum</button>
         </div>
         <span style="font-size:11px; color:var(--text-muted);" class="mono">Shortcuts: [/] Search · [N] New · [S] Plan Session</span>
       </div>
@@ -2833,7 +3041,7 @@ body.ra-open { overflow: hidden; }
     <div class="mobile-nav-grid">
       <button type="button" data-nav-tab="catalog" class="mobile-nav-btn active">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        <span>Tasks</span>
+        <span>Home</span>
       </button>
       <button id="btn-open-desk-mobile" type="button" class="mobile-nav-btn">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -24829,7 +25037,7 @@ const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, g
 const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
 const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
-const { openDeskMode } = __modules['src/views/deskMode.js'];
+const { openDeskMode, getDeskStepInfo } = __modules['src/views/deskMode.js'];
 const { openEquivalenceModal } = __modules['src/views/paintsView.js'];
 const { openMassAddModal, openCsvModal } = __modules['src/views/bulkJobs.js'];
 let bulkSelectMode = false;
@@ -24839,6 +25047,341 @@ let bulkRecipeChoice = '';
 let bulkStatusChoice = '';
 let lastUsedFolderId = '';
 let lastUsedRecipeId = '';
+
+// ==========================================================================
+// Home screen: Up Next + Queue on the left, folders and tasks on the right.
+// Phones stack Up Next, a Queue bar, then Tasks / Queue / Goals.
+// ==========================================================================
+const HOME_SORT_KEY = 'squadbench_home_sort_v1';
+const HOME_SORTS = [['folder', 'Folder'], ['queue', 'Queue order'], ['name', 'Name'], ['recent', 'Recently updated']];
+const HOME_STATUSES = [['in_queue', 'In queue'], ['in_progress', 'In progress'], ['ready', 'Ready'], ['not_ready', 'Not ready'], ['done', 'Complete']];
+const QUEUE_PREVIEW = 6; // rows shown under Up Next before "N more"
+let homeQueueExpanded = false;
+
+const HOME_ICONS = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  grip: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'
+};
+
+function homeSort() {
+  if (!store.catalogFilters.sort) {
+    let saved = null;
+    try { saved = localStorage.getItem(HOME_SORT_KEY); } catch { /* storage blocked */ }
+    store.catalogFilters.sort = HOME_SORTS.some(([v]) => v === saved) ? saved : 'folder';
+  }
+  return store.catalogFilters.sort;
+}
+
+function setHomeSort(value) {
+  store.catalogFilters.sort = value;
+  try { localStorage.setItem(HOME_SORT_KEY, value); } catch { /* storage blocked */ }
+}
+
+const byQueueOrder = (a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999);
+const queuedJobsList = () => store.state.jobs.filter(j => j.status !== 'done' && j.inQueue !== false).sort(byQueueOrder);
+
+// Up to four paint colors that stand for a task: recipe steps first, then linked paints.
+function jobColors(job) {
+  const out = [];
+  const add = hex => {
+    const h = String(hex || '').toLowerCase();
+    if (h && !out.includes(h)) out.push(h);
+  };
+  for (const s of store.getFlattenedJobSteps(job)) {
+    if (out.length >= 4) break;
+    if (s.info.detailed.some(d => d.paint)) add(s.info.swatchHex);
+  }
+  for (const id of job.paintIds || []) {
+    if (out.length >= 4) break;
+    add(store.getPaint(id)?.hex);
+  }
+  return out.slice(0, 4);
+}
+
+// The one swatch style used everywhere on Home. A task photo stands in for it
+// when there is one.
+function swatchHtml(job) {
+  const photo = (job.photos || []).find(p => p.label === 'finished') || (job.photos || [])[0];
+  if (photo) return `<span class="hsw"><img src="${photo.dataUrl}" alt="" loading="lazy" /></span>`;
+  const c = jobColors(job);
+  if (!c.length) return '<span class="hsw empty" title="No paints linked yet"></span>';
+  return `<span class="hsw n${c.length}">${c.map(h => `<i style="background:${esc(h)}"></i>`).join('')}</span>`;
+}
+
+// "40K / Ultramarines" groups under "40K" in the folder rail.
+function folderParts(folder) {
+  const name = folder ? folder.name : 'Unassigned';
+  const i = name.indexOf(' / ');
+  return i > 0 ? { group: name.slice(0, i), leaf: name.slice(i + 3) } : { group: '', leaf: name };
+}
+
+function folderDot(folderId, jobs) {
+  for (const j of jobs) {
+    if (j.folderId !== folderId) continue;
+    const c = jobColors(j)[0];
+    if (c) return c;
+  }
+  return 'var(--border-strong)';
+}
+
+function missingPaintText(job) {
+  const out = store.getJobReadiness(job).outPaints;
+  if (!out.length) return '';
+  return out.length === 1 ? `${out[0].name} is out` : `${out.length} paints are out`;
+}
+
+function remainingMinutes(job) {
+  return store.getFlattenedJobSteps(job).length ? Math.round(store.estimateJobRemainingInfo(job).minutes) : 0;
+}
+
+function upNextHtml(queued) {
+  const job = queued[0];
+  if (!job) {
+    const none = !store.state.jobs.length;
+    return `
+      <section class="home-next empty">
+        <p class="hn-eyebrow">Up next</p>
+        <h2>${none ? 'Nothing on your bench yet' : 'Nothing queued'}</h2>
+        <p class="hn-folder">${none ? 'Add a unit or model to start tracking it.' : 'Tap + Queue on a task to put it up next.'}</p>
+        ${none ? `<div class="hn-cta"><button id="home-empty-new" type="button" class="hn-primary">${HOME_ICONS.plus}New task</button><button id="home-empty-mass" type="button" class="hn-ghost">Mass add</button></div>` : ''}
+      </section>`;
+  }
+  const info = getDeskStepInfo(job.id);
+  const hasSteps = !!info;
+  const allDone = hasSteps && !info.step;
+  const missing = missingPaintText(job);
+  let strip = '';
+  if (hasSteps) {
+    const done = new Set(job.completedSteps || []);
+    const { steps, idx, step } = info;
+    const next = step ? steps.slice(idx + 1).find(s => !done.has(s.stepKey)) : null;
+    const mins = remainingMinutes(job);
+    strip = `
+      <div class="hn-ribbon ${steps.length > 16 ? 'dense' : ''}" role="img" aria-label="${done.size ? steps.filter(s => done.has(s.stepKey)).length : 0} of ${steps.length} steps done">
+        ${steps.map((s, i) => `<span class="hn-seg ${done.has(s.stepKey) ? 'done' : ''} ${i === idx ? 'cur' : ''}" style="background:${esc(s.info.swatchHex)}" title="${esc(`${s.partName || 'Part'}: ${s.info.label}`)}"></span>`).join('')}
+      </div>
+      <div class="hn-stepline">
+        <div class="hn-step">${allDone ? 'All steps done' : `${esc(step.partName || 'Part')} <em>· step ${idx + 1} of ${steps.length}</em>`}</div>
+        ${!allDone && mins ? `<div class="hn-time">about ${formatMinutes(mins)}</div>` : ''}
+      </div>
+      ${step ? `<div class="hn-paint"><i style="background:${esc(step.info.swatchHex)}"></i><span>${esc(step.info.label)}${next ? `, then ${esc(next.info.label)}` : ''}</span></div>` : ''}`;
+  }
+  const primary = hasSteps && !allDone
+    ? `<button type="button" class="hn-primary" data-launch-desk="${esc(job.id)}">${HOME_ICONS.play}Start painting</button>`
+    : `<button type="button" class="hn-primary" data-open-job="${esc(job.id)}">${hasSteps ? 'Open task' : 'Add a recipe'}</button>`;
+  return `
+    <section class="home-next">
+      <p class="hn-eyebrow"><span class="hn-dot"></span>Up next</p>
+      <div class="hn-title" data-open-job="${esc(job.id)}">
+        <h2>${esc(job.title)}</h2>
+        <p class="hn-folder">${esc(store.getFolderName(job.folderId))}</p>
+      </div>
+      ${strip || '<p class="hn-note">No recipe yet. Add one to see its paint strip.</p>'}
+      ${missing ? `<p class="hn-warn">${esc(missing)}</p>` : ''}
+      <div class="hn-cta">
+        ${primary}
+        ${queued.length > 1 ? `<button id="home-later" type="button" class="hn-ghost" title="Move to the back of the queue">Later</button>` : ''}
+      </div>
+    </section>`;
+}
+
+function queueBarHtml(queued) {
+  if (!queued.length) return '';
+  const rest = queued.slice(1);
+  return `
+    <button type="button" id="home-qbar" class="home-qbar">
+      <span class="hq-stack">${(rest.length ? rest : queued).slice(0, 4).map(swatchHtml).join('')}</span>
+      <span class="hq-bar-text"><strong>Queue <em>${queued.length}</em></strong><span>${rest.length ? `Next: ${esc(rest[0].title)}` : 'Just the task above'}</span></span>
+      <span class="hq-bar-go">Open${HOME_ICONS.next}</span>
+    </button>`;
+}
+
+function queuePanelHtml(queued) {
+  const minutes = queued.reduce((sum, j) => sum + remainingMinutes(j), 0);
+  const unready = queued.filter(j => {
+    const done = new Set(j.completedSteps || []);
+    return !store.getFlattenedJobSteps(j).some(s => !done.has(s.stepKey));
+  }).length;
+  const hidden = Math.max(0, queued.length - 1 - QUEUE_PREVIEW);
+  return `
+    <aside id="home-queue-sidekick" class="home-queue-sidekick ${store.homeSub === 'queue' ? 'mobile-show' : ''} ${homeQueueExpanded ? 'expanded' : ''}" aria-label="Queue">
+      <div class="hq-head">
+        <div>
+          <p class="hq-title">Queue <em>${queued.length}</em></p>
+          <p class="hq-sub">${minutes ? `About ${formatMinutes(minutes)} of painting left` : 'What you plan to paint next, in order'}</p>
+        </div>
+        ${queued.length ? `<button type="button" id="home-plan" class="hq-plan">Plan session${HOME_ICONS.next}</button>` : ''}
+      </div>
+      ${queued.length ? `
+        <ul class="hq-list">
+          ${queued.map((j, idx) => {
+            const missing = missingPaintText(j);
+            return `
+              <li class="hq-item ${idx === 0 ? 'is-first' : ''} ${idx > QUEUE_PREVIEW ? 'is-extra' : ''}" data-hq-id="${esc(j.id)}">
+                <span class="hq-n">${idx + 1}</span>
+                <div class="hq-item-main" data-open-job="${esc(j.id)}">
+                  ${swatchHtml(j)}
+                  <div class="hq-tx">
+                    <div class="hq-item-title">${esc(j.title)}</div>
+                    <div class="hq-item-sub ${missing ? 'warn' : ''}">${esc(missing || store.getFolderName(j.folderId))}</div>
+                  </div>
+                </div>
+                <div class="hq-item-actions">
+                  <button type="button" data-hq-move="${esc(j.id)}" data-dir="-1" class="hq-act hq-arrow" aria-label="Move ${esc(j.title)} up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" data-hq-move="${esc(j.id)}" data-dir="1" class="hq-act hq-arrow" aria-label="Move ${esc(j.title)} down" ${idx === queued.length - 1 ? 'disabled' : ''}>↓</button>
+                  <button type="button" data-hq-rem="${esc(j.id)}" class="hq-act" aria-label="Remove ${esc(j.title)} from queue" title="Remove from queue">✕</button>
+                  <button type="button" class="hq-grip" aria-label="Reorder ${esc(j.title)}: drag, or use the up and down arrow keys" title="Drag to reorder">${HOME_ICONS.grip}</button>
+                </div>
+              </li>`;
+          }).join('')}
+        </ul>
+        ${hidden ? `<button type="button" id="home-q-more" class="hq-more">${homeQueueExpanded ? 'Show fewer' : `${hidden} more in queue`}</button>` : ''}
+        ${unready ? `<p class="hq-note">${unready} of these need a recipe (or have every step checked off). Plan session can attach one to all of them.</p>` : ''}
+      ` : `
+        <p class="hq-empty">Queue is empty. Tap <strong>+ Queue</strong> on any task to line it up.</p>
+      `}
+    </aside>`;
+}
+
+function taskRowHtml(job) {
+  const statusKey = getJobStatusKey(job, store.state);
+  const inQueue = job.inQueue !== false;
+  const done = job.status === 'done';
+  const selected = bulkSelectMode && bulkSelectedIds.has(job.id);
+  const out = done ? [] : store.getJobReadiness(job).outPaints;
+  const timing = store.state.activeTimer && store.state.activeTimer.jobId === job.id;
+  const open = bulkSelectMode ? '' : `data-open-job="${esc(job.id)}"`;
+  return `
+    <article class="card home-row ${done ? 'done' : ''} ${selected ? 'bulk-selected' : ''}" ${bulkSelectMode ? `data-bulk-toggle="${esc(job.id)}"` : ''}>
+      ${bulkSelectMode ? `<input type="checkbox" class="card-select-chk" ${selected ? 'checked' : ''} aria-label="Select ${esc(job.title)}" />` : ''}
+      <div class="hr-sw" ${open}>${swatchHtml(job)}</div>
+      <div class="hr-tx">
+        <h3 ${open} title="${esc(job.title)}">${esc(job.title)}</h3>
+        <div class="hr-sub">
+          <span class="hr-folder" ${open} title="${esc(store.getFolderName(job.folderId))}">${esc(folderParts(store.state.folders.find(f => f.id === job.folderId)).leaf)}</span>
+          ${bulkSelectMode
+            ? `<span class="hr-status-text">${esc(getJobStatusLabel(job, store.state))}</span>`
+            : `<span class="hr-status">
+                 <span aria-hidden="true">${esc(getJobStatusLabel(job, store.state))}</span>${UI_ICONS.chevron}
+                 <select data-set-job-status="${esc(job.id)}" aria-label="Current step for ${esc(job.title)}" title="Change status">
+                   ${getJobStatusOptions(job, store.state).map(o => `<option value="${esc(o.key)}" ${statusKey === o.key ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+                 </select>
+               </span>`}
+          ${out.length ? `<span class="hr-out" title="Missing: ${esc(out.map(p => p.name).join(', '))}">${out.length} out</span>` : ''}
+          ${timing ? '<span class="hr-timing">Timing</span>' : ''}
+        </div>
+      </div>
+      ${done || bulkSelectMode ? '' : `<button type="button" class="hr-queue ${inQueue ? 'in' : ''}" data-toggle-queue="${esc(job.id)}" aria-pressed="${inQueue}" aria-label="${inQueue ? `Remove ${esc(job.title)} from queue` : `Add ${esc(job.title)} to queue`}">${inQueue ? HOME_ICONS.check : HOME_ICONS.plus}<span>${inQueue ? 'Queued' : 'Queue'}</span></button>`}
+    </article>`;
+}
+
+function taskListHtml(jobs, sort) {
+  const sorted = [...jobs];
+  if (sort === 'name') sorted.sort((a, b) => a.title.localeCompare(b.title));
+  else if (sort === 'recent') sorted.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  else if (sort === 'queue') sorted.sort((a, b) => (a.status === 'done') - (b.status === 'done') || (a.inQueue === false) - (b.inQueue === false) || byQueueOrder(a, b));
+  else sorted.sort((a, b) => (a.status === 'done') - (b.status === 'done') || byQueueOrder(a, b));
+  if (sort !== 'folder') return `<div class="home-grid">${sorted.map(taskRowHtml).join('')}</div>`;
+  const order = [...store.state.folders.map(f => f.id)];
+  for (const j of sorted) if (!order.includes(j.folderId)) order.push(j.folderId);
+  return order.map(fid => {
+    const rows = sorted.filter(j => j.folderId === fid);
+    if (!rows.length) return '';
+    return `
+      <section class="home-group">
+        <h4 class="hg-head"><span class="hg-name">${esc(store.getFolderName(fid))}</span><em>${rows.length}</em></h4>
+        <div class="home-grid">${rows.map(taskRowHtml).join('')}</div>
+      </section>`;
+  }).join('');
+}
+
+function folderRailHtml() {
+  const jobs = store.state.jobs;
+  const cur = store.catalogFilters.folder;
+  const count = fid => jobs.filter(j => j.folderId === fid).length;
+  const item = (id, label, n, dot, title) => `<button type="button" class="hf ${cur === id ? 'on' : ''}" data-home-folder="${esc(id)}" aria-pressed="${cur === id}" title="${esc(title || label)}"><i style="background:${dot}"></i><span>${esc(label)}</span><em>${n}</em></button>`;
+  const groups = new Map();
+  for (const f of store.state.folders) {
+    const p = folderParts(f);
+    if (!groups.has(p.group)) groups.set(p.group, []);
+    groups.get(p.group).push({ f, leaf: p.leaf });
+  }
+  let html = item('all', 'All folders', jobs.length, 'var(--accent)');
+  for (const [group, list] of [...groups].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1))) {
+    if (group) html += `<p class="hf-group">${esc(group)}</p>`;
+    else if (groups.size > 1) html += '<p class="hf-group">Other</p>';
+    html += list.map(({ f, leaf }) => item(f.id, leaf, count(f.id), folderDot(f.id, jobs), f.name)).join('');
+  }
+  return `<nav class="home-rail" aria-label="Folders">${html}<button type="button" id="home-manage-folders" class="hf-manage">Manage folders</button></nav>`;
+}
+
+function folderChipsHtml() {
+  const cur = store.catalogFilters.folder;
+  const chip = (id, label) => `<button type="button" class="hfc ${cur === id ? 'on' : ''}" data-home-folder="${esc(id)}" aria-pressed="${cur === id}">${esc(label)}</button>`;
+  return `<div class="home-folder-chips">${chip('all', 'All folders')}${store.state.folders.map(f => chip(f.id, folderParts(f).leaf)).join('')}</div>`;
+}
+
+// Drag the grip to reorder the queue (mouse, touch and pen). Arrow keys work too.
+function bindQueueDrag(root) {
+  const list = root.querySelector('.hq-list');
+  if (!list) return;
+  list.querySelectorAll('.hq-grip').forEach(grip => {
+    const row = grip.closest('.hq-item');
+    grip.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const id = row.dataset.hqId;
+      const ids = queuedJobsList().map(j => j.id);
+      const i = ids.indexOf(id);
+      const k = i + (e.key === 'ArrowUp' ? -1 : 1);
+      if (k < 0 || k >= ids.length) return;
+      [ids[i], ids[k]] = [ids[k], ids[i]];
+      saveQueueOrder(ids).then(() => document.querySelector(`[data-hq-id="${CSS.escape(id)}"] .hq-grip`)?.focus());
+    });
+    grip.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      row.classList.add('dragging');
+      const move = ev => {
+        const others = [...list.querySelectorAll('.hq-item')].filter(r => r !== row && r.offsetParent);
+        const before = others.find(r => {
+          const b = r.getBoundingClientRect();
+          return ev.clientY < b.top + b.height / 2;
+        });
+        if (before) list.insertBefore(row, before);
+        else if (others.length) others[others.length - 1].after(row);
+        if (ev.clientY < 90) window.scrollBy(0, -12);
+        else if (ev.clientY > window.innerHeight - 90) window.scrollBy(0, 12);
+      };
+      const end = ev => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        row.classList.remove('dragging');
+        if (ev.type === 'pointercancel') return renderCatalogView();
+        saveQueueOrder([...list.querySelectorAll('.hq-item')].map(r => r.dataset.hqId));
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+    });
+  });
+}
+
+async function saveQueueOrder(ids) {
+  const current = queuedJobsList().map(j => j.id);
+  if (ids.join() === current.join()) return;
+  store.pushUndo('Reordered Queue');
+  ids.forEach((id, i) => {
+    const j = store.state.jobs.find(x => x.id === id);
+    if (j && j.queueOrder !== i + 1) { j.queueOrder = i + 1; j.updatedAt = Date.now(); }
+  });
+  await store.persist();
+  store.notify();
+}
 
 function renderCatalogView() {
   const root = document.getElementById('view-catalog');
@@ -24856,7 +25399,9 @@ function renderCatalogView() {
   const filtered = store.state.jobs
     .filter(j => {
       if (cf.folder !== 'all' && j.folderId !== cf.folder) return false;
-      if (cf.status !== 'all') {
+      if (cf.status === 'in_queue') {
+        if (j.status === 'done' || j.inQueue === false) return false;
+      } else if (cf.status !== 'all') {
         const key = getJobStatusKey(j, store.state);
         if (cf.status === 'in_progress' ? !key.startsWith('part:') : key !== cf.status) return false;
       }
@@ -24866,13 +25411,14 @@ function renderCatalogView() {
         if (cf.readiness === 'blocked' && ready) return false;
       }
       if (q) {
-        const hay = [j.title, j.notes, ...(j.tags || []), store.getFolderName(j.folderId)].join(' ').toLowerCase();
+        const paintNames = [...(j.paintIds || []).map(id => store.getPaint(id)?.name), ...store.getFlattenedJobSteps(j).map(s => s.info.label)];
+        const hay = [j.title, j.notes, ...(j.tags || []), store.getFolderName(j.folderId), ...paintNames].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
-    })
-    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
+    });
 
+  const sort = homeSort();
   const selectedCount = bulkSelectedIds.size;
   // Bulk Set Status: every Part name across the recipes attached to the selected
   // tasks (all tasks when none are selected), one entry per name, then the fixed statuses.
@@ -24894,7 +25440,7 @@ function renderCatalogView() {
 
   // Home is the only tab with + New Job; its ▾ holds the bulk ways to add jobs.
   setViewActions('catalog', splitButtonHtml({
-    id: 'btn-new-job', label: '+ New Task', shortLabel: '+ New', title: 'Create Paint Task (Press N)', ariaLabel: 'More ways to add tasks',
+    id: 'btn-new-job', label: '+ New Task', shortLabel: '+', title: 'Create Paint Task (Press N)', ariaLabel: 'More ways to add tasks',
     items: [
       { id: 'btn-new-job-single', label: 'New Task', desc: 'One unit or model' },
       { id: 'btn-mass-add', label: 'Mass Add', desc: 'Several tasks at once from a list' },
@@ -24902,97 +25448,68 @@ function renderCatalogView() {
     ]
   }));
 
-  // Jobs blocked by an out-of-stock paint get their own warning chip; the
-  // other counts moved to Stats.
+  // Jobs blocked by an out-of-stock paint get their own warning chip.
   const missingCount = store.state.jobs.filter(j => j.status !== 'done' && !store.getJobReadiness(j).ready).length;
   const filterChips = [];
-  if (cf.folder !== 'all') filterChips.push({ key: 'folder', label: store.getFolderName(cf.folder) });
-  if (cf.readiness === 'ready') filterChips.push({ key: 'readiness', label: 'All paints on hand' });
+  // The chosen folder is already highlighted in the rail or folder row, so it needs no chip.
+  if (cf.status !== 'all') filterChips.push({ key: 'status', label: HOME_STATUSES.find(([v]) => v === cf.status)?.[1] || cf.status });
+  if (cf.readiness !== 'all') filterChips.push({ key: 'readiness', label: cf.readiness === 'ready' ? 'All paints on hand' : 'Missing paint' });
 
-  // Build the Up Next Queue list (always visible sidekick on Desktop; segmented toggle on Phone)
-  const queuedJobs = store.state.jobs
-    .filter(j => j.status !== 'done' && j.inQueue !== false)
-    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
-  // Plan Session can only use queued jobs that still have recipe steps left;
-  // say how many, rather than running the whole planner on every render.
-  const queuedReadyCount = queuedJobs.filter(j => {
-    const done = new Set(j.completedSteps || []);
-    return store.getFlattenedJobSteps(j).some(s => !done.has(s.stepKey));
+  const queuedJobs = queuedJobsList();
+  const inFolder = store.state.jobs.filter(j => cf.folder === 'all' || j.folderId === cf.folder);
+  const statusCount = s => inFolder.filter(j => {
+    if (s === 'all') return true;
+    if (s === 'in_queue') return j.status !== 'done' && j.inQueue !== false;
+    const key = getJobStatusKey(j, store.state);
+    return s === 'in_progress' ? key.startsWith('part:') : key === s;
   }).length;
 
-  const sidekickQueueHtml = `
-    <aside id="home-queue-sidekick" class="home-queue-sidekick ${store.homeSub === 'queue' ? 'mobile-show' : ''}" aria-label="Queue">
-      <div class="hq-head">
-        <div>
-          <p class="hq-kicker">QUEUE (${queuedJobs.length})</p>
-          <p class="hq-sub">Order your priority — Plan Session draws from all queued tasks</p>
-        </div>
-      </div>
-      ${queuedJobs.length ? `
-        <div class="hq-list">
-          ${queuedJobs.map((j, idx) => {
-            const steps = store.getFlattenedJobSteps(j);
-            const done = steps.filter(s => (j.completedSteps || []).includes(s.stepKey)).length;
-            const mc = Math.max(1, Number(j.modelCount) || 1);
-            return `
-              <div class="hq-item">
-                <div class="hq-item-main" data-open-job="${esc(j.id)}">
-                  <div class="hq-item-title">${idx + 1}. ${esc(j.title)}</div>
-                  <div class="hq-item-sub">${mc} ${mc === 1 ? 'model' : 'models'}${steps.length ? ` · ${done}/${steps.length} steps` : ' · No recipe'}</div>
-                </div>
-                <div class="hq-item-actions">
-                  <button type="button" data-hq-move="${esc(j.id)}" data-dir="-1" class="btn btn-sm btn-ghost hq-act" aria-label="Move ${esc(j.title)} up" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                  <button type="button" data-hq-move="${esc(j.id)}" data-dir="1" class="btn btn-sm btn-ghost hq-act" aria-label="Move ${esc(j.title)} down" ${idx === queuedJobs.length - 1 ? 'disabled' : ''}>↓</button>
-                  <button type="button" data-hq-rem="${esc(j.id)}" class="btn btn-sm btn-ghost hq-act" aria-label="Remove ${esc(j.title)} from queue" title="Remove from queue">✕</button>
-                </div>
-              </div>`;
-          }).join('')}
-        </div>
-        <div class="hq-summary">
-          <div class="hq-summary-top">
-            <span>READY TO PLAN</span>
-            <strong style="color:var(--ok-t);">${queuedReadyCount} of ${queuedJobs.length} task${queuedJobs.length === 1 ? '' : 's'}</strong>
-          </div>
-          ${queuedReadyCount < queuedJobs.length ? `<p class="hq-summary-note">${queuedJobs.length - queuedReadyCount} need a recipe (or have every step checked off). Plan Session can attach one to all of them at once.</p>` : ''}
-          <p class="hq-summary-note">Tap <strong>Session</strong> to pick your session length or models and enter At the Desk.</p>
-        </div>
-      ` : `
-        <div class="empty-state" style="padding:20px 12px;">
-          <p style="font-weight:600; font-size:13px;">Queue is empty</p>
-          <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Tap <strong>+ Queue</strong> on any task card to stage it for your next session.</p>
-        </div>
-      `}
-    </aside>`;
+  // Redrawing must not jump the side columns or chip rows back to the start.
+  const scrolls = ['.home-bench', '.home-rail', '.home-folder-chips', '.home-status-chips']
+    .map(sel => { const el = root.querySelector(sel); return [sel, el?.scrollTop || 0, el?.scrollLeft || 0]; });
 
+  const goals = store.homeSub === 'goals';
   root.innerHTML = `
-    <div class="stack-md">
-      <!-- Phone Segmented Toggle: Tasks | Up Next -->
-      <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: `Tasks (${filtered.length})` }, { value: 'queue', label: `Queue (${queuedJobs.length})` }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Tasks views')}</div>
-      <div id="home-goals-host" class="${store.homeSub === 'goals' ? '' : 'hidden'}"></div>
+    <div class="home" data-sub="${esc(store.homeSub)}">
+      <div class="home-bench">
+        ${upNextHtml(queuedJobs)}
+        ${queueBarHtml(queuedJobs)}
+        ${queuePanelHtml(queuedJobs)}
+      </div>
 
-      <div class="home-split ${store.homeSub === 'goals' ? 'hidden' : ''}">
-        <!-- Main Column: Search, Filters & Tasks Grid -->
-        <div class="home-jobs-col stack-md ${store.homeSub === 'jobs' ? 'mobile-show' : ''}">
-          <!-- Search, Filter & Select -->
-          <div class="search-row">
-            <div class="search-wrap">
-              ${UI_ICONS.search}
-              <input id="cat-search-in" type="search" value="${esc(cf.search)}" placeholder="Search tasks, tags, notes" class="input" aria-label="Search tasks (press /)" />
-            </div>
-            ${filterButtonHtml('cat-filter-btn', filterChips.length)}
-            <button id="btn-bulk-select" type="button" class="btn ${bulkSelectMode ? 'btn-primary' : 'btn-secondary'} icon-btn" aria-pressed="${bulkSelectMode}" aria-label="${bulkSelectMode ? 'Stop selecting tasks' : 'Select several tasks'}" title="Select multiple tasks to update status, recipe, folder, or queue at once">${UI_ICONS.select}</button>
-          </div>
-          ${filterChips.length ? filterChipsHtml(filterChips) : ''}
+      <div class="home-seg-wrap"><div class="seg" role="tablist" aria-label="Tasks views">${[['jobs', 'Tasks', filtered.length], ['queue', 'Queue', queuedJobs.length], ['goals', 'Goals']].map(([v, l, n]) => `<button type="button" role="tab" class="seg-btn${v === store.homeSub ? ' active' : ''}" aria-selected="${v === store.homeSub}" data-home-sub="${v}">${l}${n === undefined ? '' : ` <em>${n}</em>`}</button>`).join('')}</div></div>
 
-          <!-- Status Chips -->
-          <div class="chips-fade">
-            <div class="chips-row" style="padding-right:28px;">
-              <button type="button" data-cat-status="all" class="chip ${cf.status === 'all' && cf.readiness !== 'blocked' ? 'active' : ''}">All</button>
-              ${missingCount || cf.readiness === 'blocked' ? `<button type="button" id="cat-missing-chip" class="chip warn ${cf.readiness === 'blocked' ? 'active' : ''}" aria-pressed="${cf.readiness === 'blocked'}">Missing paint ${missingCount}</button>` : ''}
-              ${[['not_ready', 'Not Ready'], ['ready', 'Ready'], ['in_progress', 'In Progress'], ['done', 'Complete']].map(([s, label]) => `<button type="button" data-cat-status="${s}" class="chip ${cf.status === s ? 'active' : ''}">${label}</button>`).join('')}
+      <div class="home-lib">
+        ${goals ? '<button type="button" id="home-goals-back" class="home-back">← Tasks</button>' : ''}
+        <div id="home-goals-host" class="${goals ? '' : 'hidden'}"></div>
+
+        <div class="home-jobs-col ${goals ? 'hidden' : ''} ${store.homeSub === 'jobs' ? 'mobile-show' : ''}">
+          <div class="home-lib-head">
+            <h2>Tasks <em>${store.state.jobs.length}</em></h2>
+            <div class="search-row">
+              <div class="search-wrap">
+                ${UI_ICONS.search}
+                <input id="cat-search-in" type="search" value="${esc(cf.search)}" placeholder="${window.innerWidth < 600 ? 'Search tasks' : 'Search tasks, folders or paints'}" class="input" aria-label="Search tasks (press /)" />
+              </div>
+              ${filterButtonHtml('cat-filter-btn', filterChips.length)}
+              <button id="btn-bulk-select" type="button" class="btn ${bulkSelectMode ? 'btn-primary' : 'btn-secondary'} icon-btn" aria-pressed="${bulkSelectMode}" aria-label="${bulkSelectMode ? 'Stop selecting tasks' : 'Select several tasks'}" title="Select multiple tasks to update status, recipe, folder, or queue at once">${UI_ICONS.select}</button>
             </div>
           </div>
 
+          <div class="home-toolbar">
+            <div class="home-status-chips">
+              <button type="button" data-cat-status="all" class="hsc ${cf.status === 'all' && cf.readiness !== 'blocked' ? 'on' : ''}">All <em>${statusCount('all')}</em></button>
+              ${HOME_STATUSES.map(([s, label]) => `<button type="button" data-cat-status="${s}" class="hsc ${s === 'in_queue' ? 'queue' : ''} ${cf.status === s ? 'on' : ''}">${label} <em>${statusCount(s)}</em></button>`).join('')}
+              ${missingCount || cf.readiness === 'blocked' ? `<button type="button" id="cat-missing-chip" class="hsc warn ${cf.readiness === 'blocked' ? 'on' : ''}" aria-pressed="${cf.readiness === 'blocked'}">Missing paint <em>${missingCount}</em></button>` : ''}
+            </div>
+            <label class="home-sort">Sort <select id="home-sort-sel" aria-label="Sort tasks">${HOME_SORTS.map(([v, l]) => `<option value="${v}" ${sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          </div>
+
+          <div class="home-body">
+            ${folderRailHtml()}
+            <div class="home-list">
+              ${folderChipsHtml()}
+              ${filterChips.length ? filterChipsHtml(filterChips) : ''}
           ${bulkSelectMode ? `
             <div id="bulk-select-bar" class="bulk-select-bar">
               <div class="bulk-select-controls">
@@ -25033,24 +25550,29 @@ function renderCatalogView() {
             </div>
           ` : ''}
 
-          <!-- Task Cards Grid -->
-          ${filtered.length ? `
-            <div class="grid-cards">
-              ${filtered.map(job => renderJobCardHtml(job)).join('')}
+          ${filtered.length ? taskListHtml(filtered, sort) : store.state.jobs.length ? `
+            <div class="empty-state stack-sm">
+              <p style="font-weight:600;">No matching paint tasks found</p>
+              <p style="font-size:12.5px; color:var(--text-muted);">Adjust your search or filters.</p>
+              ${filterChips.length || q ? '<button type="button" id="home-clear-all" class="btn btn-sm btn-secondary">Clear search and filters</button>' : ''}
             </div>
           ` : `
             <div class="empty-state stack-sm">
-              <p style="font-weight:600;">No matching paint tasks found</p>
-              <p style="font-size:12.5px; color:var(--text-muted);">Adjust your filters, or tap <strong>+ New Task</strong> in the header. Its ▾ menu has <strong>Mass Add</strong> for a whole list at once.</p>
+              <p style="font-weight:600;">No paint tasks yet</p>
+              <p style="font-size:12.5px; color:var(--text-muted);">Tap <strong>+ New Task</strong> in the header. Its ▾ menu has <strong>Mass Add</strong> for a whole list at once.</p>
             </div>
           `}
+            </div>
+          </div>
         </div>
-
-        <!-- Sidekick Column: Queue -->
-        ${sidekickQueueHtml}
       </div>
     </div>
   `;
+
+  for (const [sel, top, left] of scrolls) {
+    const el = root.querySelector(sel);
+    if (el) { el.scrollTop = top; el.scrollLeft = left; }
+  }
 
   const searchIn = document.getElementById('cat-search-in');
   searchIn.addEventListener('input', e => {
@@ -25070,6 +25592,36 @@ function renderCatalogView() {
     store.homeSub = ['queue', 'goals'].includes(btn.dataset.homeSub) ? btn.dataset.homeSub : 'jobs';
     renderCatalogView();
   }));
+  root.querySelectorAll('[data-home-folder]').forEach(btn => btn.addEventListener('click', () => {
+    store.catalogFilters.folder = btn.dataset.homeFolder;
+    renderCatalogView();
+  }));
+  document.getElementById('home-manage-folders')?.addEventListener('click', openFoldersModal);
+  document.getElementById('home-sort-sel')?.addEventListener('change', e => { setHomeSort(e.target.value); renderCatalogView(); });
+  document.getElementById('home-clear-all')?.addEventListener('click', () => {
+    Object.assign(store.catalogFilters, { search: '', folder: 'all', status: 'all', readiness: 'all' });
+    renderCatalogView();
+  });
+  document.getElementById('home-goals-back')?.addEventListener('click', () => { store.homeSub = 'jobs'; renderCatalogView(); });
+  document.getElementById('home-empty-new')?.addEventListener('click', openNewJobModal);
+  document.getElementById('home-empty-mass')?.addEventListener('click', openMassAddModal);
+  document.getElementById('home-plan')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
+  document.getElementById('home-q-more')?.addEventListener('click', () => { homeQueueExpanded = !homeQueueExpanded; renderCatalogView(); });
+  document.getElementById('home-qbar')?.addEventListener('click', () => {
+    store.homeSub = 'queue';
+    renderCatalogView();
+    document.querySelector('#view-catalog .home-seg-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('home-later')?.addEventListener('click', async () => {
+    const ids = queuedJobsList().map(j => j.id);
+    if (ids.length < 2) return;
+    const first = store.state.jobs.find(j => j.id === ids[0]);
+    await saveQueueOrder([...ids.slice(1), ids[0]]);
+    toast(`Moved "${first.title}" to the back of the queue`, 'info', { onUndo: () => store.popUndo() });
+  });
+  bindQueueDrag(root);
+  const goalsBtn = document.getElementById('btn-goals');
+  goalsBtn?.classList.toggle('on', store.homeSub === 'goals');
   if (store.homeSub === 'goals') {
     const host = document.getElementById('home-goals-host');
     if (host) __modules['src/views/goalsView.js'].renderGoalsScreen(host);
@@ -25284,6 +25836,19 @@ function openCatalogFilterSheet() {
         <button id="btn-manage-folders" type="button" class="btn btn-sm btn-ghost" style="margin-top:6px; padding-left:0;">Manage folders &amp; goals…</button>
       </div>
       <div class="filter-sheet-group">
+        <label class="filter-sheet-label" for="cat-status-sel">Status</label>
+        <select id="cat-status-sel" class="select">
+          <option value="all">Any</option>
+          ${HOME_STATUSES.map(([v, l]) => `<option value="${v}" ${cf.status === v ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="filter-sheet-group">
+        <label class="filter-sheet-label" for="cat-sort-sel">Sort</label>
+        <select id="cat-sort-sel" class="select">
+          ${HOME_SORTS.map(([v, l]) => `<option value="${v}" ${homeSort() === v ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="filter-sheet-group">
         <label class="filter-sheet-label" for="cat-ready-sel">Paint stock</label>
         <select id="cat-ready-sel" class="select">
           <option value="all" ${cf.readiness === 'all' ? 'selected' : ''}>Any</option>
@@ -25298,117 +25863,16 @@ function openCatalogFilterSheet() {
     </div>
   `);
   document.getElementById('cat-folder-sel').addEventListener('change', e => { store.catalogFilters.folder = e.target.value; renderCatalogView(); });
+  document.getElementById('cat-status-sel').addEventListener('change', e => { store.catalogFilters.status = e.target.value; renderCatalogView(); });
+  document.getElementById('cat-sort-sel').addEventListener('change', e => { setHomeSort(e.target.value); renderCatalogView(); });
   document.getElementById('cat-ready-sel').addEventListener('change', e => { store.catalogFilters.readiness = e.target.value; renderCatalogView(); });
   document.getElementById('btn-manage-folders').addEventListener('click', () => { closeModal(); openFoldersModal(); });
   document.getElementById('cat-filter-clear').addEventListener('click', () => {
-    Object.assign(store.catalogFilters, { folder: 'all', readiness: 'all' });
+    Object.assign(store.catalogFilters, { folder: 'all', status: 'all', readiness: 'all' });
     closeModal();
     renderCatalogView();
   });
   document.getElementById('cat-filter-done').addEventListener('click', closeModal);
-}
-
-function renderJobCardHtml(job) {
-  const totalMin = store.jobTotalMinutes(job);
-  const coverPhoto =
-    (job.photos || []).find(p => p.label === 'finished') ||
-    (job.photos || [])[0] ||
-    null;
-  const paints = (job.paintIds || []).map(id => store.getPaint(id)).filter(Boolean);
-  const swatchDots = paints
-    .slice(0, 7)
-    .map(p => `<span title="${esc(p.brand)} - ${esc(p.name)}" class="swatch-dot" style="background-color:${esc(p.hex)};"></span>`)
-    .join('');
-  const extraPaints = paints.length > 7 ? `<span style="font-size:11px; color:var(--text-muted);">+${paints.length - 7}</span>` : '';
-  const isTiming = store.state.activeTimer && store.state.activeTimer.jobId === job.id;
-
-  const flatSteps = store.getFlattenedJobSteps(job);
-  const doneSteps = flatSteps.filter(s => (job.completedSteps || []).includes(s.stepKey)).length;
-  const stepPct = flatSteps.length ? Math.round((doneSteps / flatSteps.length) * 100) : null;
-  const readiness = store.getJobReadiness(job);
-  const isSelected = bulkSelectMode && bulkSelectedIds.has(job.id);
-  const statusKey = getJobStatusKey(job, store.state);
-  const nextStatus = getNextJobStatus(job, store.state);
-  const canAdvance = !!nextStatus;
-
-  return `
-    <article class="card card-hover ${isSelected ? 'bulk-selected' : ''}" style="display:flex; flex-direction:column; ${bulkSelectMode ? 'cursor:pointer;' : ''}" ${bulkSelectMode ? `data-bulk-toggle="${esc(job.id)}"` : ''}>
-      ${coverPhoto
-        ? `<div style="height:152px; background:#04060c; position:relative; overflow:hidden; cursor:pointer;" ${bulkSelectMode ? '' : `data-open-job="${esc(job.id)}"`}>
-             <img src="${coverPhoto.dataUrl}" alt="${esc(job.title)}" style="width:100%; height:100%; object-fit:cover;" />
-             <span class="badge" style="position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.75); color:#f8fafc; text-transform:uppercase; font-size:10px;">${esc(coverPhoto.label)}</span>
-             ${(job.photos || []).length > 1 ? `<span class="badge" style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.75); color:#f8fafc; font-size:10px;">📷 ${job.photos.length}</span>` : ''}
-           </div>`
-        : `<div style="height:8px; background:linear-gradient(90deg, var(--bg-elevated), color-mix(in srgb, var(--accent) 35%, transparent));"></div>`
-      }
-
-      <div class="card-pad" style="flex:1; display:flex; flex-direction:column; gap:11px;">
-        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
-          <div style="display:flex; align-items:flex-start; gap:8px; min-width:0; flex:1;">
-            ${bulkSelectMode
-              ? `<input type="checkbox" class="card-select-chk" ${isSelected ? 'checked' : ''} aria-label="Select ${esc(job.title)}" style="margin-top:2px; pointer-events:none;" />`
-              : ''
-            }
-            <div style="min-width:0; cursor:pointer;" ${bulkSelectMode ? '' : `data-open-job="${esc(job.id)}"`}>
-              <p class="truncate" style="font-size:11px; font-weight:600; color:var(--accent-text);">${esc(store.getFolderName(job.folderId))}</p>
-              <h3 style="font-size:15px; font-weight:700; margin-top:2px; line-height:1.3;">${esc(job.title)}</h3>
-            </div>
-          </div>
-          <div class="status-step-wrap">
-          <span class="status-step-label">Current Step:</span>
-          ${bulkSelectMode
-            ? `<span class="badge ${jobStatusClass(statusKey)}">${esc(getJobStatusLabel(job, store.state))}</span>`
-            : `<div class="status-pill-group">
-                 <select class="status-select-pill ${jobStatusClass(statusKey)}" data-set-job-status="${esc(job.id)}" aria-label="Status for ${esc(job.title)}" title="Change status">
-                   ${getJobStatusOptions(job, store.state).map(o => `<option value="${esc(o.key)}" ${statusKey === o.key ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
-                 </select>
-                 ${canAdvance
-                   ? `<button type="button" data-advance-job="${esc(job.id)}" class="status-adv-btn" title="Advance to ${esc(getJobStatusLabel(job, store.state, nextStatus))}" aria-label="Advance ${esc(job.title)} to ${esc(getJobStatusLabel(job, store.state, nextStatus))}">→</button>`
-                   : ''
-                 }
-               </div>`
-          }
-          </div>
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-          <span class="pill-meta">${job.modelCount || 1} model${(job.modelCount || 1) > 1 ? 's' : ''}</span>
-          ${job.points > 0 ? `<span class="pill-meta" style="color:var(--accent-text);">⚔ ${job.points} pts</span>` : ''}
-          <span class="pill-meta">⏱ ${formatMinutes(totalMin)}</span>
-          ${!readiness.ready && job.status !== 'done' ? `<span class="badge stock-out" title="Missing: ${esc(readiness.outPaints.map(p => p.name).join(', '))}">⚠ ${readiness.outPaints.length} Out</span>` : ''}
-        </div>
-
-        ${stepPct !== null ? `
-          <div class="stack-sm" style="margin-top:2px;">
-            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
-              <span>Recipe Progress</span>
-              <span>${doneSteps}/${flatSteps.length} steps (${stepPct}%)</span>
-            </div>
-            <div class="progress-track" style="height:6px;">
-              <div class="progress-fill ${stepPct === 100 ? 'emerald' : ''}" style="width:${stepPct}%;"></div>
-            </div>
-          </div>
-        ` : ''}
-
-        <div style="display:flex; align-items:center; gap:5px; min-height:20px;">
-          ${paints.length ? swatchDots + extraPaints : `<span style="font-size:11.5px; color:var(--text-muted);">No paints linked yet</span>`}
-        </div>
-
-        <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <button type="button" data-open-job="${esc(job.id)}" class="btn btn-sm btn-secondary" style="flex:1;">Details</button>
-          ${job.status !== 'done'
-            ? `<button type="button" data-toggle-queue="${esc(job.id)}" class="btn btn-sm ${job.inQueue !== false ? 'btn-soft' : 'btn-secondary'}" title="${job.inQueue !== false ? 'Remove from Queue' : 'Add to Queue'}">${job.inQueue !== false ? '✓ Queue' : '+ Queue'}</button>`
-            : ''
-          }
-          <button type="button" data-launch-desk="${esc(job.id)}" class="btn btn-sm btn-soft" title="Open Hands-Free Focus">Focus</button>
-          ${isTiming
-            ? `<button type="button" data-stop-timer="1" class="btn btn-sm btn-primary">Pause</button>`
-            : `<button type="button" data-start-session="${esc(job.id)}" class="btn btn-sm btn-secondary" style="color:var(--accent-text);" title="Start a session with this task" aria-label="Start a session with ${esc(job.title)}">▶</button>`
-          }
-        </div>
-      </div>
-    </article>
-  `;
 }
 
 // ==========================================================================
@@ -25579,6 +26043,7 @@ function openJobModal(jobId) {
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <button id="jm-open-desk" type="button" class="btn btn-sm btn-primary">Launch Focus</button>
+          <button id="jm-start-session" type="button" class="btn btn-sm btn-secondary" title="Plan a session starting with this task">▶ Start session</button>
           <button id="jm-pull-paints" type="button" class="btn btn-sm btn-soft" title="Checklist of paints to pull for this session">🧰 Pull Paints</button>
           ${job.status !== 'done'
             ? `<button id="jm-toggle-queue" type="button" class="btn btn-sm ${job.inQueue !== false ? 'btn-soft' : 'btn-secondary'}">${job.inQueue !== false ? '✓ In Queue' : '+ Add to Queue'}</button>`
@@ -25876,6 +26341,11 @@ function renderStepChecklistHtml(job, flatSteps) {
 function bindJobModalEvents(job) {
   const body = document.getElementById('modal-body');
 
+  document.getElementById('jm-start-session')?.addEventListener('click', () => {
+    closeModal();
+    if (__modules['src/state/timer.js'].isQuickSessionRunning()) __modules['src/views/deskMode.js'].resumeQuickSession();
+    else __modules['src/views/sessionWizard.js'].openSessionWizard({ jobId: job.id });
+  });
   document.getElementById('jm-open-desk')?.addEventListener('click', () => {
     closeModal();
     openDeskMode(job.id);
@@ -27941,7 +28411,7 @@ const icon = (name, color, size = 24) => `<svg width="${size}" height="${size}" 
 const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
-  { tab: 'catalog', label: 'Tasks', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Tap + New Task for each unit or model, apply a recipe, and move it from Not Ready to Complete as you work.' },
+  { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Tap + New Task for each unit or model, apply a recipe, and move it from Not Ready to Complete as you work.' },
   { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Plan a session', body: 'Stage tasks in your Queue, then open the Session tab. Pick a length, then My Queue (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
   { tab: null, label: 'Focus', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'At the Desk shows one model and paint at a time with a live timer, persistent Paint Runs, and Done · Next to move through your session.' }
 ];
@@ -28908,7 +29378,7 @@ const { refreshPaintsView, notePaintsViewHidden, openPaintModal, openEquivalence
 const { renderStatsView } = __modules['src/views/statsView.js'];
 const { initAchievements } = __modules['src/views/achievementsView.js'];
 const { openDeskMode, closeDeskMode, renderDeskOverlay, reacquireDeskWakeLock } = __modules['src/views/deskMode.js'];
-const VIEW_TITLES = { catalog: 'My Tasks', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats', plan: 'Plan Session' };
+const VIEW_TITLES = { catalog: 'Home', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats', plan: 'Plan Session' };
 
 function switchTab(tab) {
   store.navigate = switchTab;
@@ -28919,6 +29389,8 @@ function switchTab(tab) {
   // Each view fills the header's action slot with its own buttons when it renders.
   const slot = document.getElementById('view-actions');
   if (slot) slot.innerHTML = '';
+  document.body.classList.toggle('on-home', tab === 'catalog');
+  if (tab !== 'catalog') document.getElementById('btn-goals')?.classList.remove('on');
   ['catalog', 'recipes', 'paints', 'tools', 'stats', 'plan'].forEach(t => {
     const sec = document.getElementById(`view-${t}`);
     if (sec) sec.classList.toggle('hidden', t !== tab);
@@ -29547,12 +30019,23 @@ async function openBackupSyncModal() {
 function bindGlobalEvents() {
   bindMenuEvents();
   document.querySelectorAll('[data-nav-tab]').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.navTab));
+    btn.addEventListener('click', () => {
+      // The Home tab always lands on the tasks, not on Goals.
+      if (btn.dataset.navTab === 'catalog' && store.homeSub === 'goals') store.homeSub = 'jobs';
+      switchTab(btn.dataset.navTab);
+    });
+  });
+  // The wide Home columns stick just under the header, whatever height it is.
+  const header = document.querySelector('.app-header');
+  if (header && window.ResizeObserver) {
+    new ResizeObserver(() => document.documentElement.style.setProperty('--home-header-h', `${header.offsetHeight}px`)).observe(header);
+  }
+  document.getElementById('btn-goals')?.addEventListener('click', () => {
+    store.homeSub = store.activeTab === 'catalog' && store.homeSub === 'goals' ? 'jobs' : 'goals';
+    switchTab('catalog');
   });
 
   document.getElementById('btn-open-data')?.addEventListener('click', openBackupSyncModal);
-  // Stats left the bottom nav to make room for Tools: the trophy opens it.
-  document.getElementById('btn-achievements')?.addEventListener('click', () => switchTab('stats'));
   document.getElementById('btn-open-desk-tab')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
   document.getElementById('btn-open-desk-mobile')?.addEventListener('click', () => __modules['src/views/sessionWizard.js'].openSessionWizard());
 

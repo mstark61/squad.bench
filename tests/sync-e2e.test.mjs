@@ -71,14 +71,14 @@ async function applyMerge(page) {
 
 async function jobTitles(page) {
   await page.click('.desktop-nav [data-nav-tab="catalog"]');
-  return page.$$eval('#view-catalog h3, #view-catalog .card [data-open-job]', els =>
+  return page.$$eval('#view-catalog .card h3', els =>
     [...new Set(els.map(e => e.textContent.trim()).filter(Boolean))]);
 }
 
 async function deleteJob(page, title) {
   await page.click('.desktop-nav [data-nav-tab="catalog"]');
   const card = page.locator('#view-catalog .card', { hasText: title }).first();
-  await card.getByRole('button', { name: 'Details' }).click();
+  await card.locator('h3').click();
   await page.click('#jm-delete-job');
   await page.click('#cfm-ok-btn');
   await page.waitForFunction(t => !document.querySelector('#view-catalog')?.textContent.includes(t), title);

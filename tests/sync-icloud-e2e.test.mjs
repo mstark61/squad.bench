@@ -60,12 +60,12 @@ async function replaceWith(page, file) {
 }
 
 async function jobTitles(page) {
-  return page.evaluate(() => [...document.querySelectorAll('#view-catalog .card h3, #view-catalog .card [data-open-job]')].map(e => e.textContent.trim()));
+  return page.evaluate(() => [...document.querySelectorAll('#view-catalog .card h3')].map(e => e.textContent.trim()));
 }
 
 async function deleteJob(page, title) {
   const card = page.locator('#view-catalog .card', { hasText: title }).first();
-  await card.getByRole('button', { name: 'Details' }).click();
+  await card.locator('h3').click();
   await page.click('#jm-delete-job');
   await page.click('#cfm-ok-btn');
   await page.waitForFunction(t => !document.querySelector('#view-catalog')?.textContent.includes(t), title);

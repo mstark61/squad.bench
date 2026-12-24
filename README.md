@@ -65,7 +65,7 @@ Open any recipe in **Recipes & Mixes** and use its **⋯** menu:
 
 ## Achievements
 
-Tap the 🏆 in the header (or **View all** on Stats & Momentum) to see 120 video-game style achievements in nine categories: minis painted, paint tasks, colors, recipes, paint rack, time, streaks, photos and armies. Each is Bronze, Silver, Gold or Platinum and adds to your Hobby Score. They are worked out from the data the app already keeps, so past work counts: the first time the app opens with this feature, everything you have already earned unlocks at once. New unlocks pop up as you paint. Once earned, an achievement stays earned, and unlocks sync between devices with Smart Merge (the earliest unlock date wins). A few are secret until you find them.
+Tap **Stats** in the header (or **View all** on Stats & Momentum) to see 120 video-game style achievements in nine categories: minis painted, paint tasks, colors, recipes, paint rack, time, streaks, photos and armies. Each is Bronze, Silver, Gold or Platinum and adds to your Hobby Score. They are worked out from the data the app already keeps, so past work counts: the first time the app opens with this feature, everything you have already earned unlocks at once. New unlocks pop up as you paint. Once earned, an achievement stays earned, and unlocks sync between devices with Smart Merge (the earliest unlock date wins). A few are secret until you find them.
 
 ## Tests
 

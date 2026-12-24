@@ -16,7 +16,7 @@ Files saved by older versions still merge safely: anything without timestamps is
 
 ## Recipe from a photo
 
-On the **Recipes & Mixes** tab, open **+ New ▾** and choose **From a photo** (or **📷 Build Recipe from This Photo** in a task's Photo Studio). Take a picture with your phone, pick a saved photo, or paste a screenshot.
+On the **Recipes** tab, open **+ New recipe ▾** and choose **From a photo** (or **📷 Build Recipe from This Photo** in a task's Photo Studio). Take a picture with your phone, pick a saved photo, or paste a screenshot.
 
 1. Optionally tap something white or grey (a base rim, primer, a grey card) so the app can correct the photo's color cast. Box art and edited photos especially benefit.
 2. Tap the middle of each painted part, or tap one of the main-color chips. The app outlines the part and reads its real shadow, midtone and highlight from the photo.
@@ -32,7 +32,7 @@ Everything runs in your browser. Photos are never uploaded anywhere.
 
 ## Swap a paint in a recipe
 
-Open a recipe on the **Recipes & Mixes** tab, tap a step, and tap **⇄** beside any of its paints (each paint in a mix has its own). You get the closest paints from your rack, ranked by color match. Paints marked *Out* aren't listed, and paints of the same kind come first: washes for washes, contrast paints for contrast paints, and base, layer, air and dry paints as one group. Tap one to swap it into that step, or tick **Also swap it in the other steps** to change it everywhere in the recipe. **Choose another paint…** opens the full picker, and the toast has **Undo**.
+Open a recipe on the **Recipes** tab, tap a step, and tap **⇄** beside any of its paints (each paint in a mix has its own). You get the closest paints from your rack, ranked by color match. Paints marked *Out* aren't listed, and paints of the same kind come first: washes for washes, contrast paints for contrast paints, and base, layer, air and dry paints as one group. Tap one to swap it into that step, or tick **Also swap it in the other steps** to change it everywhere in the recipe. **Choose another paint…** opens the full picker, and the toast has **Undo**.
 
 ## Blend Ladder
 
@@ -50,7 +50,7 @@ Tap **Rack Map** (also on **Tools**) to see your owned paints plotted on a **Hue
 
 ## Session Prep ("Pull These Paints")
 
-Inside any paint task (or from **Focus**), tap **🧰 Pull Paints** to get a consolidated checklist of every bottle needed for the remaining steps, grouped by brand or finish. Check bottles off as you pull them onto your desk, and swap any **Low** or **Out** paint to your closest owned in-stock equivalent in one tap.
+Inside any paint task (or from **Focus**), tap **Pull paints** to get a consolidated checklist of every bottle needed for the remaining steps, grouped by brand or finish. Check bottles off as you pull them onto your desk, and swap any **Low** or **Out** paint to your closest owned in-stock equivalent in one tap.
 
 ## Photo Studio Contrast & Value Analyzer
 
@@ -65,7 +65,7 @@ Open any recipe in **Recipes & Mixes** and use its **⋯** menu:
 
 ## Achievements
 
-Tap the 🏆 in the header (or **View all** on Stats & Momentum) to see 120 video-game style achievements in nine categories: minis painted, paint tasks, colors, recipes, paint rack, time, streaks, photos and armies. Each is Bronze, Silver, Gold or Platinum and adds to your Hobby Score. They are worked out from the data the app already keeps, so past work counts: the first time the app opens with this feature, everything you have already earned unlocks at once. New unlocks pop up as you paint. Once earned, an achievement stays earned, and unlocks sync between devices with Smart Merge (the earliest unlock date wins). A few are secret until you find them.
+Open **Stats** in the header and tap **View all** to see 120 video-game style achievements in nine categories: minis painted, paint tasks, colors, recipes, paint rack, time, streaks, photos and armies. Each is Bronze, Silver, Gold or Platinum and adds to your Hobby Score. They are worked out from the data the app already keeps, so past work counts: the first time the app opens with this feature, everything you have already earned unlocks at once. New unlocks pop up as you paint. Once earned, an achievement stays earned, and unlocks sync between devices with Smart Merge (the earliest unlock date wins). A few are secret until you find them.
 
 ## Tests
 

@@ -35,6 +35,7 @@ test('timer pause/resume, step completion sampling, recipe/job/queue/stats surfa
 
   // Open Job 2 (Captain in Terminator Armour, 1 model, Ultramarines recipe)
   await page.locator('[data-open-job="job_2"]').first().click();
+  await page.locator('[data-jm-tab="time"]').click();
   await page.locator('#jm-timer-start').waitFor();
 
   // Start timer, pause, resume, then backdate startedAt by 12 min with a 4 min pause (net 8 min)
@@ -53,7 +54,9 @@ test('timer pause/resume, step completion sampling, recipe/job/queue/stats surfa
   });
 
   // Tick first step (st_u1) -> should record ~8m sample and stepDoneAt
+  await page.locator('[data-jm-tab="steps"]').click();
   await page.locator('[data-toggle-step-check="st_u1"]').check();
+  await page.locator('[data-jm-tab="time"]').click();
   await page.locator('#jm-step-samples').waitFor();
 
   const sampleInfo = await page.evaluate(() => {
@@ -68,10 +71,11 @@ test('timer pause/resume, step completion sampling, recipe/job/queue/stats surfa
   assert.equal(sampleInfo.samples.length, 1);
   assert.ok(sampleInfo.samples[0].perModelMin >= 7.5 && sampleInfo.samples[0].perModelMin <= 8.5, `expected ~8m, got ${sampleInfo.samples[0].perModelMin}`);
 
-  // Header estimate pill now uses per-step estimate (not default)
-  const estText = await page.locator('#jm-est-remaining').innerText();
-  assert.match(estText, /Est\. Remaining:/);
-  assert.match(estText, /measured|n=/);
+  // The drawer's estimate now uses the per-step estimate (not default)
+  assert.match(await page.locator('#jm-est-remaining').innerText(), /About .+ left/);
+  const confText = await page.locator('#jm-est-confidence').innerText();
+  assert.match(confText, /Step estimate/);
+  assert.match(confText, /measured|n=/);
 
   // Edit sample to 15 min, verify, then Exclude and Undo
   const sid = sampleInfo.samples[0].id;
@@ -121,7 +125,7 @@ test('timer pause/resume, step completion sampling, recipe/job/queue/stats surfa
   await page.locator('#modal-root').waitFor({ state: 'hidden' });
 
   // Stats tab no longer shows the "Where your time goes" card
-  await page.locator('[data-nav-tab="stats"]').first().click();
+  await page.locator('#btn-achievements').click();
   await page.locator('#stats-heatmap, .heatmap-grid').first().waitFor();
   assert.equal(await page.locator('#stats-where-time-goes').count(), 0);
 

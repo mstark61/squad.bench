@@ -49,7 +49,8 @@ test('past work unlocks quietly, new work toasts, and unlocks persist', async ()
   assert.ok(!ids.includes('job_unit'), 'no squad finished yet');
   const total = await page.evaluate(() => window.__modules['src/views/achievementsView.js'].ACHIEVEMENTS.length);
   assert.ok(total >= 36, `${total} achievements defined`);
-  assert.equal(await page.textContent('[data-ach-count]'), `${first.length}/${total}`);
+  await page.click('#btn-achievements'); // the x/total count lives on the Stats screen
+  assert.equal(await page.textContent('#view-stats [data-ach-count]'), `${first.length}/${total}`);
 
   // Finish the Intercessor squad: Full Squad unlocks live with its own toast
   await page.evaluate(async () => {
@@ -63,7 +64,7 @@ test('past work unlocks quietly, new work toasts, and unlocks persist', async ()
   assert.ok(rec && !rec.retro && rec.unlockedAt > 0);
 
   // The Achievements screen lists everything, with filters
-  await page.click('#btn-achievements'); // the trophy opens Stats
+  await page.click('#btn-achievements'); // Stats in the header
   await page.click('[data-open-achievements]');
   await page.waitForSelector('#modal-body [data-achievements]');
   assert.equal(await page.locator('#modal-body [data-ach-cat] .ach-card').count(), total);
@@ -77,8 +78,8 @@ test('past work unlocks quietly, new work toasts, and unlocks persist', async ()
   assert.ok(await page.locator('#modal-body [data-ach-id="time_marathon"]:has-text("Secret achievement")').count() === 1);
   await page.click('#modal-close');
 
-  // Stats tab shows the summary card
-  await page.locator('[data-nav-tab="stats"]:visible').first().click();
+  // Stats shows the achievements summary
+  await page.click('#btn-achievements');
   await page.waitForSelector('[data-ach-summary-card]');
   assert.match(await page.textContent('[data-ach-summary-card]'), new RegExp(`${unlockedNow} of ${total} unlocked`));
 

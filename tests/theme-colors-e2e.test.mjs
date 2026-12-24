@@ -91,7 +91,7 @@ test('stats and banners do not hardcode light-on-dark text colors', () => {
 test('palette tools and the photo viewport draw their borders and corners', async () => {
   const page = await openApp();
   const styles = await page.evaluate(() =>
-    ['pv-toolbar', 'pv-stage', 'pal-swatch-card', 'pal-value-bar', 'pg-seg', 'pal-saved-card'].map(cls => {
+    ['pv-stage', 'pal-swatch-card', 'pal-saved-card'].map(cls => {
       const el = document.createElement('div');
       el.className = cls;
       document.body.append(el);

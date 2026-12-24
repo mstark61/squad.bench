@@ -38,7 +38,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 
 **Storage**
 - The app stores data locally, with no server. It uses IndexedDB first, then falls back to localStorage, then to session memory only.
-- The header line under the app name shows the linked file and sync status. The storage mode ("Device IndexedDB", "Browser LocalStorage" or "Session Memory") is shown under Data → Active Storage; the header only mentions it when the app falls back to Session Memory, where nothing is saved between visits.
+- The **Sync** button in the header shows the sync status. The storage mode ("Device IndexedDB", "Browser LocalStorage" or "Session Memory") is shown at the top of **Sync and backup**; the header only mentions it when the app falls back to Session Memory, where nothing is saved between visits.
 - The app asks the browser for persistent storage, so the browser is less likely to delete your data.
 
 **Automatic data migration**
@@ -49,7 +49,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 
 **Installable PWA**
 - Name: Squad Bench. Short name: Squad Bench. Icons are 192 px, 512 px, 512 px maskable and SVG. The install theme color is dark and any screen orientation works. Inside the app, pick colors under Tools › Theme.
-- The service worker (`squadbench-shell-v21`):
+- The service worker (`squadbench-shell-v23`):
   - Loads the page from the network first, with a 3-second timeout before it falls back to the cached copy.
   - Serves icons and the manifest from the cache first.
   - Never caches sync JSON or user files.
@@ -67,27 +67,23 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
   - **Explore the sample army** (keeps the sample data)
   - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder, opens Paints, and offers Undo.
 - The sample data's achievements are recorded but not announced over the welcome.
-- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Tasks → Session → Focus. The Session step spotlights the **Session** tab: stage tasks in your Queue, pick a length, choose My Queue or Smart queue, pull paints, and Focus opens. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Tasks. Replay it from Tools › Help.
+- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Home → Session → Focus. The Session step spotlights the **Session** tab: stage tasks in your Queue, pick a length, choose My Queue or Smart queue, pull paints, and Focus opens. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Home. Replay it from Tools › Help.
 - Automated browsers skip the welcome unless the URL has `?welcome=auto` (normal first-visit rule) or `?welcome=1` (always); `?welcome=0` never shows it.
 
 **Main views**
-- Tasks, Session, Recipes & Mixes, Paint Rack, Tools, and Stats & Momentum.
-- On desktop (820 px and wider) the tabs are Tasks, Recipes & Mixes, Paint Rack, Tools, Stats & Momentum. On phones there is a fixed bottom bar with five slots: Tasks, **Session**, Recipes, Paints, **Tools**. Stats is not in the phone bar; open it with the 🏆 button in the header.
-- The Queue is not a tab. It lives on the Tasks tab, next to the task list.
+- **Home**, **Session**, **Recipes**, **Paints** and **Tools**. On computers they run along the top; on phones (under 900 px) they are the bottom bar.
+- **Goals**, **Stats** and **Sync** are buttons on the right of the header. On phones, Goals is a tab on Home, next to Tasks and Queue.
 
 **Header**
-- SB logo and title. On phones the title is the current screen's name (My Tasks, Recipes, Paints, Tools or Stats) instead of "Squad Bench". It shows "Queue" while the queue is open from Tools.
-- Storage/sync status text line. The line shows the linked file name and messages such as "Synced 5m ago", "Unsynced changes", "Changes to review" or "Tap Sync to reconnect". It is hidden on phones and still shown on desktop.
-- A live timer pill appears while a timer runs: "Task · HH:MM:SS", with Focus and Log buttons.
+- One row. On phones the title is the current screen's name instead of "Squad Bench".
+- A live timer pill appears while a timer runs: "HH:MM:SS · Task", with Focus and Log buttons.
 - During a timed session the pill shows time left and **End**.
-- Global buttons: Focus (Desk Mode), 🏆 (opens the Stats screen, where the achievements summary has a **View all** button; shows an x/120 count), and Sync/Backup.
-- The Sync button is an icon. A dot on it means there are unsynced changes, and it lights up when something needs your attention.
+- A dot on the Sync button means there are unsynced changes, and it lights up when something needs your attention.
 - Each screen adds its own buttons to the header:
-  - **Tasks**: **+ New Task** with a ▾ menu (New Task, Mass Add, Import / export CSV).
-  - **Paints**: **+ Add** (custom paint) with a ▾ for **Import CSV** and **Export CSV**, the same split button as the other tabs.
-  - **Recipes**: **+ New** (blank recipe) with a ▾ menu (Blank recipe, Paste / write recipe, From a photo, Preset schemes, Import scheme file).
-- **+ New Task** appears in the header only on Tasks. The `N` shortcut works on every screen.
-- A small shortcut hint is shown: `[/] Search · [N] New · [D] Focus · [S] Start session`.
+  - **Home**: **+ New task** with a ▾ menu (New Task, Mass Add, Import / export CSV).
+  - **Paints**: **+ Add paint** (custom paint) with a ▾ for **Import CSV** and **Export CSV**.
+  - **Recipes**: **+ New recipe** (blank recipe) with a ▾ menu (Blank recipe, Paste / write recipe, From a photo, Preset schemes, Import scheme file).
+- **+ New task** appears in the header only on Home. The `N` shortcut works on every screen.
 
 **Keyboard shortcuts**
 
@@ -95,12 +91,13 @@ These are ignored while you are typing in a field, except Esc.
 
 | Key | Action |
 |---|---|
-| `Esc` | Close open modal, otherwise close Desk Mode |
+| `Esc` | Close the open sheet, otherwise leave the desk |
 | `/` | Focus the current tab's search box |
 | `N` | New Task |
 | `D` | Open Desk/Focus Mode |
 | `S` (or `T`) | Open the Start session wizard, or return to Focus while a session runs. Works inside Focus too. |
 | `→` / `←` (Desk Mode) | Next / previous step |
+| `↑` / `↓` (queue grip focused) | Move the task up or down the queue |
 | `C` (Desk Mode) | Mark the current step done or not done |
 | `1` / `2` / `3` (Rack Audit) | Set In stock / Low / Out |
 | `→` or `Space` / `←` (Rack Audit) | Skip / go back |
@@ -135,36 +132,31 @@ Status depends on whether the task has a recipe:
 
 - Moving a task to Complete records today's date. Moving it out of Complete clears that date.
 
-**Toolbar and filters**
-- Live search across title, notes, tags and folder. Press `/` to focus it.
-- A single **Filter** button next to the search bar, with a badge showing the number of active filters. It opens a sheet with:
-  - **Folder**, plus a "Manage folders & goals…" link (this replaces the old Folders & Goals button).
-  - **Paint stock**: Any, All paints on hand, or Missing paint (formerly the "Readiness" dropdown). "All paints on hand" means every paint the task needs is in stock.
-- Active filters show as removable chips.
-- Status chips: All, Not Ready, Ready, In Progress (any recipe Part) and Complete, without counts. A rose **Missing paint N** chip appears when any unfinished task needs an out-of-stock paint. Tapping it toggles the Missing paint filter.
-- **Select** is an icon button next to Filter. Mass Add and CSV import/export are in the header's **+ New Task ▾** menu.
-- Tasks are sorted by their queue order.
+**Home**
 
-**Task cards**
-- Cover photo: the "finished" photo if there is one, otherwise the first photo. It carries a label badge, and a 📷 count when there are two or more photos.
-- Folder name and title.
-- Inline **status dropdown** (the task's Parts for a task with a recipe) and a **→ Advance to next status** button.
-- Pills: model count, ⚔ points, ⏱ time logged, and ⚠ N Out (the tooltip lists the missing paints).
-- Recipe progress bar showing done/total steps. It turns green at 100%.
-- Up to 7 paint swatch dots, then "+N".
-- Buttons: Details, ✓ Queue / + Queue, Focus, ▶ (shows Pause while timing). ▶ opens the Session planner with that task pinned first. The ✓ Queue toggle decides which tasks the planner offers.
+Home answers "what do I paint next?" first, then lists everything.
 
-**Start session and On the desk**
-- **Tasks, Queue and Goals**: A segmented control at the top of the Tasks tab switches between **Tasks**, **Queue** and **Goals** (see §7). On desktop the Queue is docked beside your Tasks grid with ↑ / ↓ priority reordering and remove controls, so the control shows Tasks and Goals only. On phones all three show.
-- The **Session** tab (bottom bar on phones, after Tasks on desktop) is the single primary entry point to plan a session and enter **At the Desk**. There is no Plan button in the header.
+- **Up next**: the task at the top of your queue, with its next step, a strip of every paint in its recipe (done steps are faded, the current one is large), the step number and the time left.
+  - **Start painting** starts the timer and opens the desk on that step. While a timer runs it reads **Back to the desk**.
+  - **✓** marks the step done from Home. **Later** sends the task to the end of the queue. Both can be undone.
+- **Queue**: beside your tasks on computers, and under the **Queue** tab on phones (see §6). **Plan a session** opens the Session screen.
+- **Tasks**: every task as a row with its color tile, name, folder and queue button. Out-of-stock paints are named in the queue. Tap a row to open the task.
+  - The **color tile** shows the main colors of the task's recipe or linked paints. A dashed tile means no recipe yet.
+  - **+ Queue / ✓ Queued** adds the task to the queue or takes it out.
+  - Rows are grouped by folder unless you sort another way. **Sort**: Folder, Queue order, Recently changed or Name; your choice is remembered on this device.
+- **Folders**: a side list with counts on computers, and a scrolling row of chips on phones. **Edit folders** opens the folder editor.
+- **Search** covers title, notes, tags, folder, recipe names and paints. Press `/` to focus it.
+- **Status tabs** with counts on computers: All, In queue, In progress (any recipe Part), Ready, Not ready, Complete, and **Missing paint** when any unfinished task needs an out-of-stock paint.
+- **Filter** opens a sheet with Folder, Status, Paint stock (Any, All paints on hand, or Missing paint) and Sort. Active filters show as removable chips.
+- **Select** is the tick-box button beside Search (beside the tabs on phones). Mass Add and CSV are in the header's **+ New task ▾** menu.
 
 **Bulk select mode**
-- Tap cards to select them. "Select All (N visible)" and "Clear Visible" are available.
+- Tap rows to select them. On phones the actions sit in a bar above the tab bar once something is selected. "Select All (N visible)" and "Clear Visible" are available.
 - Bulk actions on the selected tasks:
   - **Set Status**
   - **Attach Recipe** (or choose **No Recipe** to remove attached recipes)
   - **Move** to a folder
-  - **+ Queue** / **− Queue**
+  - **Add to queue** / **Remove from queue**
 - Each bulk action can be undone.
 
 **New Paint Task modal**
@@ -177,8 +169,8 @@ Status depends on whether the task has a recipe:
   - Optional recipe (remembered for next time)
   - Tags
   - Notes
-- "Add to Queue right away" is on by default.
-- After you create a task, its Task Detail Studio opens.
+- **Add to queue** is on by default.
+- After you create a task, it opens.
 
 **⚡ Mass Add**
 
@@ -202,7 +194,7 @@ Mass Add creates one task per pasted line.
   - Tags for every task
   - **Recipes for every task**: a searchable multi-select with color-dot previews
   - Add to Queue
-  - Skip names already on Tasks, which also skips duplicates within the pasted list
+  - Skip names already on Home, which also skips duplicates within the pasted list
 - Your group settings are remembered.
 - A live preview shows the task count, total models, total points, how many lines were skipped, and each row (first 40 shown).
 - The result can be undone.
@@ -225,37 +217,39 @@ Mass Add creates one task per pasted line.
 
 ## 4. Task Detail Studio
 
-**Header actions**
-- Launch Focus
-- 🧰 Pull Paints
-- Add to Queue
-- ⇄ Before / After Slider (when the task has two or more photos)
-- Remaining time forecast pill, "Est. Remaining: ~X" with confidence label (`n=X`, `k/n measured`, or `default`). Uses actual remaining steps × remaining models once step timing data exists, falling back to stage-proportion velocity. Complete tasks show "✓ Completed Project" instead.
+A task opens in a panel: from the right on computers, full height from the bottom on phones. The top stays put while four tabs hold the rest.
 
-**Fields**
-- Status, folder, models, army points, title, tags and notes. Each saves when changed.
+**Top of the panel**
+- Cover photo (the "finished" photo if there is one, otherwise the first) or the color tile, folder, models, points, time logged, and which paints are out.
+- **Status** menu (the task's Parts for a task with a recipe) and **›** to move to the next status.
+- Time left, with where the estimate comes from (`n=X`, `k/n measured`, or `default`). It uses the remaining steps × remaining models once step timing data exists, falling back to stage-proportion velocity.
+- The paint strip for the whole recipe.
+- **Start painting**, **Add to queue / In queue**, **Plan a session** (pins this task first), **Pull paints**, **Paint next** (moves it to the top of the queue) and **Compare photos** (with two or more photos).
 
-**Time tracking**
-- Live timer: ▶ Start, ⏸ Pause / ▶ Resume (paused intervals are tracked and subtracted), Stop & Log, Discard.
+**Details tab**
+- Title, folder, tags, models, army points and notes. Each saves when changed. Duplicate and Delete are here too.
+
+**Time tab**
+- Live timer: Start, Pause / Resume (paused intervals are tracked and subtracted), Stop & log, Discard.
 - Manual log: hours, minutes and a session note.
-- Log list, newest first. ⏱ marks timer sessions and ✎ marks manual entries. Each entry can be deleted.
-- **Measured Step Samples**: lists the per-step timing samples recorded during timed sessions (plus any older batch-matrix samples kept from before the per-model Batch Matrix was removed), with inline **✎ Edit** (override minutes) and **Exclude / Include** toggles (both undoable).
+- Log list, newest first, marked as timer or manual. Each entry can be deleted.
+- **Measured Step Samples**: lists the per-step timing samples recorded during timed sessions (plus any older batch-matrix samples kept from before the per-model Batch Matrix was removed), with inline **Edit** (override minutes) and **Exclude / Include** (both undoable).
 
-**Recipes and progress**
-- **🎨 Linked Paints (N)**: linked paints show inline as removable chips, with a recipe icon on paints an attached recipe also uses. The button opens a paint picker with search and brand filter, to link or unlink paints for the task, and a **📋 Save as Recipe…** action that turns the linked paints into a new recipe.
-- Attach saved recipes. Attached recipes show as removable badges.
-- **Checklist**: every step from every attached recipe in one list, with swatch, technique pill and note. One tick per step covers the whole squad, whatever its model count. Multi-model tasks use this same checklist; there is no per-model Batch Matrix. The checklist, Desk Mode and card progress bar all share the same data.
+**Steps tab**
+- **Linked Paints (N)**: linked paints show inline as removable chips, with a recipe icon on paints an attached recipe also uses. The button opens a paint picker with search and brand filter, to link or unlink paints for the task, and a **Save as Recipe…** action that turns the linked paints into a new recipe.
+- Attach saved recipes. Attached recipes show as removable chips.
+- **Checklist**: every step from every attached recipe in one list, with swatch, technique and note. One tick per step covers the whole squad, whatever its model count. The checklist, the desk and the paint strip all share the same data.
 
 **Sub-Assemblies & Magnetization checklist**
 - For detached heads, magnetized weapons, rubble bases and similar parts.
 
-**Photos**
+**Photos tab**
 - Each photo is labelled WIP, Finished or Reference / Box Art.
-- 📷 Snap uses the camera; + Upload picks a file.
+- **Take photo** uses the camera; **Upload** picks a file.
 - Photos are compressed automatically to at most 1280 px at JPEG quality 0.82.
 - Each thumbnail shows its pin count.
 
-**Footer**
+**Delete and duplicate**
 - **Delete Task** asks for confirmation, stops any timer running on that task, and can be undone.
 - **Duplicate Task** creates "(Copy)". The copy keeps the paints, recipes, tags, notes and sub-assemblies, and resets progress, time and photos.
 
@@ -276,7 +270,7 @@ Seven view modes:
 | Contrast | High-contrast S-curve |
 
 - **Value & Contrast Check** (always visible):
-  - Contrast score out of 100. The verdicts are Strong contrast (72 and above), Balanced range (48 and above) and Flat — push shadows & highlights (below 48).
+  - Contrast score out of 100. The verdicts are Strong contrast (72 and above), Balanced range (48 and above) and Flat: push shadows & highlights (below 48).
   - Shadow, midtone and highlight percentages.
   - Dynamic range (5th to 95th percentile).
 - **Shared Photo Viewport (Zoom & Pan)**: pinch-zoom and two-finger pan on touch, wheel-zoom around cursor and drag-pan on desktop, plus `−` / `+` / `Fit` buttons; eyedropper taps and recipe pins map accurately at any zoom level.
@@ -296,13 +290,14 @@ Seven view modes:
 
 ## 6. Queue
 
-- The queue lives on the **Tasks** tab: beside the tasks on desktop, and under the **Queue** switch on phones. The old Painting queue screen in Tools was removed.
-- **↑ / ↓** reorder, **✕** removes a task from the queue (the task is not deleted). **+ Queue / ✓ Queue** on task cards and **+ Queue / − Queue** in bulk select add and remove tasks.
+- The queue lives on **Home**: beside the tasks on computers, and under the **Queue** tab on phones.
+- Drag a task by its grip to reorder it, or focus the grip and press `↑` / `↓`. The Session screen has **↑ / ↓** buttons for the same order. **✕** removes a task from the queue (the task is not deleted).
+- **+ Queue / ✓ Queued** on each task, and the queue buttons in bulk select, add and remove tasks.
 - The summary shows how many queued tasks are ready to plan. The Session planner's **My Queue** follows this order.
 
 ## 7. Goals Timeline
-Open it from the **Goals** segment on the **Tasks** tab (Tasks / Queue / Goals; on wide screens the Queue is the side panel, so the control shows Tasks / Goals). It is a month-by-month roadmap of your painting goals, with a pace forecast for each one.
-**Goal types** (tap **+ Goal**)
+Open it from **Goals** in the header, or the **Goals** tab on **Home**. It is a month-by-month roadmap of your painting goals, with a pace forecast for each one.
+**Goal types** (tap **Add goal**)
 - **One task**: finish a single task ("finish this squad"). Progress follows the task's recipe steps until it is Complete.
 - **Set of tasks**: finish several specific tasks.
 - **Task count**: finish N tasks from the goal's start date, optionally within one folder.
@@ -329,23 +324,25 @@ Open it from the **Goals** segment on the **Tasks** tab (Tasks / Queue / Goals; 
 
 ## 8. "At the Desk" Focus Mode
 
-A full-screen view for painting one step at a time. Open it from the **Session** tab (a planned session lands on its first step), a task card's **Focus** button, the **Focus** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
+A full-screen view for painting one step at a time. Open it with **Start painting** on Home or in a task, from the **Session** tab (a planned session lands on its first step), with the **Focus** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
 
 **Opening Focus**
 - If you don't open it from a specific task, it picks one: the last desk task, then the task being timed, then the top of the queue.
 - It opens on the step you left off at, or the first unfinished step.
 - The screen stays awake while Focus is open (Wake Lock, where the browser supports it) and is re-acquired when you come back to the app.
 
-**Recording box (top)**
-- A live timer with a pulsing dot, and "Auto-logging to: <task>".
+**Top bar**
+- **⌄** leaves the desk; the timer keeps running.
+- A live timer with a pulsing dot.
 - In a timed session it also shows the session length and the time left; an open-ended session shows "elapsed · Open".
-- **Pause / Resume** (or **Start Timer** if none is running) and **End & Log**.
-- **End & Log** opens a three-button dialog: **End & Log Time**, **End & Discard Time** or **Keep Painting**. It shows the total tracked, the steps done and how the time will be split across tasks. In a planned session, ending also stops the session.
+- **Pause / Resume** (or **Start** if none is running) and **End**.
+- **End** opens a three-button dialog: **End & Log Time**, **End & Discard Time** or **Keep Painting**. It shows the total tracked, the steps done and how the time will be split across tasks. In a planned session, ending also stops the session.
 - When a timed session runs out, Focus plays the alarm and asks what to do next (see §9).
 
-**Step card (left)**
-- A model band with the task name, model count and the recipe Part the step belongs to.
-- A large swatch, the paint name and brand, the technique and medium badges, and "Step X/N".
+**The paint**
+- A strip of every step; tap one to jump to it.
+- A large block in the paint's own color, with the paint name and brand, the technique and "Step X of N".
+- Below it: the task, model count and the recipe Part the step belongs to.
 - Mix steps show the **Mix Formula** with each paint's parts. The step's note is shown below.
 - If a step's paint is marked Out, a banner names the closest in-stock substitute from your rack.
 - A **Next up** cue shows the next step and says "Same paint next" or "Rinse next".
@@ -356,11 +353,11 @@ A full-screen view for painting one step at a time. Open it from the **Session**
 - Always visible. Open steps are grouped by paint into runs, each showing the paint, how many steps (×N), the estimated minutes in a planned session, and which tasks and Parts they cover.
 - Tap a run to jump to its first step. In a planned session this can switch to another task and moves the timer to it, so time is logged to the right task.
 - A "N steps left" counter sits in the header, and "All Paint Runs Complete!" shows when nothing is left.
-- If you opened Focus on several tasks without a session plan, a **Tray** of task buttons appears under the recording box, with a suggested-order line. Switching tasks moves the timer too.
+- If you opened Focus on several tasks without a session plan, a **Tray** of task buttons appears at the top, with a suggested-order line. Switching tasks moves the timer too.
 
 **Bottom dock**
 - Full width, like the app's tab bar, with a thin line along its top edge that fills as the session's steps get done.
-- **‹** and **›** step back and forward. The big button reads **✓ Done · Next Step**, or **↺ Done · Mark Not Done** when the step is already done. With nothing left to paint it becomes **End & Log Session**.
+- **‹** and **›** step back and forward. The big button reads **Done, next step**, or lets you mark the step not done when the step is already done. With nothing left to paint it becomes **End & Log Session**.
 - Marking a step done records when it happened (these times feed the step time estimates), and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
 - **Auto-advance** is on: after Done, Focus moves to the next unfinished step. In a planned session it follows the plan, even onto another task, keeping a paint run going.
 - A toast with **Undo** follows each Done.
@@ -375,8 +372,8 @@ A full-screen view for painting one step at a time. Open it from the **Session**
 - Manual entries are supported.
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
-  - Open the Start session wizard (see below) from the **Session** tab, a task card's ▶, or the `S` / `T` key.
-  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a message says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** on Tasks or in the header) does the same early.
+  - Open the Start session wizard (see below) from the **Session** tab, **Plan a session** on Home or in a task, or the `S` / `T` key.
+  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a message says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** in the header) does the same early.
   - During a timed session the header timer pill shows time left and **End**.
 - **Session countdown**:
   - Warns at 5 minutes left ("Finish this step and rinse your brush.") and plays a distinct two-note chime at zero.
@@ -396,14 +393,14 @@ A full-screen view for painting one step at a time. Open it from the **Session**
 
 ### Start session wizard
 
-Opens as the **Session** screen, a full tab like the others, from the **Session** tab, a task card's ▶, or `S` / `T`. The bottom tab bar stays on screen and **Session** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
+Opens as the **Session** screen, a full tab like the others, from the **Session** tab, **Plan a session** on Home or in a task, or `S` / `T`. The bottom tab bar stays on screen and **Session** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
 
 - **How long?** 30 / 60 / 90 min or Open (no countdown and no time-up alarm).
 - **My Queue** paints your Queue in order: the first task's next steps, then the next task. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the tasks this session reaches are marked.
 - **Smart queue** looks at the top 3 queued tasks, takes the paints of each one's next three due steps, and suggests up to **10** queued tasks that use the same paint within two steps. A top-3 task that shares nothing can be pushed out of the pool. The first 3 suggestions start ticked; tick or untick any to change the session. **Include similar paints** also counts close colours of the same kind of paint (CIEDE2000 ≤ 8). The ticked tasks are batched into shared-paint runs.
 - The screen shows queued / ready to plan / in this session counts. Queued tasks with no recipe (or every step done) are listed with **Attach to all N** to add a recipe in one tap.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged, as before.
-- Rules: only queued tasks are used, plus a task pinned from a card's ▶ (it goes first). Recipe order is never broken. A timed session keeps the last **5 minutes for clean-up**.
+- Rules: only queued tasks are used, plus a task pinned with its **Plan a session** button (it goes first). Recipe order is never broken. A timed session keeps the last **5 minutes for clean-up**.
 
 **Review**
 - A summary line: length · steps · tasks · palette changes. Below it: "Built by <mode> · Edit".
@@ -435,18 +432,18 @@ Opens as the **Session** screen, a full tab like the others, from the **Session*
 - **Recipe list**:
   - Search bar with a single **Filter** button (badge = number of active filters) that opens a sheet with **Folder**. Active filters show as removable chips.
   - Recipes are **grouped by folder** (e.g. by army). Tap a group's header to fold it; groups always open while you search.
-  - Each card shows the name, up to 6 swatch dots, a part count, **Used by N** (tasks that use the recipe) and **N out** when a paint is out of stock.
-  - Tap a card to open the recipe.
+  - Each recipe shows the name, a strip of its paints in order, part and step counts, **Used by N** (tasks that use the recipe) and **N out** when a paint is out of stock.
+  - Tap a recipe to open it. On computers the list stays beside the open recipe.
 - **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes) (synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete with Undo).
 - **Header buttons**:
-  - **+ New** creates a blank recipe and opens it. Its ▾ menu has: Blank recipe, **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (38), and ⬆ **Import scheme file**.
+  - **+ New recipe** creates a blank recipe and opens it. Its ▾ menu has: Blank recipe, **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (38), and ⬆ **Import scheme file**.
 - **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §11).
 - **Recipe screen**, top to bottom (one layout that fits a phone, tablet or computer):
   - **‹ Recipes** goes back to the list, next to the recipe's folder.
   - **⋯ menu**: Convert to My Paints, Clone recipe, Print card, Share, **Time per part** (shows `~X min/model`; opens the per-part breakdown with a confidence badge), and Delete recipe… (asks for confirmation first and says how many tasks use the recipe; can be undone).
   - Inline name.
   - A summary line: parts, steps and paints out. **Details** opens folder, tags and notes.
-  - **Apply to Task**, full width.
+  - **Apply to a task**.
   - **Parts**: Collapse all / Expand all. Each part card has a caret, its name, a dot for each step's colour (tap a dot to change that step's paint), and a ⋯ menu with Move part up / Move part down, Move to top / Move to bottom (each shown only where it applies) and Remove part. On desktop, drag a part by its grip (left of the caret) to drop it above or below another part. Collapse all first to see every part at once.
   - At the bottom: **+ Add part** and **Copy a part from…** (copies parts from any other recipe).
 
@@ -508,7 +505,7 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 - 🧭 **Take the tour**: replays the 5-step guided tour (see Welcome & guided tour).
 - 🎨 **Theme**: opens a sheet to pick the color scheme: the default Slate Amber (dark slate with amber) or a dark or light Amber, Sage, Clay or Steel scheme. It changes colors only, applies at once and is remembered on this device.
 - Saving a palette from Tools jumps to Recipes › Palettes. Saving a recipe from Mix Finder or Blend Ladder jumps to it in Recipes.
-- Recipe from Photo, Convert and the plain-language parser stay in Recipes (see the Recipes header **+ New** menu).
+- Recipe from Photo, Convert and the plain-language parser stay in Recipes (see the Recipes header **+ New recipe** menu).
 
 
 All recipe tools share an **owned-first matching engine**:
@@ -647,14 +644,15 @@ All recipe tools share an **owned-first matching engine**:
   - Air
 
 **Header buttons**
-- **+ Add** (custom paint) with a ▾ for Import CSV and Export CSV. Rack Map and Rack Audit are on the Tools tab.
+- **+ Add paint** (custom paint) with a ▾ for Import CSV and Export CSV. Rack Map and Rack Audit are on the Tools tab.
 
 **Sub-views**
-- Segmented tabs without counts: **Rack**, **Shopping** and **Catalog**.
+- Tabs: **Rack**, **Shopping** and **Catalog**. Rack and Shopping show counts.
 
 **My Paint Rack**
 - Search by name, SKU, set, finish or hex.
-- A single **Filter** button (badge = number of active filters) opens a sheet with **Brand**, **Finish** and **Stock**. Active filters show as removable chips.
+- **Stock**, **Finish** and **Brand** filters with counts sit beside the list on computers, and behind a **Filter** button on phones. Active filters show as removable chips.
+- **Sort** by Brand, Name, Color or Stock; your choice is remembered on this device.
 - The "Showing X of Y" line appears only when a search or filter is active.
 - Each row shows swatch, brand, set, finish, SKU and hex, with a **⋯** menu (Find substitutes, Edit, Delete). Tapping the stock badge still cycles stock.
 
@@ -722,7 +720,7 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 15. Session Prep ("Pull Paints")
 
-- Opens from task details (🧰 Pull Paints). The Start session wizard's Pull step uses the same ticks.
+- Opens from task details (Pull paints). The Start session wizard's Pull step uses the same ticks.
 - A checklist of every bottle needed for **Remaining Steps** or **All Task Paints**, including each component of mixed steps.
 - Each bottle shows which parts and techniques use it.
 - Group by **Brand** or **Finish**.
@@ -740,7 +738,7 @@ All recipe tools share an **owned-first matching engine**:
   - Pile of Potential (models still in the box and models in progress).
   - Paint Time & Velocity (total time and average per model).
   - Force Points Painted.
-- **Achievements summary** (opened with the 🏆 header button; has a **View all** button): unlocked count, Hobby Score, the 6 most recent medals, and the closest one to unlocking.
+- **Achievements summary** (on the **Stats** screen; has a **View all** button): unlocked count, Hobby Score, the 6 most recent medals, and the closest one to unlocking.
 - **Hobby Momentum heatmap**:
   - The last 16 weeks (112 days), shaded by minutes painted: 0, under 30, under 60, under 120, 120 or more.
   - **Current streak** (still alive if you painted yesterday but not yet today), **best streak**, and **active days**.
@@ -804,7 +802,7 @@ All recipe tools share an **owned-first matching engine**:
 - Create, rename or delete folders, for example "40K / Blood Angels" or "Star Wars / Shatterpoint".
 - Each folder can have an optional **points goal**, set in steps of 50.
 - You must keep at least one folder. Tasks and recipes in a deleted folder move to the first remaining folder.
-- Folders appear as filters on Tasks, Queue and Recipes, and as milestones in Stats.
+- Folders appear as filters on Home and Recipes, and as milestones in Stats.
 
 ## 19. Multi-device sync, Smart Merge & backups
 
@@ -818,21 +816,21 @@ All recipe tools share an **owned-first matching engine**:
 
 **Linked Sync File (desktop Chrome/Edge)**
 - Create a new sync file or link an existing one. The link is remembered across sessions.
-- **⇅ Sync Now** pulls in changes, lets you review them, then writes the result back.
+- **Sync now** pulls in changes, lets you review them, then writes the result back.
 - **Auto-save on edit** pauses instead of overwriting when the file has changes from another device that you haven't merged yet.
 - The app checks the file quietly at launch and whenever you return to it, and shows a "N changes from another device" banner.
 
 **iPhone / iPad / Safari / Firefox**
-- **⬆ Save to Files / iCloud** uses the share sheet. On computers the same button downloads the file.
-- **⇄ Smart Merge File(s)** accepts several files at once, such as iCloud conflict copies ("… 2.json").
+- **Save sync file** uses the share sheet. On computers the same button downloads the file.
+- **Merge files** accepts several files at once, such as iCloud conflict copies ("… 2.json").
 - Includes a how-to for syncing through iCloud Drive.
 - A reminder banner appears at most every 12 hours when you have changes that haven't been synced.
 
 **Backups**
-- **↻ Replace State**: a full restore from a file, with a restore point saved first.
+- **Replace with a file**: a full restore from a file, with a restore point saved first.
 - **Local Restore Points**:
   - The 5 most recent snapshots are kept (2 when using localStorage).
-  - One is saved automatically before every merge, sync, replace or reset. **+ Save Snapshot Now** saves one by hand.
+  - One is saved automatically before every merge, sync, replace or reset. **Save one now** saves one by hand.
 - **Reset to Sample Data**:
   - The demo data has 4 folders, 14 paints, the "Ultramarines Parade Armor" recipe and 4 tasks.
   - A snapshot is saved before the reset.

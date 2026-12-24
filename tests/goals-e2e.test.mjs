@@ -40,7 +40,7 @@ test('goals timeline: entry card, empty state, add, detail, edit, delete', async
   const { page, errors, context } = await openApp();
   // Goals is the third segment on Tasks, and Tools no longer has a Goals card
   const segs = await page.locator('.home-seg-wrap .seg-btn').allTextContents();
-  assert.match(segs.join('|'), /^Tasks \(\d+\)\|Queue \(\d+\)\|Goals$/);
+  assert.match(segs.join('|'), /^Tasks\s*\d+\|Queue\s*\d+\|Goals$/);
   await page.locator('[data-home-sub="goals"]').click();
   await page.waitForSelector('.goals-wrap');
   assert.match(await page.locator('.goals-wrap .empty-state').textContent(), /No goals yet/);

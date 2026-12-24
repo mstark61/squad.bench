@@ -32,7 +32,7 @@ for (const [label, viewport] of [['iPhone', { width: 390, height: 844 }], ['desk
         const h0 = await card.evaluate(el => el.offsetHeight);
         await btn.dblclick(); // a quick double tap must add it only once
         await page.waitForTimeout(150);
-        assert.match(await card.textContent(), /In Rack/);
+        assert.match(await card.textContent(), /In rack/);
         assert.equal(await card.evaluate(el => el.offsetHeight), h0, 'card keeps its height');
         if (i === 1) await toastsGone(page); // let the toasts disappear
       }

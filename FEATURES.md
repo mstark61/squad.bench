@@ -80,9 +80,10 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 - During a timed session the pill shows time left and **End**.
 - A dot on the Sync button means there are unsynced changes, and it lights up when something needs your attention.
 - Each screen adds its own buttons to the header:
-  - **Home**: **+ New task** with a ▾ menu (New Task, Mass Add, Import / export CSV).
-  - **Paints**: **+ Add paint** (custom paint) with a ▾ for **Import CSV** and **Export CSV**.
-  - **Recipes**: **+ New recipe** (blank recipe) with a ▾ menu (Blank recipe, Paste / write recipe, From a photo, Preset schemes, Import scheme file).
+  - **Home**: **+ New task**.
+  - **Paints**: **+ Add paint** (custom paint).
+  - **Recipes**: **+ New recipe** (blank recipe).
+  - Each is a single button. The other ways to add are on the **Tools** tab.
 - **+ New task** appears in the header only on Home. The `N` shortcut works on every screen.
 
 **Keyboard shortcuts**
@@ -148,7 +149,7 @@ Home answers "what do I paint next?" first, then lists everything.
 - **Search** covers title, notes, tags, folder, recipe names and paints. Press `/` to focus it.
 - **Status tabs** with counts on computers: All, In queue, In progress (any recipe Part), Ready, Not ready, Complete, and **Missing paint** when any unfinished task needs an out-of-stock paint.
 - **Filter** opens a sheet with Folder, Status, Paint stock (Any, All paints on hand, or Missing paint) and Sort. Active filters show as removable chips.
-- **Select** is the tick-box button beside Search (beside the tabs on phones). Mass Add and CSV are in the header's **+ New task ▾** menu.
+- **Select** is the tick-box button beside Search (beside the tabs on phones). Mass Add and Task CSV are on the **Tools** tab.
 
 **Bulk select mode**
 - Tap rows to select them. On phones the actions sit in a bar above the tab bar once something is selected. "Select All (N visible)" and "Clear Visible" are available.
@@ -165,7 +166,7 @@ Home answers "what do I paint next?" first, then lists everything.
   - Models, with quick buttons for 1, 3, 5 and 10
   - Army points
   - Starting stage
-  - Folder (remembers the current filter or last-used folder)
+  - Folder (remembers the current filter or last-used folder), with a **Manage folders** link under it. Coming back keeps what you typed and picks a folder you just added.
   - Optional recipe (remembered for next time)
   - Tags
   - Notes
@@ -397,7 +398,7 @@ Opens as the **Session** screen, a full tab like the others, from the **Session*
 
 - **How long?** 30 / 60 / 90 min or Open (no countdown and no time-up alarm).
 - **My Queue** paints your Queue in order: the first task's next steps, then the next task. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the tasks this session reaches are marked.
-- **Smart queue** looks at the top 3 queued tasks, takes the paints of each one's next three due steps, and suggests up to **10** queued tasks that use the same paint within two steps. A top-3 task that shares nothing can be pushed out of the pool. The first 3 suggestions start ticked; tick or untick any to change the session. **Include similar paints** also counts close colours of the same kind of paint (CIEDE2000 ≤ 8). The ticked tasks are batched into shared-paint runs.
+- **Smart queue** looks at the top 10 queued tasks, takes the paints of each one's next three due steps, and suggests up to **20** queued tasks that use the same paint within two steps. A top-10 task that shares nothing can be pushed out of the pool. The first 3 suggestions start ticked; tick or untick any to change the session. **Include similar paints** also counts close colours of the same kind of paint (CIEDE2000 ≤ 8). The ticked tasks are batched into shared-paint runs.
 - The screen shows queued / ready to plan / in this session counts. Queued tasks with no recipe (or every step done) are listed with **Attach to all N** to add a recipe in one tap.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged, as before.
 - Rules: only queued tasks are used, plus a task pinned with its **Plan a session** button (it goes first). Recipe order is never broken. A timed session keeps the last **5 minutes for clean-up**.
@@ -436,7 +437,7 @@ Opens as the **Session** screen, a full tab like the others, from the **Session*
   - Tap a recipe to open it. On computers the list stays beside the open recipe.
 - **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes) (synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete with Undo).
 - **Header buttons**:
-  - **+ New recipe** creates a blank recipe and opens it. Its ▾ menu has: Blank recipe, **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (38), and ⬆ **Import scheme file**.
+  - **+ New recipe** creates a blank recipe and opens it. The **Tools** tab has: **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (38), and ⬆ **Import scheme file**.
 - **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §11).
 - **Recipe screen**, top to bottom (one layout that fits a phone, tablet or computer):
   - **‹ Recipes** goes back to the list, next to the recipe's folder.
@@ -491,11 +492,13 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 
 | Group | Cards |
 |---|---|
+| Appearance | Theme |
+| Add tasks | Mass Add, Task CSV |
+| Add recipes | Paste / write recipe, Recipe from a photo, Preset schemes, Import scheme file |
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |
-| Your rack | Rack Map, Rack Audit |
+| Your rack | Rack Map, Rack Audit, Paint CSV |
 | Help | Read me, Take the tour, Send feedback, Add to Home Screen (phones and tablets, until installed) |
-| Appearance | Theme |
 
 - 🎨 **Palette from Photo**: camera, gallery, paste, or task photo through the shared zoom/pan/crop viewport; k-means++ with white balance, glare removal, and backdrop exclusion; 3–6 paints with Complementary / Split-Complementary / Analogous / Triadic harmony labels, 60-30-10 roles, L* value check, owned-first `Owned` / `Mix` / `Buy?` badges, Save Palette, Make Recipe, + Shopping List, and Open in Generator.
 - 🎲 **Palette Generator**: from scratch or seeded from any saved palette or recipe; lock swatches with `L`, reroll unlocked with `Space`, apply Warmer / Cooler / Grimdark / Brighter / Higher Contrast variations, L* value check, owned-first matching, Save, Make Recipe, + Shopping List, and `#palette=` Link / QR sharing.
@@ -505,7 +508,7 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 - 🧭 **Take the tour**: replays the 5-step guided tour (see Welcome & guided tour).
 - 🎨 **Theme**: opens a sheet to pick the color scheme: the default Slate Amber (dark slate with amber) or a dark or light Amber, Sage, Clay or Steel scheme. It changes colors only, applies at once and is remembered on this device.
 - Saving a palette from Tools jumps to Recipes › Palettes. Saving a recipe from Mix Finder or Blend Ladder jumps to it in Recipes.
-- Recipe from Photo, Convert and the plain-language parser stay in Recipes (see the Recipes header **+ New recipe** menu).
+- Recipe from Photo, Convert and the plain-language parser stay in Recipes (start them from **Tools → Add recipes**).
 
 
 All recipe tools share an **owned-first matching engine**:
@@ -644,7 +647,7 @@ All recipe tools share an **owned-first matching engine**:
   - Air
 
 **Header buttons**
-- **+ Add paint** (custom paint) with a ▾ for Import CSV and Export CSV. Rack Map and Rack Audit are on the Tools tab.
+- **+ Add paint** adds a custom paint. Paint CSV (import and export), Rack Map and Rack Audit are on the Tools tab.
 
 **Sub-views**
 - Tabs: **Rack**, **Shopping** and **Catalog**. Rack and Shopping show counts.
@@ -677,6 +680,7 @@ All recipe tools share an **owned-first matching engine**:
 
 **⇄ Color Equivalents finder (CIEDE2000)**
 - The **5 closest substitutes in your rack**, preferring the same finish.
+- **⇄ Use this** on a rack suggestion lists the recipes that use the paint. Tick the ones to change, or **Select all**. Tasks using those recipes follow, and **Undo** restores them.
 - The **8 closest Master Catalog paints from other brands**, with + Rack and + Shop buttons.
 - Opens from paint cards, the Shopping List, task palettes, recipe steps, the Queue, Desk Mode and the Photo Studio.
 

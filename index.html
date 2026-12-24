@@ -279,10 +279,7 @@ summary { cursor: pointer; }
 .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
 .link-btn .ico { width: 16px; height: 16px; }
 
-.split-btn { display: inline-flex; }
-.split-btn > .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.split-btn .menu-wrap > .btn { border-top-left-radius: 0; border-bottom-left-radius: 0; width: 36px; min-width: 36px; padding: 0; box-shadow: inset 1px 0 0 color-mix(in srgb, var(--on-accent) 28%, transparent); }
-@media (max-width: 899px) { .split-btn > .btn:first-child { padding: 0 12px; } .split-btn .menu-wrap > .btn { width: 34px; min-width: 34px; } }
+@media (max-width: 899px) { .btn-add { padding: 0 12px; } }
 
 /* ---------- Fields ---------- */
 .input, .select, .textarea { width: 100%; min-height: 46px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--bg-inset); border: 1px solid var(--border-default); color: var(--text-primary); font-size: 15px; transition: border-color 0.15s, box-shadow 0.15s; }
@@ -475,21 +472,22 @@ input[type="range"] { accent-color: var(--accent); }
 .home-goals { display: none; }
 .home[data-home-view="goals"] .home-goals { display: block; }
 
-.upnext { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border-radius: 20px; padding: 20px 18px 18px; }
-.upnext-title { display: block; margin-top: 8px; font-size: 25px; line-height: 1.16; font-weight: 740; letter-spacing: -0.022em; text-align: left; text-wrap: balance; }
+.upnext { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border-radius: 20px; padding: 13px 18px 12px; }
+.upnext-title { display: block; margin-top: 3px; font-size: 22px; line-height: 1.16; font-weight: 740; letter-spacing: -0.022em; text-align: left; text-wrap: balance; }
 button.upnext-title:hover { color: var(--accent-text); }
-.upnext > .sub { margin-top: 5px; }
-.upnext .ribbon { margin: 20px 0 0; height: 42px; }
-.upnext-step { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 16px; }
+.upnext > .sub { margin-top: 1px; }
+.upnext .ribbon { margin: 10px 0 0; height: 32px; }
+.upnext-step { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 10px; }
 .upnext-step-text { min-width: 0; }
 .upnext-paint { font-size: 16px; font-weight: 660; line-height: 1.3; }
 .upnext-meta { flex: none; text-align: right; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
 .upnext-warn { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 550; color: var(--bad-t); }
 .upnext-note { margin-top: 16px; font-size: 14.5px; color: var(--text-secondary); }
-.upnext-cta { display: flex; gap: 10px; margin-top: 18px; }
+.upnext-cta { display: flex; gap: 10px; margin-top: 11px; }
+.upnext-cta .btn-lg { min-height: 44px; height: 44px; }
 .upnext-cta .btn-primary { flex: 1; }
 .upnext-cta .btn-secondary { background: transparent; border-color: var(--border-subtle); padding: 0 17px; }
-.upnext-cta .icon-btn { width: 52px; padding: 0; }
+.upnext-cta .icon-btn { width: 44px; padding: 0; }
 .upnext-cta .icon-btn .ico { width: 21px; height: 21px; }
 .upnext-picks { margin-top: 14px; }
 
@@ -568,8 +566,8 @@ button.upnext-title:hover { color: var(--accent-text); }
 @media (min-width: 900px) {
   .home { --home-stick: calc(var(--topbar-h) + 1px); padding: 0; display: grid; grid-template-columns: clamp(320px, 27vw, 400px) minmax(0, 1fr); align-items: start; }
   .home-bench { position: sticky; top: var(--home-stick); height: calc(100vh - var(--home-stick)); height: calc(100dvh - var(--home-stick)); padding: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; overflow-y: auto; }
-  .upnext { --ribbon-bg: var(--bg-canvas); flex: none; background: none; border-radius: 0; padding: 30px 28px 26px; border-bottom: 1px solid var(--line); }
-  .upnext-title { font-size: 27px; text-wrap: wrap; }
+  .upnext { --ribbon-bg: var(--bg-canvas); flex: none; background: none; border-radius: 0; padding: 20px 28px 18px; border-bottom: 1px solid var(--line); }
+  .upnext-title { font-size: 24px; text-wrap: wrap; }
   .home-queue { padding: 20px 14px 20px 12px; }
   .home-queue .section-head { padding: 0 8px 8px 16px; }
   .hq-item:hover { background: var(--bg-surface); }
@@ -878,10 +876,13 @@ button.upnext-title:hover { color: var(--accent-text); }
 .sw-lengths > button, .sw-from > button { flex: 1 1 0; min-width: 0; padding: 0 6px; min-height: 48px; }
 .sw-lengths > button { min-height: 56px; font-size: 17px; font-weight: 680; font-variant-numeric: tabular-nums; }
 .sw-lengths > button.on, .sw-from > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-border); }
+.folder-link { display: inline-flex; min-height: 40px; align-items: center; }
 .sw-muted { color: var(--text-muted); font-size: 13px; }
 
 /* Queue and smart pool */
 .sw-scroll { max-height: 376px; overflow-y: auto; }
+/* A rule under the queue, so rows that scroll out of it end on a line instead of in mid-air. */
+.sw-setup .sw-jobs, .sw-setup .sw-asis-list { border-bottom: 1px solid var(--line); }
 .sw-queue-row { display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 6px 0; }
 .sw-queue-row > .task-text, .sw-job > .task-text, .sw-needs-row > .task-text, .sw-run-compact > .task-text { flex: 1; min-width: 0; }
 .sw-num { width: 22px; flex: none; text-align: right; font-size: 13.5px; font-weight: 650; color: var(--text-muted); }
@@ -902,6 +903,7 @@ button.upnext-title:hover { color: var(--accent-text); }
 
 /* Queued tasks the planner can't use */
 .sw-needs { border-top: 1px solid var(--line); }
+.sw-block:has(.sw-jobs, .sw-asis-list) + .sw-needs { border-top: 0; }  /* the queue already ends on a rule */
 .sw-needs > summary { min-height: 48px; padding: 14px 0; font-size: 14.5px; font-weight: 620; color: var(--text-secondary); }
 .sw-needs-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 8px; }
 .sw-needs-bulk .select { flex: 1 1 180px; width: auto; min-width: 0; min-height: 44px; }
@@ -10497,12 +10499,12 @@ function makePlanItem(c, startOffsetMin, modelsToDo, estMin, finishesStep) {
 }
 
 // --------------------------------------------------------------------------
-// Smart queue pool: looks at the top 3 queued jobs, takes the paints of each
+// Smart queue pool: looks at the top 10 queued jobs, takes the paints of each
 // one's next few due steps, and finds other queued jobs that use the same
 // paint (or, optionally, a similar one) within two steps of where they are.
 // --------------------------------------------------------------------------
-const SMART_POOL_MAX = 10;
-const SMART_ANCHORS = 3;
+const SMART_POOL_MAX = 20;
+const SMART_ANCHORS = 10;
 const SMART_STEP_WINDOW = 3; // the next due step plus the two after it
 const SIMILAR_PAINT_DE = 8;  // CIEDE2000 distance that still reads as "the same colour"
 
@@ -10592,7 +10594,7 @@ function buildSmartPool(state, opts = {}) {
   const scored = [...entries.values()].map(e => {
     let score = 0;
     for (const sh of e.shared.values()) score += (sh.kind === 'exact' ? 2 : 1) - sh.offset * 0.25;
-    // A top-3 job that shares paint with many others stays near the top; one
+    // A top-10 job that shares paint with many others stays near the top; one
     // that shares nothing can be pushed out by jobs that do.
     if (anchorIds.has(e.job.id)) score = 2 + Math.min(10, e.links.size) * 0.6 + score * 0.25;
     return { e, score };
@@ -12357,7 +12359,11 @@ function addModalListener(rootId, target, type, handler) {
   modalListeners.push({ rootId, target, type, handler });
 }
 
+// Set by a sheet that was opened from another: closing it goes back there.
+let modalReturn = null;
+
 function showModal(title, html, opts = {}) {
+  modalReturn = opts.onClose || null;
   const root = document.getElementById('modal-root');
   const panel = document.getElementById('modal-panel');
   document.getElementById('modal-title').textContent = title;
@@ -12369,6 +12375,9 @@ function showModal(title, html, opts = {}) {
 }
 
 function closeModal() {
+  const back = modalReturn;
+  modalReturn = null;
+  if (back) { back(); return; }
   document.getElementById('modal-root').classList.add('hidden');
   document.getElementById('modal-body').innerHTML = '';
   store.activeJobId = null;
@@ -12594,14 +12603,10 @@ function menuHtml({ items, label = '', ariaLabel = 'More actions', btnClass = 'b
   </div>`;
 }
 
-// A primary button with a ▾ that opens more ways to do the same thing.
-function splitButtonHtml({ id, label, title = '', items, ariaLabel = 'More options' }) {
+// The header's one primary button: a plus that does the screen's usual thing.
+function addButtonHtml({ id, label, title = '' }) {
   // Phones show the plus alone, so the header stays on one row.
-  const text = `${icon('plus')}<span class="hide-xs">${esc(label)}</span>`;
-  return `<div class="split-btn">
-    <button id="${esc(id)}" type="button" class="btn btn-primary"${title ? ` title="${esc(title)}"` : ''} aria-label="${esc(label)}">${text}</button>
-    ${menuHtml({ items, ariaLabel, btnClass: 'btn btn-primary', icon: 'chevron' })}
-  </div>`;
+  return `<button id="${esc(id)}" type="button" class="btn btn-primary btn-add"${title ? ` title="${esc(title)}"` : ''} aria-label="${esc(label)}">${icon('plus')}<span class="hide-xs">${esc(label)}</span></button>`;
 }
 
 // opts: [{ value, label, count }]; attr: data attribute name (without data-).
@@ -12671,7 +12676,7 @@ function bindMenuEvents() {
   });
 }
 
-  return { STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, jobStatusProgress, setJobStatus, advanceJobPartIfFinished, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, icon, recipeColors, jobColors, tileHtml, inkOn, ribbonHtml, jobRibbonHtml, folderParts, folderColor, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
+  return { STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, jobStatusProgress, setJobStatus, advanceJobPartIfFinished, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, icon, recipeColors, jobColors, tileHtml, inkOn, ribbonHtml, jobRibbonHtml, folderParts, folderColor, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
 })();
 // --- Module: src/state/timer.js ---
 __modules['src/state/timer.js'] = (function () {
@@ -17017,7 +17022,7 @@ __modules['src/views/sessionWizard.js'] = (function () {
 // 1-Sheet Plan Session Modal
 // One planner: pick a length, then how to fill it:
 //   - Queue as is: the Up Next list in order, job by job, step by step.
-//   - Smart queue: up to 10 suggested jobs that share paint with the top 3
+//   - Smart queue: up to 20 suggested jobs that share paint with the top 10
 //     queued jobs within two steps (exact paints, or similar ones when
 //     ticked). The user ticks which suggestions go in.
 // Start launches directly into "At the Desk" with the live session timer.
@@ -17351,7 +17356,7 @@ function asIsListHtml(bd, plan) {
     </ul>`;
 }
 
-// Smart queue: a pool of up to 10 jobs that share paint with the top 3 queued
+// Smart queue: a pool of up to 20 jobs that share paint with the top 10 queued
 // jobs within two steps. Tap to put a job in or out of the session.
 function smartPoolHtml(plan) {
   const { pool } = smartPool();
@@ -17412,7 +17417,7 @@ function renderSheet(plan, bd) {
         </div>
         <p class="sub">${wz.mode === 'asis'
           ? 'Your queue in order: the first task\'s next steps, then the next task.'
-          : 'Up to 10 tasks that use the same paints as your top 3, so you can paint them in one run.'}</p>
+          : 'Up to 20 tasks that use the same paints as your top 10, so you can paint them in one run.'}</p>
       </div>
 
       <div class="sw-block">
@@ -18369,25 +18374,14 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 const { MASTER_PAINTS, PAINT_TYPES } = __modules['src/data/masterPaints.js'];
 const { normalizeHex, findClosestPaints } = __modules['src/utils/color.js'];
 const { uid, inferPaintType } = __modules['src/db/storage.js'];
-const { store, STOCK_LABELS, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon } = __modules['src/state/store.js'];
+const { store, STOCK_LABELS, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon } = __modules['src/state/store.js'];
 
-// Header button for the Paints tab: + Add with a ▾ for the CSV import and
-// export, the same split button the other tabs use. Rack Map and Rack Audit
-// live on the Tools tab.
+// Header button for the Paints tab. CSV import and export, Rack Map and Rack
+// Audit live on the Tools tab.
 function renderPaintsActions() {
-  const shown = setViewActions('paints', splitButtonHtml({
-    id: 'btn-new-paint', label: 'Add paint', title: 'Add a custom paint', ariaLabel: 'More ways to add paints',
-    items: [
-      { id: 'btn-new-paint-single', label: 'Add a paint', desc: 'One custom paint' },
-      { id: 'btn-import-paints-csv', label: 'Import CSV', desc: 'Add paints from a spreadsheet' },
-      { id: 'btn-export-paints-csv', label: 'Export CSV', desc: 'Download your rack as a spreadsheet' }
-    ]
-  }));
+  const shown = setViewActions('paints', addButtonHtml({ id: 'btn-new-paint', label: 'Add paint', title: 'Add a custom paint' }));
   if (!shown) return;
   document.getElementById('btn-new-paint').addEventListener('click', () => openPaintModal());
-  document.getElementById('btn-new-paint-single')?.addEventListener('click', () => openPaintModal());
-  document.getElementById('btn-import-paints-csv').addEventListener('click', openCsvImportModal);
-  document.getElementById('btn-export-paints-csv').addEventListener('click', exportPaintsCsv);
 }
 
 function renderPaintsView() {
@@ -19099,6 +19093,8 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
     preferredType: sourcePaint.paintType || null
   });
 
+  // Only a paint in the rack can be in a recipe, so only that can be swapped.
+  const canSwap = Boolean(sourcePaint.id && store.getPaint(sourcePaint.id));
   const ownedKeys = new Set(store.state.paints.map(paintKey));
 
   const pairHtml = other => `<div class="pair" aria-hidden="true"><i style="background:${esc(hex)}"></i><i style="background:${esc(other)}"></i></div>`;
@@ -19124,6 +19120,7 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
               <p class="pr-name">${esc(m.paint.name)}</p>
               <p class="pr-sub">${esc(m.paint.brand)} · ${esc(finishName(m.paint.paintType || 'Base'))}</p>
               <span class="badge stock-${m.paint.stock}">${STOCK_FILTER_LABELS[m.paint.stock] || STOCK_LABELS[m.paint.stock]}</span>
+              ${canSwap ? `<div class="eq-acts"><button type="button" data-eq-use="${esc(m.paint.id)}" class="btn btn-sm btn-soft" aria-label="Substitute ${esc(m.paint.name)} for ${esc(sourcePaint.name)}">${icon('swap')}Use this</button></div>` : ''}
             </div>
             ${scoreHtml(m, esc(m.label))}
           </li>
@@ -19163,6 +19160,9 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
 
   const body = document.getElementById('modal-body');
   document.getElementById('eq-back-btn')?.addEventListener('click', () => opts.onBack());
+  body.querySelectorAll('[data-eq-use]').forEach(btn => {
+    btn.addEventListener('click', () => openSwapRecipesModal(sourcePaint, btn.dataset.eqUse, opts));
+  });
   body.querySelectorAll('[data-eq-add-rack]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const mp = MASTER_PAINTS.find(x => x.catalogId === btn.dataset.eqAddRack);
@@ -19202,6 +19202,101 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
       store.notify();
       toast(`Added ${mp.name} to your shopping list`, 'success');
     });
+  });
+}
+
+// Every step of a recipe that uses a paint.
+function recipeStepsUsing(rec, paintId) {
+  return (rec.sections || []).flatMap(sec => sec.steps || [])
+    .filter(st => st.paintId === paintId || (st.components || []).some(c => c.paintId === paintId));
+}
+
+// Replace one paint with another in the chosen recipes, and in the paint lists
+// of the tasks that use them.
+async function swapPaintInRecipes(recipeIds, oldId, newId) {
+  store.pushUndo(`Swap ${store.getPaint(oldId)?.name} for ${store.getPaint(newId)?.name}`);
+  const chosen = new Set(recipeIds);
+  for (const rec of store.state.recipes.filter(r => chosen.has(r.id))) {
+    for (const st of recipeStepsUsing(rec, oldId)) {
+      if (st.paintId === oldId) st.paintId = newId;
+      if (!st.components) continue;
+      // A mix that already has the new paint gets the two amounts added up.
+      const merged = new Map();
+      for (const c of st.components) {
+        const id = c.paintId === oldId ? newId : c.paintId;
+        if (merged.has(id)) merged.get(id).parts = (merged.get(id).parts || 1) + (c.parts || 1);
+        else merged.set(id, { ...c, paintId: id });
+      }
+      st.components = [...merged.values()];
+    }
+  }
+  const usesOld = rid => {
+    const rec = store.state.recipes.find(r => r.id === rid);
+    return Boolean(rec) && recipeStepsUsing(rec, oldId).length > 0;
+  };
+  for (const job of store.state.jobs) {
+    const applied = job.appliedRecipeIds || [];
+    // A task that also has an unpicked recipe with the old paint still needs it.
+    if (!applied.some(id => chosen.has(id)) || applied.some(usesOld)) continue;
+    if (!(job.paintIds || []).includes(oldId)) continue;
+    job.paintIds = [...new Set(job.paintIds.map(id => (id === oldId ? newId : id)))];
+    job.updatedAt = Date.now();
+  }
+  await store.persist();
+  store.notify();
+}
+
+// Choose which recipes get a substitute. Nothing is ticked until you tick it.
+function openSwapRecipesModal(source, newId, opts = {}) {
+  const next = store.getPaint(newId);
+  if (!next) return;
+  const recipes = store.state.recipes
+    .map(rec => ({ rec, n: recipeStepsUsing(rec, source.id).length }))
+    .filter(x => x.n)
+    .sort((a, b) => a.rec.name.localeCompare(b.rec.name));
+
+  showModal(`Use ${next.name}`, `
+    <div class="stack-md">
+      <p class="sub">${recipes.length
+        ? `Pick the recipes where <strong>${esc(next.name)}</strong> replaces <strong>${esc(source.name)}</strong>.`
+        : `No recipe uses <strong>${esc(source.name)}</strong> yet, so there is nothing to swap.`}</p>
+      ${recipes.length ? `
+        <button type="button" id="eq-swap-every" class="link-btn">Select all</button>
+        <div class="row-list" role="group" aria-label="Recipes that use ${esc(source.name)}">
+          ${recipes.map(x => `
+            <label class="rec-row eq-swap-row">
+              <input type="checkbox" data-eq-swap-rec="${esc(x.rec.id)}" />
+              <span class="rec-row-text">
+                <span class="rec-row-name">${esc(x.rec.name)}</span>
+                <span class="sub">${x.n} step${x.n === 1 ? '' : 's'}</span>
+              </span>
+            </label>`).join('')}
+        </div>` : ''}
+      <div class="modal-foot">
+        <button type="button" id="eq-swap-back" class="btn btn-secondary">Back</button>
+        ${recipes.length ? `<button type="button" id="eq-swap-go" class="btn btn-primary" disabled>Substitute</button>` : ''}
+      </div>
+    </div>
+  `);
+
+  const body = document.getElementById('modal-body');
+  const boxes = [...body.querySelectorAll('[data-eq-swap-rec]')];
+  const go = body.querySelector('#eq-swap-go');
+  const picked = () => boxes.filter(b => b.checked).map(b => b.dataset.eqSwapRec);
+  const sync = () => {
+    const n = picked().length;
+    go.disabled = !n;
+    go.textContent = n ? `Substitute in ${n} recipe${n === 1 ? '' : 's'}` : 'Substitute';
+  };
+  boxes.forEach(b => b.addEventListener('change', sync));
+  body.querySelector('#eq-swap-every')?.addEventListener('click', () => { boxes.forEach(b => { b.checked = true; }); sync(); });
+  body.querySelector('#eq-swap-back').addEventListener('click', () => openEquivalenceModal(source, opts));
+  go?.addEventListener('click', async () => {
+    const ids = picked();
+    go.disabled = true;
+    await swapPaintInRecipes(ids, source.id, newId);
+    if (opts.onBack) opts.onBack(); else closeModal();
+    toast(`Swapped ${source.name} for ${next.name} in ${ids.length} recipe${ids.length === 1 ? '' : 's'}`, 'success', { onUndo: () => store.popUndo() });
   });
 }
 
@@ -19386,6 +19481,31 @@ function parseDelimited(text) {
   });
 }
 
+// Rack import and export in one sheet, laid out like the task CSV one.
+function openPaintCsvModal() {
+  const n = store.state.paints.length;
+  showModal('Paints as CSV', `
+    <div class="csv">
+      <section>
+        <h3 class="section-title">Export</h3>
+        <p class="bulk-muted">All ${n} paint${n === 1 ? '' : 's'} in your rack with brand, name, product number, set, type, color and stock.</p>
+        <div class="bulk-row-wrap">
+          <button type="button" id="paint-csv-export" class="btn btn-secondary">${icon('download')}Export CSV</button>
+        </div>
+      </section>
+      <section>
+        <h3 class="section-title">Import</h3>
+        <p class="bulk-muted">Add paints from a file or pasted rows. You'll match the columns and see a preview first.</p>
+        <div class="bulk-row-wrap">
+          <button type="button" id="paint-csv-import" class="btn btn-secondary">${icon('upload')}Import CSV</button>
+        </div>
+      </section>
+    </div>
+  `);
+  document.getElementById('paint-csv-export').addEventListener('click', exportPaintsCsv);
+  document.getElementById('paint-csv-import').addEventListener('click', openCsvImportModal);
+}
+
 function exportPaintsCsv() {
   const header = 'Brand,Paint Name,Product Number,Set Name,Paint Type,Hex Code,Stock\n';
   const rows = store.state.paints
@@ -19500,7 +19620,7 @@ function openCsvImportModal() {
 }
 
 
-  return { refreshPaintsView, notePaintsViewHidden, openEquivalenceModal, openPaintModal };
+  return { refreshPaintsView, notePaintsViewHidden, openEquivalenceModal, openPaintModal, openPaintCsvModal };
 })();
 // --- Module: src/utils/recipeShare.js ---
 __modules['src/utils/recipeShare.js'] = (function () {
@@ -21627,7 +21747,7 @@ const { PAINT_TYPES, MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { PRESET_RECIPES } = __modules['src/data/presetRecipes.js'];
 const { normalizeHex, findClosestPaints, mixPaintsHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon, ribbonHtml, tileHtml, jobColors } = __modules['src/state/store.js'];
+const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon, ribbonHtml, tileHtml, jobColors } = __modules['src/state/store.js'];
 const { buildRecipeFromSpec, openConvertModal } = __modules['src/state/recipeTools.js'];
 const { openPhotoRecipeWizard } = __modules['src/views/photoRecipe.js'];
 const { SAMPLE_TEXT_RECIPE, inferTechniqueFromPaint, parsePlainTextRecipe } = __modules['src/utils/recipeParser.js'];
@@ -21880,18 +22000,8 @@ function renderRecipesView() {
     : null;
   const split = !!activeRec && wideQuery.matches;
 
-  // Header: one "+ New" with every way to start a recipe behind its menu.
-  setViewActions('recipes', splitButtonHtml({
-    id: 'btn-new-recipe', label: 'New recipe', title: 'New blank recipe', ariaLabel: 'More ways to create a recipe',
-    items: [
-      { heading: 'Create a recipe' },
-      { id: 'btn-new-recipe-blank', label: 'Blank recipe', desc: 'Build it step by step' },
-      { id: 'btn-paste-recipe', label: 'Paste / write recipe', desc: 'Type or paste text, e.g. from a forum comment' },
-      { id: 'btn-photo-recipe', label: 'From a photo', desc: 'Of a painted miniature' },
-      { id: 'btn-preset-recipes', label: 'Preset schemes', desc: `${PRESET_RECIPES.length} ready-made schemes` },
-      { html: `<label class="menu-item rec-import" role="menuitem" title="Import portable single-recipe JSON"><span>Import scheme file</span><span class="menu-item-desc">A recipe someone shared as .json</span><input id="rec-import-json-in" type="file" accept=".json" class="hidden" /></label>` }
-    ]
-  }));
+  // Header: + makes a blank recipe. The other ways to start one are on the Tools tab.
+  setViewActions('recipes', addButtonHtml({ id: 'btn-new-recipe', label: 'New recipe', title: 'New blank recipe' }));
   const folderChips = rf.subtab === 'recipes' && rf.folder !== 'all' ? [{ key: 'folder', label: store.getFolderName(rf.folder) }] : [];
 
   const listPanel = () => `
@@ -21962,8 +22072,6 @@ function renderRecipesView() {
 
   bindListBody();
 
-  document.getElementById('btn-paste-recipe')?.addEventListener('click', () => openPasteTextRecipeModal(activeRec?.id || null));
-
   const createBlankRecipe = async () => {
     const folderId =
       (store.recipesFilters.folder !== 'all' && store.state.folders.some(f => f.id === store.recipesFilters.folder))
@@ -21987,17 +22095,11 @@ function renderRecipesView() {
     toast('Created a new recipe. Type a paint name below to add steps.', 'success');
   };
   document.getElementById('btn-new-recipe')?.addEventListener('click', createBlankRecipe);
-  document.getElementById('btn-new-recipe-blank')?.addEventListener('click', createBlankRecipe);
 
-  document.getElementById('btn-preset-recipes')?.addEventListener('click', openPresetRecipesModal);
-  document.getElementById('btn-photo-recipe')?.addEventListener('click', () => openPhotoRecipeWizard({
-    onSaved: id => { studioSelectedId = id; }
-  }));
   root.querySelectorAll('[data-convert-recipe]').forEach(btn => btn.addEventListener('click', () => {
     const rec = store.state.recipes.find(r => r.id === btn.dataset.convertRecipe);
     if (rec) openConvertModal({ recipe: rec }, { onSaved: id => { studioSelectedId = id; } });
   }));
-  document.getElementById('rec-import-json-in')?.addEventListener('change', handleSingleRecipeImport);
 
   if (activeRec) {
     bindStudioEditorEvents(activeRec);
@@ -22961,7 +23063,7 @@ function openCopyPartModal(targetRec) {
   renderList();
 }
 
-function openPasteTextRecipeModal(targetRecId = null) {
+function openPasteTextRecipeModal(targetRecId = null, opts = {}) {
   const targetRec = targetRecId ? store.state.recipes.find(r => r.id === targetRecId) : null;
   const defaultFolderId =
     (store.recipesFilters.folder !== 'all' && store.state.folders.some(f => f.id === store.recipesFilters.folder))
@@ -23161,6 +23263,7 @@ function openPasteTextRecipeModal(targetRecId = null) {
       await store.persist();
       store.notify();
       closeModal();
+      opts.onSaved?.(targetRec.id);
       toast(`Added ${plural(builtSections.length, 'part')} to "${targetRec.name}"${addedPaints ? `, ${plural(addedPaints, 'paint')} added to your rack` : ''}`, 'success');
     } else {
       const nameVal = document.getElementById('pt-name').value.trim() || `${builtSections[0].partName} Scheme`;
@@ -23179,6 +23282,7 @@ function openPasteTextRecipeModal(targetRecId = null) {
       await store.persist();
       store.notify();
       closeModal();
+      opts.onSaved?.(newRec.id);
       toast(`Created "${newRec.name}" (${plural(lastParsed.stats.totalSteps, 'step')})${addedPaints ? `, ${plural(addedPaints, 'paint')} added to your rack` : ''}`, 'success');
     }
   });
@@ -23242,7 +23346,7 @@ function openApplyRecipeModal(recipeId) {
 // ==========================================================================
 // Starter Faction & Technique Preset Library Modal
 // ==========================================================================
-function openPresetRecipesModal() {
+function openPresetRecipesModal(opts = {}) {
   // The color a preset step will have: your paint if you own it, else the catalog's.
   const owned = new Map(store.state.paints.map(p => [paintKey(p), p]));
   const catalog = new Map(MASTER_PAINTS.map(p => [paintKey(p), p]));
@@ -23303,6 +23407,7 @@ function openPresetRecipesModal() {
       await store.persist();
       closeModal();
       store.notify();
+      opts.onSaved?.(newRec.id);
       toast(
         addedPaintsCount > 0
           ? `Loaded "${pr.name}", ${plural(addedPaintsCount, 'paint')} added to your rack`
@@ -23318,8 +23423,8 @@ function openPresetRecipesModal() {
       if (!pr) return;
       openConvertModal({ preset: pr }, {
         backLabel: 'Back to presets',
-        onBack: openPresetRecipesModal,
-        onSaved: id => { studioSelectedId = id; }
+        onBack: () => openPresetRecipesModal(opts),
+        onSaved: id => { studioSelectedId = id; opts.onSaved?.(id); }
       });
     });
   });
@@ -23353,7 +23458,7 @@ function exportSingleRecipeJson(recipeId) {
   toast(`Exported "${rec.name}" as JSON`, 'success');
 }
 
-function handleSingleRecipeImport(e) {
+function handleSingleRecipeImport(e, opts = {}) {
   const file = e.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
@@ -23417,6 +23522,7 @@ function handleSingleRecipeImport(e) {
       store.state.recipes.push(imported);
       await store.persist();
       store.notify();
+      opts.onSaved?.(imported.id);
       toast(`Imported recipe "${imported.name}"`, 'success');
     } catch {
       toast('Could not read recipe JSON file', 'error');
@@ -23429,7 +23535,12 @@ function handleSingleRecipeImport(e) {
   // Show a recipe in the studio (used by the Tools tab after a tool saves one).
   function selectRecipe(id) { studioSelectedId = id; store.recipesFilters.subtab = 'recipes'; }
 
-  return { renderRecipesView, applyRecipeToJob, openApplyRecipeModal, openInventoryPaintPicker, selectRecipe };
+  // The ways to start a recipe that sit on the Tools tab.
+  function openPasteRecipe(opts) { openPasteTextRecipeModal(studioSelectedId, opts); }
+  function openPhotoRecipe(opts) { openPhotoRecipeWizard(opts); }
+
+  return { renderRecipesView, applyRecipeToJob, openApplyRecipeModal, openInventoryPaintPicker, selectRecipe,
+    openPasteRecipe, openPhotoRecipe, openPresetRecipesModal, importRecipeFile: handleSingleRecipeImport };
 })();
 // --- Module: src/views/queueView.js ---
 __modules['src/views/queueView.js'] = (function () {
@@ -24398,13 +24509,12 @@ const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas, analyzePhotoValues, sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, icon, jobColors, tileHtml, jobRibbonHtml, folderParts, folderColor, splitButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, icon, jobColors, tileHtml, jobRibbonHtml, folderParts, folderColor, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
 const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
 const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
 const { openDeskMode, completeDeskStepFromHome } = __modules['src/views/deskMode.js'];
 const { openEquivalenceModal } = __modules['src/views/paintsView.js'];
-const { openMassAddModal, openCsvModal } = __modules['src/views/bulkJobs.js'];
 let bulkSelectMode = false;
 const bulkSelectedIds = new Set();
 const BULK_NO_RECIPE = '__none__';
@@ -24571,7 +24681,7 @@ function taskListHtml(jobs) {
     return `
       <div class="empty-state">
         <p class="section-title" style="justify-content:center;">${filtered ? 'No tasks match' : 'No tasks yet'}</p>
-        <p class="sub">${filtered ? 'Try another word, folder or filter.' : 'Add one unit at a time, or paste a whole army list with Mass Add.'}</p>
+        <p class="sub">${filtered ? 'Try another word, folder or filter.' : 'Add one unit at a time, or paste a whole army list with Mass Add on the Tools tab.'}</p>
         ${filtered ? '<button type="button" class="btn btn-secondary" data-clear-all-filters>Clear filters</button>' : '<button type="button" class="btn btn-primary" data-new-task>New task</button>'}
       </div>`;
   }
@@ -24657,15 +24767,8 @@ function renderCatalogView() {
     ? BULK_NO_RECIPE
     : (store.state.recipes.some(r => r.id === bulkRecipeChoice) ? bulkRecipeChoice : (store.state.recipes[0]?.id || BULK_NO_RECIPE));
 
-  // Home is the only tab with + New Job; its ▾ holds the bulk ways to add jobs.
-  setViewActions('catalog', splitButtonHtml({
-    id: 'btn-new-job', label: 'New task', title: 'Create Paint Task (Press N)', ariaLabel: 'More ways to add tasks',
-    items: [
-      { id: 'btn-new-job-single', label: 'New Task', desc: 'One unit or model' },
-      { id: 'btn-mass-add', label: 'Mass Add', desc: 'Several tasks at once from a list' },
-      { id: 'btn-jobs-csv', label: 'Import / export CSV', desc: 'All tasks as a spreadsheet' }
-    ]
-  }));
+  // Home is the only tab with + New task. The bulk ways to add tasks are on the Tools tab.
+  setViewActions('catalog', addButtonHtml({ id: 'btn-new-job', label: 'New task', title: 'Create Paint Task (Press N)' }));
 
   // Counts for the status tabs cover the chosen folder, so they match what a tap shows.
   const inFolder = store.state.jobs.filter(j => cf.folder === 'all' || j.folderId === cf.folder);
@@ -24782,9 +24885,6 @@ function renderCatalogView() {
   });
 
   document.getElementById('btn-new-job')?.addEventListener('click', openNewJobModal);
-  document.getElementById('btn-new-job-single')?.addEventListener('click', openNewJobModal);
-  document.getElementById('btn-mass-add')?.addEventListener('click', openMassAddModal);
-  document.getElementById('btn-jobs-csv')?.addEventListener('click', openCsvModal);
   document.getElementById('cat-filter-btn').addEventListener('click', openCatalogFilterSheet);
   root.querySelectorAll('[data-home-sub]').forEach(btn => btn.addEventListener('click', () => {
     store.homeSub = ['queue', 'goals'].includes(btn.dataset.homeSub) ? btn.dataset.homeSub : 'jobs';
@@ -25156,7 +25256,9 @@ function openCatalogFilterSheet() {
 // ==========================================================================
 // New Paint Job Modal
 // ==========================================================================
-function openNewJobModal() {
+// opts.draft restores a half-filled form, e.g. after a trip to Folders.
+function openNewJobModal(opts) {
+  const draft = opts?.draft;
   const defaultFolderId =
     (store.catalogFilters.folder !== 'all' && store.state.folders.some(f => f.id === store.catalogFilters.folder))
       ? store.catalogFilters.folder
@@ -25182,6 +25284,7 @@ function openNewJobModal() {
           <select id="nj-folder" name="folderId" class="select">
             ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${f.id === defaultFolderId ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
           </select>
+          <button type="button" id="nj-manage-folders" class="link-btn folder-link">Manage folders</button>
         </div>
         <div>
           <label class="field-label" for="nj-recipe">Recipe</label>
@@ -25226,6 +25329,19 @@ function openNewJobModal() {
     </form>
   `);
   tkScrollTop();
+
+  const form = document.getElementById('new-job-form');
+  for (const [name, value] of Object.entries(draft || {})) {
+    const el = form.elements[name];
+    if (!el) continue;
+    if (el.type === 'checkbox') el.checked = value;
+    // A folder deleted in the meantime keeps the default instead.
+    else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === value)) el.value = value;
+  }
+  document.getElementById('nj-manage-folders').addEventListener('click', () => {
+    const kept = Object.fromEntries([...form.elements].filter(el => el.name).map(el => [el.name, el.type === 'checkbox' ? el.checked : el.value]));
+    openFoldersModal({ onBack: addedId => openNewJobModal({ draft: addedId ? { ...kept, folderId: addedId } : kept }) });
+  });
 
   document.getElementById('cancel-new-job').addEventListener('click', closeModal);
   document.querySelectorAll('[data-nj-count]').forEach(btn => {
@@ -25587,6 +25703,7 @@ function jmDetailsHtml(job) {
         <select id="jm-folder" class="select">
           ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${job.folderId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
         </select>
+        <button type="button" id="jm-manage-folders" class="link-btn folder-link">Manage folders</button>
       </div>
       <div class="jm-wide">
         <label class="field-label" for="jm-tags">Tags, separated by commas</label>
@@ -25715,6 +25832,10 @@ function bindJobModalEvents(job) {
     await saveField(() => { setJobStatus(job, val); });
     openJobModal(job.id);
     document.getElementById('jm-status')?.focus({ preventScroll: true });
+  });
+  document.getElementById('jm-manage-folders').addEventListener('click', () => {
+    store.activeJobId = null;
+    openFoldersModal({ onBack: () => openJobModal(job.id) });
   });
   document.getElementById('jm-folder').addEventListener('change', e => saveField(() => { job.folderId = e.target.value; }));
   document.getElementById('jm-count').addEventListener('change', async e => {
@@ -26554,7 +26675,10 @@ function openPhotoCompareModal(job) {
 // ==========================================================================
 // Folders & Army Points Milestone Manager Modal
 // ==========================================================================
-function openFoldersModal() {
+// opts.onBack(newFolderId) returns to the sheet that opened this one.
+function openFoldersModal(opts) {
+  const onBack = opts?.onBack;
+  let addedId = '';
   function renderList() {
     document.getElementById('fm-list').innerHTML = store.state.folders.map(f => `
       <div class="fm-row">
@@ -26576,18 +26700,21 @@ function openFoldersModal() {
         <input id="fm-goal" type="number" min="0" step="50" inputmode="numeric" placeholder="Goal" aria-label="New folder points goal" class="input num" />
         <button type="submit" class="btn btn-primary">Add</button>
       </form>
+      ${onBack ? '<div class="modal-foot"><button type="button" id="fm-back" class="btn btn-secondary">Back to task</button></div>' : ''}
     </div>
-  `);
+  `, onBack ? { onClose: () => onBack(addedId) } : {});
   tkScrollTop();
 
   renderList();
+  document.getElementById('fm-back')?.addEventListener('click', closeModal);
 
   document.getElementById('fm-add-form').addEventListener('submit', async e => {
     e.preventDefault();
     const name = document.getElementById('fm-name').value.trim();
     const goal = Math.max(0, Number(document.getElementById('fm-goal').value) || 0);
     if (!name) return;
-    store.state.folders.push({ id: uid('fld'), name, targetPoints: goal });
+    addedId = uid('fld');
+    store.state.folders.push({ id: addedId, name, targetPoints: goal });
     document.getElementById('fm-name').value = '';
     document.getElementById('fm-goal').value = '';
     await store.persist();
@@ -27647,7 +27774,7 @@ const { store, icon, toast, showModal, closeModal, createBlankState } = __module
 
 const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
-  { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe to drop in text from a forum comment. You can start from a photo too.' },
+  { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe on the Tools tab to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Home lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
   { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Plan a session', body: 'Add tasks to your queue on Home, then open the Session tab. Pick a length, then My Queue (your list in order) or Smart queue (tasks that share paints), and enter At the Desk on the first paint run.' },
   { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Up next card opens At the Desk: one model and paint at a time with a live timer, Paint Runs, and Done · Next to move through your session.' }
@@ -28438,6 +28565,19 @@ const { store, esc, icon, setViewActions, showModal } = __modules['src/state/sto
 const FEEDBACK_MAILTO = 'mailto:feedback@mstark.app?subject=' + encodeURIComponent('Squad Bench feedback');
 
 const TOOL_SECTIONS = [
+  { label: 'Appearance', tools: [
+    { id: 'tool-theme', name: 'Theme', desc: 'Pick a dark or light color scheme.', icon: 'palette' }
+  ] },
+  { label: 'Add tasks', tools: [
+    { id: 'tool-mass-add', name: 'Mass Add', desc: 'Several tasks at once from a list.', icon: 'list' },
+    { id: 'tool-jobs-csv', name: 'Task CSV', desc: 'Import or export all tasks as a spreadsheet.', icon: 'download' }
+  ] },
+  { label: 'Add recipes', tools: [
+    { id: 'tool-paste-recipe', name: 'Paste / write recipe', desc: 'Type or paste text, e.g. from a forum comment.', icon: 'copy' },
+    { id: 'tool-photo-recipe', name: 'Recipe from a photo', desc: 'From a photo of a painted miniature.', icon: 'camera' },
+    { id: 'tool-preset-recipes', name: 'Preset schemes', desc: 'Ready-made schemes to load or convert.', icon: 'bookmark' },
+    { id: 'tool-import-recipe', name: 'Import scheme file', desc: 'A recipe someone shared as .json.', icon: 'upload' }
+  ] },
   { label: 'Plan a palette', tools: [
     { id: 'tool-palette-photo', name: 'Palette from Photo', desc: 'Pull 3–6 paint colors out of any photo or artwork.', icon: 'image' },
     { id: 'tool-palette-gen', name: 'Palette Generator', desc: 'Roll color-theory palettes and remix them with your paints.', icon: 'shuffle' }
@@ -28448,15 +28588,13 @@ const TOOL_SECTIONS = [
   ] },
   { label: 'Your rack', tools: [
     { id: 'tool-rack-map', name: 'Rack Map', desc: 'See color coverage gaps and duplicate paints.', icon: 'grid' },
-    { id: 'tool-rack-audit', name: 'Rack Audit', desc: 'Walk your shelf and confirm what you really own.', icon: 'audit' }
+    { id: 'tool-rack-audit', name: 'Rack Audit', desc: 'Walk your shelf and confirm what you really own.', icon: 'audit' },
+    { id: 'tool-paints-csv', name: 'Paint CSV', desc: 'Import or export your rack as a spreadsheet.', icon: 'download' }
   ] },
   { label: 'Help', tools: [
     { id: 'tool-readme', name: 'Read me', desc: 'Everything Squad Bench does, feature by feature, with search.', icon: 'book' },
     { id: 'tool-tour', name: 'Take the tour', desc: 'A quick 5-step walk through the app, from your paints to Focus.', icon: 'compass' },
     { id: 'tool-feedback', name: 'Send feedback', desc: 'Email feedback@mstark.app with ideas, bugs or questions.', icon: 'mail' }
-  ] },
-  { label: 'Appearance', tools: [
-    { id: 'tool-theme', name: 'Theme', desc: 'Pick a dark or light color scheme.', icon: 'palette' }
   ] }
 ];
 
@@ -28558,9 +28696,22 @@ function renderToolsView() {
           <ul class="row-list">${sec.tools.map(toolRowHtml).join('')}</ul>
         </section>`).join('')}
       </div>
+      <input id="tool-recipe-file" type="file" accept=".json" class="hidden" />
     </div>
   `;
   const on = (id, fn) => document.getElementById(id)?.addEventListener('click', fn);
+  const recipes = () => __modules['src/views/recipesView.js'];
+  const paints = () => __modules['src/views/paintsView.js'];
+  const bulk = () => __modules['src/views/bulkJobs.js'];
+  on('tool-mass-add', () => bulk().openMassAddModal());
+  on('tool-jobs-csv', () => bulk().openCsvModal());
+  on('tool-paste-recipe', () => recipes().openPasteRecipe({ onSaved: showSavedRecipe }));
+  on('tool-photo-recipe', () => recipes().openPhotoRecipe({ onSaved: showSavedRecipe }));
+  on('tool-preset-recipes', () => recipes().openPresetRecipesModal({ onSaved: showSavedRecipe }));
+  const file = document.getElementById('tool-recipe-file');
+  on('tool-import-recipe', () => { file.value = ''; file.click(); });
+  file.addEventListener('change', e => recipes().importRecipeFile(e, { onSaved: showSavedRecipe }));
+  on('tool-paints-csv', () => paints().openPaintCsvModal());
   on('tool-palette-photo', () => __modules['src/views/paletteTools.js'].openPaletteFromPhotoModal());
   on('tool-palette-gen', () => __modules['src/views/paletteTools.js'].openPaletteGeneratorModal());
   on('tool-mix-finder', () => __modules['src/views/mixFinder.js'].openMixFinder({ onSaved: showSavedRecipe }));

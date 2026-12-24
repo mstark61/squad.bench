@@ -22,7 +22,7 @@ async function openApp() {
   await page.goto(APP_URL);
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await page.locator('[data-nav-tab="paints"]:visible').first().click();
-  await page.waitForSelector('#view-actions [data-menu-toggle]');
+  await page.waitForSelector('#view-actions #btn-new-paint');
   return { page, errors, context };
 }
 

@@ -43,7 +43,7 @@ async function seedQueue(page, { withRecipeEvery = 1 } = {}) {
   }, withRecipeEvery);
 }
 
-test('Queue as is lists the whole queue in order; Smart queue offers a pool of up to 10; recipe-less jobs get a recipe in one tap', async () => {
+test('Queue as is lists the whole queue in order; Smart queue offers a pool of up to 20; recipe-less jobs get a recipe in one tap', async () => {
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
   const page = await context.newPage();
   const errors = [];
@@ -88,16 +88,16 @@ test('Queue as is lists the whole queue in order; Smart queue offers a pool of u
   assert.equal(await page.locator('.sw-asis-list .sw-needs-row').count(), 79, 'every ready queued job is listed');
   assert.ok(await page.locator('.sw-asis-list .sw-needs-row.in-plan').first().isVisible(), 'jobs this session reaches are marked');
 
-  // Smart queue: a pool of at most 10, with the first 3 preselected; toggling one changes the plan.
+  // Smart queue: a pool of at most 20, with the first 3 preselected; toggling one changes the plan.
   await page.locator('[data-sw-mode="smart"]').click();
   const pool = page.locator('[data-sw-pool]');
   const n = await pool.count();
-  assert.ok(n >= 3 && n <= 10, `pool has ${n} jobs`);
+  assert.ok(n >= 3 && n <= 20, `pool has ${n} jobs`);
   assert.equal(await page.locator('[data-sw-pool]:checked').count(), 3, 'top 3 of the pool preselected');
   await pool.nth(3).check();
   assert.equal(await page.locator('[data-sw-pool]:checked').count(), 4);
   await page.locator('#sw-similar').check();
-  assert.ok(await page.locator('[data-sw-pool]').count() <= 10);
+  assert.ok(await page.locator('[data-sw-pool]').count() <= 20);
 
   // Ten recipe-less jobs: attach the recipe to all of them at once.
   await page.locator('details.sw-needs summary').click();

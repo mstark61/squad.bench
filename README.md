@@ -16,7 +16,7 @@ Files saved by older versions still merge safely: anything without timestamps is
 
 ## Recipe from a photo
 
-On the **Recipes** tab, open **+ New recipe ▾** and choose **From a photo** (or **📷 Build Recipe from This Photo** in a task's Photo Studio). Take a picture with your phone, pick a saved photo, or paste a screenshot.
+On the **Tools** tab, choose **Recipe from a photo** (or **📷 Build Recipe from This Photo** in a task's Photo Studio). Take a picture with your phone, pick a saved photo, or paste a screenshot.
 
 1. Optionally tap something white or grey (a base rim, primer, a grey card) so the app can correct the photo's color cast. Box art and edited photos especially benefit.
 2. Tap the middle of each painted part, or tap one of the main-color chips. The app outlines the part and reads its real shadow, midtone and highlight from the photo.

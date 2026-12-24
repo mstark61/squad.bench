@@ -70,8 +70,8 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
   const { context, page, errors } = await openApp({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const before = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs.length);
 
-  await page.locator('.split-btn [data-menu-toggle]').click();
-  await page.locator('#btn-mass-add').click();
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-mass-add');
   await page.locator('#ma-lines').fill('Intercessors x10, 90pts\nCaptain, 80pts\nRedemptor Dreadnought, Complete\nIntercessor Squad (Alpha)\n\nCaptain');
   await page.locator('#ma-status').selectOption({ label: 'Ready' });
   await page.locator('#ma-tags').fill('crusade, 2027');
@@ -185,8 +185,8 @@ test('CSV export round-trips quotes and commas, and import previews new vs. upda
 test('CSV modal: paste from a spreadsheet (tabs), preview, import, undo', async () => {
   const { context, page, errors } = await openApp();
   const before = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs.length);
-  await page.locator('.split-btn [data-menu-toggle]').click();
-  await page.locator('#btn-jobs-csv').click();
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-jobs-csv');
   await page.locator('#csv-paste-toggle').click();
   await page.locator('#csv-paste').fill('Name\tStatus\tModels\tType\nKnight Errant\tShading\t1\tSingle Model\nBoyz\tbox\t20\tUnit');
   await page.waitForSelector('#csv-preview .bulk-count.is-new');
@@ -229,8 +229,8 @@ test('CSV export uses the share sheet alone on iPhone (no title or text)', async
     navigator.canShare = () => true;
     navigator.share = async data => { window.__shared.push({ keys: Object.keys(data), name: data.files[0].name, type: data.files[0].type, text: await data.files[0].text() }); };
   });
-  await page.locator('.split-btn [data-menu-toggle]').click();
-  await page.locator('#btn-jobs-csv').click();
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-jobs-csv');
   await page.locator('#csv-export').click();
   await page.waitForFunction(() => window.__shared.length === 1);
   const s = await page.evaluate(() => window.__shared[0]);
@@ -297,8 +297,8 @@ test('Mass Add recipe picker puts the chosen recipe and its paints on every job'
     (r.sections || []).forEach(s => (s.steps || []).forEach(st => { if (st.paintId) ids.add(st.paintId); (st.components || []).forEach(c => c.paintId && ids.add(c.paintId)); }));
     return { id: r.id, name: r.name, paints: [...ids].sort() };
   });
-  await page.locator('.split-btn [data-menu-toggle]').click();
-  await page.locator('#btn-mass-add').click();
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-mass-add');
   await page.locator('#ma-lines').fill('Assault Squad x5\nVanguard Veterans x5');
   await page.locator('#ma-recipe-btn').click();
   await page.locator('#ma-recipe-search').fill(rec.name.slice(0, 6));

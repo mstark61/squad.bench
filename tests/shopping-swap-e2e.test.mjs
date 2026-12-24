@@ -38,7 +38,7 @@ test('each plus is a single button, and Tools starts with Appearance and holds t
   await go('tools');
   const ids = await page.locator('#view-tools .tool-row').evaluateAll(els => els.map(e => e.id));
   assert.equal(ids[0], 'tool-theme');
-  for (const id of ['tool-mass-add', 'tool-jobs-csv', 'tool-paste-recipe', 'tool-photo-recipe', 'tool-preset-recipes', 'tool-import-recipe', 'tool-import-paints', 'tool-export-paints']) assert.ok(ids.includes(id), id);
+  for (const id of ['tool-mass-add', 'tool-jobs-csv', 'tool-paste-recipe', 'tool-photo-recipe', 'tool-preset-recipes', 'tool-import-recipe', 'tool-paints-csv']) assert.ok(ids.includes(id), id);
   await page.close();
 });
 
@@ -90,4 +90,40 @@ test('a substitute is swapped only into the chosen recipes, and can be undone', 
   await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.recipes.find(r => r.id === 'rec_one').sections[0].steps[0].components.length === 2);
   assert.deepEqual(await read(), before);
   assert.deepEqual(errors, []);
+});
+
+test('Manage folders from a new task keeps the form and picks the new folder; from a task it comes back', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.click('#btn-new-job');
+  await page.fill('#nj-title', 'Half filled');
+  await page.fill('#nj-model-count', '7');
+  await page.fill('#nj-notes', 'keep me');
+  await page.uncheck('[name="inQueue"]');
+  await page.click('#nj-manage-folders');
+  await page.fill('#fm-name', 'Brand New Folder');
+  await page.click('#fm-add-form [type="submit"]');
+  await page.click('#fm-back');
+  assert.equal(await page.inputValue('#nj-title'), 'Half filled');
+  assert.equal(await page.inputValue('#nj-model-count'), '7');
+  assert.equal(await page.inputValue('#nj-notes'), 'keep me');
+  assert.equal(await page.isChecked('[name="inQueue"]'), false);
+  assert.equal(await page.locator('#nj-folder option:checked').innerText(), 'Brand New Folder');
+
+  // Closing Folders with the X goes back too, and closing the task then really closes.
+  await page.click('#nj-manage-folders');
+  await page.click('#modal-close');
+  assert.equal(await page.inputValue('#nj-title'), 'Half filled');
+  await page.click('#new-job-form [type="submit"]');
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await page.click('#jm-manage-folders');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#jm-folder');
+  await page.click('#modal-close');
+  await page.locator('#modal-root').waitFor({ state: 'hidden' });
+  assert.deepEqual(errors, []);
+  await page.close();
 });

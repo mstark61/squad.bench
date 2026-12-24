@@ -166,7 +166,7 @@ Home answers "what do I paint next?" first, then lists everything.
   - Models, with quick buttons for 1, 3, 5 and 10
   - Army points
   - Starting stage
-  - Folder (remembers the current filter or last-used folder)
+  - Folder (remembers the current filter or last-used folder), with a **Manage folders** link under it. Coming back keeps what you typed and picks a folder you just added.
   - Optional recipe (remembered for next time)
   - Tags
   - Notes
@@ -497,7 +497,7 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 | Add recipes | Paste / write recipe, Recipe from a photo, Preset schemes, Import scheme file |
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |
-| Your rack | Rack Map, Rack Audit, Import paint CSV, Export paint CSV |
+| Your rack | Rack Map, Rack Audit, Paint CSV |
 | Help | Read me, Take the tour, Send feedback, Add to Home Screen (phones and tablets, until installed) |
 
 - 🎨 **Palette from Photo**: camera, gallery, paste, or task photo through the shared zoom/pan/crop viewport; k-means++ with white balance, glare removal, and backdrop exclusion; 3–6 paints with Complementary / Split-Complementary / Analogous / Triadic harmony labels, 60-30-10 roles, L* value check, owned-first `Owned` / `Mix` / `Buy?` badges, Save Palette, Make Recipe, + Shopping List, and Open in Generator.
@@ -647,7 +647,7 @@ All recipe tools share an **owned-first matching engine**:
   - Air
 
 **Header buttons**
-- **+ Add paint** adds a custom paint. Import paint CSV, Export paint CSV, Rack Map and Rack Audit are on the Tools tab.
+- **+ Add paint** adds a custom paint. Paint CSV (import and export), Rack Map and Rack Audit are on the Tools tab.
 
 **Sub-views**
 - Tabs: **Rack**, **Shopping** and **Catalog**. Rack and Shopping show counts.

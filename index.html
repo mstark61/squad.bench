@@ -876,6 +876,7 @@ button.upnext-title:hover { color: var(--accent-text); }
 .sw-lengths > button, .sw-from > button { flex: 1 1 0; min-width: 0; padding: 0 6px; min-height: 48px; }
 .sw-lengths > button { min-height: 56px; font-size: 17px; font-weight: 680; font-variant-numeric: tabular-nums; }
 .sw-lengths > button.on, .sw-from > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-border); }
+.folder-link { display: inline-flex; min-height: 40px; align-items: center; }
 .sw-muted { color: var(--text-muted); font-size: 13px; }
 
 /* Queue and smart pool */
@@ -12358,7 +12359,11 @@ function addModalListener(rootId, target, type, handler) {
   modalListeners.push({ rootId, target, type, handler });
 }
 
+// Set by a sheet that was opened from another: closing it goes back there.
+let modalReturn = null;
+
 function showModal(title, html, opts = {}) {
+  modalReturn = opts.onClose || null;
   const root = document.getElementById('modal-root');
   const panel = document.getElementById('modal-panel');
   document.getElementById('modal-title').textContent = title;
@@ -12370,6 +12375,9 @@ function showModal(title, html, opts = {}) {
 }
 
 function closeModal() {
+  const back = modalReturn;
+  modalReturn = null;
+  if (back) { back(); return; }
   document.getElementById('modal-root').classList.add('hidden');
   document.getElementById('modal-body').innerHTML = '';
   store.activeJobId = null;
@@ -19473,6 +19481,31 @@ function parseDelimited(text) {
   });
 }
 
+// Rack import and export in one sheet, laid out like the task CSV one.
+function openPaintCsvModal() {
+  const n = store.state.paints.length;
+  showModal('Paints as CSV', `
+    <div class="csv">
+      <section>
+        <h3 class="section-title">Export</h3>
+        <p class="bulk-muted">All ${n} paint${n === 1 ? '' : 's'} in your rack with brand, name, product number, set, type, color and stock.</p>
+        <div class="bulk-row-wrap">
+          <button type="button" id="paint-csv-export" class="btn btn-secondary">${icon('download')}Export CSV</button>
+        </div>
+      </section>
+      <section>
+        <h3 class="section-title">Import</h3>
+        <p class="bulk-muted">Add paints from a file or pasted rows. You'll match the columns and see a preview first.</p>
+        <div class="bulk-row-wrap">
+          <button type="button" id="paint-csv-import" class="btn btn-secondary">${icon('upload')}Import CSV</button>
+        </div>
+      </section>
+    </div>
+  `);
+  document.getElementById('paint-csv-export').addEventListener('click', exportPaintsCsv);
+  document.getElementById('paint-csv-import').addEventListener('click', openCsvImportModal);
+}
+
 function exportPaintsCsv() {
   const header = 'Brand,Paint Name,Product Number,Set Name,Paint Type,Hex Code,Stock\n';
   const rows = store.state.paints
@@ -19587,7 +19620,7 @@ function openCsvImportModal() {
 }
 
 
-  return { refreshPaintsView, notePaintsViewHidden, openEquivalenceModal, openPaintModal, openCsvImportModal, exportPaintsCsv };
+  return { refreshPaintsView, notePaintsViewHidden, openEquivalenceModal, openPaintModal, openPaintCsvModal };
 })();
 // --- Module: src/utils/recipeShare.js ---
 __modules['src/utils/recipeShare.js'] = (function () {
@@ -25223,7 +25256,9 @@ function openCatalogFilterSheet() {
 // ==========================================================================
 // New Paint Job Modal
 // ==========================================================================
-function openNewJobModal() {
+// opts.draft restores a half-filled form, e.g. after a trip to Folders.
+function openNewJobModal(opts) {
+  const draft = opts?.draft;
   const defaultFolderId =
     (store.catalogFilters.folder !== 'all' && store.state.folders.some(f => f.id === store.catalogFilters.folder))
       ? store.catalogFilters.folder
@@ -25249,6 +25284,7 @@ function openNewJobModal() {
           <select id="nj-folder" name="folderId" class="select">
             ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${f.id === defaultFolderId ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
           </select>
+          <button type="button" id="nj-manage-folders" class="link-btn folder-link">Manage folders</button>
         </div>
         <div>
           <label class="field-label" for="nj-recipe">Recipe</label>
@@ -25293,6 +25329,19 @@ function openNewJobModal() {
     </form>
   `);
   tkScrollTop();
+
+  const form = document.getElementById('new-job-form');
+  for (const [name, value] of Object.entries(draft || {})) {
+    const el = form.elements[name];
+    if (!el) continue;
+    if (el.type === 'checkbox') el.checked = value;
+    // A folder deleted in the meantime keeps the default instead.
+    else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === value)) el.value = value;
+  }
+  document.getElementById('nj-manage-folders').addEventListener('click', () => {
+    const kept = Object.fromEntries([...form.elements].filter(el => el.name).map(el => [el.name, el.type === 'checkbox' ? el.checked : el.value]));
+    openFoldersModal({ onBack: addedId => openNewJobModal({ draft: addedId ? { ...kept, folderId: addedId } : kept }) });
+  });
 
   document.getElementById('cancel-new-job').addEventListener('click', closeModal);
   document.querySelectorAll('[data-nj-count]').forEach(btn => {
@@ -25654,6 +25703,7 @@ function jmDetailsHtml(job) {
         <select id="jm-folder" class="select">
           ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${job.folderId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
         </select>
+        <button type="button" id="jm-manage-folders" class="link-btn folder-link">Manage folders</button>
       </div>
       <div class="jm-wide">
         <label class="field-label" for="jm-tags">Tags, separated by commas</label>
@@ -25782,6 +25832,10 @@ function bindJobModalEvents(job) {
     await saveField(() => { setJobStatus(job, val); });
     openJobModal(job.id);
     document.getElementById('jm-status')?.focus({ preventScroll: true });
+  });
+  document.getElementById('jm-manage-folders').addEventListener('click', () => {
+    store.activeJobId = null;
+    openFoldersModal({ onBack: () => openJobModal(job.id) });
   });
   document.getElementById('jm-folder').addEventListener('change', e => saveField(() => { job.folderId = e.target.value; }));
   document.getElementById('jm-count').addEventListener('change', async e => {
@@ -26621,7 +26675,10 @@ function openPhotoCompareModal(job) {
 // ==========================================================================
 // Folders & Army Points Milestone Manager Modal
 // ==========================================================================
-function openFoldersModal() {
+// opts.onBack(newFolderId) returns to the sheet that opened this one.
+function openFoldersModal(opts) {
+  const onBack = opts?.onBack;
+  let addedId = '';
   function renderList() {
     document.getElementById('fm-list').innerHTML = store.state.folders.map(f => `
       <div class="fm-row">
@@ -26643,18 +26700,21 @@ function openFoldersModal() {
         <input id="fm-goal" type="number" min="0" step="50" inputmode="numeric" placeholder="Goal" aria-label="New folder points goal" class="input num" />
         <button type="submit" class="btn btn-primary">Add</button>
       </form>
+      ${onBack ? '<div class="modal-foot"><button type="button" id="fm-back" class="btn btn-secondary">Back to task</button></div>' : ''}
     </div>
-  `);
+  `, onBack ? { onClose: () => onBack(addedId) } : {});
   tkScrollTop();
 
   renderList();
+  document.getElementById('fm-back')?.addEventListener('click', closeModal);
 
   document.getElementById('fm-add-form').addEventListener('submit', async e => {
     e.preventDefault();
     const name = document.getElementById('fm-name').value.trim();
     const goal = Math.max(0, Number(document.getElementById('fm-goal').value) || 0);
     if (!name) return;
-    store.state.folders.push({ id: uid('fld'), name, targetPoints: goal });
+    addedId = uid('fld');
+    store.state.folders.push({ id: addedId, name, targetPoints: goal });
     document.getElementById('fm-name').value = '';
     document.getElementById('fm-goal').value = '';
     await store.persist();
@@ -28529,8 +28589,7 @@ const TOOL_SECTIONS = [
   { label: 'Your rack', tools: [
     { id: 'tool-rack-map', name: 'Rack Map', desc: 'See color coverage gaps and duplicate paints.', icon: 'grid' },
     { id: 'tool-rack-audit', name: 'Rack Audit', desc: 'Walk your shelf and confirm what you really own.', icon: 'audit' },
-    { id: 'tool-import-paints', name: 'Import paint CSV', desc: 'Add paints from a spreadsheet.', icon: 'upload' },
-    { id: 'tool-export-paints', name: 'Export paint CSV', desc: 'Download your rack as a spreadsheet.', icon: 'download' }
+    { id: 'tool-paints-csv', name: 'Paint CSV', desc: 'Import or export your rack as a spreadsheet.', icon: 'download' }
   ] },
   { label: 'Help', tools: [
     { id: 'tool-readme', name: 'Read me', desc: 'Everything Squad Bench does, feature by feature, with search.', icon: 'book' },
@@ -28652,8 +28711,7 @@ function renderToolsView() {
   const file = document.getElementById('tool-recipe-file');
   on('tool-import-recipe', () => { file.value = ''; file.click(); });
   file.addEventListener('change', e => recipes().importRecipeFile(e, { onSaved: showSavedRecipe }));
-  on('tool-import-paints', () => paints().openCsvImportModal());
-  on('tool-export-paints', () => paints().exportPaintsCsv());
+  on('tool-paints-csv', () => paints().openPaintCsvModal());
   on('tool-palette-photo', () => __modules['src/views/paletteTools.js'].openPaletteFromPhotoModal());
   on('tool-palette-gen', () => __modules['src/views/paletteTools.js'].openPaletteGeneratorModal());
   on('tool-mix-finder', () => __modules['src/views/mixFinder.js'].openMixFinder({ onSaved: showSavedRecipe }));

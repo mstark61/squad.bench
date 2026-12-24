@@ -26,7 +26,7 @@ async function openDevice() {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(APP_URL);
-  await page.waitForSelector('#view-catalog .card, #view-catalog [data-open-job]');
+  await page.waitForSelector('#view-catalog .task-row');
   return { context, page, errors };
 }
 
@@ -71,14 +71,14 @@ async function applyMerge(page) {
 
 async function jobTitles(page) {
   await page.click('.desktop-nav [data-nav-tab="catalog"]');
-  return page.$$eval('#view-catalog h3, #view-catalog .card [data-open-job]', els =>
+  return page.$$eval('#view-catalog .task-row .task-name', els =>
     [...new Set(els.map(e => e.textContent.trim()).filter(Boolean))]);
 }
 
 async function deleteJob(page, title) {
   await page.click('.desktop-nav [data-nav-tab="catalog"]');
-  const card = page.locator('#view-catalog .card', { hasText: title }).first();
-  await card.getByRole('button', { name: 'Details' }).click();
+  await page.locator('#view-catalog .task-row [data-open-job]', { hasText: title }).first().click();
+  await page.click('[data-jm-tab="details"]');
   await page.click('#jm-delete-job');
   await page.click('#cfm-ok-btn');
   await page.waitForFunction(t => !document.querySelector('#view-catalog')?.textContent.includes(t), title);
@@ -144,7 +144,7 @@ test('deletes and stock changes survive a round trip between two devices', async
 
   // Survives a reload (persisted to IndexedDB)
   await phone.page.reload();
-  await phone.page.waitForSelector('#view-catalog .card');
+  await phone.page.waitForSelector('#view-catalog .task-row');
   assert.ok(!(await jobTitles(phone.page)).includes(victim));
 
   // Desktop merges the phone file: stock change arrives, deleted job stays deleted
@@ -229,7 +229,7 @@ test('auto-save never overwrites another device\'s changes in the linked file', 
     const errors = [];
     a.on('pageerror', e => errors.push(e.message));
     await a.goto(url);
-    await a.waitForSelector('#view-catalog .card');
+    await a.waitForSelector('#view-catalog .task-row');
 
     // Device A links a new sync file and turns on auto-save
     await openSync(a);

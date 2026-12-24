@@ -223,13 +223,11 @@ test('bulk Set Status lists recipe steps from selected tasks and skips tasks wit
   st = await page.evaluate(() => Object.fromEntries(window.__modules['src/state/store.js'].store.state.jobs.filter(j => j.title.startsWith('Bulk')).map(j => [j.id, j.status])));
   assert.deepEqual(st, { tA: 'part:rA_s0', tB: 'part:rB_s1', tN: 'not_ready' });
 
-  // Leaving bulk mode shows the Current Step label above the dropdown
+  // Leaving bulk mode, the task drawer shows the current step in the status select
   await page.locator('#btn-bulk-select').click();
-  const card = page.locator(`[data-set-job-status="tA"]`).first();
-  await card.waitFor();
-  const labelBox = await page.locator('.status-step-label').first().boundingBox();
-  assert.ok(labelBox && labelBox.height > 0);
-  assert.equal((await page.locator('.status-step-label').first().textContent()).trim(), 'Current Step:');
+  await page.locator('[data-open-job="tA"]').first().click();
+  await page.locator('#jm-status').waitFor();
+  assert.equal((await page.locator('#jm-status option:checked').textContent()).trim(), 'Prime');
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -51,7 +51,8 @@ test('linked paints: pick, save, see in job, discard guard, unlink + undo, save 
   // Tapping toggles visibly and marks unsaved
   const row = page.locator(`[data-toggle-pick="${target}"]`);
   await row.click();
-  assert.match(await row.textContent(), /✓ Linked/);
+  assert.match(await row.textContent(), /Linked/);
+  assert.equal(await row.getAttribute('aria-pressed'), 'true');
   assert.match(await page.locator('#picker-status').textContent(), /\+1 to add · unsaved/);
 
   // Back with unsaved picks asks first; nothing saved yet

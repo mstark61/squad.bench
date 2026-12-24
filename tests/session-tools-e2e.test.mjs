@@ -159,7 +159,7 @@ test('Design A1 Phone: Tasks | Queue toggle and End & Discard Time from End moda
     window.__modules['src/state/store.js'].store.state.jobs.reduce((n, j) => n + (j.timeLogs || []).length, 0)
   );
   await page.locator('#desk-end-btn').click();
-  assert.equal((await page.locator('#desk-end-discard').innerText()).trim(), 'End & Discard Time');
+  assert.equal((await page.locator('#desk-end-discard').innerText()).trim(), 'End & discard time');
   await page.locator('#desk-end-discard').click();
   await page.waitForFunction(() => !window.__modules['src/state/store.js'].store.deskState.open);
   const logsAfter = await page.evaluate(() =>

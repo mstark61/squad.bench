@@ -43,7 +43,7 @@ test('Session Prep Pull Paints tray: check-off, swap owned sub, and Desk Mode ac
 
   // Check off first paint and verify On Desk counter increments
   await page.locator('[data-sp-pull]').first().check();
-  await page.waitForFunction(() => /On Desk:\s*1 \//.test(document.getElementById('modal-body').textContent));
+  await page.waitForFunction(() => /On desk:\s*1 \//.test(document.getElementById('modal-body').textContent));
 
   // If a low/out paint has an in-stock sub button, test swapping it
   const swapBtns = page.locator('[data-sp-swap]');
@@ -103,6 +103,7 @@ test('Photo Studio Contrast & Value Analyzer: readout strip and Notan, Saturatio
 
   // Attach a synthetic high-contrast PNG photo directly to the first job via file upload
   await page.locator('[data-open-job]').first().click();
+  await page.locator('[data-jm-tab="photos"]').click();
   await page.waitForSelector('#jm-photo-input', { state: 'attached' });
 
   // Create a small 40x40 high-contrast PNG buffer in-browser and upload
@@ -131,7 +132,7 @@ test('Photo Studio Contrast & Value Analyzer: readout strip and Notan, Saturatio
 
   for (const mode of ['notan3', 'saturation', 'squint']) {
     await page.locator(`[data-st-filter="${mode}"]`).click();
-    await page.waitForSelector(`[data-st-filter="${mode}"].btn-soft`);
+    await page.waitForSelector(`[data-st-filter="${mode}"].chip.active[aria-pressed="true"]`);
   }
 
   assert.deepEqual(errors, []);
@@ -141,7 +142,7 @@ test('Photo Studio Contrast & Value Analyzer: readout strip and Notan, Saturatio
 test('Stats & Momentum: Pile of Potential Added vs. Painted chart and Backlog Clearance Forecast', async () => {
   const { page, errors, context } = await openApp();
 
-  await page.locator('[data-nav-tab="stats"]:visible').first().click();
+  await page.locator('#btn-achievements').click();
   await page.waitForSelector('#stats-backlog-chart');
 
   const cols = await page.locator('#stats-backlog-chart .backlog-col').count();

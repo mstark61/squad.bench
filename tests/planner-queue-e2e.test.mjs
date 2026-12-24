@@ -67,8 +67,19 @@ test('Queue as is lists the whole queue in order; Smart queue offers a pool of u
   assert.ok(await page.locator('.mobile-nav').isVisible(), 'bottom tab bar stays visible');
   assert.ok(await page.locator('#modal-root').isHidden(), 'no modal sheet');
   assert.match(await page.locator('#btn-open-desk-mobile').getAttribute('class'), /\bactive\b/, 'Plan tab is highlighted');
-  assert.ok(await page.locator('#sw-start-top').isVisible(), 'Start button in the header');
-  assert.equal(await page.locator('.sw-foot').evaluate(el => getComputedStyle(el).position), 'static');
+  // On phones Start and Back sit in a bar just above the tab bar, so the header
+  // needs no second Start button.
+  assert.ok(await page.locator('#sw-start').isVisible(), 'Start button on screen without scrolling');
+  assert.ok(await page.locator('#sw-start-top').isHidden(), 'no duplicate Start in the header');
+  const bars = await page.evaluate(() => {
+    scrollTo(0, document.body.scrollHeight);
+    const box = q => document.querySelector(q).getBoundingClientRect();
+    const out = { footBottom: box('.sw-foot').bottom, footTop: box('.sw-foot').top, navTop: box('.mobile-nav').top, lastBottom: box('.sw-plan').bottom };
+    scrollTo(0, 0);
+    return out;
+  });
+  assert.ok(bars.footBottom <= bars.navTop + 1, 'Start bar does not cover the tab bar');
+  assert.ok(bars.lastBottom <= bars.footTop + 1, 'nothing is hidden behind the Start bar');
   await page.locator('[data-sw-mode="asis"]').click();
   await page.locator('[data-sw-len="60"]').click();
   const note = await page.locator('#sw-queue-note').innerText();

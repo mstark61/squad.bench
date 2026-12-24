@@ -37,7 +37,9 @@ test('Show all reveals every catalog paint on an iPhone-sized screen', async () 
 
 test('Show all with a brand filter shows every match on a desktop screen', async () => {
   const { page, errors, context } = await openCatalog({ width: 1280, height: 900 });
-  await page.selectOption('#master-brand-sel', 'Vallejo');
+  // Wide screens filter from the side rail; the selects are for phones.
+  await page.click('[data-rail-key="brand"][data-rail-val="Vallejo"]');
+  assert.equal(await page.locator('#master-brand-sel').inputValue(), 'Vallejo', 'rail and select share the filter');
   const expected = await page.evaluate(() => {
     const m = document.getElementById('master-count-note').textContent.match(/of (\d+)/);
     return Number(m[1]);
@@ -65,7 +67,7 @@ test('+ Shop updates the card in place and the store run count', async () => {
   const before = await page.evaluate(() => document.querySelector('[data-paint-subtab="shopping"]').dataset.count).then(Number);
   await card.locator('[data-add-master-shop]').click();
   await page.waitForTimeout(150);
-  assert.match(await card.textContent(), /On List/);
+  assert.match(await card.textContent(), /On list/);
   const after = await page.evaluate(() => document.querySelector('[data-paint-subtab="shopping"]').dataset.count).then(Number);
   assert.equal(after, before + 1);
   assert.deepEqual(await page.evaluate(() => window.__jumps), []);

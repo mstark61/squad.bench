@@ -46,7 +46,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
     const id = await card.getAttribute('data-select-recipe');
     const usedBy = await page.evaluate(rid => window.__modules['src/state/store.js'].store.state.jobs
       .filter(j => (j.appliedRecipeIds || []).includes(rid)).length, id);
-    if (usedBy) assert.match(await card.innerText(), new RegExp(`Used by ${usedBy}`));
+    if (usedBy) assert.match(await card.innerText(), new RegExp(`used by ${usedBy} tasks?`));
 
     // Folding a group hides its cards
     const groupBtn = page.locator('[data-rec-group]').first();
@@ -54,10 +54,22 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
     assert.equal(await page.locator(`[data-select-recipe="${id}"]`).count(), 0);
     await page.locator('[data-rec-group]').first().click();
 
-    // Open the recipe: list is replaced by its screen
+    // Open the recipe: on phones its screen replaces the list; on wide screens
+    // the list stays beside it with the open recipe marked
     await page.locator(`[data-select-recipe="${id}"]`).click();
     await page.locator('#studio-back').waitFor();
-    assert.equal(await page.locator('[data-select-recipe]').count(), 0);
+    if (label === 'desktop') {
+      assert.equal(await page.locator(`.rec-side [data-select-recipe="${id}"][aria-current="true"]`).count(), 1);
+      // Searching the side list keeps focus and leaves the open recipe alone
+      await page.locator('#rec-search-in').pressSequentially('zzzz');
+      assert.equal(await page.locator('[data-select-recipe]').count(), 0);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'rec-search-in');
+      assert.equal(await page.locator('#studio-rec-name').inputValue(), (await recipe(id)).name);
+      await page.locator('#rec-search-in').fill('');
+      await page.locator(`.rec-side [data-select-recipe="${id}"]`).waitFor();
+    } else {
+      assert.equal(await page.locator('[data-select-recipe]').count(), 0);
+    }
     assert.equal(await page.locator('#studio-rec-name').inputValue(), (await recipe(id)).name);
     assert.ok(await page.locator('[data-apply-recipe-modal]').isVisible());
     // No thinning or dry-time inputs anywhere
@@ -95,8 +107,9 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
     assert.ok(stockTags.every(t => t === 'Out of stock'));
     assert.equal(await page.getByText('In stock', { exact: true }).count(), 0);
 
-    // Back returns to the list
+    // Back closes the recipe and returns to the list
     await page.locator('#studio-back').click();
+    await page.locator('#studio-back').waitFor({ state: 'detached' });
     await page.locator(`[data-select-recipe="${id}"]`).waitFor();
 
     assert.deepEqual(errors, []);

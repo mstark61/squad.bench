@@ -31,7 +31,7 @@ async function openDevice(opts = {}) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(url || APP_URL);
-  await page.waitForSelector('#view-catalog .card, #view-catalog [data-open-job]');
+  await page.waitForSelector('#view-catalog .task-row');
   return { context, page, errors };
 }
 
@@ -60,12 +60,12 @@ async function replaceWith(page, file) {
 }
 
 async function jobTitles(page) {
-  return page.evaluate(() => [...document.querySelectorAll('#view-catalog .card h3, #view-catalog .card [data-open-job]')].map(e => e.textContent.trim()));
+  return page.evaluate(() => [...document.querySelectorAll('#view-catalog .task-row .task-name')].map(e => e.textContent.trim()));
 }
 
 async function deleteJob(page, title) {
-  const card = page.locator('#view-catalog .card', { hasText: title }).first();
-  await card.getByRole('button', { name: 'Details' }).click();
+  await page.locator('#view-catalog .task-row [data-open-job]', { hasText: title }).first().click();
+  await page.click('[data-jm-tab="details"]');
   await page.click('#jm-delete-job');
   await page.click('#cfm-ok-btn');
   await page.waitForFunction(t => !document.querySelector('#view-catalog')?.textContent.includes(t), title);
@@ -212,7 +212,7 @@ test('a linked file is checked for other devices\' changes when the app comes ba
 
     // The auto-save setting survives a restart
     await a.page.reload();
-    await a.page.waitForSelector('#view-catalog .card');
+    await a.page.waitForSelector('#view-catalog .task-row');
     assert.equal(await a.page.evaluate(() => localStorage.getItem('squadbench_linked_autosave_v1')), '1');
     await openSync(a.page);
     assert.ok(await a.page.isChecked('#fs-autosync-chk'));

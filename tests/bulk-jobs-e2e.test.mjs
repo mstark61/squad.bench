@@ -260,8 +260,8 @@ test('job type is gone: old saves load without it, details show only Models, siz
   assert.ok(out.est);
 
   await page.locator('[data-open-job]').first().click();
-  // Models sits in the folded "More details" section of the job modal
-  await page.locator('#jm-more-details > summary').click();
+  // Models sits on the Details tab of the task drawer
+  await page.locator('[data-jm-tab="details"]').click();
   await page.locator('#jm-count').waitFor();
   assert.equal(await page.locator('#jm-type').count(), 0);
   await page.locator('#jm-count').fill('7');
@@ -269,7 +269,7 @@ test('job type is gone: old saves load without it, details show only Models, siz
   await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.jobs.some(j => j.modelCount === 7));
 
   // New Job modal has no Type select either
-  await page.locator('#modal-root .btn-secondary, #jm-done').first().click().catch(() => {});
+  await page.locator('#jm-done').click();
   await page.evaluate(() => window.__modules['src/views/catalogView.js'].openNewJobModal());
   assert.equal(await page.locator('#new-job-form [name="jobType"]').count(), 0);
   assert.equal(await page.locator('#new-job-form [name="modelCount"]').count(), 1);

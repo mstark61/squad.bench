@@ -200,14 +200,14 @@ test('queue as is: walks the queue job by job and step by step, never skipping a
   assert.ok(short.items.every(it => it.jobId === 'j_marine'));
 });
 
-test('smart queue pool: jobs sharing a top-3 paint within two steps, at most 10, picks drive the plan', () => {
+test('smart queue pool: jobs sharing a top-10 paint within two steps, at most 10, picks drive the plan', () => {
   const state = makeState();
-  // Ten more queued jobs on the Bug recipe (black, wash) behind the top three.
+  // Twelve more queued jobs on the Bug recipe (black, wash) behind the first four.
   for (let i = 0; i < 12; i++) {
     state.jobs.push({ id: `j_extra${i}`, title: `Extra ${i}`, modelCount: 1, status: 'built', inQueue: true, queueOrder: 10 + i, appliedRecipeIds: ['r_bug'], completedSteps: [], batchMatrix: {}, stepSamples: [] });
   }
   const { pool, anchorIds } = buildSmartPool(state);
-  assert.deepEqual(anchorIds, ['j_marine', 'j_captain', 'j_bug']);
+  assert.deepEqual(anchorIds, ['j_marine', 'j_captain', 'j_bug', 'j_ork', 'j_extra0', 'j_extra1', 'j_extra2', 'j_extra3', 'j_extra4', 'j_extra5']);
   assert.ok(pool.length <= 10, 'never more than 10 suggestions');
   const extra = pool.find(x => x.jobId === 'j_extra0');
   assert.ok(extra, 'a job sharing Abaddon Black with the Captain/Bug is suggested');

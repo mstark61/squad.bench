@@ -70,11 +70,10 @@ test('Session Prep Pull Paints tray: check-off, swap owned sub, and Desk Mode ac
 test('Paint Rack Coverage Map & Duplicate Detector: inspect cells, add gap to shopping list, check duplicates', async () => {
   const { page, errors, context } = await openApp();
 
-  // Rack Map lives on the Tools tab; the Paints header has only + Add ▾ now.
+  // Rack Map lives on the Tools tab; the Paints header has only + Add now.
   await page.locator('[data-nav-tab="paints"]:visible').first().click();
   assert.equal(await page.locator('#btn-rack-map, #btn-rack-audit').count(), 0, 'rack tools left the Paints header');
-  await page.locator('#view-actions [data-menu-toggle]').click();
-  assert.deepEqual(await page.locator('#view-actions .menu-pop [id]').evaluateAll(els => els.map(e => e.id)), ['btn-new-paint-single', 'btn-import-paints-csv', 'btn-export-paints-csv']);
+  assert.deepEqual(await page.locator('#view-actions button').evaluateAll(els => els.map(e => e.id)), ['btn-new-paint']);
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
   await page.locator('#tool-rack-map').click();
   await page.waitForSelector('.rack-map-grid');

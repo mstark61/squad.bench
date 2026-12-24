@@ -91,8 +91,8 @@ function getRecipe(page, name) {
 test('Recipe from Photo: white balance, two parts, detailed mode, saved with a thumbnail', async () => {
   const { context, page, errors } = await openApp();
   await page.click('[data-nav-tab="recipes"]');
-  await page.click('.split-btn [data-menu-toggle]');
-  await page.click('#btn-photo-recipe');
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-photo-recipe');
   await page.setInputFiles('#pw-file', PHOTO);
   await page.waitForSelector('#pw-canvas');
 
@@ -150,8 +150,8 @@ test('Recipe from Photo: white balance, two parts, detailed mode, saved with a t
 test('Convert to My Paints: preset uses owned paints, brand + slider change results, buy goes to shopping list only on tap', async () => {
   const { context, page, errors } = await openApp();
   await page.click('[data-nav-tab="recipes"]');
-  await page.click('.split-btn [data-menu-toggle]');
-  await page.click('#btn-preset-recipes');
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-preset-recipes');
   await page.click('[data-convert-preset="pre_blood_angels"]');
   await page.waitForSelector('#cv-root');
   const text = await page.locator('#cv-root').innerText();
@@ -170,6 +170,8 @@ test('Convert to My Paints: preset uses owned paints, brand + slider change resu
   const buyBtn = page.locator('[data-cv-buy]:not([disabled])').first();
   if (await buyBtn.count()) {
     await buyBtn.click();
+    // The sheet redraws after saving; fill the name in only once it has.
+    await page.waitForSelector('[data-cv-buy][disabled]');
     assert.equal(await page.evaluate(() => (window.__modules['src/state/store.js'].store.state.shoppingExtras || []).length), extrasBefore + 1);
   }
   await page.fill('#cv-name', 'E2E converted');
@@ -213,8 +215,8 @@ test('Preset loading still works after the refactor', async () => {
   const { context, page, errors } = await openApp();
   await page.click('[data-nav-tab="recipes"]');
   const before = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.recipes.length);
-  await page.click('.split-btn [data-menu-toggle]');
-  await page.click('#btn-preset-recipes');
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-preset-recipes');
   await page.click('[data-load-preset="pre_black_templars"]');
   await page.waitForSelector('#modal-root.hidden', { state: 'attached' });
   const after = await page.evaluate(() => {
@@ -281,8 +283,8 @@ test('Phone: a screenshot is trimmed to the photo, and the part tools work in th
   });
   writeFileSync(shot, Buffer.from(b64, 'base64'));
   await page.locator('[data-nav-tab="recipes"]:visible').first().click();
-  await page.click('.split-btn [data-menu-toggle]');
-  await page.click('#btn-photo-recipe');
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-photo-recipe');
   await page.setInputFiles('#pw-file', shot);
   await page.waitForSelector('#pw-canvas');
   const dims = await page.evaluate(() => { const c = document.getElementById('pw-canvas'); return { w: c.width, h: c.height }; });

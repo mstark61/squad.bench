@@ -10499,7 +10499,7 @@ function makePlanItem(c, startOffsetMin, modelsToDo, estMin, finishesStep) {
 // one's next few due steps, and finds other queued jobs that use the same
 // paint (or, optionally, a similar one) within two steps of where they are.
 // --------------------------------------------------------------------------
-const SMART_POOL_MAX = 10;
+const SMART_POOL_MAX = 20;
 const SMART_ANCHORS = 10;
 const SMART_STEP_WINDOW = 3; // the next due step plus the two after it
 const SIMILAR_PAINT_DE = 8;  // CIEDE2000 distance that still reads as "the same colour"
@@ -17011,7 +17011,7 @@ __modules['src/views/sessionWizard.js'] = (function () {
 // 1-Sheet Plan Session Modal
 // One planner: pick a length, then how to fill it:
 //   - Queue as is: the Up Next list in order, job by job, step by step.
-//   - Smart queue: up to 10 suggested jobs that share paint with the top 10
+//   - Smart queue: up to 20 suggested jobs that share paint with the top 10
 //     queued jobs within two steps (exact paints, or similar ones when
 //     ticked). The user ticks which suggestions go in.
 // Start launches directly into "At the Desk" with the live session timer.
@@ -17345,7 +17345,7 @@ function asIsListHtml(bd, plan) {
     </ul>`;
 }
 
-// Smart queue: a pool of up to 10 jobs that share paint with the top 10 queued
+// Smart queue: a pool of up to 20 jobs that share paint with the top 10 queued
 // jobs within two steps. Tap to put a job in or out of the session.
 function smartPoolHtml(plan) {
   const { pool } = smartPool();
@@ -17406,7 +17406,7 @@ function renderSheet(plan, bd) {
         </div>
         <p class="sub">${wz.mode === 'asis'
           ? 'Your queue in order: the first task\'s next steps, then the next task.'
-          : 'Up to 10 tasks that use the same paints as your top 10, so you can paint them in one run.'}</p>
+          : 'Up to 20 tasks that use the same paints as your top 10, so you can paint them in one run.'}</p>
       </div>
 
       <div class="sw-block">

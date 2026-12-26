@@ -5,7 +5,7 @@ description: Prove a Squad Bench change works before calling it done. Use after 
 
 # Verify Squad Bench
 
-A change is done when you have seen it work on iPhone, iPad and laptop sizes, and the two promises still hold: **it works offline** and **data stays on the device**.
+A change is done when you have seen it work on iPhone, iPad and laptop sizes, and the three promises still hold: **it works offline**, **data stays on the device**, and **updates never cost a painter their data**.
 
 ## 1. Set up (once per checkout)
 
@@ -43,7 +43,7 @@ It opens each tab and Session at iPhone, iPad (both ways up) and laptop sizes. I
 It only sees the opening screens with sample data. So also:
 
 1. Drive the changed feature itself in Playwright at 390x844, 820x1180, 1180x820 and 1280x900: use it the way a painter would, then try an empty, a very long and a wrong input.
-2. If it saves anything, reload and confirm it is still there.
+2. If it saves anything, reload and confirm it is still there. If you changed how data is stored, save data with the version on `main`, then open it with your version and confirm nothing is missing. If the change overwrites or bulk-deletes, confirm a restore point was saved first.
 3. Open the screenshots and look at them. Check for clipped buttons, overlaps and unreadable text. If you touched colors, check a light theme as well as a dark one.
 
 ## 4. Before a PR

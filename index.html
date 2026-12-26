@@ -11067,6 +11067,66 @@ const TECHNIQUES = [
   'Weathering / Enamel'
 ];
 
+// Drag a list row by its handle (mouse, pen or finger). The dragged row never
+// moves in the DOM, its neighbors move around it: a browser drops the pointer
+// when the element holding it is re-inserted, which left rows stuck lifted.
+let endRowDrag = null;
+function dragRow(e, row, { follow = false, scroll, onDrop }) {
+  endRowDrag?.(true); // a drag whose release never arrived ends here
+  const list = row.parentElement;
+  const pointer = e.pointerId;
+  let startY = e.clientY;
+  let y = e.clientY;
+  let frame = 0;
+  row.classList.add('dragging');
+  const place = () => {
+    for (;;) {
+      if (follow) row.style.transform = `translateY(${y - startY}px)`;
+      const box = row.getBoundingClientRect();
+      const mid = follow ? box.top + box.height / 2 : y;
+      const prev = row.previousElementSibling, next = row.nextElementSibling;
+      const pr = prev?.getBoundingClientRect(), nr = next?.getBoundingClientRect();
+      if (pr && mid < pr.top + pr.height / 2) { list.insertBefore(prev, row.nextSibling); startY -= pr.height; }
+      else if (nr && mid > nr.top + nr.height / 2) { list.insertBefore(next, row); startY += nr.height; }
+      else return;
+    }
+  };
+  // Scroll while the pointer rests near an edge, so a long list can be crossed in one drag.
+  const autoScroll = () => {
+    const { box, top, bottom } = scroll();
+    const by = y < top ? -9 : y > bottom ? 9 : 0;
+    if (by) {
+      const was = box.scrollTop;
+      box.scrollTop += by;
+      startY -= box.scrollTop - was;
+      place();
+    }
+    frame = requestAnimationFrame(autoScroll);
+  };
+  const move = ev => { if (ev.pointerId === pointer) { y = ev.clientY; place(); } };
+  const finish = cancelled => {
+    endRowDrag = null;
+    cancelAnimationFrame(frame);
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', cancel);
+    window.removeEventListener('blur', blur);
+    row.classList.remove('dragging');
+    row.style.transform = '';
+    // Skip the drop if the list was redrawn under the drag: its order is stale.
+    if (list.isConnected) onDrop(cancelled);
+  };
+  const up = ev => { if (ev.pointerId === pointer) finish(false); };
+  const cancel = ev => { if (ev.pointerId === pointer) finish(true); };
+  const blur = () => finish(true);
+  endRowDrag = finish;
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', cancel);
+  window.addEventListener('blur', blur);
+  frame = requestAnimationFrame(autoScroll);
+}
+
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -12192,7 +12252,7 @@ function bindMenuEvents() {
   });
 }
 
-  return { STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, jobStatusProgress, setJobStatus, advanceJobPartIfFinished, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, icon, recipeColors, jobColors, tileHtml, inkOn, ribbonHtml, jobRibbonHtml, folderParts, folderColor, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
+  return { dragRow, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, jobStatusProgress, setJobStatus, advanceJobPartIfFinished, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, icon, recipeColors, jobColors, tileHtml, inkOn, ribbonHtml, jobRibbonHtml, folderParts, folderColor, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
 })();
 // --- Module: src/state/timer.js ---
 __modules['src/state/timer.js'] = (function () {
@@ -15844,7 +15904,7 @@ __modules['src/views/deskMode.js'] = (function () {
 const { findClosestPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJobPartIfFinished, formatHMS, formatMinutes, esc, toast, icon, inkOn, TECHNIQUES, closeModal } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJobPartIfFinished, formatHMS, formatMinutes, esc, toast, icon, inkOn, TECHNIQUES, closeModal, dragRow } = __modules['src/state/store.js'];
 const {
   getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer,
   discardTimer, getSessionToolsState, formatCountdownMMSS,
@@ -16616,40 +16676,14 @@ async function renderDeskOverlay() {
     handle.addEventListener('pointerdown', e => {
       if (e.button > 0) return;
       e.preventDefault();
-      const row = handle.closest('li');
       const scroller = root.querySelector('.desk-a1-shell');
-      let y = e.clientY;
-      let frame = 0;
-      row.classList.add('dragging');
-      try { handle.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-      const place = () => {
-        const before = [...list.children].find(li => li !== row && y < li.getBoundingClientRect().top + li.offsetHeight / 2);
-        if (before !== row.nextElementSibling) {
-          list.insertBefore(row, before || null);
-          try { handle.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-        }
-      };
-      // Scroll the screen while the finger rests near its top or bottom edge.
-      const autoScroll = () => {
-        const box = scroller.getBoundingClientRect();
-        const by = y < box.top + 60 ? -8 : y > box.bottom - 60 ? 8 : 0;
-        if (by) { scroller.scrollTop += by; place(); }
-        frame = requestAnimationFrame(autoScroll);
-      };
-      const move = ev => { y = ev.clientY; place(); };
-      const end = ev => {
-        cancelAnimationFrame(frame);
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', end);
-        window.removeEventListener('pointercancel', end);
-        row.classList.remove('dragging');
-        if (ev.type === 'pointerup') saveOrder(listKeys());
-        else renderDeskOverlay();
-      };
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', end);
-      window.addEventListener('pointercancel', end);
-      frame = requestAnimationFrame(autoScroll);
+      dragRow(e, handle.closest('li'), {
+        scroll: () => {
+          const box = scroller.getBoundingClientRect();
+          return { box: scroller, top: box.top + 60, bottom: box.bottom - 60 };
+        },
+        onDrop: cancelled => { if (cancelled) renderDeskOverlay(); else saveOrder(listKeys()); }
+      });
     });
   });
 
@@ -23890,7 +23924,7 @@ const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas, analyzePhotoValues, sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, icon, jobColors, tileHtml, jobRibbonHtml, folderParts, folderColor, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, icon, jobColors, tileHtml, jobRibbonHtml, folderParts, folderColor, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, dragRow } = __modules['src/state/store.js'];
 const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
 const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
@@ -24536,43 +24570,19 @@ function bindQueueReorder(root) {
       if (e.button) return;
       e.preventDefault();
       grip.focus({ preventScroll: true });
-      const row = grip.closest('[data-queue-id]');
       const before = idsNow().join();
-      let startY = e.clientY;
-      grip.setPointerCapture(e.pointerId);
-      row.classList.add('dragging');
-      const move = ev => {
-        // Near the top or bottom edge, scroll so a long queue can be crossed in one drag.
-        const edge = ev.clientY < 130 ? -9 : ev.clientY > window.innerHeight - 110 ? 9 : 0;
-        if (edge) {
-          const box = list.scrollHeight > list.clientHeight + 2 ? list : document.scrollingElement;
-          const was = box.scrollTop;
-          box.scrollTop += edge;
-          startY -= box.scrollTop - was;
+      dragRow(e, grip.closest('[data-queue-id]'), {
+        follow: true,
+        scroll: () => ({
+          box: list.scrollHeight > list.clientHeight + 2 ? list : document.scrollingElement,
+          top: 130,
+          bottom: window.innerHeight - 110
+        }),
+        onDrop: async () => {
+          const ids = idsNow();
+          if (ids.join() !== before) await saveQueueOrder(ids, 'Reordered queue');
         }
-        const mid = () => { const r = row.getBoundingClientRect(); return r.top + r.height / 2; };
-        row.style.transform = `translateY(${ev.clientY - startY}px)`;
-        for (;;) {
-          const prev = row.previousElementSibling, next = row.nextElementSibling;
-          const pr = prev?.getBoundingClientRect(), nr = next?.getBoundingClientRect();
-          if (pr && mid() < pr.top + pr.height / 2) { list.insertBefore(row, prev); startY -= pr.height; }
-          else if (nr && mid() > nr.top + nr.height / 2) { list.insertBefore(next, row); startY += nr.height; }
-          else break;
-          row.style.transform = `translateY(${ev.clientY - startY}px)`;
-        }
-      };
-      const end = async () => {
-        grip.removeEventListener('pointermove', move);
-        grip.removeEventListener('pointerup', end);
-        grip.removeEventListener('pointercancel', end);
-        row.classList.remove('dragging');
-        row.style.transform = '';
-        const ids = idsNow();
-        if (ids.join() !== before) await saveQueueOrder(ids, 'Reordered queue');
-      };
-      grip.addEventListener('pointermove', move);
-      grip.addEventListener('pointerup', end);
-      grip.addEventListener('pointercancel', end);
+      });
     });
   });
 }

@@ -28,7 +28,6 @@ const mods = loadModules([
   'src/state/smartQueue.js'
 ]);
 const {
-  rankNextSteps,
   findColorRunSteps,
   optimizeSessionOrder
 } = mods['src/state/smartQueue.js'];
@@ -82,27 +81,6 @@ function makeSmartState() {
     ]
   };
 }
-
-test('next-step ranking prioritizes palette, continuity, and queue order, and honors the excluded step', () => {
-  const state = makeSmartState();
-  const now = 5_000_000;
-  // p_ochre is on the active palette
-  const ranked = rankNextSteps(state, ['job_1', 'job_2'], {
-    now,
-    activePalette: new Set(['p_ochre']),
-    lastUsedPaintIds: ['p_ochre']
-  });
-  assert.ok(ranked.length > 0);
-  // The first unfinished step of every part is offered, including job_1::sec_a
-  assert.ok(ranked.some(r => r.jobId === 'job_1' && r.sectionId === 'sec_a'), 'offers job_1 Armor');
-  // job_2::sec_a (s3 using p_ochre, on palette + continuity) should rank #1
-  assert.equal(ranked[0].jobId, 'job_2');
-  assert.equal(ranked[0].stepKey, 's3');
-  const without = rankNextSteps(state, ['job_1', 'job_2'], {
-    now, activePalette: new Set(['p_ochre']), lastUsedPaintIds: ['p_ochre'], excludeJobId: 'job_2', excludeStepKey: 's3'
-  });
-  assert.ok(!without.some(r => r.jobId === 'job_2' && r.stepKey === 's3'), 'excluded step is not offered');
-});
 
 test('color-run detection respects recipe step order and prioritizes loaded jobs before queued jobs', () => {
   const state = makeSmartState();

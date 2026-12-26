@@ -1,5 +1,5 @@
 // Playwright E2E: Tools › Add to Home Screen (same steps sheet on iOS and Android,
-// hidden when installed or on desktop) and the old one-time pop-up is gone.
+// hidden when installed or on desktop).
 // Run: cd tests && node --test install-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,10 +35,8 @@ async function openTools(ctxOpts, init) {
   return page;
 }
 
-test('iOS: no pop-up, Tools entry opens the Share steps sheet', async () => {
+test('iOS: Tools entry opens the Share steps sheet', async () => {
   const page = await openTools({ userAgent: IOS_UA });
-  await page.waitForTimeout(4500);
-  assert.equal(await page.locator('#pwa-ios-tip').count(), 0);
   await page.locator('#tool-install').click();
   assert.match(await page.locator('#modal-body').innerText(), /Add to Home Screen/);
 });

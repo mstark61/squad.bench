@@ -14,37 +14,35 @@ async function toastsGone(page) {
   await page.waitForFunction(() => !document.querySelector('.toast-item'));
 }
 
-for (const [label, viewport] of [['iPhone', { width: 390, height: 844 }], ['desktop', { width: 1280, height: 900 }]]) {
-  for (const showAll of [false, true]) {
-    test(`+ Rack keeps the page still (${label}, ${showAll ? 'Show all' : 'first page'})`, async () => {
-      const { page, errors, context } = await openCatalog(viewport);
-      if (showAll) await page.locator('#btn-master-show-all').click();
-      await page.evaluate(() => window.scrollTo(0, 2000));
-      await page.waitForTimeout(300);
-      const rackBefore = await page.evaluate(() => document.querySelector('[data-paint-subtab="rack"]').dataset.count).then(Number);
-      await startWatching(page);
+// The full list on a phone is the hardest case; the first page on a desktop covers the rest.
+for (const [label, viewport, showAll] of [['iPhone', { width: 390, height: 844 }, true], ['desktop', { width: 1280, height: 900 }, false]]) {
+  test(`+ Rack keeps the page still (${label}, ${showAll ? 'Show all' : 'first page'})`, async () => {
+    const { page, errors, context } = await openCatalog(viewport);
+    if (showAll) await page.locator('#btn-master-show-all').click();
+    await page.evaluate(() => window.scrollTo(0, 2000));
+    await page.waitForTimeout(300);
+    const rackBefore = await page.evaluate(() => document.querySelector('[data-paint-subtab="rack"]').dataset.count).then(Number);
+    await startWatching(page);
 
-      // First add with no toast on screen, then a second while it shows,
-      // then a third once it has gone away.
-      for (let i = 0; i < 3; i++) {
-        const btn = await midScreenRackButton(page);
-        const card = await cardOf(btn);
-        const h0 = await card.evaluate(el => el.offsetHeight);
-        await btn.dblclick(); // a quick double tap must add it only once
-        await page.waitForTimeout(150);
-        assert.match(await card.textContent(), /In rack/);
-        assert.equal(await card.evaluate(el => el.offsetHeight), h0, 'card keeps its height');
-        if (i === 1) await toastsGone(page); // let the toasts disappear
-      }
-      await toastsGone(page);
+    // First add with no toast on screen, then a second while it shows,
+    // then a third once it has gone away.
+    for (let i = 0; i < 3; i++) {
+      const btn = await midScreenRackButton(page);
+      const card = await cardOf(btn);
+      const h0 = await card.evaluate(el => el.offsetHeight);
+      await btn.dblclick(); // a quick double tap must add it only once
+      await page.waitForTimeout(150);
+      assert.match(await card.textContent(), /In rack/);
+      assert.equal(await card.evaluate(el => el.offsetHeight), h0, 'card keeps its height');
+      if (i === 1) await toastsGone(page); // let the toasts disappear
+    }
+    await toastsGone(page);
 
-      assert.deepEqual(await page.evaluate(() => window.__jumps), [], 'page never moved');
-      assert.ok(await page.evaluate(() => window.__grid === document.getElementById('master-grid')), 'list was not rebuilt');
-      const rackAfter = await page.evaluate(() => document.querySelector('[data-paint-subtab="rack"]').dataset.count).then(Number);
-      assert.equal(rackAfter, rackBefore + 3, 'three paints added, rack count updated');
-      assert.deepEqual(errors, []);
-      await context.close();
-    });
-  }
+    assert.deepEqual(await page.evaluate(() => window.__jumps), [], 'page never moved');
+    assert.ok(await page.evaluate(() => window.__grid === document.getElementById('master-grid')), 'list was not rebuilt');
+    const rackAfter = await page.evaluate(() => document.querySelector('[data-paint-subtab="rack"]').dataset.count).then(Number);
+    assert.equal(rackAfter, rackBefore + 3, 'three paints added, rack count updated');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
 }
-

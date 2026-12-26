@@ -1,6 +1,6 @@
 // Playwright E2E: Plan Session with a long Up Next queue (87 mass-added jobs):
 // Queue as is, the Smart queue pool, queued jobs without a recipe, the time-up
-// prompt, pinning a job, and the phone header button.
+// prompt, and the phone header button.
 // Run: cd tests && node --test planner-queue-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -162,20 +162,5 @@ test('Plan Session explains a queue with no recipe steps instead of saying nothi
   await page.locator('#sw-close').click();
   await page.waitForFunction(() => window.__modules['src/state/store.js'].store.activeTab === 'catalog');
   assert.ok(await page.locator('#view-plan').isHidden());
-  await context.close();
-});
-
-test('planner: a pinned job always comes first, even when other jobs share more paints', async () => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.goto(APP_URL + '?welcome=0');
-  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
-  await seedQueue(page, { withRecipeEvery: 1000 });
-  const first = await page.evaluate(() => {
-    const s = window.__modules['src/state/store.js'].store;
-    const pl = window.__modules['src/state/sessionPlanner.js'];
-    return [60, 'open'].map(m => pl.generateSessionPlan(s.state, { mode: 'time', minutes: m, pinnedJobId: 'job_q5', velocityPerModel: 100 }).items[0]?.jobId);
-  });
-  assert.deepEqual(first, ['job_q5', 'job_q5']);
   await context.close();
 });

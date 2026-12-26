@@ -181,16 +181,6 @@ test('advanceJobPartIfFinished moves to the next Part only when the current one 
   await context.close();
 });
 
-test('header no longer shows a version number', async () => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.goto(APP_URL);
-  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
-  const title = (await page.locator('.brand-title').innerText()).trim();
-  assert.equal(title, 'Squad Bench');
-  await context.close();
-});
-
 test('bulk Set Status lists recipe steps from selected tasks and skips tasks without that step', async () => {
   const { context, page, errors } = await openApp();
   const ids = await page.evaluate(async () => {

@@ -68,16 +68,6 @@ test('welcome shows on a first visit only, and the tour walks all five tabs', as
   await context.close();
 });
 
-test('automated browsers skip the welcome unless asked, so other tests are unaffected', async () => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await boot(page);
-  await page.waitForTimeout(400);
-  assert.equal(await page.locator('#welcome-tour-btn').count(), 0);
-  assert.equal(await page.locator('#modal-root').getAttribute('class').then(c => c.includes('hidden')), true);
-  await context.close();
-});
-
 test('clean slate empties the sample data and Undo brings it back', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();

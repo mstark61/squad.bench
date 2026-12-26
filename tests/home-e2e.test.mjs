@@ -82,3 +82,17 @@ test('marking a step done on Home moves to the next step', async () => {
   await page.waitForFunction(t => document.querySelector('.upnext').textContent === t, step);
   await page.context().close();
 });
+
+test('the up next buttons fit inside the bench at iPad and laptop widths', async () => {
+  for (const width of [900, 1024, 1180, 1280, 1399, 1400, 1600]) {
+    const { page } = await openApp({ viewport: { width, height: 820 } });
+    const fits = () => page.$eval('.home-bench', el => el.scrollWidth <= el.clientWidth);
+    assert.ok(await fits(), `buttons are cut off at ${width}px`);
+    assert.ok(await page.locator('[data-paint-later]').isVisible());
+    await page.click('[data-start-painting]');
+    await page.click('#desk-leave');
+    await page.waitForSelector('#global-timer-pill:not(.hidden)');
+    assert.ok(await fits(), `buttons are cut off at ${width}px while painting`);
+    await page.context().close();
+  }
+});

@@ -606,6 +606,12 @@ button.upnext-title:hover { color: var(--accent-text); }
   .home[data-home-view="goals"] .home-goals { grid-column: 2; padding: 8px 32px 0; }
   .home[data-home-view="goals"] :is(.home-tools, .home-status, .home-folders, .home-active, .home-body) { display: none; }
 }
+/* The bench is too narrow here for all three buttons in one row. */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .upnext-cta:has([data-paint-later]) { flex-wrap: wrap; }
+  .upnext-cta:has([data-paint-later]) .btn-primary { flex: 1 0 100%; }
+  .upnext-cta [data-paint-later] { flex: 1; }
+}
 @media (min-width: 1280px) {
   .home-folders { display: none; }
   .home-body { display: grid; grid-template-columns: 226px minmax(0, 1fr); align-items: start; }

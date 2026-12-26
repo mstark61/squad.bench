@@ -9311,6 +9311,13 @@ function normalizeJobStatus(v) {
   return lookupJobStatus(v) || 'not_ready';
 }
 
+// Photos arrive in sync and backup files, which may come from someone else. Keep
+// only embedded images: never markup, and never an address on another site.
+function safePhotoUrl(v) {
+  const url = typeof v === 'string' ? v.trim() : '';
+  return /^data:image\/[a-z0-9.+-]+(;[a-z0-9=.-]+)*;base64,[a-z0-9+/=\s]+$/i.test(url) ? url : '';
+}
+
 function normalizeTsMap(raw) {
   const out = {};
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
@@ -9471,7 +9478,7 @@ function migrateStateToV2(raw) {
       ...ph,
       id: ph.id || uid('ph'),
       label: ph.label === 'finished' ? 'finished' : ph.label === 'reference' ? 'reference' : 'wip',
-      dataUrl: ph.dataUrl || '',
+      dataUrl: safePhotoUrl(ph.dataUrl),
       createdAt: ph.createdAt || Date.now(),
       pins: (Array.isArray(ph.pins) ? ph.pins : []).map(pin => ({
         ...pin,
@@ -25540,7 +25547,7 @@ function openJobModal(jobId) {
     <div class="jm" data-jm-job="${esc(job.id)}">
       <div class="jm-hero">
         ${cover
-          ? `<button type="button" class="jm-cover" data-jm-cover="${esc(cover.id)}" aria-label="Open photo"><img src="${cover.dataUrl}" alt="" /></button>`
+          ? `<button type="button" class="jm-cover" data-jm-cover="${esc(cover.id)}" aria-label="Open photo"><img src="${esc(cover.dataUrl)}" alt="" /></button>`
           : tileHtml(jobColors(job), 'lg')}
         <div class="jm-hero-text">
           <p id="jm-folder-name" class="jm-folder">${esc(store.getFolderName(job.folderId))}</p>
@@ -25692,7 +25699,7 @@ function jmPhotosHtml(job) {
       <div class="jm-photos">
         ${photos.map(ph => `
           <figure class="jm-photo">
-            <img src="${ph.dataUrl}" alt="${esc(PHOTO_LABELS[ph.label] || ph.label)} photo" data-open-studio-photo="${esc(ph.id)}" tabindex="0" role="button" />
+            <img src="${esc(ph.dataUrl)}" alt="${esc(PHOTO_LABELS[ph.label] || ph.label)} photo" data-open-studio-photo="${esc(ph.id)}" tabindex="0" role="button" />
             <figcaption>
               <span>${esc(PHOTO_LABELS[ph.label] || ph.label)}${(ph.pins || []).length ? ` · <span class="num">${ph.pins.length}</span> pin${ph.pins.length === 1 ? '' : 's'}` : ''}</span>
               <button type="button" data-del-photo="${esc(ph.id)}" class="btn btn-ghost icon-btn" aria-label="Delete photo">${icon('trash')}</button>
@@ -26712,9 +26719,9 @@ function openPhotoCompareModal(job) {
         </div>
 
         <div id="cmp-stage" class="compare-container">
-          <img src="${rightPh.dataUrl}" alt="After" class="compare-img" />
+          <img src="${esc(rightPh.dataUrl)}" alt="After" class="compare-img" />
           <div id="cmp-clip" class="compare-after-clip" style="clip-path: inset(0 ${100 - splitPct}% 0 0);">
-            <img src="${leftPh.dataUrl}" alt="Before" class="compare-img" />
+            <img src="${esc(leftPh.dataUrl)}" alt="Before" class="compare-img" />
           </div>
           <div id="cmp-div" class="compare-divider" style="left:${splitPct}%;">
             <div class="compare-knob">${icon('swap')}</div>

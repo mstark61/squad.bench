@@ -2,6 +2,8 @@
 
 Read `docs/PRODUCT.md` before adding, changing or removing a feature. Its three promises come first.
 
+Read `docs/SECURITY.md` before touching imports, sharing, sync or saving, or putting new content on the page.
+
 # Branch naming
 
 Every branch gets its own Cloudflare preview URL: `<branch>-squad-bench.mstark61.workers.dev`. So branch names must be short and URL-safe.

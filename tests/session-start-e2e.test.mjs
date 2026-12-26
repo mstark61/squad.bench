@@ -64,9 +64,7 @@ test('a long queue is all listed, only a few are suggested, and a task without a
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing cut off on the right');
 
   await page.locator('[data-ss-start="job_q0"]').click(); // job_q0 has no recipe
-  await page.locator('#desk-journal-btn').click();
-  await page.locator('#jr-add-step').waitFor();
-  assert.equal(await page.locator('#jr-title').inputValue(), 'Squad 0');
+  await page.locator('#desk-add-step').waitFor();
   assert.ok(await page.evaluate(() => Boolean(window.__modules['src/state/store.js'].store.state.activeTimer)), 'timer keeps running');
   assert.deepEqual(errors, []);
   await context.close();

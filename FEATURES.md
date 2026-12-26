@@ -16,7 +16,6 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 8. ["At the Desk" Focus Mode](#8-at-the-desk-focus-mode)
 9. [Session timer & time tracking](#9-session-timer--time-tracking)
    - [The Session tab](#the-session-tab)
-   - [Painting journal](#painting-journal)
 10. [Recipes & Mixes](#10-recipes--mixes)
 11. [Recipe tools & Tools tab: From Photo, Convert, Blend Ladder, Mix Finder, Paste / write recipe](#11-recipe-tools)
 12. [Recipe sharing: card, PDF, link, JSON](#12-recipe-sharing)
@@ -342,15 +341,16 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - When a timed session runs out, Focus plays the alarm and asks what to do next (see §9).
 
 **The paint**
-- A strip of every step; tap one to jump to it.
-- **All steps** lists every step by recipe Part with its paint, whether it is done (or how many models have had it) and the usual time per model. Pick any one: steps don't have to be painted in order, and the recipe itself isn't changed.
-- **On this step** shows the time since your last Done, or since you picked the step in All steps.
+- **Steps** is a checklist of every step for the task. Tap a step to paint it, or tick it when it's done, in any order. A batch asks how many models you did.
+- Drag a step by its handle (or focus the handle and use ↑ ↓) to put this task in your own order. The recipe isn't changed. **Save as recipe** keeps your order as a new recipe.
+- A task with no recipe builds its own: **Add a step** picks a paint from your rack, and you can change its technique and part or remove it.
+- **Add photo** and **Notes** are saved on the task. **Steps from photo** (tasks without a shared recipe) reads the latest photo with Recipe from Photo; paints you don't own are skipped.
+- **On this step** shows the time since your last Done, or since you picked a step.
 - A large block in the paint's own color, with the paint name and brand, the technique and "Step X of N".
 - Below it: the task, model count and the recipe Part the step belongs to.
 - Mix steps show the **Mix Formula** with each paint's parts. The step's note is shown below.
 - If a step's paint is marked Out, a banner names the closest in-stock substitute from your rack.
 - A **Next up** cue shows the next step and says "Same paint next" or "Rinse next".
-- A task with no recipe can also be painted straight into the **Painting journal**.
 - If the task has no recipe, you can pick one and **Attach Recipe** right here.
 - When every step is done, an "All N recipe steps complete!" banner offers **✓ Mark Complete**.
 
@@ -406,17 +406,6 @@ Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. No
 - **Time limit** (optional): None, 30, 60 or 90 min; your choice is remembered.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged.
 - While a timer is running, **Back to painting** returns to it.
-- **Painting journal** opens the journal (see below).
-
-### Painting journal
-
-A record of what you painted. Open it from the **Session** tab, **Tools › Keep track**, or the painting screen of a task with no recipe.
-
-- Steps you finish on the painting screen (or with ✓ on Home) are added to that task's entry for the day, with their paints, models and minutes. The same step again adds to them.
-- You can also write entries by hand: title, date, models, photos, notes, and for each step the paint, technique, part, models, minutes and a note. Minutes per model are worked out for you.
-- **Fill from photo** opens Recipe from Photo on the entry's latest photo and adds the steps it finds. Paints you don't own are left blank for you to pick; swap any it got wrong.
-- **Make recipe** turns the steps that have a paint into a recipe, grouped by part.
-- Entries are saved on this device, included in backups, and merged by Smart Merge. Removing a step, photo or entry can be undone.
 
 ## 10. Recipes & Mixes
 

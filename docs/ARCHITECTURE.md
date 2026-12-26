@@ -70,7 +70,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/state/goals.js` | Goal progress and forecasts |
 | `src/state/store.js` | **The center of the app:** the `store`, plus `esc`, `toast`, `showModal` and icons |
 | `src/state/timer.js` | The live session timer |
-| `src/state/journal.js` | Painting journal entries, and making a recipe from one |
+| `src/state/taskSteps.js` | Steps written while painting (a task's own recipe), and saving a task's step order as a recipe |
 | `src/state/recipeTools.js` | Matches recipes to paints the painter owns |
 
 ### Screens
@@ -98,7 +98,6 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/welcomeTour.js` | Welcome sheet and tour |
 | `src/views/readMe.js` | Shows `FEATURES.md` in the app |
 | `src/views/goalsView.js` | Goals |
-| `src/views/journalView.js` | Painting journal screens |
 | `src/views/toolsView.js` | Tools tab |
 | `src/app.js` | Startup, tab switching, keyboard shortcuts, backup and sync screens |
 

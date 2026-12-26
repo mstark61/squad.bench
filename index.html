@@ -914,18 +914,8 @@ body:has(#desk-overlay-root:not(.hidden) .desk-overlay) .toast-container { botto
 .desk-a1-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; max-width: 1280px; margin: 0 auto; padding: 8px 16px 28px; }
 .desk-a1-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-.desk-steps { display: flex; gap: 4px; padding: 0 2px; }
-.desk-steps > button { flex: 1 1 0; min-width: 0; height: 44px; padding: 8px 0; }
-.desk-steps > button > i { display: block; height: 28px; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
-.desk-steps > button.done > i { opacity: 0.35; }
-.desk-steps > button.now { flex-grow: 2.2; }
-.desk-steps > button.now > i { opacity: 1; box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent); }
-.desk-steps > button:focus-visible { outline-offset: -2px; }
-.desk-steps.dense { gap: 2px; }
-.desk-steps.dense > button > i { border-radius: 4px; }
-.desk-steps.dense > button.now { margin: 0 3px; }
 
-.desk-slab { display: flex; flex-direction: column; min-height: 34vh; border-radius: 22px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.desk-slab { display: flex; flex-direction: column; min-height: 22vh; border-radius: 22px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
 .desk-slab-top { display: flex; justify-content: space-between; gap: 12px; padding: 16px 18px; font-size: 16px; font-weight: 650; }
 .desk-slab-name { margin-top: auto; padding: 8px 18px 18px; }
 .desk-slab-name h3 { font-size: clamp(30px, 5vw, 52px); font-weight: 740; letter-spacing: -0.03em; line-height: 1.04; overflow-wrap: break-word; }
@@ -971,7 +961,7 @@ body:has(#desk-overlay-root:not(.hidden) .desk-overlay) .toast-container { botto
 
 @media (min-width: 900px) {
   .desk-a1-grid { grid-template-columns: minmax(0, 1fr) 360px; padding: 14px 24px 32px; }
-  .desk-slab { min-height: 44vh; border-radius: 26px; }
+  .desk-slab { min-height: 30vh; border-radius: 26px; }
   .desk-slab-top { padding: 22px 26px; }
   .desk-slab-name { padding: 8px 26px 26px; }
   .desk-parts > li { min-height: 60px; padding: 8px 18px; font-size: 18px; }
@@ -986,34 +976,28 @@ body:has(#desk-overlay-root:not(.hidden) .desk-overlay) .toast-container { botto
 .desk-end-actions { display: flex; flex-direction: column; gap: 10px; }
 
 /* All steps, and the models sheet */
-.desk-stepbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.desk-stepbar .btn { flex: none; }
-.desk-step-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 4px; text-align: left; border-radius: var(--radius-sm); }
+.desk-checklist, .desk-record { display: flex; flex-direction: column; gap: 10px; }
+.desk-li { display: flex; align-items: center; gap: 4px; border-radius: var(--radius-sm); }
+.desk-li.now { background: var(--accent-soft); }
+.desk-li.dragging { background: var(--bg-canvas); box-shadow: 0 0 0 2px var(--accent); position: relative; z-index: 1; }
+.desk-tick, .desk-drag { display: grid; place-items: center; flex: none; width: 46px; min-height: 60px; }
+.desk-tick > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--text-secondary); }
+.desk-li.done .desk-tick > span { border-color: var(--accent); color: var(--accent); }
+.desk-li.done .desk-step-row { opacity: 0.55; }
+.desk-drag { color: var(--text-secondary); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.desk-step-row { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 60px; padding: 6px 4px; text-align: left; border-radius: var(--radius-sm); }
 .desk-step-row > .task-text { flex: 1; min-width: 0; }
-.desk-step-row .task-name { white-space: normal; }
-.desk-step-row.now { background: var(--accent-soft); }
-.desk-step-state { display: flex; align-items: center; gap: 4px; flex: none; font-size: 13.5px; color: var(--text-secondary); }
+.desk-step-row .task-name { white-space: normal; overflow-wrap: anywhere; }
+.desk-add, .desk-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.desk-photos img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--radius-md); }
+.desk-own { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.desk-own label { flex: 1 1 130px; min-width: 0; }
 .desk-count { display: flex; gap: 10px; }
 .desk-count .btn { flex: none; min-width: 60px; }
 .desk-count .input { flex: 1; min-width: 0; text-align: center; font-size: 28px; font-weight: 730; }
 .desk-end-card > * { flex: none; }
 
-/* Painting journal */
-.jr-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 8px 0; text-align: left; }
-.jr-row > .task-text, .jr-paint > .task-text { flex: 1; min-width: 0; }
-.jr-row .task-name, .jr-paint .task-name { white-space: normal; overflow-wrap: anywhere; }
-.jr-thumb { width: 44px; height: 44px; flex: none; object-fit: cover; border-radius: var(--radius-sm); }
-.jr-back { align-self: flex-start; }
-.jr-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.jr-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.jr-photos figure { position: relative; margin: 0; }
-.jr-photos img { display: block; width: 104px; height: 104px; object-fit: cover; border-radius: var(--radius-md); }
-.jr-photos figure .btn { position: absolute; top: 4px; right: 4px; min-width: 38px; min-height: 38px; }
-.jr-step { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; }
-.jr-step-head { display: flex; align-items: center; gap: 8px; }
-.jr-paint { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 48px; text-align: left; }
-.jr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-.jr-foot { justify-content: space-between; }
+
 
 /* Time's up */
 .timeup { display: flex; flex-direction: column; gap: 10px; }
@@ -9481,6 +9465,7 @@ function migrateStateToV2(raw) {
     paintIds: Array.isArray(j.paintIds) ? j.paintIds : [],
     appliedRecipeIds: Array.isArray(j.appliedRecipeIds) ? j.appliedRecipeIds : [],
     completedSteps: Array.isArray(j.completedSteps) ? j.completedSteps : [],
+    stepOrder: Array.isArray(j.stepOrder) ? j.stepOrder.filter(k => typeof k === 'string') : [],
     batchMatrix: j.batchMatrix && typeof j.batchMatrix === 'object' ? j.batchMatrix : {},
     stepDoneAt: normalizeTsMap(j.stepDoneAt),
     batchDoneAt: normalizeTsMap(j.batchDoneAt),
@@ -11611,6 +11596,12 @@ const store = {
         }
       }
     }
+    // The painter's own order for this task. Steps it doesn't name keep recipe order, at the end.
+    if (Array.isArray(job.stepOrder) && job.stepOrder.length) {
+      const rank = new Map(job.stepOrder.map((key, i) => [key, i]));
+      const at = item => rank.has(item.stepKey) ? rank.get(item.stepKey) : rank.size;
+      list.sort((a, b) => at(a) - at(b));
+    }
     return list;
   },
 
@@ -11996,6 +11987,7 @@ const ICON_LINES = {
   cart: '<path d="M3 4.5h2.5l2 11h10l2.5-8H6.5"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="16" cy="19.5" r="1.3"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  grip: '<path d="M5 9h14M5 15h14"/>',
   audit: '<rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 3h6v3H9zM8.8 13.5l2.2 2.2 4.3-4.7"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h.01"/>',
   ladder: '<rect x="4" y="4" width="16" height="4.4" rx="1.2"/><rect x="4" y="9.8" width="16" height="4.4" rx="1.2"/><rect x="4" y="15.6" width="16" height="4.4" rx="1.2"/>',
@@ -12727,111 +12719,82 @@ async function discardQuickSession() {
     formatCountdownMMSS
   };
 })();
-// --- Module: src/state/journal.js ---
-__modules['src/state/journal.js'] = (function () {
+// --- Module: src/state/taskSteps.js ---
+__modules['src/state/taskSteps.js'] = (function () {
 // ==========================================================================
-// Painting journal: entries fill themselves from the painting screen (one per
-// task per day) and can be written by hand, then turned into a recipe.
+// Steps written while painting. A task with no recipe gets its own, made from
+// the first step added, so what you painted is already a recipe.
 // ==========================================================================
 const { uid } = __modules['src/db/storage.js'];
 const { store } = __modules['src/state/store.js'];
 
-// The painter's own calendar day, not UTC.
-function localDay(ts = Date.now()) {
-  const d = new Date(ts);
-  const two = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+const attached = job => (job.appliedRecipeIds || []).map(id => store.state.recipes.find(r => r.id === id)).filter(Boolean);
+
+// The recipe that belongs to this task alone, or null.
+function ownRecipe(job) {
+  const list = attached(job);
+  return list.length === 1 && list[0].ownJobId === job.id ? list[0] : null;
 }
 
-function newEntry(patch = {}) {
-  const now = Date.now();
-  const entry = {
-    id: uid('jrn'), title: '', jobId: '', recipeId: '', date: localDay(now), modelCount: 1,
-    notes: '', photos: [], steps: [], createdAt: now, updatedAt: now, ...patch
-  };
-  store.state.journal = store.state.journal || [];
-  store.state.journal.push(entry);
-  return entry;
+// Steps can be added to a task with no recipe, or with only its own.
+const canAddSteps = job => !attached(job).length || Boolean(ownRecipe(job));
+
+function techniqueFor(paint) {
+  const type = String(paint?.paintType || '').toLowerCase();
+  if (type.includes('shade') || type.includes('wash')) return 'All-Over Wash';
+  if (type.includes('contrast') || type.includes('speed')) return 'Contrast / Speedpaint';
+  return 'Basecoat';
 }
 
-// Today's entry for a task, made on first use.
-function entryForJob(job) {
-  const day = localDay();
-  return (store.state.journal || []).find(e => e.jobId === job.id && e.date === day)
-    || newEntry({ jobId: job.id, title: job.title, date: day, modelCount: Math.max(1, Number(job.modelCount) || 1) });
-}
-
-function newStep(patch = {}) {
-  return { id: uid('js'), stepKey: '', partName: '', technique: 'Basecoat', medium: '', note: '', paints: [], models: 0, minutes: 0, createdAt: Date.now(), ...patch };
-}
-
-// Note a step logged at the painting screen. The same step again on the same
-// day adds to its models and minutes.
-function logToJournal(job, stepKey, { models = 0, minutes = 0 } = {}) {
-  const found = store.getFlattenedJobSteps(job).find(s => s.stepKey === stepKey);
-  if (!found) return null;
-  const entry = entryForJob(job);
-  let step = entry.steps.find(s => s.stepKey === stepKey);
-  if (!step) {
-    step = newStep({
-      stepKey,
-      partName: found.partName || '',
-      technique: found.step.technique || 'Layer',
-      medium: found.step.medium || '',
-      note: found.step.note || '',
-      paints: found.info.detailed.map(d => ({ paintId: d.paintId, parts: d.parts }))
-    });
-    entry.steps.push(step);
+// Returns the new step's id, or '' when it has no paint from the rack.
+function addTaskStep(job, { paints = [], technique = '', medium = '', partName = '' } = {}) {
+  const comps = paints.filter(c => store.getPaint(c.paintId)).map(c => ({ paintId: c.paintId, parts: c.parts || 1 }));
+  if (!comps.length || !canAddSteps(job)) return '';
+  let recipe = ownRecipe(job);
+  if (!recipe) {
+    recipe = { id: uid('rec'), name: `${job.title} steps`, folderId: job.folderId || store.state.folders[0]?.id || '', tags: [], notes: '', ownJobId: job.id, sections: [] };
+    store.state.recipes.push(recipe);
+    job.appliedRecipeIds = [recipe.id];
   }
-  step.models = Math.min(entry.modelCount, step.models + models);
-  step.minutes = Math.round((step.minutes + minutes) * 10) / 10;
-  entry.updatedAt = Date.now();
-  return entry;
+  const last = recipe.sections[recipe.sections.length - 1];
+  const name = partName.trim() || last?.partName || 'Paint';
+  let section = last && last.partName === name ? last : null;
+  if (!section) recipe.sections.push(section = { id: uid('sec'), partName: name, steps: [] });
+  const step = { id: uid('st'), paintId: comps[0].paintId, components: comps, technique: technique || techniqueFor(store.getPaint(comps[0].paintId)), medium, note: '' };
+  section.steps.push(step);
+  if ((job.stepOrder || []).length) job.stepOrder.push(step.id);
+  job.paintIds = [...new Set([...(job.paintIds || []), ...comps.map(c => c.paintId)])];
+  job.updatedAt = Date.now();
+  return step.id;
 }
 
-function entryMinutes(entry) {
-  return Math.round((entry.steps || []).reduce((sum, s) => sum + (Number(s.minutes) || 0), 0));
+function removeTaskStep(job, stepId) {
+  const recipe = ownRecipe(job);
+  if (!recipe) return;
+  recipe.sections.forEach(sec => { sec.steps = sec.steps.filter(st => st.id !== stepId); });
+  recipe.sections = recipe.sections.filter(sec => sec.steps.length);
+  job.completedSteps = (job.completedSteps || []).filter(k => k !== stepId);
+  job.stepOrder = (job.stepOrder || []).filter(k => k !== stepId);
+  if (job.batchMatrix) delete job.batchMatrix[stepId];
+  job.updatedAt = Date.now();
 }
 
-// Steps that have a paint, grouped into parts in the order first painted.
-function recipeSections(entry) {
-  const parts = new Map();
-  for (const st of entry.steps || []) {
-    const paints = (st.paints || []).filter(c => store.getPaint(c.paintId));
-    if (!paints.length) continue;
-    const name = st.partName.trim() || 'Part';
-    if (!parts.has(name.toLowerCase())) parts.set(name.toLowerCase(), { id: uid('sec'), partName: name, steps: [] });
-    parts.get(name.toLowerCase()).steps.push({
-      id: uid('st'),
-      paintId: paints[0].paintId,
-      components: paints.map(c => ({ paintId: c.paintId, parts: c.parts })),
-      technique: st.technique,
-      medium: st.medium,
-      note: st.note
-    });
+// A new library recipe with the steps in the order this task has them.
+function recipeFromOrder(job) {
+  const steps = store.getFlattenedJobSteps(job);
+  if (!steps.length) return null;
+  const sections = [];
+  for (const s of steps) {
+    let section = sections[sections.length - 1];
+    if (!section || section.partName !== s.partName) sections.push(section = { id: uid('sec'), partName: s.partName, steps: [] });
+    section.steps.push({ ...s.step, id: uid('st'), components: (s.step.components || []).map(c => ({ ...c })) });
   }
-  return [...parts.values()];
-}
-
-function recipeFromEntry(entry) {
-  const sections = recipeSections(entry);
-  if (!sections.length) return null;
-  const job = store.state.jobs.find(j => j.id === entry.jobId);
-  const recipe = {
-    id: uid('rec'),
-    name: entry.title.trim() || `Journal ${entry.date}`,
-    folderId: job?.folderId || store.state.folders[0]?.id || '',
-    tags: ['from-journal'],
-    notes: entry.notes,
-    sections
-  };
+  const recipe = { id: uid('rec'), name: `${job.title} (my order)`, folderId: job.folderId || store.state.folders[0]?.id || '', tags: ['my-order'], notes: job.notes || '', sections };
   store.state.recipes.push(recipe);
-  entry.recipeId = recipe.id;
-  entry.updatedAt = Date.now();
   return recipe;
 }
 
-return { localDay, newEntry, newStep, entryForJob, logToJournal, entryMinutes, recipeSections, recipeFromEntry };
+return { ownRecipe, canAddSteps, addTaskStep, removeTaskStep, recipeFromOrder };
 })();
 // --- Module: src/state/recipeTools.js ---
 __modules['src/state/recipeTools.js'] = (function () {
@@ -14497,8 +14460,8 @@ async function openPhotoRecipeWizard(opts = {}) {
     return `
       <div class="modal-foot cl-foot pw-savebar">
         ${opts.backLabel ? `<button id="pw-cancel" type="button" class="btn btn-ghost icon-btn" aria-label="${esc(opts.backLabel)}" title="${esc(opts.backLabel)}">${icon('chevL')}</button>` : ''}
-        ${opts.onApply ? '<span class="sub">Check the paints in the journal after.</span>' : `<input id="pw-rname" class="input input-sm" value="${esc(s.recipeName)}" placeholder="Recipe name" aria-label="Recipe name" />`}
-        <button id="pw-save" type="button" class="btn btn-primary" ${s.parts.length ? '' : 'disabled'}>${opts.onApply ? 'Add to journal' : 'Save recipe'}</button>
+        ${opts.onApply ? '<span class="sub">Swap any wrong paint after.</span>' : `<input id="pw-rname" class="input input-sm" value="${esc(s.recipeName)}" placeholder="Recipe name" aria-label="Recipe name" />`}
+        <button id="pw-save" type="button" class="btn btn-primary" ${s.parts.length ? '' : 'disabled'}>${opts.onApply ? 'Add these steps' : 'Save recipe'}</button>
       </div>`;
   }
 
@@ -14707,7 +14670,7 @@ async function openPhotoRecipeWizard(opts = {}) {
 
   async function save() {
     if (!s.parts.length) return toast('Add at least one part first', 'error');
-    // Used to pre-fill a journal entry: hand back owned paints only, and leave
+    // Used to pre-fill a task's steps: hand back owned paints only, and leave
     // the rest blank for the painter to pick, so nothing is added to the rack.
     if (opts.onApply) {
       const steps = s.parts.flatMap(part => partSteps(part).map(st => ({
@@ -15881,17 +15844,16 @@ __modules['src/views/deskMode.js'] = (function () {
 const { findClosestPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJobPartIfFinished, formatHMS, formatMinutes, esc, toast, icon, inkOn } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJobPartIfFinished, formatHMS, formatMinutes, esc, toast, icon, inkOn, TECHNIQUES, closeModal } = __modules['src/state/store.js'];
 const {
   getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer,
   discardTimer, getSessionToolsState, formatCountdownMMSS,
   finishQuickSession, discardQuickSession, isQuickSessionRunning
 } = __modules['src/state/timer.js'];
 const { recordStepCompletion, stepClockMs, logStepWork } = __modules['src/state/stepProfile.js'];
-const { logToJournal } = __modules['src/state/journal.js'];
+const Steps = __modules['src/state/taskSteps.js'];
 let wakeLockSentinel = null;
 let showEndSessionModal = false;
-let showStepList = false;
 // The "how many models did you do?" sheet: { jobId, stepKey, models, minutes }
 let logDraft = null;
 
@@ -16009,7 +15971,6 @@ async function reacquireDeskWakeLock() {
 
 async function closeDeskMode() {
   showEndSessionModal = false;
-  showStepList = false;
   logDraft = null;
   const sq = __modules['src/state/smartQueue.js'];
   if (store.deskState.jobId) sq.setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
@@ -16041,6 +16002,7 @@ function advanceDeskToNextIncomplete(job) {
 }
 
 async function toggleDeskStepComplete(job, stepKey) {
+  const ticksCurrent = store.getFlattenedJobSteps(job)[store.deskState.stepIdx]?.stepKey === stepKey;
   job.completedSteps = job.completedSteps || [];
   job.batchMatrix = job.batchMatrix || {};
   const count = Math.max(1, job.modelCount || 1);
@@ -16054,13 +16016,12 @@ async function toggleDeskStepComplete(job, stepKey) {
     job.batchMatrix[stepKey] = Array.from({ length: count }, (_, i) => i);
     markedDone = true;
   }
-  const sample = recordStepCompletion(store.state, job, stepKey, { done: markedDone });
+  recordStepCompletion(store.state, job, stepKey, { done: markedDone });
   if (markedDone) {
-    logToJournal(job, stepKey, { models: count, minutes: sample?.totalMin || 0 });
     advanceJobPartIfFinished(job, store.state); // silent: the status pill updates on re-render
     onDeskStepCompleted(job, stepKey);
     __modules['src/state/smartQueue.js'].setDeskStepForJob(job.id, store.deskState.stepIdx);
-    advanceDeskToNextIncomplete(job);
+    if (ticksCurrent) advanceDeskToNextIncomplete(job);
   }
   __modules['src/state/smartQueue.js'].setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
   job.updatedAt = Date.now();
@@ -16093,11 +16054,11 @@ async function saveLogSheet() {
   store.pushUndo('Step logged');
   const count = Math.max(1, job.modelCount || 1);
   const result = logStepWork(store.state, job, draft.stepKey, { models: draft.models, minutes: draft.minutes });
-  logToJournal(job, draft.stepKey, result);
+  const ticksCurrent = store.getFlattenedJobSteps(job)[store.deskState.stepIdx]?.stepKey === draft.stepKey;
   if (result.finished) {
     advanceJobPartIfFinished(job, store.state);
     onDeskStepCompleted(job, draft.stepKey);
-    advanceDeskToNextIncomplete(job);
+    if (ticksCurrent) advanceDeskToNextIncomplete(job);
   }
   __modules['src/state/smartQueue.js'].setDeskStepForJob(job.id, store.deskState.stepIdx);
   job.updatedAt = Date.now();
@@ -16141,8 +16102,7 @@ async function completeDeskStepFromHome(jobId) {
   const left = remainingModels(job, step.stepKey);
   job.completedSteps.push(step.stepKey);
   job.batchMatrix[step.stepKey] = Array.from({ length: Math.max(1, job.modelCount || 1) }, (_, i) => i);
-  const sample = recordStepCompletion(store.state, job, step.stepKey, { done: true, modelCount: left });
-  logToJournal(job, step.stepKey, { models: left, minutes: sample?.totalMin || 0 });
+  recordStepCompletion(store.state, job, step.stepKey, { done: true, modelCount: left });
   advanceJobPartIfFinished(job, store.state); // silent: the status pill updates on re-render
   onDeskStepCompleted(job, step.stepKey);
   const done = new Set(job.completedSteps);
@@ -16317,47 +16277,55 @@ async function renderDeskOverlay() {
 
   const runSummary = summary => [...new Set(summary.split(' · '))].join(' · ');
 
-  // Every step of the task, by part. Any of them can be painted next.
-  const stepListHtml = () => {
+  // Every step of the task as a checklist: tick any of them, drag them into your own order.
+  const checklistHtml = () => {
     const profiles = store.getStepTimeProfiles();
-    const parts = [];
-    steps.forEach((s, i) => {
-      const key = `${s.recipeId}::${s.sectionId}`;
-      let part = parts.find(p => p.key === key);
-      if (!part) parts.push(part = { key, name: s.partName, rows: [] });
-      part.rows.push({ s, i });
-    });
+    const rows = steps.map((s, i) => {
+      const done = (job.completedSteps || []).includes(s.stepKey);
+      const ticked = (job.batchMatrix?.[s.stepKey] || []).filter(n => n < modelCount).length;
+      const timed = profiles.byStepKey.get(s.stepKey);
+      const sub = [s.partName, s.step.technique || 'Step', !done && ticked ? `${ticked} of ${modelCount} models` : '', timed ? `about ${perModelText(timed.median, 1)} a model` : ''].filter(Boolean).join(' · ');
+      return `<li class="desk-li${done ? ' done' : ''}${i === ds.stepIdx ? ' now' : ''}" data-desk-key="${esc(s.stepKey)}">
+        <button type="button" class="desk-tick" role="checkbox" aria-checked="${done}" data-desk-tick="${i}" aria-label="${esc(s.info.label)}, ${esc(s.partName)}: done"><span>${done ? icon('check') : ''}</span></button>
+        <button type="button" class="desk-step-row" data-desk-pick="${i}"${i === ds.stepIdx ? ' aria-current="step"' : ''}>
+          ${dot(s.info.swatchHex, 'swatch-box')}
+          <span class="task-text"><span class="task-name">${esc(s.info.label)}</span><span class="task-sub">${esc(sub)}</span></span>
+        </button>
+        ${steps.length > 1 ? `<button type="button" class="desk-drag" data-desk-drag="${i}" aria-label="Move ${esc(s.info.label)}. Drag, or use the up and down arrow keys." title="Drag to reorder">${icon('grip')}</button>` : ''}
+      </li>`;
+    }).join('');
     return `
-      <div id="desk-steps-sheet" class="desk-end-backdrop" role="dialog" aria-modal="true" aria-labelledby="desk-steps-title">
-        <div class="desk-end-card">
-          <div class="section-head">
-            <h3 id="desk-steps-title">All steps</h3>
-            <button id="desk-steps-close" type="button" class="btn btn-ghost icon-btn" aria-label="Close">${icon('x')}</button>
-          </div>
-          <p class="sub">Pick any step. They don't have to be painted in order.</p>
-          ${parts.map(part => `
-            <div>
-              <p class="group-head">${esc(part.name)}</p>
-              <ul class="row-list">
-                ${part.rows.map(({ s, i }) => {
-                  const done = (job.completedSteps || []).includes(s.stepKey);
-                  const ticked = (job.batchMatrix?.[s.stepKey] || []).filter(n => n < modelCount).length;
-                  const timed = profiles.byStepKey.get(s.stepKey);
-                  const state = done ? 'Done' : ticked ? `${ticked} of ${modelCount} models` : 'To do';
-                  return `<li><button type="button" data-desk-pick="${i}" class="desk-step-row${i === ds.stepIdx ? ' now' : ''}"${i === ds.stepIdx ? ' aria-current="step"' : ''}>
-                    ${dot(s.info.swatchHex, 'swatch-box')}
-                    <span class="task-text">
-                      <span class="task-name">${esc(s.info.label)}</span>
-                      <span class="task-sub">${esc(s.step.technique || 'Step')}${timed ? `, about ${perModelText(timed.median, 1)} a model` : ''}</span>
-                    </span>
-                    <span class="desk-step-state">${done ? icon('check') : ''}${state}</span>
-                  </button></li>`;
-                }).join('')}
-              </ul>
-            </div>`).join('')}
+      <section class="desk-checklist" aria-labelledby="desk-list-title">
+        <div class="section-head">
+          <h2 class="section-title" id="desk-list-title">Steps <span class="count">${doneStepsCount}/${steps.length}</span></h2>
+          ${(job.stepOrder || []).length && !Steps.ownRecipe(job) ? `<button type="button" class="btn btn-ghost" id="desk-save-order">Save as recipe</button>` : ''}
         </div>
-      </div>`;
+        <ol class="row-list" id="desk-list">${rows}</ol>
+        ${Steps.canAddSteps(job) ? addButtonsHtml() : ''}
+      </section>`;
   };
+
+  const addButtonsHtml = () => `
+    <div class="desk-add">
+      <button type="button" class="btn btn-secondary" id="desk-add-step">${icon('plus')}Add a step</button>
+      <button type="button" class="btn btn-secondary" id="desk-from-photo" ${(job.photos || []).length ? '' : 'disabled'}>${icon('image')}Steps from photo</button>
+    </div>`;
+
+  const recordHtml = () => `
+    <section class="desk-record">
+      <div class="desk-photos">
+        ${(job.photos || []).map((ph, i) => `<img src="${esc(ph.dataUrl)}" alt="Photo ${i + 1}" />`).join('')}
+        <label class="btn btn-secondary">${icon('camera')}Add photo<input type="file" accept="image/*" id="desk-photo" class="sr-only" /></label>
+      </div>
+      <label><span class="field-label">Notes</span><textarea class="textarea" id="desk-notes" rows="2" placeholder="Thinned 1:1, two coats…">${esc(job.notes || '')}</textarea></label>
+    </section>`;
+
+  const ownEditHtml = () => Steps.ownRecipe(job) ? `
+    <div class="desk-own">
+      <label><span class="field-label">Technique</span><select class="select select-sm" id="desk-own-tech">${[...new Set([current.step.technique, ...TECHNIQUES])].map(t => `<option ${t === current.step.technique ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      <label><span class="field-label">Part</span><input class="input input-sm" id="desk-own-part" value="${esc(current.partName)}" /></label>
+      <button type="button" class="btn btn-ghost icon-btn" id="desk-own-remove" aria-label="Remove this step">${icon('trash')}</button>
+    </div>` : '';
 
   const logSheetHtml = () => {
     const entry = steps.find(s => s.stepKey === logDraft.stepKey);
@@ -16413,7 +16381,6 @@ async function renderDeskOverlay() {
           </div>
         </div>
       ` : ''}
-      ${showStepList ? stepListHtml() : ''}
       ${logDraft ? logSheetHtml() : ''}
 
       <header class="desk-top">
@@ -16444,18 +16411,8 @@ async function renderDeskOverlay() {
           ` : ''}
 
           ${current ? `
-            <div class="desk-stepbar">
-              <p class="sub">${isDone ? 'This step is done'
-                : [stepMs != null ? `On this step <span id="desk-step-clock" class="num">${formatHMS(stepMs)}</span>` : 'Step not timed', stepTicked ? `${stepTicked} of ${modelCount} models done` : ''].filter(Boolean).join(' · ')}</p>
-              <button id="desk-all-steps" type="button" class="btn btn-secondary">${icon('list')}All steps</button>
-            </div>
-            <nav class="desk-steps${steps.length > 14 ? ' dense' : ''}" aria-label="Steps in this task">
-              ${steps.map((s, i) => {
-                const done = (job.completedSteps || []).includes(s.stepKey);
-                const label = `Step ${i + 1}: ${s.info.label}${done ? ', done' : ''}`;
-                return `<button type="button" data-desk-jump="${i}" class="${done ? 'done' : ''}${i === ds.stepIdx ? ' now' : ''}" aria-label="${esc(label)}" title="${esc(label)}"${i === ds.stepIdx ? ' aria-current="step"' : ''}><i style="background:${esc(s.info.swatchHex)}"></i></button>`;
-              }).join('')}
-            </nav>
+            <p class="sub desk-stepbar">${isDone ? 'This step is done'
+              : [stepMs != null ? `On this step <span id="desk-step-clock" class="num">${formatHMS(stepMs)}</span>` : 'Step not timed', stepTicked ? `${stepTicked} of ${modelCount} models done` : ''].filter(Boolean).join(' · ')}</p>
 
             ${slabHtml()}
 
@@ -16466,6 +16423,7 @@ async function renderDeskOverlay() {
               </div>
               ${current.step.note ? `<p class="desk-note">${esc(current.step.note)}</p>` : ''}
               ${subBannerHtml}
+              ${ownEditHtml()}
             </div>
 
             ${nextItem ? `
@@ -16476,17 +16434,21 @@ async function renderDeskOverlay() {
                   <span class="task-sub">${esc(nextItem.it.jobTitle)}, ${esc(nextItem.it.partName)}</span>
                 </span>
               </div>` : ''}
+
+            ${checklistHtml()}
+            ${recordHtml()}
           ` : `
             <div class="desk-hero-card desk-no-recipe card card-pad">
-              <h2 class="desk-hero-model-title">No recipe attached to "${esc(job.title)}"</h2>
-              <p class="sub">Attach a recipe below to step through mixes at the desk.</p>
+              <h2 class="desk-hero-model-title">${esc(job.title)}</h2>
+              <p class="sub">No steps yet. Add each paint as you use it, and it becomes this task's recipe.</p>
+              ${addButtonsHtml()}
               ${store.state.recipes.length ? `
+                <p class="sub">Or follow a recipe you already have.</p>
                 <div class="desk-attach">
-                  <select id="desk-quick-rec" class="select" aria-label="Recipe to attach">${store.state.recipes.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select>
-                  <button id="desk-apply-rec-btn" type="button" class="btn btn-primary">Attach recipe</button>
+                  <select id="desk-quick-rec" class="select" aria-label="Recipe to attach">${store.state.recipes.filter(r => !r.ownJobId).map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select>
+                  <button id="desk-apply-rec-btn" type="button" class="btn btn-secondary">Attach recipe</button>
                 </div>` : ''}
-              <p class="sub">Or paint without one and note what you use as you go.</p>
-              <button id="desk-journal-btn" type="button" class="btn btn-secondary">${icon('book')}Write it in the journal</button>
+              ${recordHtml()}
             </div>
           `}
         </main>
@@ -16603,29 +16565,181 @@ async function renderDeskOverlay() {
     renderDeskOverlay();
   });
 
-  document.getElementById('desk-all-steps')?.addEventListener('click', () => {
-    showStepList = true;
-    renderDeskOverlay();
-    root.querySelector('#desk-steps-sheet [aria-current]')?.scrollIntoView({ block: 'center' });
-  });
-  document.getElementById('desk-steps-close')?.addEventListener('click', () => {
-    showStepList = false;
-    renderDeskOverlay();
-  });
-  root.querySelectorAll('[data-desk-pick]').forEach(btn => btn.addEventListener('click', async () => {
-    const idx = Number(btn.dataset.deskPick);
+  const sq = __modules['src/state/smartQueue.js'];
+  const redraw = async () => { await store.persist(); store.notify(); renderDeskOverlay(); };
+  const undo = async () => { await store.popUndo(); renderDeskOverlay(); };
+  // Move to a step and time it from now: picking it means "I'm starting this".
+  const goTo = async idx => {
     const active = store.state.activeTimer;
-    showStepList = false;
-    // Picking a different step means "I'm starting this now": time it from here.
     const restart = idx !== ds.stepIdx && active && active.jobId === job.id;
     ds.stepIdx = idx;
-    __modules['src/state/smartQueue.js'].setDeskStepForJob(job.id, idx);
-    if (restart) {
-      active.stepSince = Date.now();
-      await store.persist();
-    }
+    sq.setDeskStepForJob(job.id, idx);
+    if (restart) { active.stepSince = Date.now(); await store.persist(); }
     renderDeskOverlay();
+  };
+  root.querySelectorAll('[data-desk-pick]').forEach(btn => btn.addEventListener('click', () => goTo(Number(btn.dataset.deskPick))));
+
+  root.querySelectorAll('[data-desk-tick]').forEach(btn => btn.addEventListener('click', async () => {
+    const step = steps[Number(btn.dataset.deskTick)];
+    const wasDone = (job.completedSteps || []).includes(step.stepKey);
+    // A batch asks how far you got instead of assuming every model.
+    if (!wasDone && modelCount > 1) return openLogSheet(job, step.stepKey);
+    store.pushUndo(wasDone ? 'Marked step not done' : 'Step done');
+    await toggleDeskStepComplete(job, step.stepKey);
+    toast(wasDone ? 'Step marked not done' : 'Step done', wasDone ? 'info' : 'success', { onUndo: undo });
   }));
+
+  const saveOrder = async keys => {
+    if (keys.join() === steps.map(s => s.stepKey).join()) return;
+    store.pushUndo('Reordered steps');
+    job.stepOrder = keys;
+    job.updatedAt = Date.now();
+    ds.stepIdx = Math.max(0, keys.indexOf(current.stepKey));
+    sq.setDeskStepForJob(job.id, ds.stepIdx);
+    await redraw();
+  };
+  const list = document.getElementById('desk-list');
+  const listKeys = () => [...list.children].map(li => li.dataset.deskKey);
+  root.querySelectorAll('[data-desk-drag]').forEach(handle => {
+    handle.addEventListener('keydown', async e => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const keys = steps.map(s => s.stepKey);
+      const from = Number(handle.dataset.deskDrag);
+      const to = from + (e.key === 'ArrowUp' ? -1 : 1);
+      if (to < 0 || to >= keys.length) return;
+      [keys[from], keys[to]] = [keys[to], keys[from]];
+      await saveOrder(keys);
+      document.querySelector(`[data-desk-drag="${to}"]`)?.focus();
+    });
+    handle.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      const row = handle.closest('li');
+      const scroller = root.querySelector('.desk-a1-shell');
+      let y = e.clientY;
+      let frame = 0;
+      row.classList.add('dragging');
+      try { handle.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+      const place = () => {
+        const before = [...list.children].find(li => li !== row && y < li.getBoundingClientRect().top + li.offsetHeight / 2);
+        if (before !== row.nextElementSibling) {
+          list.insertBefore(row, before || null);
+          try { handle.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+        }
+      };
+      // Scroll the screen while the finger rests near its top or bottom edge.
+      const autoScroll = () => {
+        const box = scroller.getBoundingClientRect();
+        const by = y < box.top + 60 ? -8 : y > box.bottom - 60 ? 8 : 0;
+        if (by) { scroller.scrollTop += by; place(); }
+        frame = requestAnimationFrame(autoScroll);
+      };
+      const move = ev => { y = ev.clientY; place(); };
+      const end = ev => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        row.classList.remove('dragging');
+        if (ev.type === 'pointerup') saveOrder(listKeys());
+        else renderDeskOverlay();
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+      frame = requestAnimationFrame(autoScroll);
+    });
+  });
+
+  document.getElementById('desk-save-order')?.addEventListener('click', async () => {
+    const made = Steps.recipeFromOrder(job);
+    if (!made) return;
+    await redraw();
+    toast(`Saved "${made.name}" to Recipes`, 'success');
+  });
+
+  const afterAdd = async id => {
+    if (!id) return;
+    await store.persist();
+    store.notify();
+    const at = store.getFlattenedJobSteps(job).findIndex(s => s.stepKey === id);
+    await goTo(at);
+  };
+  document.getElementById('desk-add-step')?.addEventListener('click', () => {
+    __modules['src/views/recipesView.js'].openInventoryPaintPicker('', async paintId => {
+      if (paintId) await afterAdd(Steps.addTaskStep(job, { paints: [{ paintId }], partName: current?.partName || '' }));
+    });
+  });
+  document.getElementById('desk-from-photo')?.addEventListener('click', async () => {
+    const back = () => { closeModal(); openDeskMode(job.id); };
+    const dataUrl = job.photos[job.photos.length - 1].dataUrl;
+    await closeDeskMode();
+    __modules['src/views/recipesView.js'].openPhotoRecipe({
+      dataUrl,
+      backLabel: 'Back to painting',
+      onBack: back,
+      onApply: async found => {
+        const target = store.state.jobs.find(j => j.id === job.id);
+        if (!target) return;
+        const added = found.filter(st => Steps.addTaskStep(target, st)).length;
+        await store.persist();
+        store.notify();
+        back();
+        const missed = found.length - added;
+        toast(`${added} step${added === 1 ? '' : 's'} added${missed ? `, ${missed} skipped with no paint in your rack` : ''}`, added ? 'success' : 'info');
+      }
+    });
+  });
+
+  const ownStep = () => Steps.ownRecipe(job)?.sections.flatMap(sec => sec.steps.map(st => ({ sec, st }))).find(x => x.st.id === current.stepKey);
+  document.getElementById('desk-own-tech')?.addEventListener('change', async e => {
+    const found = ownStep();
+    if (!found) return;
+    found.st.technique = e.target.value;
+    await redraw();
+  });
+  document.getElementById('desk-own-part')?.addEventListener('change', async e => {
+    const found = ownStep();
+    const name = e.target.value.trim();
+    if (!found || !name) return renderDeskOverlay();
+    const recipe = Steps.ownRecipe(job);
+    // Parts follow the step: split it out of its part under the new name.
+    const flat = recipe.sections.flatMap(sec => sec.steps.map(st => ({ st, partName: st === found.st ? name : sec.partName, id: sec.id })));
+    const sections = [];
+    for (const item of flat) {
+      let sec = sections[sections.length - 1];
+      if (!sec || sec.partName !== item.partName) sections.push(sec = { id: sections.some(x => x.id === item.id) ? uid('sec') : item.id, partName: item.partName, steps: [] });
+      sec.steps.push(item.st);
+    }
+    recipe.sections = sections;
+    await redraw();
+  });
+  document.getElementById('desk-own-remove')?.addEventListener('click', async () => {
+    store.pushUndo('Removed step');
+    Steps.removeTaskStep(job, current.stepKey);
+    await redraw();
+    toast('Step removed', 'info', { onUndo: undo });
+  });
+
+  document.getElementById('desk-photo')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const { dataUrl } = await compressImageFile(file);
+      job.photos = job.photos || [];
+      job.photos.push({ id: uid('ph'), label: 'wip', dataUrl, createdAt: Date.now(), pins: [] });
+    } catch {
+      toast('Could not read that image. Try a JPEG or PNG.', 'error');
+      return;
+    }
+    job.updatedAt = Date.now();
+    await redraw();
+  });
+  const notes = document.getElementById('desk-notes');
+  notes?.addEventListener('input', () => { job.notes = notes.value; });
+  notes?.addEventListener('change', async () => { job.updatedAt = Date.now(); await store.persist(); store.notify(); });
 
   const logModels = document.getElementById('desk-log-models');
   const logMinutes = document.getElementById('desk-log-minutes');
@@ -16652,12 +16766,6 @@ async function renderDeskOverlay() {
     logDraft = null;
     renderDeskOverlay();
   });
-  document.getElementById('desk-journal-btn')?.addEventListener('click', async () => {
-    const entry = __modules['src/state/journal.js'].entryForJob(job);
-    await store.persist();
-    __modules['src/views/journalView.js'].openJournal({ entryId: entry.id });
-  });
-
   root.querySelectorAll('[data-desk-jump]').forEach(btn => {
     btn.addEventListener('click', () => {
       ds.stepIdx = Number(btn.dataset.deskJump);
@@ -16781,7 +16889,6 @@ function renderPlanView() {
   const picks = suggestTasks(store.state, { recentPaintIds: recentPaints() });
   const running = store.state.activeTimer && store.state.jobs.find(j => j.id === store.state.activeTimer.jobId);
   const limit = savedLimit();
-  const journalBtn = `<button type="button" class="btn btn-secondary" id="ss-journal">${icon('book')}Painting journal</button>`;
 
   host.innerHTML = `<div class="ss-page">${running ? `
     <section class="ss-running">
@@ -16817,7 +16924,6 @@ function renderPlanView() {
       <p class="sub">Add a task on Home and it shows up here.</p>
       <button type="button" class="btn btn-primary" id="ss-home">Go to Home</button>
     </div>`}
-    <div>${journalBtn}</div>
   </div>`;
 
   host.querySelectorAll('[data-ss-start]').forEach(b => b.addEventListener('click', () => startTask(b.dataset.ssStart)));
@@ -16829,7 +16935,6 @@ function renderPlanView() {
   }));
   host.querySelector('#ss-resume')?.addEventListener('click', () => __modules['src/views/deskMode.js'].openDeskMode(store.state.activeTimer?.jobId));
   host.querySelector('#ss-home')?.addEventListener('click', () => store.navigate?.('catalog'));
-  host.querySelector('#ss-journal')?.addEventListener('click', () => __modules['src/views/journalView.js'].openJournal());
 }
 
 return { openSessionStart, renderPlanView, startTask };
@@ -27862,270 +27967,6 @@ function openGoalSheet(id, startType = 'task') {
 
 return { renderGoalsScreen, summary, openGoalSheet };
 })();
-// --- Module: src/views/journalView.js ---
-__modules['src/views/journalView.js'] = (function () {
-// ==========================================================================
-// Painting journal: a list of entries and an editor for one of them.
-// ==========================================================================
-const { compressImageFile } = __modules['src/utils/image.js'];
-const { uid } = __modules['src/db/storage.js'];
-const { store, TECHNIQUES, esc, toast, showModal, closeModal, icon, tileHtml, inkOn, formatMinutes } = __modules['src/state/store.js'];
-const J = __modules['src/state/journal.js'];
-
-let openId = null;
-
-const entries = () => store.state.journal || [];
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const dateText = iso => new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const hexOf = st => (st.paints || []).map(c => store.getPaint(c.paintId)?.hex).find(Boolean) || '';
-
-async function save(entry) {
-  if (entry) entry.updatedAt = Date.now();
-  await store.persist();
-}
-
-function summary(entry) {
-  const minutes = J.entryMinutes(entry);
-  return [dateText(entry.date), plural(entry.steps.length, 'step'), minutes ? formatMinutes(minutes) : ''].filter(Boolean).join(' · ');
-}
-
-function openJournal({ entryId = null } = {}) {
-  // Coming from the painting screen: the journal is a window over the app.
-  if (store.deskState.open) __modules['src/views/deskMode.js'].closeDeskMode();
-  openId = entryId;
-  render();
-}
-
-function render({ keepScroll = false } = {}) {
-  const body = document.getElementById('modal-body');
-  const top = keepScroll ? body.scrollTop : 0;
-  const entry = entries().find(e => e.id === openId);
-  if (entry) renderEntry(entry);
-  else renderList();
-  body.scrollTop = top;
-}
-
-function renderList() {
-  openId = null;
-  const list = entries().slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-  showModal('Painting journal', `
-    <div class="jr stack-md" id="jr-root">
-      <p class="sub">Steps you finish on the painting screen are noted here. Add your own, then turn an entry into a recipe.</p>
-      <button type="button" class="btn btn-primary" id="jr-new">${icon('plus')}New entry</button>
-      ${list.length ? `<ul class="row-list">${list.map(e => `
-        <li><button type="button" class="jr-row" data-jr-open="${esc(e.id)}">
-          ${e.photos[0] ? `<img class="jr-thumb" src="${esc(e.photos[0].dataUrl)}" alt="" />` : tileHtml([...new Set(e.steps.map(hexOf).filter(Boolean))])}
-          <span class="task-text"><span class="task-name">${esc(e.title || 'Untitled entry')}</span><span class="task-sub">${esc(summary(e))}</span></span>
-          ${icon('chevR')}
-        </button></li>`).join('')}</ul>` : '<p class="sub">No entries yet.</p>'}
-    </div>`);
-  document.getElementById('jr-new').addEventListener('click', async () => {
-    const made = J.newEntry();
-    openId = made.id;
-    await save();
-    render();
-  });
-  document.querySelectorAll('[data-jr-open]').forEach(b => b.addEventListener('click', () => {
-    openId = b.dataset.jrOpen;
-    render();
-  }));
-}
-
-function eachText(st) {
-  if (!(st.minutes > 0) || !(st.models > 0)) return '';
-  const each = st.minutes / st.models;
-  return `${each < 10 ? Math.round(each * 10) / 10 : Math.round(each)} min a model`;
-}
-
-function stepHtml(st, i) {
-  const paints = st.paints.map(c => ({ ...c, paint: store.getPaint(c.paintId) })).filter(c => c.paint);
-  const name = paints.length ? paints.map(c => (paints.length > 1 ? `${c.parts}× ` : '') + c.paint.name).join(' + ') : 'Pick a paint';
-  const hex = hexOf(st);
-  return `
-    <li class="jr-step" data-jr-step="${esc(st.id)}">
-      <div class="jr-step-head">
-        <button type="button" class="jr-paint" data-jr-paint="${esc(st.id)}">
-          <span class="swatch-box"${hex ? ` style="background:${esc(hex)}; color:${inkOn(hex)}"` : ''}></span>
-          <span class="task-text"><span class="task-name">${esc(name)}</span><span class="task-sub">${paints.length ? esc([...new Set(paints.map(c => c.paint.brand))].join(', ')) : 'Tap to choose from your rack'}</span></span>
-        </button>
-        <button type="button" class="btn btn-ghost icon-btn" data-jr-remove="${esc(st.id)}" aria-label="Remove step ${i + 1}">${icon('trash')}</button>
-      </div>
-      <div class="jr-fields">
-        <label><span class="field-label">Technique</span>
-          <select class="select select-sm" data-jr-field="technique">${[...new Set([st.technique, ...TECHNIQUES])].map(t => `<option ${t === st.technique ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-        <label><span class="field-label">Part</span>
-          <input class="input input-sm" data-jr-field="partName" list="jr-parts" value="${esc(st.partName)}" placeholder="Armor, cloth…" /></label>
-        <label><span class="field-label">Models</span>
-          <input class="input input-sm num" type="number" inputmode="numeric" min="0" data-jr-field="models" value="${st.models || ''}" /></label>
-        <label><span class="field-label">Minutes</span>
-          <input class="input input-sm num" type="number" inputmode="decimal" min="0" step="any" data-jr-field="minutes" value="${st.minutes || ''}" /></label>
-      </div>
-      <label><span class="field-label">Note</span>
-        <input class="input input-sm" data-jr-field="note" value="${esc(st.note)}" placeholder="Thinned 1:1, two coats…" /></label>
-      <p class="sub num" data-jr-each>${esc(eachText(st))}</p>
-    </li>`;
-}
-
-function renderEntry(entry) {
-  const recipe = entry.recipeId && store.state.recipes.find(r => r.id === entry.recipeId);
-  const parts = [...new Set([...entry.steps.map(s => s.partName), 'Armor', 'Trim', 'Cloth', 'Skin', 'Leather', 'Metal', 'Weapon', 'Base'].filter(Boolean))];
-  showModal('Journal entry', `
-    <div class="jr stack-md" id="jr-root">
-      <button type="button" class="btn btn-ghost jr-back" id="jr-back">${icon('chevL')}All entries</button>
-      <label><span class="field-label">Title</span><input class="input" id="jr-title" value="${esc(entry.title)}" placeholder="What did you paint?" /></label>
-      <div class="jr-fields">
-        <label><span class="field-label">Date</span><input class="input input-sm" type="date" id="jr-date" value="${esc(entry.date)}" /></label>
-        <label><span class="field-label">Models</span><input class="input input-sm num" type="number" inputmode="numeric" min="1" id="jr-models" value="${entry.modelCount}" /></label>
-      </div>
-
-      <div>
-        <p class="group-head">Photos</p>
-        <div class="jr-photos">
-          ${entry.photos.map((ph, i) => `<figure><img src="${esc(ph.dataUrl)}" alt="Photo ${i + 1}" /><button type="button" class="btn btn-secondary icon-btn" data-jr-unphoto="${esc(ph.id)}" aria-label="Remove photo ${i + 1}">${icon('x')}</button></figure>`).join('')}
-          <label class="btn btn-secondary">${icon('camera')}Add photo<input type="file" accept="image/*" id="jr-photo" class="sr-only" /></label>
-        </div>
-      </div>
-
-      <div>
-        <p class="group-head">Steps${J.entryMinutes(entry) ? `, ${formatMinutes(J.entryMinutes(entry))}` : ''}</p>
-        <datalist id="jr-parts">${parts.map(p => `<option value="${esc(p)}"></option>`).join('')}</datalist>
-        ${entry.steps.length ? `<ol class="row-list">${entry.steps.map(stepHtml).join('')}</ol>` : '<p class="sub">No steps yet. Add one, or fill them in from a photo.</p>'}
-        <div class="jr-actions">
-          <button type="button" class="btn btn-secondary" id="jr-add-step">${icon('plus')}Add step</button>
-          <button type="button" class="btn btn-secondary" id="jr-from-photo" ${entry.photos.length ? '' : 'disabled'}>${icon('image')}Fill from photo</button>
-        </div>
-        ${entry.photos.length ? '' : '<p class="sub">Add a photo to fill steps from it.</p>'}
-      </div>
-
-      <label><span class="field-label">Notes</span><textarea class="textarea" id="jr-notes" rows="3">${esc(entry.notes)}</textarea></label>
-
-      <div class="modal-foot jr-foot">
-        <button type="button" class="btn btn-ghost" id="jr-delete">Delete entry</button>
-        ${recipe
-          ? '<button type="button" class="btn btn-primary" id="jr-open-recipe">Open recipe</button>'
-          : '<button type="button" class="btn btn-primary" id="jr-recipe">Make recipe</button>'}
-      </div>
-    </div>`);
-  wireEntry(entry, recipe);
-}
-
-function showRecipe(id) {
-  closeModal();
-  __modules['src/views/recipesView.js'].selectRecipe(id);
-  store.navigate?.('recipes');
-}
-
-function wireEntry(entry, recipe) {
-  const root = document.getElementById('jr-root');
-  const redraw = () => render({ keepScroll: true });
-  const stepById = id => entry.steps.find(s => s.id === id);
-  const on = (id, type, fn) => root.querySelector(`#${id}`)?.addEventListener(type, fn);
-
-  on('jr-back', 'click', () => { openId = null; render(); });
-  on('jr-title', 'input', e => { entry.title = e.target.value; });
-  on('jr-title', 'change', () => save(entry));
-  on('jr-notes', 'input', e => { entry.notes = e.target.value; });
-  on('jr-notes', 'change', () => save(entry));
-  on('jr-date', 'change', e => { if (e.target.value) { entry.date = e.target.value; save(entry); } });
-  on('jr-models', 'change', e => {
-    entry.modelCount = Math.max(1, Math.round(Number(e.target.value) || 1));
-    e.target.value = entry.modelCount;
-    save(entry);
-  });
-
-  on('jr-photo', 'change', async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const { dataUrl } = await compressImageFile(file);
-      entry.photos.push({ id: uid('ph'), dataUrl, createdAt: Date.now() });
-    } catch {
-      toast('Could not read that image. Try a JPEG or PNG.', 'error');
-      return;
-    }
-    await save(entry);
-    redraw();
-  });
-  root.querySelectorAll('[data-jr-unphoto]').forEach(b => b.addEventListener('click', async () => {
-    store.pushUndo('Removed journal photo');
-    entry.photos = entry.photos.filter(ph => ph.id !== b.dataset.jrUnphoto);
-    await save(entry);
-    redraw();
-    toast('Photo removed', 'info', { onUndo: async () => { await store.popUndo(); redraw(); } });
-  }));
-
-  root.querySelectorAll('[data-jr-step]').forEach(row => {
-    const st = stepById(row.dataset.jrStep);
-    row.querySelectorAll('[data-jr-field]').forEach(input => input.addEventListener('change', () => {
-      const key = input.dataset.jrField;
-      st[key] = key === 'models' || key === 'minutes' ? Math.max(0, Number(input.value) || 0) : input.value;
-      row.querySelector('[data-jr-each]').textContent = eachText(st);
-      save(entry);
-    }));
-  });
-  root.querySelectorAll('[data-jr-paint]').forEach(b => b.addEventListener('click', () => {
-    const st = stepById(b.dataset.jrPaint);
-    __modules['src/views/recipesView.js'].openInventoryPaintPicker(st.paints[0]?.paintId || '', async paintId => {
-      st.paints = paintId ? [{ paintId, parts: 1 }] : [];
-      await save(entry);
-      redraw();
-    });
-  }));
-  root.querySelectorAll('[data-jr-remove]').forEach(b => b.addEventListener('click', async () => {
-    store.pushUndo('Removed journal step');
-    entry.steps = entry.steps.filter(s => s.id !== b.dataset.jrRemove);
-    await save(entry);
-    redraw();
-    toast('Step removed', 'info', { onUndo: async () => { await store.popUndo(); redraw(); } });
-  }));
-  on('jr-add-step', 'click', async () => {
-    const prev = entry.steps[entry.steps.length - 1];
-    entry.steps.push(J.newStep({ partName: prev?.partName || '', models: entry.modelCount }));
-    await save(entry);
-    redraw();
-    document.querySelector('#jr-root .jr-step:last-child')?.scrollIntoView({ block: 'center' });
-  });
-
-  // Recipe from Photo reads the entry's latest photo and adds its steps here.
-  on('jr-from-photo', 'click', () => {
-    __modules['src/views/recipesView.js'].openPhotoRecipe({
-      dataUrl: entry.photos[entry.photos.length - 1].dataUrl,
-      backLabel: 'Back to the entry',
-      onBack: redraw,
-      onApply: async steps => {
-        // The list may have changed under Undo or a merge while the photo tool was open.
-        const current = entries().find(e => e.id === entry.id);
-        if (!current) return;
-        current.steps.push(...steps.map(st => J.newStep(st)));
-        await save(current);
-        openId = current.id;
-        render();
-        toast(`${plural(steps.length, 'step')} added. Swap any paint it got wrong.`, 'success');
-      }
-    });
-  });
-
-  on('jr-delete', 'click', async () => {
-    store.pushUndo('Deleted journal entry');
-    store.state.journal = entries().filter(e => e.id !== entry.id);
-    openId = null;
-    await save();
-    render();
-    toast('Entry deleted', 'info', { onUndo: async () => { await store.popUndo(); render(); } });
-  });
-  on('jr-recipe', 'click', async () => {
-    const made = J.recipeFromEntry(entry);
-    if (!made) return toast('Pick a paint for at least one step first', 'error');
-    await store.persist();
-    store.notify();
-    showRecipe(made.id);
-    toast(`Saved "${made.name}"`, 'success');
-  });
-  on('jr-open-recipe', 'click', () => showRecipe(recipe.id));
-}
-
-return { openJournal };
-})();
 // --- Module: src/views/toolsView.js ---
 __modules['src/views/toolsView.js'] = (function () {
 // ==========================================================================
@@ -28139,9 +27980,6 @@ const FEEDBACK_MAILTO = 'mailto:feedback@mstark.app?subject=' + encodeURICompone
 const TOOL_SECTIONS = [
   { label: 'Appearance', tools: [
     { id: 'tool-theme', name: 'Theme', desc: 'Pick a dark or light color scheme.', icon: 'palette' }
-  ] },
-  { label: 'Keep track', tools: [
-    { id: 'tool-journal', name: 'Painting journal', desc: 'What you painted, with paints, times and photos. Turn it into a recipe.', icon: 'book' }
   ] },
   { label: 'Add tasks', tools: [
     { id: 'tool-mass-add', name: 'Mass Add', desc: 'Several tasks at once from a list.', icon: 'list' },
@@ -28297,7 +28135,6 @@ function renderToolsView() {
   on('tool-readme', () => __modules['src/views/readMe.js'].openReadMe());
   on('tool-feedback', () => { window.location.href = FEEDBACK_MAILTO; });
   on('tool-theme', openThemeSheet);
-  on('tool-journal', () => __modules['src/views/journalView.js'].openJournal());
   on('tool-install', openInstallSheet);
 }
 
@@ -28996,7 +28833,7 @@ function bindGlobalEvents() {
       }
       if (store.deskState.open) {
         // Escape backs out of the End Session dialog before leaving the desk.
-        const keep = document.querySelector('#desk-end-keep, #desk-steps-close, #desk-log-cancel');
+        const keep = document.querySelector('#desk-end-keep, #desk-log-cancel');
         if (keep) keep.click();
         else closeDeskMode();
         return;
@@ -29007,7 +28844,7 @@ function bindGlobalEvents() {
     if (isTyping) return;
     // Cmd/Ctrl/Alt combos (copy, save, browser shortcuts) are not ours.
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (store.deskState.open && document.querySelector('#desk-end-keep, #desk-steps-close, #desk-log-cancel')) return;
+    if (store.deskState.open && document.querySelector('#desk-end-keep, #desk-log-cancel')) return;
 
     if (store.deskState.open) {
       if (e.key === 'ArrowRight') {

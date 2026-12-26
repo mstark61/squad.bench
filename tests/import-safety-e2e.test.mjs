@@ -70,14 +70,8 @@ for (const input of ['#bk-replace-json', '#bk-merge-json']) {
     await page.setInputFiles(input, { name: 'sync.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
     if (input === '#bk-merge-json') await page.locator('#modal-panel .btn-primary').last().click();
     await page.waitForTimeout(300);
-    await page.locator('[data-nav-tab="tools"]:visible').first().click();
-    await page.locator('#tool-journal').click();
-    await page.locator('.jr-row').filter({ hasText: 'onerror' }).click();
-    await page.locator('#jr-title').waitFor();
-    await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => window.__ran), undefined);
     assert.deepEqual(outside, []);
-    assert.equal(await page.locator('.jr-photos img').count(), 1, 'only the embedded photo is kept');
     await context.close();
   });
 }

@@ -87,10 +87,7 @@ test('Design A1 Desktop: Sidekick Queue, Session tab, At the Desk, and 3-button 
   const firstStepKey = st.plan.items[0].stepKey;
   await page.locator('#desk-check-step').click();
   if (await page.locator('#desk-log-sheet').count()) await page.locator('#desk-log-form button[type="submit"]').click();
-  await page.waitForFunction(() => {
-    const { store } = window.__modules['src/state/store.js'];
-    return (store.state.journal || []).some(e => e.steps.length);
-  });
+  await page.waitForFunction(key => window.__modules['src/state/store.js'].store.state.jobs.some(j => (j.completedSteps || []).includes(key)), firstStepKey);
   assert.ok(await page.evaluate(key => window.__modules['src/state/store.js'].store.state.jobs.some(j => (j.completedSteps || []).includes(key)), firstStepKey));
 
   // Pause & Resume timer in the top recording box

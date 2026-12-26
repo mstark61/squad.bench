@@ -21,7 +21,7 @@ Each entry names the commit the removal started from (the **base**). Anything re
 | `src/views/sessionPrep.js` | `getPulledPaintIds` |
 
 - **Kept:** the queue, its order and everything saved. The optional time limit and the time-up prompt still work.
-- **Tests:** `session-wizard.test.mjs` and `planner-queue-e2e.test.mjs` went with the code; `journal.test.mjs` and `session-start-e2e.test.mjs` cover the replacement.
+- **Tests:** `session-wizard.test.mjs` and `planner-queue-e2e.test.mjs` went with the code; `session-start-e2e.test.mjs` and `desk-checklist-e2e.test.mjs` cover the replacement. The painting journal screen added earlier in this branch was folded into the task's step checklist before it shipped; saved `journal` entries are still cleaned and kept.
 - **If you need it back:** `git show 7fd48b3:index.html`.
 
 ---

@@ -6,6 +6,26 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 ---
 
+## 2026-12-26 — Unused session planning code
+
+- **Base commit (before):** `625da04`
+- **Branch:** `refactor-old-plans`
+- **What it was:** session planning used to offer "by time", "by job" and "by paint". Only **Queue as is** and **Smart queue** are left in the app, but the old modes were still in the code. About 215 lines of `index.html`.
+
+| Module | Removed |
+|---|---|
+| `src/state/sessionPlanner.js` | The `time`, `job` and `paint` modes of `generateSessionPlan`, and the scoring only they used (squad size, confidence, pulled paints, forced first task). `rankPalettePaints`, `previewPaletteUnlocks`, `SESSION_MAX_JOBS` |
+| `src/state/smartQueue.js` | `rankNextSteps`, `addJobToDeskSession`, `removeJobFromDeskSession`, `setUseSuggestedOrder` |
+| `src/views/sessionPrep.js` | `setPulled`, `clearPulled` |
+| `src/views/sessionWizard.js` | `availableJobs` |
+| `src/app.js` | `isStandaloneApp` |
+
+- **Checked:** both remaining modes gave identical plans before and after for 12,000 random sessions.
+- **If you need it back:** `git show 625da04:index.html` has all of it. The tests for the old modes were removed just before, in #108.
+- **What could break:** nothing a painter can reach. A saved choice of an old mode already opened as Queue as is.
+
+---
+
 ## 2026-12-10 — Pomodoro removed, `backup/` purged
 
 - **Base commit (before):** `9918bf2` "Achievements cleanup and recipe list fixes (#37)"

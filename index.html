@@ -1015,8 +1015,9 @@ body:has(#desk-overlay-root:not(.hidden) .desk-overlay) .toast-container { botto
 .desk-slab.is-mix h3 { font-size: clamp(26px, 4vw, 40px); }
 .desk-slab-name p { margin-top: 6px; font-size: 15px; font-weight: 550; }
 .desk-slab-name .desk-medium { display: flex; align-items: center; gap: 7px; font-weight: 650; }
-.desk-parts { display: flex; gap: 2px; margin: 0; padding: 2px 0 0; list-style: none; background: var(--bg-canvas); }
-.desk-parts > li { flex-basis: 0; min-width: 0; min-height: 48px; display: flex; align-items: center; padding: 6px 12px; font-size: 13px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.desk-parts { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 2px 0 0; list-style: none; background: var(--bg-canvas); }
+/* As wide as its share of the mix, but never narrower than its longest word. */
+.desk-parts > li { flex-basis: 0; min-width: min-content; min-height: 48px; display: flex; align-items: center; padding: 8px 12px; font-size: 16px; font-weight: 650; line-height: 1.25; overflow-wrap: break-word; }
 
 .desk-hero-card { display: flex; flex-direction: column; gap: 14px; }
 .desk-hero-model-title { font-size: 20px; font-weight: 720; letter-spacing: -0.015em; line-height: 1.3; overflow-wrap: anywhere; }
@@ -1056,7 +1057,7 @@ body:has(#desk-overlay-root:not(.hidden) .desk-overlay) .toast-container { botto
   .desk-slab { min-height: 44vh; border-radius: 26px; }
   .desk-slab-top { padding: 22px 26px; }
   .desk-slab-name { padding: 8px 26px 26px; }
-  .desk-parts > li { padding: 6px 18px; }
+  .desk-parts > li { min-height: 60px; padding: 8px 18px; font-size: 18px; }
 }
 
 /* End this session */

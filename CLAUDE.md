@@ -6,6 +6,8 @@ Read `docs/SECURITY.md` before touching imports, sharing, sync or saving, or put
 
 Read `docs/DESIGN.md` before changing how anything looks, moves or reads.
 
+Read `docs/ARCHITECTURE.md` before working in `index.html`. Use its map to find the right module instead of reading the whole file.
+
 # Branch naming
 
 Every branch gets its own Cloudflare preview URL: `<branch>-squad-bench.mstark61.workers.dev`. So branch names must be short and URL-safe.

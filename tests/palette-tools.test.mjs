@@ -32,6 +32,7 @@ const sandbox = {
 sandbox.__modules['src/db/storage.js'] = { uid: (p = 'id') => `${p}_test` };
 sandbox.__modules['src/state/store.js'] = { store: {}, esc: s => String(s), toast: () => {}, showModal: () => {}, closeModal: () => {} };
 
+vm.runInNewContext(extractModule('src/data/masterPaints.js'), sandbox);
 vm.runInNewContext(extractModule('src/utils/color.js'), sandbox);
 vm.runInNewContext(extractModule('src/utils/paintKey.js'), sandbox);
 vm.runInNewContext(extractModule('src/utils/paletteEngine.js'), sandbox);

@@ -793,7 +793,7 @@ All recipe tools share an **owned-first matching engine**:
 - **7 secret achievements**: Speed Demon, Display Piece, Marathon, Night Owl Session, Weekend Warrior, Grey No More, Master Juggler.
 - **Unlocking**:
   - Past work counts. The first time you open this feature, everything you've already earned unlocks quietly, with one summary toast.
-  - New unlocks show **medal toasts**. If several unlock at once they are spaced out, with "…and N more" for extras.
+  - New unlocks show **medal toasts**. If several unlock at once they join into one. A toast waits while a window is open, so it never covers its buttons.
   - Once earned, an achievement stays earned. Unlocks sync between devices, keeping the earliest date.
 - **Achievements modal**:
   - Tier chips and a progress bar.

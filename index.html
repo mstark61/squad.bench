@@ -1959,8 +1959,6 @@ body.ra-open { overflow: hidden; }
 .ach-tier-tag { display: inline-flex; align-items: center; gap: 6px; }
 .ach-earned { color: var(--ok-t); font-weight: 600; }
 button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-align: left; padding: 8px 14px 8px 10px; border: 1px solid var(--border-default); font: inherit; animation: ach-in 0.25s ease-out; }
-/* With a sheet open it can cover Save, and opening Achievements would lose the work. */
-#modal-root:not(.hidden) ~ #toast-root button.ach-toast { pointer-events: none; }
 .ach-toast .ach-medal { width: 38px; height: 38px; font-size: 18px; }
 .toast-item > .ach-medal { flex: none; }
 .toast-item > .ach-toast-text { display: flex; flex-direction: column; min-width: 0; padding: 0; }
@@ -27378,6 +27376,7 @@ function scheduleEvaluation() {
 // Called once after the store has loaded. Anything already earned from past
 // work is recorded quietly with one summary toast, then live unlocks toast.
 async function initAchievements() {
+  watchWindows();
   const firstTime = !hasSeenAchievements();
   const fresh = recordNewUnlocks({ retro: true });
   fresh.forEach(d => toastedThisSession.add(d.id));
@@ -27407,10 +27406,38 @@ async function initAchievements() {
 // so a burst of them never covers the page.
 let toastDefs = [];
 let toastTimer = null;
+let shownToast = null; // what the toast on screen says
+let heldToast = null;  // one waiting for an open window to close
+
+const isWindowOpen = () => !document.getElementById('modal-root').classList.contains('hidden');
+
+// A window's buttons sit where the toast appears, so it waits until the window
+// closes. One already showing steps aside and comes back afterwards.
+function watchWindows() {
+  new MutationObserver(() => {
+    if (isWindowOpen()) {
+      const el = document.querySelector('[data-ach-toast]');
+      if (!el) return;
+      clearTimeout(toastTimer);
+      el.remove();
+      heldToast = shownToast;
+    } else if (heldToast) {
+      // Windows often lead straight to another one: make sure this one stays closed.
+      setTimeout(() => {
+        if (!heldToast || isWindowOpen()) return;
+        const next = heldToast;
+        heldToast = null;
+        achievementToast(next);
+      }, 400);
+    }
+  }).observe(document.getElementById('modal-root'), { attributes: true, attributeFilter: ['class'] });
+}
 
 function achievementToast({ icon, tier, title, body }) {
   const root = document.getElementById('toast-root');
   if (!root) return;
+  shownToast = { icon, tier, title, body };
+  if (isWindowOpen()) { heldToast = shownToast; return; }
   root.querySelectorAll('[data-ach-toast]').forEach(e => e.remove());
   clearTimeout(toastTimer);
   const el = document.createElement('button');
@@ -27434,7 +27461,7 @@ function achievementToast({ icon, tier, title, body }) {
 
 function celebrate(defs) {
   if (!defs.length) return;
-  if (!document.querySelector('[data-ach-toast]')) toastDefs = [];
+  if (!document.querySelector('[data-ach-toast]') && !heldToast) toastDefs = [];
   toastDefs = [...toastDefs, ...defs];
   const [d] = toastDefs;
   if (toastDefs.length === 1) {
@@ -27558,6 +27585,9 @@ function bindModal() {
 
 function openAchievementsModal() {
   modalFilter = 'all';
+  // They are about to see what the toast would have said.
+  heldToast = null;
+  document.querySelector('[data-ach-toast]')?.remove();
   showModal('Achievements', renderModalBody(), { xl: true });
   bindModal();
 }

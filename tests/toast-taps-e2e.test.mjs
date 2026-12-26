@@ -1,4 +1,5 @@
-// A pop-up message must never take a tap meant for the button under it.
+// Pop-up messages must never cover a window's buttons for long, or take a tap
+// meant for the button under them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -26,26 +27,34 @@ async function openApp() {
   await page.waitForSelector('.ach-toast');
   return page;
 }
-// Puts the pop-ups right over an element, then taps the middle of it.
-async function tapThrough(page, selector) {
-  const box = await page.locator(selector).boundingBox();
-  await page.evaluate(b => {
-    const root = document.getElementById('toast-root');
-    root.style.cssText = `left:${b.x}px; top:${b.y}px; right:auto; bottom:auto; width:${b.width}px; height:${b.height}px;`;
-  }, box);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-}
+const popups = page => page.locator('.ach-toast');
 
-test('an achievement pop-up over Save does not steal the tap', async () => {
+test('an achievement pop-up waits until the open window is closed', async () => {
   const page = await openApp();
+  assert.equal(await popups(page).count(), 1, 'the pop-up is showing');
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
   await page.click('#tool-preset-recipes');
+  assert.equal(await popups(page).count(), 0, 'it steps aside for the window');
   await page.click('[data-convert-preset="pre_blood_angels"]');
+
+  // More unlocks while the window is open wait too, joined into one.
+  await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    const { MASTER_PAINTS } = window.__modules['src/data/masterPaints.js'];
+    for (let i = 0; i < 60; i++) store.state.paints.push({ ...MASTER_PAINTS[i * 20], id: `t${i}`, stock: 'in_stock' });
+    window.__had = store.state.achievements.length;
+    await store.persist();
+    store.notify();
+  });
+  await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.achievements.length > window.__had);
+  await page.waitForTimeout(300);
+  assert.equal(await popups(page).count(), 0, 'nothing covers the window');
+
   await page.fill('#cv-name', 'Kept recipe');
-  await page.locator('#cv-save').scrollIntoViewIfNeeded();
-  assert.equal(await page.locator('.ach-toast').count(), 1, 'the pop-up is still showing');
-  await tapThrough(page, '#cv-save');
+  await page.click('#cv-save');
   await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.recipes.some(r => r.name === 'Kept recipe'));
+  await popups(page).waitFor();
+  assert.equal(await popups(page).count(), 1, 'one pop-up once the window has closed');
   await page.context().close();
 });
 
@@ -53,6 +62,9 @@ test('with nothing open, tapping an achievement pop-up shows Achievements', asyn
   const page = await openApp();
   await page.click('.ach-toast');
   await page.waitForFunction(() => document.getElementById('modal-title').textContent === 'Achievements');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(700);
+  assert.equal(await popups(page).count(), 0, 'it does not come back after being opened');
   await page.context().close();
 });
 

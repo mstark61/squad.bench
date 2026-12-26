@@ -3883,8 +3883,6 @@ const RAW_CATALOG = [
   ['Pro Acryl', '1-Step Special Sauce Medium', 'MPAM-005', '1-Step · Medium', 'Technical', '#E2E8F0'],
 
 
-
-
   // --- ARMY PAINTER (Warpaints Fanatic & Speedpaint 2.0) ---
   ['Army Painter', 'Matt Black', 'WP3001', 'Fanatic · Blacks & Greys', 'Base', '#0D0B09'],
   ['Army Painter', 'Deep Grey', 'WP3002', 'Fanatic · Blacks & Greys', 'Base', '#494758'],
@@ -7237,7 +7235,6 @@ for (let i = 0; i < 256; i++) {
 }
 
 
-
 // --------------------------------------------------------------------------
 // White balance: per-channel gains in linear light
 // --------------------------------------------------------------------------
@@ -10435,10 +10432,7 @@ function collectCandidateSteps(state, profiles, velocityPerModel = 45, opts = {}
         tickedCount,
         remModels,
         perModelMin: Math.max(0.5, est.perModelMin),
-        samples: est.samples,
         source: est.source,
-        lowConfidence: est.source === 'default' || est.samples < 3,
-        confidenceLabel: est.confidenceLabel,
         pctDone: flat.length ? (flat.length - remainingStepKeys.length) / flat.length : 0,
         isLastRemainingOnJob: remainingStepKeys.length === 1 && remainingStepKeys[0] === st.id
       });
@@ -10459,34 +10453,29 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
   const usedJobs = new Set();
   const maxJobs = Number(strategy.maxJobs) > 0 ? Number(strategy.maxJobs) : Infinity;
   const rankOf = c => (strategy.jobRank && strategy.jobRank.has(c.jobId) ? strategy.jobRank.get(c.jobId) : c.queueRank);
-  // strictOrder: a step is only eligible once every earlier unfinished step of
+  // Recipe order: a step is only eligible once every earlier unfinished step of
   // the same part (job + recipe section) is already in the plan, so recipe
   // order is never broken, even when a filter hides the earlier step.
   const blockers = new Map();
-  if (strategy.strictOrder) {
-    const byPart = new Map();
-    for (const c of (strategy.orderSource || candidates)) {
-      const key = `${c.jobId}::${c.recipeId}::${c.sectionId}`;
-      const prev = byPart.get(key) || [];
-      blockers.set(c.candId, prev.slice());
-      prev.push(c.candId);
-      byPart.set(key, prev);
-    }
+  const byPart = new Map();
+  for (const c of strategy.orderSource) {
+    const key = `${c.jobId}::${c.recipeId}::${c.sectionId}`;
+    const prev = byPart.get(key) || [];
+    blockers.set(c.candId, prev.slice());
+    prev.push(c.candId);
+    byPart.set(key, prev);
   }
 
-  // Optional forced first candidate (used to guarantee distinct reroll alternatives)
-  const pickNext = (isFirst) => {
+  const pickNext = () => {
     let best = null;
     let bestVal = -Infinity;
 
     for (const c of candidates) {
       if (used.has(c.candId)) continue;
       if (strategy.skipOut && c.hasOutPaint) continue;
-      if (isFirst && strategy.forceFirstId && c.candId !== strategy.forceFirstId) continue;
-      if (isFirst && strategy.forceFirstJobId && c.jobId !== strategy.forceFirstJobId) continue;
       if (strategy.allow && !strategy.allow(c)) continue;
       if (usedJobs.size >= maxJobs && !usedJobs.has(c.jobId)) continue;
-      if (strategy.strictOrder && (blockers.get(c.candId) || []).some(id => !used.has(id))) continue;
+      if ((blockers.get(c.candId) || []).some(id => !used.has(id))) continue;
 
       const remBudget = usableMin - cursor;
       if (remBudget < 0.5) continue;
@@ -10512,7 +10501,6 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
       if (cursor + estMin > usableMin + 0.01) continue;
 
       // Compute heuristic priority for this candidate under the current strategy
-      const pulledOverlap = c.paintIds.filter(pid => pulledSet.has(pid)).length;
       const prevOverlap = c.paintIds.filter(pid => lastPaintSet.has(pid)).length;
       const newPaints = c.paintIds.length - prevOverlap;
       // Capped per paint: with a long queue (dozens of jobs on one recipe) an
@@ -10523,18 +10511,9 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
 
       let val = 0;
       val += (100 - Math.min(90, rankOf(c) * 18)) * strategy.wQueue;
-      val += (pulledOverlap * 28) * strategy.wPulled;
       val += (prevOverlap * 22 - newPaints * 12 + sharedBoost * 14) * strategy.wPalette;
       val += (finishesStep ? 30 : 5) * strategy.wFinish;
       val += (finishesStep && c.isLastRemainingOnJob ? 45 : 0) * strategy.wFinish;
-      if (strategy.wSize) {
-        const capped = Math.min(10, c.modelCount || 1);
-        const sizeTerm = strategy.sizePref === 'small'
-          ? (12 - capped) * 8 + (c.pctDone || 0) * 40
-          : capped * 9;
-        val += sizeTerm * strategy.wSize;
-      }
-      val += (!c.lowConfidence ? 25 : (c.samples > 0 ? 10 : 0)) * strategy.wConfidence;
       val += (estMin / Math.max(1, usableMin)) * 20 * strategy.wFill;
       if (c.hasOutPaint) val -= 35;
       // Small deterministic tie-breaker by step order
@@ -10550,7 +10529,7 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
 
   const maxItems = Number(strategy.maxItems) > 0 ? Number(strategy.maxItems) : 24;
   for (let guard = 0; guard < maxItems; guard++) {
-    const chosen = pickNext(guard === 0);
+    const chosen = pickNext();
     if (!chosen) break;
     const { c, modelsToDo, estMin, finishesStep } = chosen;
     used.add(c.candId);
@@ -10591,8 +10570,6 @@ function buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy) {
       modelRange,
       startOffsetMin,
       estMin,
-      lowConfidence: c.lowConfidence,
-      confidenceLabel: c.confidenceLabel,
       finishesStep,
       finishesJob: finishesStep && c.isLastRemainingOnJob
     });
@@ -10644,7 +10621,7 @@ function makePlanItem(c, startOffsetMin, modelsToDo, estMin, finishesStep) {
     modelRange: c.modelCount === 1 ? '1 model' : modelStart === modelEnd ? `M${modelStart} of ${c.modelCount}` : `M${modelStart}–M${modelEnd} of ${c.modelCount}`,
     startOffsetMin: Math.round(startOffsetMin * 10) / 10,
     estMin,
-    lowConfidence: c.lowConfidence, confidenceLabel: c.confidenceLabel,
+
     finishesStep, finishesJob: finishesStep && c.isLastRemainingOnJob
   };
 }
@@ -10769,7 +10746,6 @@ function buildSmartPool(state, opts = {}) {
 }
 
 const SESSION_BUFFER_MIN = 5;
-const SESSION_MAX_JOBS = 3;
 const SMART_MAX_JOBS = SMART_POOL_MAX;
 const OPEN_SESSION_MIN = 120; // planning horizon for an open-ended session
 
@@ -10777,69 +10753,6 @@ function candidateMinutes(c) {
   return Math.round(c.perModelMin * c.remModels * 10) / 10;
 }
 
-// Paints that the queued jobs still need, most-shared first.
-function rankPalettePaints(state, opts = {}) {
-  const profiles = opts.profiles || buildStepTimeProfiles(state);
-  const cands = collectCandidateSteps(state, profiles, Number(opts.velocityPerModel) || 45, {
-    queuedOnly: true, includeJobIds: opts.includeJobIds || []
-  });
-  const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
-  const byPaint = new Map();
-  for (const c of cands) {
-    for (const pid of c.paintIds) {
-      const paint = paintsById.get(pid);
-      if (!paint) continue;
-      let e = byPaint.get(pid);
-      if (!e) { e = { paint, stepCount: 0, jobIds: new Set(), estMin: 0 }; byPaint.set(pid, e); }
-      e.stepCount++;
-      e.jobIds.add(c.jobId);
-      e.estMin += candidateMinutes(c);
-    }
-  }
-  return [...byPaint.values()]
-    .map(e => ({ paint: e.paint, paintId: e.paint.id, stepCount: e.stepCount, jobCount: e.jobIds.size, jobIds: [...e.jobIds], estMin: Math.round(e.estMin) }))
-    .sort((a, b) => (b.jobCount - a.jobCount) || (b.stepCount - a.stepCount) || a.paint.name.localeCompare(b.paint.name));
-}
-
-// What a palette unlocks: for each queued job, the run of next steps (in
-// recipe order, per part) that use only paints on the palette.
-function previewPaletteUnlocks(state, paintIds, opts = {}) {
-  const palette = new Set(paintIds || []);
-  const profiles = opts.profiles || buildStepTimeProfiles(state);
-  const cands = collectCandidateSteps(state, profiles, Number(opts.velocityPerModel) || 45, {
-    queuedOnly: true, includeJobIds: opts.includeJobIds || []
-  });
-  const jobs = new Map();
-  const blockedPart = new Set();
-  for (const c of cands) {
-    let j = jobs.get(c.jobId);
-    if (!j) {
-      j = { jobId: c.jobId, jobTitle: c.jobTitle, queueRank: c.queueRank, stepCount: 0, estMin: 0, stepNums: [], missingPaintId: null };
-      jobs.set(c.jobId, j);
-    }
-    const part = `${c.jobId}::${c.recipeId}::${c.sectionId}`;
-    if (blockedPart.has(part)) continue;
-    const fits = c.paintIds.length > 0 && c.paintIds.every(pid => palette.has(pid));
-    if (!fits) {
-      blockedPart.add(part);
-      if (!j.missingPaintId) j.missingPaintId = c.paintIds.find(pid => !palette.has(pid)) || null;
-      continue;
-    }
-    j.stepCount++;
-    j.estMin += candidateMinutes(c);
-    j.stepNums.push(c.stepIdx + 1);
-  }
-  const list = [...jobs.values()]
-    .map(j => ({ ...j, estMin: Math.round(j.estMin) }))
-    .sort((a, b) => (b.stepCount > 0) - (a.stepCount > 0) || a.queueRank - b.queueRank);
-  const withSteps = list.filter(j => j.stepCount > 0);
-  return {
-    jobs: list,
-    totalSteps: withSteps.reduce((n, j) => n + j.stepCount, 0),
-    jobCount: withSteps.length,
-    estMin: withSteps.reduce((n, j) => n + j.estMin, 0)
-  };
-}
 
 // Groups consecutive plan items that share a paint into "paint runs".
 function groupPaintRuns(items, paintsById = new Map()) {
@@ -10870,84 +10783,18 @@ function groupPaintRuns(items, paintsById = new Map()) {
 }
 
 function generateSessionPlan(state, opts = {}) {
-  const mode = ['paint', 'time', 'job', 'asis', 'smart'].includes(opts.mode) ? opts.mode : 'time';
+  // Queue as is walks the queue in order. Smart queue batches the chosen tasks by shared paint.
+  const mode = opts.mode === 'smart' ? 'smart' : 'asis';
   const openEnded = opts.minutes == null || opts.minutes === 'open';
   const target = openEnded ? OPEN_SESSION_MIN : Math.max(5, Math.min(480, Math.round(Number(opts.minutes) || 45)));
   const bufferMin = openEnded ? 0 : (opts.bufferMin != null ? Number(opts.bufferMin) : (target > 10 ? SESSION_BUFFER_MIN : 1));
   const usableMin = Math.max(1, target - bufferMin);
-  const jobCap = mode === 'smart' ? SMART_MAX_JOBS : SESSION_MAX_JOBS;
-  const maxJobs = Math.max(1, Math.min(jobCap, Number(opts.maxJobs) || jobCap));
-  const prefs = { preferUpNext: true, minimizePalette: true, skipOut: true, ...(opts.prefs || {}) };
+  const maxItems = openEnded ? 40 : 24;
   const pinned = opts.pinnedJobId || null;
   const profiles = opts.profiles || buildStepTimeProfiles(state);
   const velocityPerModel = Number(opts.velocityPerModel) || 45;
-  const pulledSet = new Set(opts.pulledPaintIds || []);
   const includeJobIds = [...(opts.jobIds || []), ...(pinned ? [pinned] : [])];
   const candidates = collectCandidateSteps(state, profiles, velocityPerModel, { queuedOnly: true, includeJobIds });
-
-  // Count how many distinct queued jobs share each open paint
-  const paintJobFreq = new Map();
-  const seenJobPaints = new Map();
-  for (const c of candidates) {
-    let set = seenJobPaints.get(c.jobId);
-    if (!set) { set = new Set(); seenJobPaints.set(c.jobId, set); }
-    for (const pid of c.paintIds || []) {
-      if (!set.has(pid)) {
-        set.add(pid);
-        paintJobFreq.set(pid, (paintJobFreq.get(pid) || 0) + 1);
-      }
-    }
-  }
-
-  const jobRank = new Map();
-  let allow = null;
-  let strategy;
-  let strategyNote = '';
-  if (mode === 'asis') {
-    strategy = { label: 'My Queue' };
-    strategyNote = 'Following your Queue: task by task, recipe step by step';
-  } else if (mode === 'job' || mode === 'smart') {
-    const ids = [...new Set(opts.jobIds || [])].slice(0, maxJobs);
-    ids.forEach((id, i) => jobRank.set(id, i));
-    const set = new Set(ids);
-    allow = c => set.has(c.jobId);
-    strategy = { label: 'Your tasks', wQueue: 4.0, wPulled: 0, wPalette: prefs.minimizePalette ? 1.8 : 0, wFinish: 0.4, wConfidence: 0, wFill: 0.4, paintJobFreq };
-    strategyNote = `Batching ${ids.length} selected task${ids.length === 1 ? '' : 's'} by shared paint`;
-    if (mode === 'smart') Object.assign(strategy, { label: 'Smart queue', wQueue: 0.6, wPalette: 2.5, wFinish: 2.2, wFill: 0.3 });
-  } else if (mode === 'paint') {
-    const palette = new Set(opts.paintIds || []);
-    allow = c => c.paintIds.length > 0 && c.paintIds.every(pid => palette.has(pid));
-    strategy = { label: 'Shared paints', wQueue: prefs.preferUpNext ? 0.7 : 0.3, wPulled: 0.5, wPalette: 2.6, wFinish: 0.8, wConfidence: 0.4, wFill: 1.2, paintJobFreq };
-    strategyNote = 'Grouping steps that share your chosen paints';
-  } else {
-    const isShort = !openEnded && target <= 30;
-    strategy = {
-      label: isShort ? 'Quick finish' : 'Batch efficiency',
-      wQueue: 0.35,
-      wPulled: 0.8,
-      wPalette: prefs.minimizePalette ? 2.5 : 0.8,
-      wFinish: isShort ? 1.6 : 0.9,
-      wSize: 1.4,
-      sizePref: isShort ? 'small' : 'large',
-      wConfidence: 0.4,
-      wFill: 1.1,
-      paintJobFreq
-    };
-    strategyNote = isShort
-      ? `Short session (${target}m): prioritizing lower model-count squads near completion + shared paints`
-      : `${openEnded ? 'Open-ended' : target + 'm'} session: tackling larger model batches + maximizing shared-paint runs`;
-  }
-  if (pinned && mode !== 'job' && mode !== 'smart' && mode !== 'asis') {
-    // A session started from a job card's ▶ always includes that job, first.
-    jobRank.set(pinned, -2);
-    strategy.wQueue = Math.max(strategy.wQueue, 2.5);
-    strategy.forceFirstJobId = pinned;
-  }
-  if (jobRank.size) strategy.jobRank = jobRank;
-  Object.assign(strategy, {
-    allow, maxJobs, strictOrder: true, orderSource: candidates,
-    skipOut: prefs.skipOut, maxItems: openEnded ? 40 : 24
-  });
 
   let built;
   if (mode === 'asis') {
@@ -10955,15 +10802,29 @@ function generateSessionPlan(state, opts = {}) {
     const ordered = pinned
       ? [...candidates.filter(c => c.jobId === pinned), ...candidates.filter(c => c.jobId !== pinned)]
       : candidates;
-    built = buildQueueAsIsPlan(ordered, usableMin, { maxItems: openEnded ? 40 : 24 });
+    built = buildQueueAsIsPlan(ordered, usableMin, { maxItems });
   } else {
+    // Count how many distinct queued jobs share each open paint
+    const jobsByPaint = new Map();
+    for (const c of candidates) {
+      for (const pid of c.paintIds || []) {
+        if (!jobsByPaint.has(pid)) jobsByPaint.set(pid, new Set());
+        jobsByPaint.get(pid).add(c.jobId);
+      }
+    }
+    const maxJobs = Math.max(1, Math.min(SMART_MAX_JOBS, Number(opts.maxJobs) || SMART_MAX_JOBS));
+    const jobRank = new Map([...new Set(opts.jobIds || [])].slice(0, maxJobs).map((id, i) => [id, i]));
+    const strategy = {
+      allow: c => jobRank.has(c.jobId),
+      jobRank, maxJobs, maxItems,
+      paintJobFreq: new Map([...jobsByPaint].map(([pid, ids]) => [pid, ids.size])),
+      wQueue: 0.6, wPalette: 2.5, wFinish: 2.2, wFill: 0.3,
+      orderSource: candidates,
+      skipOut: opts.prefs?.skipOut ?? true
+    };
+    const pulledSet = new Set(opts.pulledPaintIds || []);
     built = buildPlanWithStrategy(candidates, usableMin, pulledSet, strategy);
-  }
-  if (mode !== 'asis' && !built.items.length && strategy.skipOut) built = buildPlanWithStrategy(candidates, usableMin, pulledSet, { ...strategy, skipOut: false });
-  // The pinned job's next step may not fit the window at all; plan without
-  // forcing it first rather than offering an empty session.
-  if (!built.items.length && strategy.forceFirstJobId) {
-    built = buildPlanWithStrategy(candidates, usableMin, pulledSet, { ...strategy, forceFirstJobId: null });
+    if (!built.items.length && strategy.skipOut) built = buildPlanWithStrategy(candidates, usableMin, pulledSet, { ...strategy, skipOut: false });
   }
 
   const paintsById = new Map((state?.paints || []).map(p => [p.id, p]));
@@ -10978,8 +10839,6 @@ function generateSessionPlan(state, opts = {}) {
     kind: 'quick',
     mode,
     openEnded,
-    strategyLabel: strategy.label,
-    strategyNote,
     rinsesSaved,
     targetMinutes: openEnded ? null : target,
     bufferMin,
@@ -10998,12 +10857,9 @@ function generateSessionPlan(state, opts = {}) {
 
 return {
   SESSION_BUFFER_MIN,
-  SESSION_MAX_JOBS,
   SMART_POOL_MAX,
   SMART_MAX_JOBS,
   buildSmartPool,
-  rankPalettePaints,
-  previewPaletteUnlocks,
   groupPaintRuns,
   generateSessionPlan
 };
@@ -11106,22 +10962,6 @@ function setDeskSessionJobs(jobIds) {
   return unique;
 }
 
-function addJobToDeskSession(jobId) {
-  const s = String(jobId || '');
-  if (!s) return sqState.deskSessionJobs;
-  if (!sqState.deskSessionJobs.includes(s)) {
-    if (sqState.deskSessionJobs.length >= MAX_DESK_JOBS) return sqState.deskSessionJobs;
-    sqState.deskSessionJobs.push(s);
-    saveSmartQueueState();
-  }
-  return sqState.deskSessionJobs;
-}
-
-function removeJobFromDeskSession(jobId) {
-  sqState.deskSessionJobs = sqState.deskSessionJobs.filter(id => id !== jobId);
-  saveSmartQueueState();
-  return sqState.deskSessionJobs;
-}
 
 function setDeskStepForJob(jobId, stepIdx) {
   if (!jobId) return;
@@ -11133,10 +10973,6 @@ function getDeskStepForJob(jobId) {
   return sqState.deskStepByJob[jobId];
 }
 
-function setUseSuggestedOrder(flag) {
-  sqState.useSuggestedOrder = Boolean(flag);
-  saveSmartQueueState();
-}
 
 // --- Helper: next unblocked step per (job, section) respecting recipe order ---
 
@@ -11205,35 +11041,6 @@ function collectNextAvailableSteps(state, jobIds, opts = {}) {
   return items;
 }
 
-// --- Next-Step Ranking (for Switch Banner) ---
-// Priority:
-// 1. Paints already pulled or on palette
-// 2. Palette continuity (matches lastUsedPaintIds)
-// 3. Queue priority
-function rankNextSteps(state, loadedJobIds, opts = {}) {
-  const now = opts.now || Date.now();
-  const activePalette = opts.activePalette || getActivePalettePaints(sqState.palettePaints, opts.pulledSet, sqState.paletteIdleMin, now);
-  const lastPaintSet = new Set(opts.lastUsedPaintIds || []);
-  const excludeKey = opts.excludeStepKey || '';
-  const excludeJobId = opts.excludeJobId || '';
-
-  const allNext = collectNextAvailableSteps(state, loadedJobIds, { ...opts, now });
-
-  const unblocked = allNext.filter(it => !(it.jobId === excludeJobId && it.stepKey === excludeKey));
-
-  const ranked = unblocked.map(it => {
-    const onPaletteCount = it.paintIds.filter(pid => activePalette.has(pid)).length;
-    const continuityCount = it.paintIds.filter(pid => lastPaintSet.has(pid)).length;
-    let score = 1000; // base
-    score += onPaletteCount * 60;
-    score += continuityCount * 40;
-    score -= Math.min(50, it.queueOrder * 2);
-    return { ...it, onPaletteCount, continuityCount, score: round1(score) };
-  });
-
-  ranked.sort((a, b) => b.score - a.score || a.queueOrder - b.queueOrder || a.stepIdx - b.stepIdx);
-  return ranked;
-}
 
 // --- Color Run Detection (respects recipe order) ---
 
@@ -11446,12 +11253,8 @@ return {
   touchPalettePaints,
   getActivePalettePaints,
   setDeskSessionJobs,
-  addJobToDeskSession,
-  removeJobFromDeskSession,
   setDeskStepForJob,
   getDeskStepForJob,
-  setUseSuggestedOrder,
-  rankNextSteps,
   findColorRunSteps,
   optimizeSessionOrder
 };
@@ -16392,20 +16195,8 @@ function openSessionPrepModal(jobId, opts = {}) {
   render();
 }
 
-// Used by the session wizard's Pull step.
-function setPulled(jobId, paintId, on) {
-  if (!jobId || !paintId) return;
-  if (!pulledByJob.has(jobId)) pulledByJob.set(jobId, new Set());
-  const set = pulledByJob.get(jobId);
-  if (on) set.add(String(paintId)); else set.delete(String(paintId));
-  savePulledPaints();
-}
-function clearPulled(jobId) {
-  pulledByJob.delete(jobId);
-  savePulledPaints();
-}
 
-return { swapPaintInJob, openSessionPrepModal, getPulledPaintIds, setPulled, clearPulled };
+return { swapPaintInJob, openSessionPrepModal, getPulledPaintIds };
 })();
 // --- Module: src/views/deskMode.js ---
 __modules['src/views/deskMode.js'] = (function () {
@@ -17255,9 +17046,6 @@ function queueBreakdown() {
   return { queued, ready, noRecipe, allDone };
 }
 
-function availableJobs() {
-  return queueBreakdown().ready;
-}
 
 // Plan Session is its own tab (view-plan). Remember where the person came
 // from so Back and Start return them there.
@@ -17271,7 +17059,7 @@ function initWizard(opts = {}) {
   wz = {
     mode: opts.mode === 'smart' || opts.mode === 'asis' ? opts.mode : savedMode,
     minutes: LENGTHS.includes(saved.lastMinutes) ? saved.lastMinutes : 30,
-    prefs: { preferUpNext: false, minimizePalette: true, skipOut: true, ...(saved.lastPrefs || {}) },
+    prefs: { skipOut: true, ...(saved.lastPrefs || {}) },
     includeSimilar: Boolean(saved.includeSimilar),
     smartIds: [],
     pinnedJobId
@@ -29892,9 +29680,6 @@ function isHostedOverHttp() {
   return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 }
 
-function isStandaloneApp() {
-  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-}
 
 function showPwaBanner(message, actionLabel, onAction, opts = {}) {
   const root = document.getElementById('toast-root');

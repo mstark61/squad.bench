@@ -65,11 +65,12 @@ Lower layers never depend on higher ones at the top of their code.
 | Module | What it does |
 |---|---|
 | `src/state/stepProfile.js` | Learns how long steps take |
-| `src/state/sessionPlanner.js` | Fits steps into a painting session |
-| `src/state/smartQueue.js` | Paint runs and suggested order |
+| `src/state/suggestions.js` | Picks a few tasks to suggest painting |
+| `src/state/smartQueue.js` | Paint runs and recently used paints |
 | `src/state/goals.js` | Goal progress and forecasts |
 | `src/state/store.js` | **The center of the app:** the `store`, plus `esc`, `toast`, `showModal` and icons |
 | `src/state/timer.js` | The live session timer |
+| `src/state/journal.js` | Painting journal entries, and making a recipe from one |
 | `src/state/recipeTools.js` | Matches recipes to paints the painter owns |
 
 ### Screens
@@ -81,7 +82,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/mixFinder.js` | Mix Finder |
 | `src/views/sessionPrep.js` | Pull These Paints checklist |
 | `src/views/deskMode.js` | The painting screen |
-| `src/views/sessionWizard.js` | Session tab: planning a session |
+| `src/views/sessionStart.js` | Session tab: suggestions and the queue, one tap to start |
 | `src/views/rackAudit.js` | Rack Audit |
 | `src/views/rackMap.js` | Rack Map and duplicate finder |
 | `src/views/paintsView.js` | Paints tab: rack, shopping list, catalog, paint CSV |
@@ -97,6 +98,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/welcomeTour.js` | Welcome sheet and tour |
 | `src/views/readMe.js` | Shows `FEATURES.md` in the app |
 | `src/views/goalsView.js` | Goals |
+| `src/views/journalView.js` | Painting journal screens |
 | `src/views/toolsView.js` | Tools tab |
 | `src/app.js` | Startup, tab switching, keyboard shortcuts, backup and sync screens |
 

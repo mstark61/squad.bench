@@ -6,6 +6,26 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 ---
 
+## 2026-12-26 — Up-front session planner replaced
+
+- **Base commit (before):** `7fd48b3`
+- **Branch:** `feat-paint-journal`
+- **What it was:** the Session tab planned a session before it started (My queue or Smart queue, a length, paint runs). Matthew chose a lighter nudge: a few suggested tasks, each started directly.
+
+| Module | Removed |
+|---|---|
+| `src/state/sessionPlanner.js` | The whole module |
+| `src/views/sessionWizard.js` | The whole module (now `src/views/sessionStart.js`) |
+| `src/state/smartQueue.js` | The paint-order optimizer (`optimizeSessionOrder`) |
+| `src/views/deskMode.js` | The multi-task tray, and following a planned order across tasks |
+| `src/views/sessionPrep.js` | `getPulledPaintIds` |
+
+- **Kept:** the queue, its order and everything saved. The optional time limit and the time-up prompt still work.
+- **Tests:** `session-wizard.test.mjs` and `planner-queue-e2e.test.mjs` went with the code; `journal.test.mjs` and `session-start-e2e.test.mjs` cover the replacement.
+- **If you need it back:** `git show 7fd48b3:index.html`.
+
+---
+
 ## 2026-12-26 — Unused session planning code
 
 - **Base commit (before):** `625da04`

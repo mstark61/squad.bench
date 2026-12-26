@@ -15,7 +15,8 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 7. [Goals Timeline](#7-goals-timeline)
 8. ["At the Desk" Focus Mode](#8-at-the-desk-focus-mode)
 9. [Session timer & time tracking](#9-session-timer--time-tracking)
-   - [Start session wizard](#start-session-wizard)
+   - [The Session tab](#the-session-tab)
+   - [Painting journal](#painting-journal)
 10. [Recipes & Mixes](#10-recipes--mixes)
 11. [Recipe tools & Tools tab: From Photo, Convert, Blend Ladder, Mix Finder, Paste / write recipe](#11-recipe-tools)
 12. [Recipe sharing: card, PDF, link, JSON](#12-recipe-sharing)
@@ -67,7 +68,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
   - **Explore the sample army** (keeps the sample data)
   - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder, opens Paints, and offers Undo.
 - The sample data's achievements are recorded but not announced over the welcome.
-- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Home → Session → Focus. The Session step spotlights the **Session** tab: stage tasks in your Queue, pick a length, choose My Queue or Smart queue, pull paints, and Focus opens. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Home. Replay it from Tools › Help.
+- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Home → Session → Focus. The Session step spotlights the **Session** tab: pick a suggestion or any task, tap Start, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Home. Replay it from Tools › Help.
 - Automated browsers skip the welcome unless the URL has `?welcome=auto` (normal first-visit rule) or `?welcome=1` (always); `?welcome=0` never shows it.
 
 **Main views**
@@ -96,7 +97,7 @@ These are ignored while you are typing in a field, except Esc.
 | `/` | Focus the current tab's search box |
 | `N` | New Task |
 | `D` | Open Desk/Focus Mode |
-| `S` (or `T`) | Open the Start session wizard, or return to Focus while a session runs. Works inside Focus too. |
+| `S` (or `T`) | Open the Session tab, or return to Focus while a timed session runs. Works inside Focus too. |
 | `→` / `←` (Desk Mode) | Next / previous step |
 | `↑` / `↓` (queue grip focused) | Move the task up or down the queue |
 | `C` (Desk Mode) | Mark the current step done or not done |
@@ -140,7 +141,7 @@ Home answers "what do I paint next?" first, then lists everything.
 - **Up next**: the task at the top of your queue, with its next step, a strip of every paint in its recipe (done steps are faded, the current one is large), the step number and the time left.
   - **Start painting** starts the timer and opens the desk on that step. While a timer runs it reads **Back to the desk**.
   - **✓** marks the step done from Home. **Later** sends the task to the end of the queue. Both can be undone.
-- **Queue**: beside your tasks on computers, and under the **Queue** tab on phones (see §6). **Plan a session** opens the Session screen.
+- **Queue**: beside your tasks on computers, and under the **Queue** tab on phones (see §6). **Pick what to paint** opens the Session tab.
 - **Tasks**: every task as a row with its color tile, name, folder and queue button. Out-of-stock paints are named in the queue. Tap a row to open the task.
   - The **color tile** shows the main colors of the task's recipe or linked paints. A dashed tile means no recipe yet.
   - **+ Queue / ✓ Queued** adds the task to the queue or takes it out.
@@ -225,7 +226,7 @@ A task opens in a panel: from the right on computers, full height from the botto
 - **Status** menu (the task's Parts for a task with a recipe) and **›** to move to the next status.
 - Time left, with where the estimate comes from (`n=X`, `k/n measured`, or `default`). It uses the remaining steps × remaining models once step timing data exists, falling back to stage-proportion velocity.
 - The paint strip for the whole recipe.
-- **Start painting**, **Add to queue / In queue**, **Plan a session** (pins this task first), **Pull paints**, **Paint next** (moves it to the top of the queue) and **Compare photos** (with two or more photos).
+- **Start painting**, **Add to queue / In queue**, **Start painting** (starts the timer on this task), **Pull paints**, **Paint next** (moves it to the top of the queue) and **Compare photos** (with two or more photos).
 
 **Details tab**
 - Title, folder, tags, models, army points and notes. Each saves when changed. Duplicate and Delete are here too.
@@ -292,9 +293,9 @@ Seven view modes:
 ## 6. Queue
 
 - The queue lives on **Home**: beside the tasks on computers, and under the **Queue** tab on phones.
-- Drag a task by its grip to reorder it, or focus the grip and press `↑` / `↓`. The Session screen has **↑ / ↓** buttons for the same order. **✕** removes a task from the queue (the task is not deleted).
+- Drag a task by its grip to reorder it, or focus the grip and press `↑` / `↓`. **✕** removes a task from the queue (the task is not deleted).
 - **+ Queue / ✓ Queued** on each task, and the queue buttons in bulk select, add and remove tasks.
-- The summary shows how many queued tasks are ready to plan. The Session planner's **My Queue** follows this order.
+- The summary shows how many queued tasks are ready to plan. The Session tab lists tasks in this order.
 
 ## 7. Goals Timeline
 Open it from **Goals** in the header, or the **Goals** tab on **Home**. It is a month-by-month roadmap of your painting goals, with a pace forecast for each one.
@@ -325,7 +326,7 @@ Open it from **Goals** in the header, or the **Goals** tab on **Home**. It is a 
 
 ## 8. "At the Desk" Focus Mode
 
-A full-screen view for painting one step at a time. Open it with **Start painting** on Home or in a task, from the **Session** tab (a planned session lands on its first step), with the **Focus** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
+A full-screen view for painting one step at a time. Open it with **Start painting** on Home or in a task, from the **Session** tab, with the **Focus** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
 
 **Opening Focus**
 - If you don't open it from a specific task, it picks one: the last desk task, then the task being timed, then the top of the queue.
@@ -335,35 +336,38 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 **Top bar**
 - **⌄** leaves the desk; the timer keeps running.
 - A live timer with a pulsing dot.
-- In a timed session it also shows the session length and the time left; an open-ended session shows "elapsed · Open".
+- With a time limit it also shows the session length and the time left.
 - **Pause / Resume** (or **Start** if none is running) and **End**.
-- **End** opens a three-button dialog: **End & Log Time**, **End & Discard Time** or **Keep Painting**. It shows the total tracked, the steps done and how the time will be split across tasks. In a planned session, ending also stops the session.
+- **End** opens a three-button dialog: **End & Log Time**, **End & Discard Time** or **Keep Painting**. It shows the total tracked, the steps done and how the time will be split across tasks.
 - When a timed session runs out, Focus plays the alarm and asks what to do next (see §9).
 
 **The paint**
 - A strip of every step; tap one to jump to it.
+- **All steps** lists every step by recipe Part with its paint, whether it is done (or how many models have had it) and the usual time per model. Pick any one: steps don't have to be painted in order, and the recipe itself isn't changed.
+- **On this step** shows the time since your last Done, or since you picked the step in All steps.
 - A large block in the paint's own color, with the paint name and brand, the technique and "Step X of N".
 - Below it: the task, model count and the recipe Part the step belongs to.
 - Mix steps show the **Mix Formula** with each paint's parts. The step's note is shown below.
 - If a step's paint is marked Out, a banner names the closest in-stock substitute from your rack.
 - A **Next up** cue shows the next step and says "Same paint next" or "Rinse next".
+- A task with no recipe can also be painted straight into the **Painting journal**.
 - If the task has no recipe, you can pick one and **Attach Recipe** right here.
 - When every step is done, an "All N recipe steps complete!" banner offers **✓ Mark Complete**.
 
 **Paint Runs (right)**
-- Always visible. Open steps are grouped by paint into runs, each showing the paint, how many steps (×N), the estimated minutes in a planned session, and which tasks and Parts they cover.
-- Tap a run to jump to its first step. In a planned session this can switch to another task and moves the timer to it, so time is logged to the right task.
+- Always visible. This task's open steps are grouped by paint into runs, each showing the paint, how many steps (×N) and which Parts they cover.
+- Tap a run to jump to its first step.
 - A "N steps left" counter sits in the header, and "All Paint Runs Complete!" shows when nothing is left.
-- If you opened Focus on several tasks without a session plan, a **Tray** of task buttons appears at the top, with a suggested-order line. Switching tasks moves the timer too.
 
 **Bottom dock**
 - Full width, like the app's tab bar, with a thin line along its top edge that fills as the session's steps get done.
 - **‹** and **›** step back and forward. The big button reads **Done, next step**, or lets you mark the step not done when the step is already done. With nothing left to paint it becomes **End & Log Session**.
+- On a task with more than one model, Done first asks **How many models did you do?** and how many minutes it took (filled in from the timer, and editable), and shows the time per model. If you did only some, the step stays open with the rest to go.
 - Marking a step done records when it happened (these times feed the step time estimates), and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
-- **Auto-advance** is on: after Done, Focus moves to the next unfinished step. In a planned session it follows the plan, even onto another task, keeping a paint run going.
+- **Auto-advance** is on: after Done, Focus moves to the next unfinished step.
 - A toast with **Undo** follows each Done.
 
-**Keys**: `←` / `→` previous or next step, `C` done or not done, `S` / `T` back to the session or the Session planner, `Esc` closes the End dialog, then leaves Focus.
+**Keys**: `←` / `→` previous or next step, `C` done or not done, `S` / `T` back to the session or the Session tab, `Esc` closes an open sheet, then leaves Focus.
 
 ## 9. Session timer & time tracking
 
@@ -373,7 +377,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - Manual entries are supported.
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
-  - Open the Start session wizard (see below) from the **Session** tab, **Plan a session** on Home or in a task, or the `S` / `T` key.
+  - Start from the **Session** tab (see below), **Start painting** on Home or in a task, or the `S` / `T` key opens the tab.
   - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a message says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** in the header) does the same early.
   - During a timed session the header timer pill shows time left and **End**.
 - **Session countdown**:
@@ -382,7 +386,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - **Step time profiles**:
   - Checklist ticks (`stepDoneAt`) record timestamps and sync across devices. Older batch-matrix ticks (`batchDoneAt`) are still read and synced so existing data keeps working, but no new ones are recorded.
   - While the session timer is running on a task, step durations are measured between consecutive completions (and from session start to the first completion), subtracting paused time.
-  - **Idle-gap exclusion**: gaps longer than `max(3 × running technique median, 45 min)` and gaps crossing a timer stop/start are automatically dropped.
+  - **Idle-gap exclusion**: gaps longer, per model, than `max(3 × running technique median, 45 min)` and gaps crossing a timer stop/start are automatically dropped.
   - Per-model time for a step is its measured step time divided by the task's model count.
   - Tracks four robust median profiles with sample counts: per model per step, total per step for a task, per technique (all 13 techniques), and per paint type.
   - **Fallback chain**: recipe step's own data → technique × paint type → technique → paint type → existing velocity defaults. Every estimate shows its confidence (`n=X`, `k/n measured`, or `default`).
@@ -392,31 +396,27 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
   - Tasks still in progress count in proportion to their stage when no step-profile data is available yet.
   - With no data yet, the defaults are 45 min per model, with singles at ×1.4 and batches at ×0.75.
 
-### Start session wizard
+### The Session tab
 
-Opens as the **Session** screen, a full tab like the others, from the **Session** tab, **Plan a session** on Home or in a task, or `S` / `T`. The bottom tab bar stays on screen and **Session** is highlighted. **▶ Start** sits in the header; **Back** and **▶ Start Session** sit at the end of the page. Back returns to the tab you came from. One planner, on one screen:
+Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. Nothing is planned or locked in: pick a task and paint.
 
-- **How long?** 30 / 60 / 90 min or Open (no countdown and no time-up alarm).
-- **My Queue** paints your Queue in order: the first task's next steps, then the next task. A step that only partly fits is done for the models that fit, and the plan never skips ahead. The whole queue is listed with ↑ / ↓ to reorder it, and the tasks this session reaches are marked.
-- **Smart queue** looks at the top 10 queued tasks, takes the paints of each one's next three due steps, and suggests up to **20** queued tasks that use the same paint within two steps. A top-10 task that shares nothing can be pushed out of the pool. The first 3 suggestions start ticked; tick or untick any to change the session. **Include similar paints** also counts close colours of the same kind of paint (CIEDE2000 ≤ 8). The ticked tasks are batched into shared-paint runs.
-- The screen shows queued / ready to plan / in this session counts. Queued tasks with no recipe (or every step done) are listed with **Attach to all N** to add a recipe in one tap.
-- **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged, as before.
-- Rules: only queued tasks are used, plus a task pinned with its **Plan a session** button (it goes first). Recipe order is never broken. A timed session keeps the last **5 minutes for clean-up**.
+- **What do you feel like painting?** Up to three suggestions, each saying why: the one you painted last, one using a paint you had out recently, one that is a step or two from finished, or the top of your queue. Each shows its next step.
+- **All in your queue**: every queued task (every unfinished task if nothing is queued), with models and steps left. Any of them can be started, with or without a recipe.
+- **Start** starts the timer and opens Focus on that task.
+- **Time limit** (optional): None, 30, 60 or 90 min; your choice is remembered.
+- **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged.
+- While a timer is running, **Back to painting** returns to it.
+- **Painting journal** opens the journal (see below).
 
-**Review**
-- A summary line: length · steps · tasks · palette changes. Below it: "Built by <mode> · Edit".
-- A **Paint runs / Timeline** switch:
-  - **Paint runs** group consecutive steps that share a paint, with a "rinse" between runs.
-  - The **Timeline** is proportional, with same-paint and paint-change markers and a dashed clean-up block.
+### Painting journal
 
-**Pull**
-- The bottles the plan needs, grouped by task. Tick each one onto the desk ("On desk X / Y", Reset).
-- **⇄ Swap** replaces a Low or Out paint with an in-stock substitute.
-- Ticks are shared with Pull Paints in task details (see §15).
+A record of what you painted. Open it from the **Session** tab, **Tools › Keep track**, or the painting screen of a task with no recipe.
 
-**Start**
-- **Start · N min** (or open-ended) starts the timer, arms the countdown, loads the session's tasks (max 3) into Focus and opens the first planned step.
-- If no queued task has steps left, an empty state explains how to queue tasks.
+- Steps you finish on the painting screen (or with ✓ on Home) are added to that task's entry for the day, with their paints, models and minutes. The same step again adds to them.
+- You can also write entries by hand: title, date, models, photos, notes, and for each step the paint, technique, part, models, minutes and a note. Minutes per model are worked out for you.
+- **Fill from photo** opens Recipe from Photo on the entry's latest photo and adds the steps it finds. Paints you don't own are left blank for you to pick; swap any it got wrong.
+- **Make recipe** turns the steps that have a paint into a recipe, grouped by part.
+- Entries are saved on this device, included in backups, and merged by Smart Merge. Removing a step, photo or entry can be undone.
 
 ## 10. Recipes & Mixes
 
@@ -724,7 +724,7 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 15. Session Prep ("Pull Paints")
 
-- Opens from task details (Pull paints). The Start session wizard's Pull step uses the same ticks.
+- Opens from task details (Pull paints). Your ticks are kept until you reset them.
 - A checklist of every bottle needed for **Remaining Steps** or **All Task Paints**, including each component of mixed steps.
 - Each bottle shows which parts and techniques use it.
 - Group by **Brand** or **Finish**.

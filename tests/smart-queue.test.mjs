@@ -28,8 +28,7 @@ const mods = loadModules([
   'src/state/smartQueue.js'
 ]);
 const {
-  findColorRunSteps,
-  optimizeSessionOrder
+  findColorRunSteps
 } = mods['src/state/smartQueue.js'];
 
 function makeSmartState() {
@@ -94,56 +93,4 @@ test('color-run detection respects recipe step order and prioritizes loaded jobs
   assert.equal(run.queuedMatches.length, 1);
   assert.equal(run.queuedMatches[0].jobId, 'job_3');
   assert.ok(!run.allMatches.some(m => m.jobId === 'job_1'), 'does not skip ahead in recipe order on job_1');
-});
-
-test('palette-change-minimizing optimizer never breaks within-part recipe order and runs < 50ms for 4 jobs (~40 steps)', () => {
-  const state = makeSmartState();
-  // Build 4 jobs × 2 parts × 5 steps = 40 steps
-  const bigRecipe = {
-    id: 'rec_big',
-    name: '40-step bench',
-    sections: [
-      {
-        id: 'sec_1', partName: 'Armor',
-        steps: [
-          { id: 'b1', paintId: 'p_blue', components: [{ paintId: 'p_blue', parts: 1 }], technique: 'Basecoat' },
-          { id: 'b2', paintId: 'p_wash', components: [{ paintId: 'p_wash', parts: 1 }], technique: 'All-Over Wash' },
-          { id: 'b3', paintId: 'p_ochre', components: [{ paintId: 'p_ochre', parts: 1 }], technique: 'Layer' },
-          { id: 'b4', paintId: 'p_gold', components: [{ paintId: 'p_gold', parts: 1 }], technique: 'Layer' },
-          { id: 'b5', paintId: 'p_blue', components: [{ paintId: 'p_blue', parts: 1 }], technique: 'Edge Highlight' }
-        ]
-      },
-      {
-        id: 'sec_2', partName: 'Trim',
-        steps: [
-          { id: 't1', paintId: 'p_gold', components: [{ paintId: 'p_gold', parts: 1 }], technique: 'Basecoat' },
-          { id: 't2', paintId: 'p_wash', components: [{ paintId: 'p_wash', parts: 1 }], technique: 'Recess Shade' },
-          { id: 't3', paintId: 'p_gold', components: [{ paintId: 'p_gold', parts: 1 }], technique: 'Layer' },
-          { id: 't4', paintId: 'p_ochre', components: [{ paintId: 'p_ochre', parts: 1 }], technique: 'Edge Highlight' },
-          { id: 't5', paintId: 'p_blue', components: [{ paintId: 'p_blue', parts: 1 }], technique: 'Glaze' }
-        ]
-      }
-    ]
-  };
-  state.recipes = [bigRecipe];
-  state.jobs = [1, 2, 3, 4].map(i => ({
-    id: `j_${i}`, title: `Squad ${i}`, modelCount: 5, status: 'base', queueOrder: i,
-    appliedRecipeIds: ['rec_big'], completedSteps: [], batchMatrix: {}, stepDoneAt: {}, batchDoneAt: {}, stepSamples: []
-  }));
-
-  const res = optimizeSessionOrder(state, ['j_1', 'j_2', 'j_3', 'j_4']);
-  assert.equal(res.orderedSteps.length, 40);
-  assert.ok(res.elapsedMs < 50, `expected < 50ms, took ${res.elapsedMs}ms`);
-  assert.ok(res.optimizedChanges <= res.baselineChanges, `optimized (${res.optimizedChanges}) should be <= baseline (${res.baselineChanges})`);
-  assert.ok(res.savedChanges > 0, `expected to save paint changes across 4 identical squads, saved ${res.savedChanges}`);
-
-  // Verify hard constraint: within every (jobId, sectionId), stepIdx is strictly increasing!
-  const lastIdxByPart = new Map();
-  for (const node of res.orderedSteps) {
-    const prev = lastIdxByPart.get(node.partKey);
-    if (prev != null) {
-      assert.ok(node.stepIdx > prev, `violated recipe order in ${node.partKey}: ${node.stepIdx} after ${prev}`);
-    }
-    lastIdxByPart.set(node.partKey, node.stepIdx);
-  }
 });

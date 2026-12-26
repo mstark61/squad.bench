@@ -65,7 +65,6 @@ Lower layers never depend on higher ones at the top of their code.
 | Module | What it does |
 |---|---|
 | `src/state/stepProfile.js` | Learns how long steps take |
-| `src/state/suggestions.js` | Picks a few tasks to suggest painting |
 | `src/state/smartQueue.js` | Paint runs and recently used paints |
 | `src/state/goals.js` | Goal progress and forecasts |
 | `src/state/store.js` | **The center of the app:** the `store`, plus `esc`, `toast`, `showModal` and icons |
@@ -82,7 +81,8 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/mixFinder.js` | Mix Finder |
 | `src/views/sessionPrep.js` | Pull These Paints checklist |
 | `src/views/deskMode.js` | The painting screen |
-| `src/views/sessionStart.js` | Session tab: suggestions and the queue, one tap to start |
+| `src/state/runs.js` | Runs: one step or paint on every model that needs it, and what to do next |
+| `src/views/sessionStart.js` | Session tab: pick a step, see its run, start it |
 | `src/views/rackAudit.js` | Rack Audit |
 | `src/views/rackMap.js` | Rack Map and duplicate finder |
 | `src/views/paintsView.js` | Paints tab: rack, shopping list, catalog, paint CSV |

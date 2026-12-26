@@ -888,6 +888,15 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-limit .switch > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
 .ss-running { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--bg-surface); }
 .ss-more { padding: 12px 0; }
+.ss-tasks .link-btn { display: flex; min-height: 36px; padding: 0; }
+.ss-steps { margin: 0 0 8px 20px; }
+.ss-steps button.ss-row { width: 100%; min-height: 56px; text-align: left; }
+label.ss-row { cursor: pointer; }
+label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
+.ss-run-head { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.ss-total { margin-top: 10px; font-size: 18px; font-weight: 700; }
+.desk-run-next { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-lg); background: var(--bg-surface); }
+.desk-run-line { font-weight: 700; }
 
 /* ==========================================================================
    At the desk: read at arm's length with wet hands.
@@ -961,6 +970,7 @@ body:has(#desk-overlay-root:not(.hidden) .desk-overlay) .toast-container { botto
 
 @media (min-width: 900px) {
   .desk-a1-grid { grid-template-columns: minmax(0, 1fr) 360px; padding: 14px 24px 32px; }
+  .desk-a1-grid.solo { grid-template-columns: minmax(0, 760px); justify-content: center; }
   .desk-slab { min-height: 30vh; border-radius: 26px; }
   .desk-slab-top { padding: 22px 26px; }
   .desk-slab-name { padding: 8px 26px 26px; }
@@ -10415,82 +10425,6 @@ return {
   stepPaintIds
 };
 })();
-// --- Module: src/state/suggestions.js ---
-__modules['src/state/suggestions.js'] = (function () {
-// ==========================================================================
-// What to paint: a light nudge when the painter sits down. Up to three tasks,
-// each with the reason it was picked. Nothing is planned or locked in.
-// ==========================================================================
-const { stepPaintIds } = __modules['src/state/stepProfile.js'];
-
-const queueOrder = (a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999);
-
-function openSteps(state, job) {
-  const done = new Set(job.completedSteps || []);
-  const out = [];
-  for (const rid of job.appliedRecipeIds || []) {
-    const rec = (state.recipes || []).find(r => r.id === rid);
-    for (const sec of rec?.sections || []) {
-      for (const st of sec.steps || []) {
-        if (!done.has(st.id)) out.push({ stepKey: st.id, partName: sec.partName || '', technique: st.technique || 'Layer', paintIds: stepPaintIds(st) });
-      }
-    }
-  }
-  return out;
-}
-
-// Unfinished tasks in queue order: the queue if there is one, else everything.
-function paintableJobs(state) {
-  const open = (state?.jobs || []).filter(j => j.status !== 'done').sort(queueOrder);
-  const queued = open.filter(j => j.inQueue !== false);
-  return queued.length ? queued : open;
-}
-
-function lastPaintedAt(job) {
-  return Math.max(0,
-    ...(job.timeLogs || []).map(l => Number(l.endedAt) || 0),
-    ...Object.values(job.stepDoneAt || {}).map(Number),
-    ...Object.values(job.batchDoneAt || {}).map(Number));
-}
-
-function suggestTasks(state, { recentPaintIds = new Set(), max = 3 } = {}) {
-  const jobs = paintableJobs(state).map(job => ({ job, steps: openSteps(state, job) }));
-  // A task with every step checked off has nothing to suggest.
-  const usable = jobs.filter(x => x.steps.length || !(x.job.appliedRecipeIds || []).length);
-  const withSteps = usable.filter(x => x.steps.length);
-  const pool = withSteps.length ? withSteps : usable;
-  const picks = [];
-  const add = (x, reason, step = x.steps[0] || null) => {
-    if (x && picks.length < max && !picks.some(p => p.jobId === x.job.id)) picks.push({ jobId: x.job.id, reason, step });
-  };
-
-  const last = pool.map(x => ({ x, at: lastPaintedAt(x.job) })).filter(y => y.at).sort((a, b) => b.at - a.at)[0];
-  if (last) add(last.x, 'You painted this last');
-
-  const paints = new Map((state?.paints || []).map(p => [p.id, p]));
-  for (const x of pool) {
-    const step = x.steps.find(st => st.paintIds.some(id => recentPaintIds.has(id)));
-    if (!step || picks.some(p => p.jobId === x.job.id)) continue;
-    const paint = paints.get(step.paintIds.find(id => recentPaintIds.has(id)));
-    add(x, paint ? `Uses ${paint.name}, which you had out recently` : 'Uses a paint you had out recently', step);
-    break;
-  }
-
-  const nearly = pool.filter(x => x.steps.length && x.steps.length <= 2 && !picks.some(p => p.jobId === x.job.id))
-    .sort((a, b) => a.steps.length - b.steps.length)[0];
-  if (nearly) add(nearly, `${nearly.steps.length === 1 ? '1 step' : '2 steps'} from finished`);
-
-  let top = true;
-  for (const x of pool) {
-    if (picks.some(p => p.jobId === x.job.id)) continue;
-    add(x, top ? 'Top of your queue' : 'Next in your queue');
-    top = false;
-  }
-  return picks;
-}
-
-return { openSteps, paintableJobs, suggestTasks };
-})();
 // --- Module: src/state/smartQueue.js ---
 __modules['src/state/smartQueue.js'] = (function () {
 // ==========================================================================
@@ -15978,6 +15912,40 @@ function getLoadedDeskJobIds(currentJobId) {
   return ids;
 }
 
+// The run being painted: the plan's items from where this run began.
+function activeRun() {
+  const plan = getSessionToolsState().activePlan;
+  if (!plan?.run || !isQuickSessionRunning()) return null;
+  return { ...plan.run, items: plan.items.slice(plan.run.from || 0) };
+}
+
+const runItemDone = it => (store.state.jobs.find(j => j.id === it.jobId)?.completedSteps || []).includes(it.stepKey);
+
+// Go to another task in the run; the timer moves with you.
+async function goToRunItem(item) {
+  const target = store.state.jobs.find(j => j.id === item.jobId);
+  if (!target) return false;
+  const ds = store.deskState;
+  ds.jobId = target.id;
+  const running = store.state.activeTimer;
+  if (running && running.jobId !== target.id) await startTimerForJob(target.id, { silent: true });
+  ds.stepIdx = Math.max(0, store.getFlattenedJobSteps(target).findIndex(s => s.stepKey === item.stepKey));
+  __modules['src/state/smartQueue.js'].setDeskStepForJob(target.id, ds.stepIdx);
+  return true;
+}
+
+// After a step of the run is done: on to the next task that needs it. Stays put
+// when the run is finished, so the next run can be offered.
+async function moveAlongRun(job, stepKey) {
+  const run = activeRun();
+  if (!run) return false;
+  const at = run.items.findIndex(it => it.jobId === job.id && it.stepKey === stepKey);
+  if (at < 0) return false;
+  const next = run.items.find((it, i) => i > at && !runItemDone(it)) || run.items.find(it => !runItemDone(it));
+  if (next) await goToRunItem(next);
+  return true;
+}
+
 function onDeskStepCompleted(job, stepKey) {
   const sq = __modules['src/state/smartQueue.js'];
   const steps = store.getFlattenedJobSteps(job);
@@ -16002,6 +15970,7 @@ async function openDeskMode(jobId = null, opts = {}) {
   }
   if (jobId) store.deskState.jobId = jobId;
   const job = getDeskJob();
+  if (job && opts.stepKey) sq.setDeskStepForJob(job.id, store.getFlattenedJobSteps(job).findIndex(s => s.stepKey === opts.stepKey));
   if (!job) {
     toast('Create a paint task first to launch Focus', 'info');
     return;
@@ -16081,7 +16050,7 @@ async function toggleDeskStepComplete(job, stepKey) {
     advanceJobPartIfFinished(job, store.state); // silent: the status pill updates on re-render
     onDeskStepCompleted(job, stepKey);
     __modules['src/state/smartQueue.js'].setDeskStepForJob(job.id, store.deskState.stepIdx);
-    if (ticksCurrent) advanceDeskToNextIncomplete(job);
+    if (ticksCurrent && !(await moveAlongRun(job, stepKey))) advanceDeskToNextIncomplete(job);
   }
   __modules['src/state/smartQueue.js'].setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
   job.updatedAt = Date.now();
@@ -16118,9 +16087,9 @@ async function saveLogSheet() {
   if (result.finished) {
     advanceJobPartIfFinished(job, store.state);
     onDeskStepCompleted(job, draft.stepKey);
-    if (ticksCurrent) advanceDeskToNextIncomplete(job);
+    if (ticksCurrent && !(await moveAlongRun(job, draft.stepKey))) advanceDeskToNextIncomplete(job);
   }
-  __modules['src/state/smartQueue.js'].setDeskStepForJob(job.id, store.deskState.stepIdx);
+  __modules['src/state/smartQueue.js'].setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
   job.updatedAt = Date.now();
   await store.persist();
   store.notify();
@@ -16229,32 +16198,12 @@ async function renderDeskOverlay() {
   const isPaused = Boolean(activeTimer && activeTimer.pausedAt);
   const elapsedMs = activeTimer ? getActiveTimerElapsedMs(activeTimer) : 0;
 
-  // Paint runs: this task's open steps grouped by paint
   const isStepDone = (jid, skey) => (store.state.jobs.find(j => j.id === jid)?.completedSteps || []).includes(skey);
-  const persistentRuns = [];
   let nextItem = null;
   const openJobSteps = steps
     .map((s, idx) => ({ s, idx }))
     .filter(({ s }) => !(job.completedSteps || []).includes(s.stepKey));
   const remainingStepsTotal = openJobSteps.length;
-  const byPaint = new Map();
-  for (const { s, idx } of openJobSteps) {
-    const pid = s.info.detailed[0]?.paint?.id || s.info.label || 'step';
-    const pName = s.info.detailed[0]?.paint?.name || s.info.label || 'Step';
-    const hex = s.info.swatchHex || '#475569';
-    if (!byPaint.has(pid)) byPaint.set(pid, { paintName: pName, hex, entries: [] });
-    byPaint.get(pid).entries.push({ s, idx });
-  }
-  for (const g of byPaint.values()) {
-    persistentRuns.push({
-      paintName: g.paintName,
-      hex: g.hex,
-      firstStepIdx: g.entries[0].idx,
-      count: g.entries.length,
-      summary: g.entries.map(({ s }) => `${job.title} (${s.partName})`).join(' · '),
-      isActive: g.entries.some(({ idx }) => idx === ds.stepIdx)
-    });
-  }
   const curPos = openJobSteps.findIndex(({ idx }) => idx === ds.stepIdx);
   if (curPos >= 0 && curPos + 1 < openJobSteps.length) {
     const nxt = openJobSteps[curPos + 1].s;
@@ -16264,6 +16213,53 @@ async function renderDeskOverlay() {
       paintName: nxt.info.label,
       hex: nxt.info.swatchHex || '#475569'
     };
+  }
+
+  // In a run, "next" is the next task that needs this step.
+  const run = activeRun();
+  let runHtml = '';
+  let runDoneHtml = '';
+  let runLine = '';
+  const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  if (run) {
+    const Runs = __modules['src/state/runs.js'];
+    const rows = run.items.map(it => {
+      const j = store.state.jobs.find(x => x.id === it.jobId);
+      const left = j ? Runs.modelsLeft(j, it.stepKey) : 0;
+      return j ? { ...it, job: j, left, total: it.models || Math.max(1, j.modelCount || 1) } : null;
+    }).filter(Boolean);
+    const total = rows.reduce((n, r) => n + r.total, 0);
+    const painted = rows.reduce((n, r) => n + Math.max(0, r.total - r.left), 0);
+    const open = rows.filter(r => r.left);
+    runLine = `Run: ${painted} of ${total} models`;
+    const nxt = open.find(r => r.jobId !== job.id);
+    nextItem = null;
+    runHtml = `
+      <ul class="row-list">
+        ${rows.map((r, i) => `<li><button type="button" data-desk-run="${i}" class="desk-run-card${r.jobId === job.id && current?.stepKey === r.stepKey ? ' active' : ''}">
+          <span class="swatch-box" style="background:${esc(run.hex)}"></span>
+          <span class="task-text"><span class="task-name">${esc(r.job.title)}</span><span class="task-sub">${r.left ? `${many(r.left, 'model')} to go` : 'Done'}</span></span>
+          ${r.left ? '' : icon('check')}
+        </button></li>`).join('')}
+      </ul>`;
+    if (!open.length) {
+      const left = __modules['src/views/sessionStart.js'].minutesLeft();
+      const done = Runs.nextRuns(rows.map(r => ({ jobId: r.jobId, paintKey: run.paintKey })), left);
+      runDoneHtml = `
+        <section class="desk-run-next" aria-labelledby="desk-run-next-title">
+          <h2 class="section-title" id="desk-run-next-title">Run done: ${many(total, 'model')}</h2>
+          ${done.length ? `<p class="sub">What next?</p>
+          <ul class="row-list">${done.map(n => `<li><button type="button" class="desk-run-card" data-desk-next-run="${esc(n.run.jobId)}" data-step="${esc(n.run.stepKey)}">
+            <span class="swatch-box" style="background:${esc(n.run.hex)}"></span>
+            <span class="task-text"><span class="task-name">${esc(n.run.label)}</span>
+              <span class="task-sub">${esc(n.reason)}</span>
+              <span class="task-sub num">${many(n.run.models, 'model')}, about ${n.run.minutes} min${n.fits ? '' : ', more than you have left'}</span></span>
+            ${icon('chevR')}
+          </button></li>`).join('')}</ul>` : '<p class="sub">Nothing else is ready. Tap End to log your time.</p>'}
+        </section>`;
+    } else if (nxt) {
+      nextItem = { it: { jobTitle: nxt.job.title, partName: `${many(nxt.left, 'model')} in this run`, paintIds: [] }, paintId: current?.info?.detailed?.[0]?.paint?.id || null, paintName: current?.info?.label || '', hex: run.hex };
+    }
   }
 
   const curPaintId = current?.info?.detailed?.[0]?.paint?.id || null;
@@ -16334,8 +16330,6 @@ async function renderDeskOverlay() {
           </ul>` : ''}
       </div>`;
   };
-
-  const runSummary = summary => [...new Set(summary.split(' · '))].join(' · ');
 
   // Every step of the task as a checklist: tick any of them, drag them into your own order.
   const checklistHtml = () => {
@@ -16458,8 +16452,9 @@ async function renderDeskOverlay() {
       </header>
 
       <div class="desk-a1-shell">
-      <div class="desk-a1-grid">
+      <div class="desk-a1-grid${run ? '' : ' solo'}">
         <main class="desk-a1-main">
+          ${runDoneHtml}
           ${allStepsDone && job.status !== 'done' ? `
             <div class="desk-done-banner">
               <div>
@@ -16471,6 +16466,7 @@ async function renderDeskOverlay() {
           ` : ''}
 
           ${current ? `
+            ${runLine ? `<p class="desk-run-line num">${runLine}</p>` : ''}
             <p class="sub desk-stepbar">${isDone ? 'This step is done'
               : [stepMs != null ? `On this step <span id="desk-step-clock" class="num">${formatHMS(stepMs)}</span>` : 'Step not timed', stepTicked ? `${stepTicked} of ${modelCount} models done` : ''].filter(Boolean).join(' · ')}</p>
 
@@ -16513,26 +16509,13 @@ async function renderDeskOverlay() {
           `}
         </main>
 
-        <aside id="desk-paint-runs-panel" class="desk-runs-panel" aria-label="Paint runs">
+        ${run ? `<aside id="desk-paint-runs-panel" class="desk-runs-panel" aria-label="This run">
           <div class="section-head">
-            <h2 class="section-title">Paint runs <span class="count">${persistentRuns.length}</span></h2>
-            <span class="sub num">${plural(remainingStepsTotal, 'step')} left</span>
+            <h2 class="section-title">This run <span class="count">${run.items.length}</span></h2>
+            <span class="sub">${esc(run.technique)}</span>
           </div>
-          ${persistentRuns.length ? `
-            <ul class="row-list">
-              ${persistentRuns.map(r => `
-                <li><button type="button" data-desk-jump="${r.firstStepIdx}"
-                  class="desk-run-card${r.isActive ? ' active' : ''}"${r.isActive ? ' aria-current="true"' : ''}>
-                  ${dot(r.hex, 'swatch-box')}
-                  <span class="task-text">
-                    <span class="task-name">${esc(r.paintName)}</span>
-                    <span class="task-sub">${esc(runSummary(r.summary))}</span>
-                  </span>
-                  <span class="desk-run-meta num">${plural(r.count, 'step')}</span>
-                </button></li>`).join('')}
-            </ul>` : `
-            <p class="desk-runs-done">${steps.length ? 'All paint runs done. Tap <strong>End</strong> above to save your session time.' : 'No paint runs yet.'}</p>`}
-        </aside>
+          ${runHtml}
+        </aside>` : ''}
       </div>
       </div>
 
@@ -16800,6 +16783,13 @@ async function renderDeskOverlay() {
     logDraft = null;
     renderDeskOverlay();
   });
+  root.querySelectorAll('[data-desk-run]').forEach(btn => btn.addEventListener('click', async () => {
+    if (await goToRunItem(run.items[Number(btn.dataset.deskRun)])) renderDeskOverlay();
+  }));
+  root.querySelectorAll('[data-desk-next-run]').forEach(btn => btn.addEventListener('click', () => {
+    const next = __modules['src/state/runs.js'].buildRun(btn.dataset.deskNextRun, btn.dataset.step);
+    if (next) __modules['src/views/sessionStart.js'].startRun(next.same.filter(r => !r.blocked), next.start);
+  }));
   root.querySelectorAll('[data-desk-jump]').forEach(btn => {
     btn.addEventListener('click', () => {
       ds.stepIdx = Number(btn.dataset.deskJump);
@@ -16823,25 +16813,135 @@ async function renderDeskOverlay() {
 function resumeQuickSession() {
   const plan = getSessionToolsState().activePlan;
   if (!plan || plan.kind !== 'quick') return false;
-  openDeskMode(store.state.activeTimer?.jobId || plan.items[0].jobId);
+  const item = plan.run && plan.items.slice(plan.run.from || 0).find(it => !runItemDone(it));
+  if (item) openDeskMode(item.jobId, { stepKey: item.stepKey });
+  else openDeskMode(store.state.activeTimer?.jobId || plan.items[0].jobId);
   return true;
 }
 
   return { openDeskMode, resumeQuickSession, reacquireDeskWakeLock, closeDeskMode, renderDeskOverlay, getDeskStepInfo, completeDeskStepFromHome };
 })();
+// --- Module: src/state/runs.js ---
+__modules['src/state/runs.js'] = (function () {
+// ==========================================================================
+// Runs: one step (or paint) on every model that still needs it, across all
+// unfinished tasks. Nothing here changes data; the painting screen does.
+// ==========================================================================
+const { store } = __modules['src/state/store.js'];
+const { stepPaintIds, estimateStepMinutes, resolveStepPaintType } = __modules['src/state/stepProfile.js'];
+
+const queueRank = job => (job.inQueue === false ? 100000 : 0) + (Number(job.queueOrder) || 9999);
+const unfinished = () => store.state.jobs.filter(j => j.status !== 'done').sort((a, b) => queueRank(a) - queueRank(b));
+const modelsOf = job => Math.max(1, Number(job.modelCount) || 1);
+const isDone = (job, key) => (job.completedSteps || []).includes(key);
+const paintKeyOf = step => [...new Set(stepPaintIds(step))].sort().join('+');
+
+function openSteps(job) {
+  return store.getFlattenedJobSteps(job).filter(s => !isDone(job, s.stepKey));
+}
+
+function modelsLeft(job, key) {
+  if (isDone(job, key)) return 0;
+  const count = modelsOf(job);
+  return Math.max(0, count - (job.batchMatrix?.[key] || []).filter(i => i < count).length);
+}
+
+// One task's share of a run. `blocked` is only a hint: an earlier step of the
+// same part is still open, so these models may not be ready for this one.
+function rowFor(job, steps, idx, profiles, paints) {
+  const s = steps[idx];
+  const earlier = steps.slice(0, idx).reverse().find(x => x.recipeId === s.recipeId && x.sectionId === s.sectionId && !isDone(job, x.stepKey));
+  const models = modelsLeft(job, s.stepKey);
+  const est = estimateStepMinutes(s.step, { recipeId: s.recipeId, sectionId: s.sectionId, paintType: resolveStepPaintType(s.step, paints) }, profiles, 45 / steps.length);
+  return {
+    jobId: job.id, stepKey: s.stepKey, recipeId: s.recipeId, sectionId: s.sectionId,
+    title: job.title, partName: s.partName, technique: s.step.technique || 'Layer', label: s.info.label, hex: s.info.swatchHex,
+    paintKey: paintKeyOf(s.step), models, minutes: Math.max(1, Math.round(est.perModelMin * models)),
+    blocked: earlier ? `${(earlier.step.technique || 'earlier step').toLowerCase()} not done` : '',
+    rank: queueRank(job), index: idx
+  };
+}
+
+// Every open step on every unfinished task.
+function allRows() {
+  const profiles = store.getStepTimeProfiles();
+  const paints = new Map(store.state.paints.map(p => [p.id, p]));
+  return unfinished().flatMap(job => {
+    const steps = store.getFlattenedJobSteps(job);
+    return steps.map((s, i) => (isDone(job, s.stepKey) ? null : rowFor(job, steps, i, profiles, paints))).filter(Boolean);
+  });
+}
+
+// The run that starts from one task's step: the same recipe step everywhere,
+// and, as an add-on, other steps that use the same paint.
+function buildRun(jobId, stepKey) {
+  const rows = allRows();
+  const start = rows.find(r => r.jobId === jobId && r.stepKey === stepKey);
+  if (!start) return null;
+  const same = rows.filter(r => r.recipeId === start.recipeId && r.stepKey === start.stepKey);
+  const other = start.paintKey ? rows.filter(r => r.paintKey === start.paintKey && !same.includes(r)) : [];
+  return { start, same, other };
+}
+
+// Your pick goes first. When the run is longer than the time there is, the
+// quickest tasks come next so some get finished; otherwise the biggest do.
+function orderRun(rows, startRow, minutesLeft) {
+  const short = minutesLeft != null && rows.reduce((n, r) => n + r.minutes, 0) > minutesLeft;
+  return [...rows].sort((a, b) => (b === startRow) - (a === startRow)
+    || (short ? a.minutes - b.minutes : b.models - a.models)
+    || a.rank - b.rank || a.index - b.index);
+}
+
+// Up to three runs to do next: the same paint again, the next step on what was
+// just painted, and the biggest one going. With a time limit, one that fits the
+// time left beats a bigger one that doesn't.
+function nextRuns(done, minutesLeft = null) {
+  const groups = new Map();
+  const rows = allRows();
+  // Each task's first open step: where its painting picks up from.
+  const upNext = new Map();
+  for (const r of rows) if (!upNext.has(r.jobId)) upNext.set(r.jobId, r);
+  for (const r of rows) {
+    if (r.blocked) continue;
+    const key = `${r.recipeId}::${r.stepKey}`;
+    const g = groups.get(key) || { ...r, tasks: 0, models: 0, minutes: 0, rows: [] };
+    g.tasks++;
+    g.models += r.models;
+    g.minutes += r.minutes;
+    g.rows.push(r);
+    groups.set(key, g);
+  }
+  const fits = g => minutesLeft == null || g.minutes <= minutesLeft;
+  const list = [...groups.values()].sort((a, b) => fits(b) - fits(a)
+    || (minutesLeft != null && !fits(a) ? a.minutes - b.minutes : b.models - a.models)
+    || a.rank - b.rank || a.index - b.index);
+  const paintKeys = new Set(done.map(d => d.paintKey).filter(Boolean));
+  const follows = g => g.rows.some(r => upNext.get(r.jobId) === r && done.some(d => d.jobId === r.jobId));
+  const picks = [];
+  const add = (g, reason) => { if (g && !picks.some(p => p.run === g)) picks.push({ run: g, reason, fits: fits(g) }); };
+  add(list.find(g => paintKeys.has(g.paintKey)), 'Same paint, no rinse');
+  add(list.find(follows), 'Next step on what you just painted');
+  add(list[0], minutesLeft == null ? 'Most models' : 'Best use of your time');
+  return picks.slice(0, 3);
+}
+
+return { unfinished, openSteps, modelsLeft, buildRun, orderRun, nextRuns, allRows };
+})();
 // --- Module: src/views/sessionStart.js ---
 __modules['src/views/sessionStart.js'] = (function () {
 // ==========================================================================
-// Session tab: a few suggestions and the queue, each started with one tap.
-// A time limit is optional.
+// Session tab: pick a step, see the run it makes across your tasks, start it.
 // ==========================================================================
 const { store, esc, toast, icon, tileHtml, jobColors } = __modules['src/state/store.js'];
-const { openSteps, paintableJobs, suggestTasks } = __modules['src/state/suggestions.js'];
+const Runs = __modules['src/state/runs.js'];
 const timer = __modules['src/state/timer.js'];
 
 const LS_KEY = 'squadbench_session_wizard_v1'; // kept from the old planner, so the chosen length carries over
 const LIMITS = ['open', 30, 60, 90];
 const LIST_MAX = 100;
+
+let openTask = '';   // task whose steps are listed
+let draft = null;    // the run being looked at: { jobId, stepKey, picked: Map }
 
 function savedLimit() {
   try {
@@ -16856,7 +16956,11 @@ function saveLimit(value) {
   } catch { /* storage full or blocked */ }
 }
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const rowKey = r => `${r.jobId}::${r.stepKey}`;
+
 function openSessionStart() {
+  draft = null;
   if (store.activeTab !== 'plan') {
     store.navigate?.('plan');
     window.scrollTo(0, 0);
@@ -16865,76 +16969,119 @@ function openSessionStart() {
   renderPlanView();
 }
 
-// Open the painting screen on a task with the timer running.
+// Open the painting screen on the plan's current task with the timer running.
+async function paint(jobId, stepKey) {
+  const desk = __modules['src/views/deskMode.js'];
+  await desk.openDeskMode(jobId, { stepKey });
+  const running = store.state.activeTimer;
+  if (!running || running.jobId !== jobId || running.pausedAt) await timer.startTimerForJob(jobId, { silent: true });
+  desk.renderDeskOverlay();
+}
+
+function startClock(plan, limit) {
+  if (limit === 'open') {
+    timer.cancelFixedCountdown({ silent: true });
+    timer.setActivePlan(plan ? { ...plan, openEnded: true, targetMinutes: 0 } : null);
+  } else {
+    timer.setActivePlan({ ...plan, openEnded: false, targetMinutes: limit });
+    timer.startFixedCountdown(limit, `${limit}-min session`);
+  }
+}
+
+// Start one task on its own (from Home or a task's details).
 async function startTask(jobId) {
   const job = store.state.jobs.find(j => j.id === jobId);
   if (!job) return;
   const limit = savedLimit();
-  const desk = __modules['src/views/deskMode.js'];
-  if (limit === 'open') {
-    timer.setActivePlan(null);
-    timer.cancelFixedCountdown({ silent: true });
-  } else {
-    const open = openSteps(store.state, job);
-    const items = (open.length ? open : [{ stepKey: '' }]).map(s => ({ jobId: job.id, stepKey: s.stepKey }));
-    timer.setActivePlan({ kind: 'quick', openEnded: false, targetMinutes: limit, startedAt: Date.now(), startedDone: [], items });
-    timer.startFixedCountdown(limit, `${limit}-min session`);
-  }
-  await desk.openDeskMode(job.id, { multiJobIds: [job.id] });
-  const running = store.state.activeTimer;
-  if (!running || running.jobId !== job.id || running.pausedAt) await timer.startTimerForJob(job.id, { silent: true });
-  desk.renderDeskOverlay();
+  const open = Runs.openSteps(job);
+  const items = (open.length ? open : [{ stepKey: '' }]).map(s => ({ jobId: job.id, stepKey: s.stepKey }));
+  startClock(limit === 'open' ? null : { kind: 'quick', startedAt: Date.now(), startedDone: [], items }, limit);
+  await paint(job.id);
   toast(limit === 'open' ? 'Timer started' : `Timer started: ${limit} min`, 'success');
 }
 
-function recentPaints() {
-  const sq = __modules['src/state/smartQueue.js'];
-  return sq.getActivePalettePaints(sq.getSmartQueueState().palettePaints, null, 14 * 24 * 60);
+// Minutes left in the running session, else the chosen limit; null for none.
+function minutesLeft() {
+  if (timer.isQuickSessionRunning()) {
+    const plan = timer.getSessionToolsState().activePlan;
+    return plan.openEnded ? null : Math.max(0, Math.round(timer.getCountdownRemainingMs() / 60000));
+  }
+  const limit = savedLimit();
+  return limit === 'open' ? null : limit;
 }
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+// Start a run, or move a running session on to its next one.
+async function startRun(rows, startRow) {
+  if (!rows.length) return;
+  const ordered = Runs.orderRun(rows, startRow, minutesLeft());
+  const items = ordered.map(r => ({ jobId: r.jobId, stepKey: r.stepKey, models: r.models }));
+  const run = { recipeId: startRow.recipeId, stepKey: startRow.stepKey, paintKey: startRow.paintKey, label: startRow.label, technique: startRow.technique, partName: startRow.partName, hex: startRow.hex };
+  const current = timer.isQuickSessionRunning() ? timer.getSessionToolsState().activePlan : null;
+  if (current) {
+    // Keep what this session already got done, so its totals still add up.
+    const finished = current.items.filter(it => store.state.jobs.find(j => j.id === it.jobId)?.completedSteps?.includes(it.stepKey));
+    timer.setActivePlan({ ...current, run: { ...run, from: finished.length }, items: [...finished, ...items] });
+  } else {
+    startClock({ kind: 'quick', startedAt: Date.now(), startedDone: [], run: { ...run, from: 0 }, items }, savedLimit());
+  }
+  draft = null;
+  openTask = '';
+  await paint(items[0].jobId, items[0].stepKey);
+}
 
 function nextText(step) {
   if (!step) return 'No recipe yet';
-  const paint = step.paintIds.map(id => store.getPaint(id)).find(Boolean);
-  return `Next: ${[step.technique, paint?.name].filter(Boolean).join(' ')}${step.partName ? `, ${step.partName}` : ''}`;
+  return `Next: ${[step.step.technique, step.info.label].filter(Boolean).join(' ')}${step.partName ? `, ${step.partName}` : ''}`;
 }
 
-function rowHtml(job, sub, { reason = '', primary = false } = {}) {
-  return `
-    <li class="ss-row">
-      ${tileHtml(jobColors(job))}
+const picked = (row, add) => draft.picked.has(rowKey(row)) ? draft.picked.get(rowKey(row)) : add;
+
+function draftHtml(run) {
+  const chosen = [...run.same.filter(r => picked(r, r === run.start || !r.blocked)), ...run.other.filter(r => picked(r, false))];
+  const models = chosen.reduce((n, r) => n + r.models, 0);
+  const minutes = chosen.reduce((n, r) => n + r.minutes, 0);
+  const left = minutesLeft();
+  const row = (r, add) => {
+    const on = picked(r, add);
+    return `<li><label class="ss-row">
+      <input type="checkbox" class="checkbox" data-run-row="${esc(rowKey(r))}"${on ? ' checked' : ''} />
       <span class="task-text">
-        ${reason ? `<span class="ss-reason">${esc(reason)}</span>` : ''}
-        <span class="task-name">${esc(job.title)}</span>
-        <span class="task-sub">${esc(sub)}</span>
+        <span class="task-name">${esc(r.title)}</span>
+        <span class="task-sub">${esc([plural(r.models, 'model'), r.partName, r.technique].filter(Boolean).join(' · '))}</span>
+        ${r.blocked ? `<span class="ss-reason">${esc(r.blocked)}</span>` : ''}
       </span>
-      <button type="button" class="btn ${primary ? 'btn-primary' : 'btn-secondary'}" data-ss-start="${esc(job.id)}" aria-label="Start ${esc(job.title)}">Start</button>
-    </li>`;
+    </label></li>`;
+  };
+  return `
+    <section>
+      <button type="button" class="btn btn-ghost" id="ss-back">${icon('chevL')}Pick something else</button>
+      <div class="ss-run-head">
+        <span class="swatch-box" style="background:${esc(run.start.hex)}"></span>
+        <div>
+          <h2 class="ss-h">${esc(run.start.label)}</h2>
+          <p class="sub">${esc([run.start.technique, run.start.partName].filter(Boolean).join(', '))}</p>
+        </div>
+      </div>
+      <p class="ss-total num" aria-live="polite">${plural(models, 'model')}, ${plural(new Set(chosen.map(r => r.jobId)).size, 'task')}, about ${minutes} min</p>
+      ${left != null && minutes > left ? `<p class="sub">More than your ${left} min. The quickest tasks come first, so some get finished.</p>` : ''}
+    </section>
+    <section>
+      <h3 class="group-head">Same recipe</h3>
+      <ul class="row-list">${run.same.map(r => row(r, r === run.start || !r.blocked)).join('')}</ul>
+    </section>
+    ${run.other.length ? `<section>
+      <h3 class="group-head">Also uses this paint</h3>
+      <ul class="row-list">${run.other.map(r => row(r, false)).join('')}</ul>
+    </section>` : ''}
+    <button type="button" class="btn btn-primary btn-lg" id="ss-run"${chosen.length ? '' : ' disabled'}>${icon('play')}Start run</button>`;
 }
 
-function renderPlanView() {
-  const host = document.getElementById('view-plan');
-  if (!host || store.activeTab !== 'plan') return;
-  const slot = document.getElementById('view-actions');
-  if (slot) slot.innerHTML = '';
-  const jobs = paintableJobs(store.state);
-  const jobById = new Map(jobs.map(j => [j.id, j]));
-  const picks = suggestTasks(store.state, { recentPaintIds: recentPaints() });
-  const running = store.state.activeTimer && store.state.jobs.find(j => j.id === store.state.activeTimer.jobId);
+function tasksHtml(jobs) {
   const limit = savedLimit();
-
-  host.innerHTML = `<div class="ss-page">${running ? `
-    <section class="ss-running">
-      <span class="task-text"><span class="ss-reason">Timer running</span><span class="task-name">${esc(running.title)}</span></span>
-      <button type="button" class="btn btn-primary" id="ss-resume">${icon('play')}Back to painting</button>
-    </section>` : ''}
-    ${jobs.length ? `
+  return `
     <section>
       <h2 class="ss-h">What do you feel like painting?</h2>
-      ${picks.length ? `<ul class="row-list ss-picks">
-        ${picks.map((p, i) => rowHtml(jobById.get(p.jobId), nextText(p.step), { reason: p.reason, primary: i === 0 && !running })).join('')}
-      </ul>` : '<p class="sub">Every step on your queued tasks is checked off.</p>'}
+      <p class="sub">Pick a step. Every model that needs it joins the run.</p>
       <div class="ss-limit">
         <span class="sub" id="ss-limit-label">Time limit</span>
         <div class="switch" role="radiogroup" aria-labelledby="ss-limit-label">
@@ -16942,17 +17089,49 @@ function renderPlanView() {
         </div>
       </div>
     </section>
-    <section>
-      <h3 class="group-head">All in your queue</h3>
-      <ul class="row-list">
-        ${jobs.slice(0, LIST_MAX).map(j => {
-          const n = openSteps(store.state, j).length;
-          const models = plural(Math.max(1, Number(j.modelCount) || 1), 'model');
-          return rowHtml(j, `${models}, ${(j.appliedRecipeIds || []).length ? (n ? `${plural(n, 'step')} left` : 'all steps done') : 'no recipe'}`);
-        }).join('')}
-        ${jobs.length > LIST_MAX ? `<li class="sub ss-more">and ${jobs.length - LIST_MAX} more on Home</li>` : ''}
-      </ul>
-    </section>` : `
+    <ul class="row-list ss-tasks">
+      ${jobs.slice(0, LIST_MAX).map(job => {
+        const open = Runs.openSteps(job);
+        const has = (job.appliedRecipeIds || []).length;
+        const sub = open.length ? nextText(open[0]) : has ? 'All steps done' : 'No recipe yet';
+        return `<li>
+          <div class="ss-row">
+            ${tileHtml(jobColors(job))}
+            <span class="task-text"><span class="task-name">${esc(job.title)}</span><span class="task-sub">${esc(sub)}</span>
+              ${open.length > 1 ? `<button type="button" class="link-btn" data-ss-steps="${esc(job.id)}" aria-expanded="${openTask === job.id}">${openTask === job.id ? 'Hide steps' : `All ${open.length} steps`}</button>` : ''}
+            </span>
+            ${open.length
+              ? `<button type="button" class="btn btn-secondary" data-ss-pick="${esc(job.id)}" data-step="${esc(open[0].stepKey)}" aria-label="Pick the next step of ${esc(job.title)}">Pick</button>`
+              : `<button type="button" class="btn btn-secondary" data-ss-start="${esc(job.id)}" aria-label="Start ${esc(job.title)}">Start</button>`}
+          </div>
+          ${openTask === job.id ? `<ul class="row-list ss-steps">${open.map(s => `
+            <li><button type="button" class="ss-row" data-ss-pick="${esc(job.id)}" data-step="${esc(s.stepKey)}">
+              <span class="swatch-box" style="background:${esc(s.info.swatchHex)}"></span>
+              <span class="task-text"><span class="task-name">${esc(s.info.label)}</span><span class="task-sub">${esc([s.partName, s.step.technique].filter(Boolean).join(' · '))}</span></span>
+              ${icon('chevR')}
+            </button></li>`).join('')}</ul>` : ''}
+        </li>`;
+      }).join('')}
+      ${jobs.length > LIST_MAX ? `<li class="sub ss-more">and ${jobs.length - LIST_MAX} more on Home</li>` : ''}
+    </ul>`;
+}
+
+function renderPlanView() {
+  const host = document.getElementById('view-plan');
+  if (!host || store.activeTab !== 'plan') return;
+  const slot = document.getElementById('view-actions');
+  if (slot) slot.innerHTML = '';
+  const jobs = Runs.unfinished();
+  const running = store.state.activeTimer && store.state.jobs.find(j => j.id === store.state.activeTimer.jobId);
+  const run = draft && Runs.buildRun(draft.jobId, draft.stepKey);
+  if (!run) draft = null;
+
+  host.innerHTML = `<div class="ss-page">${running && !run ? `
+    <section class="ss-running">
+      <span class="task-text"><span class="ss-reason">Timer running</span><span class="task-name">${esc(running.title)}</span></span>
+      <button type="button" class="btn btn-primary" id="ss-resume">${icon('play')}Back to painting</button>
+    </section>` : ''}
+    ${run ? draftHtml(run) : jobs.length ? tasksHtml(jobs) : `
     <div class="empty-state">
       <h2 class="ss-h">Nothing to paint yet.</h2>
       <p class="sub">Add a task on Home and it shows up here.</p>
@@ -16960,18 +17139,39 @@ function renderPlanView() {
     </div>`}
   </div>`;
 
+  const redraw = focus => { renderPlanView(); if (focus) host.querySelector(focus)?.focus({ preventScroll: true }); };
   host.querySelectorAll('[data-ss-start]').forEach(b => b.addEventListener('click', () => startTask(b.dataset.ssStart)));
+  host.querySelectorAll('[data-ss-pick]').forEach(b => b.addEventListener('click', () => {
+    draft = { jobId: b.dataset.ssPick, stepKey: b.dataset.step, picked: new Map() };
+    renderPlanView();
+    window.scrollTo(0, 0);
+  }));
+  host.querySelectorAll('[data-ss-steps]').forEach(b => b.addEventListener('click', () => {
+    openTask = openTask === b.dataset.ssSteps ? '' : b.dataset.ssSteps;
+    redraw(`[data-ss-steps="${CSS.escape(b.dataset.ssSteps)}"]`);
+  }));
+  host.querySelectorAll('[data-run-row]').forEach(box => box.addEventListener('change', () => {
+    draft.picked.set(box.dataset.runRow, box.checked);
+    redraw(`[data-run-row="${CSS.escape(box.dataset.runRow)}"]`);
+  }));
+  host.querySelector('#ss-back')?.addEventListener('click', () => { draft = null; renderPlanView(); });
+  host.querySelector('#ss-run')?.addEventListener('click', () => {
+    const keys = new Set([...host.querySelectorAll('[data-run-row]:checked')].map(el => el.dataset.runRow));
+    startRun([...run.same, ...run.other].filter(r => keys.has(rowKey(r))), run.start);
+  });
   host.querySelectorAll('[data-ss-limit]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.ssLimit;
     saveLimit(v === 'open' ? 'open' : Number(v));
-    renderPlanView();
-    host.querySelector(`[data-ss-limit="${v}"]`)?.focus();
+    redraw(`[data-ss-limit="${v}"]`);
   }));
-  host.querySelector('#ss-resume')?.addEventListener('click', () => __modules['src/views/deskMode.js'].openDeskMode(store.state.activeTimer?.jobId));
+  host.querySelector('#ss-resume')?.addEventListener('click', () => {
+    const d = __modules['src/views/deskMode.js'];
+    if (!d.resumeQuickSession()) d.openDeskMode(store.state.activeTimer?.jobId);
+  });
   host.querySelector('#ss-home')?.addEventListener('click', () => store.navigate?.('catalog'));
 }
 
-return { openSessionStart, renderPlanView, startTask };
+return { openSessionStart, renderPlanView, startTask, startRun, minutesLeft };
 })();
 // --- Module: src/views/rackAudit.js ---
 __modules['src/views/rackAudit.js'] = (function () {
@@ -27199,8 +27399,8 @@ const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe on the Tools tab to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Home lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab for a few suggestions from your queue, or pick any task. Tap Start and the painting screen opens with the timer running. A time limit is optional.' },
-  { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Up next card opens At the Desk: one model and paint at a time with a live timer, Paint Runs, and Done · Next to move through your session.' }
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a step. Every model that needs it joins one run. Tap Start run and check them off. A time limit is optional.' },
+  { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Up next card opens At the Desk: one model and paint at a time with a live timer and Done · Next to move through your run.' }
 ];
 
 // ---------------------------------------------------------------- Welcome

@@ -335,3 +335,11 @@ Splitting `index.html` into source files with a build step, breaking up the 200+
 - **Split:** `master-catalog-e2e.test.mjs` (Show all, + Shop, Sub finder) and `master-catalog-rack-e2e.test.mjs` (+ Rack), with shared helpers in `tests/master-catalog-helpers.mjs` (not a test file, so `run-tests.mjs` skips it).
 - **Timings (one file at a time, in this cloud container):** Master Catalog 68 s → 24 s + 21 s, which now run in parallel; iCloud sync 43 s → 29 s.
 - **What could break:** nothing in the app, which is unchanged. If Playwright's clock API changes, the tests above fail loudly rather than pass wrongly.
+
+---
+
+## 2026-12-26 — Suggestions and per-task paint runs replaced by runs
+
+- **Base commit (before):** `fd4420e`
+- **Removed:** the `src/state/suggestions.js` module (the Session tab's suggested tasks) and Focus's per-task "Paint Runs" grouping. Both are replaced by runs across every unfinished task (`src/state/runs.js`).
+- **Get it back:** `git show fd4420e:index.html`.

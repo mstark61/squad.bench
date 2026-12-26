@@ -67,7 +67,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
   - **Explore the sample army** (keeps the sample data)
   - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder, opens Paints, and offers Undo.
 - The sample data's achievements are recorded but not announced over the welcome.
-- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Home → Session → Focus. The Session step spotlights the **Session** tab: pick a suggestion or any task, tap Start, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Home. Replay it from Tools › Help.
+- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Home → Session → Focus. The Session step spotlights the **Session** tab: pick a step, see every model that needs it, tap Start run, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Home. Replay it from Tools › Help.
 - Automated browsers skip the welcome unless the URL has `?welcome=auto` (normal first-visit rule) or `?welcome=1` (always); `?welcome=0` never shows it.
 
 **Main views**
@@ -354,10 +354,10 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - If the task has no recipe, you can pick one and **Attach Recipe** right here.
 - When every step is done, an "All N recipe steps complete!" banner offers **✓ Mark Complete**.
 
-**Paint Runs (right)**
-- Always visible. This task's open steps are grouped by paint into runs, each showing the paint, how many steps (×N) and which Parts they cover.
-- Tap a run to jump to its first step.
-- A "N steps left" counter sits in the header, and "All Paint Runs Complete!" shows when nothing is left.
+**This run (right)**
+- Shown while a run is active (see §9): each task in the run with its models to go. Tap one to jump to it.
+- Above the paint block, "Run: X of Y models" counts the run down.
+- When the run is done, a **What next?** banner offers the next runs.
 
 **Bottom dock**
 - Full width, like the app's tab bar, with a thin line along its top edge that fills as the session's steps get done.
@@ -398,11 +398,13 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 
 ### The Session tab
 
-Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. Nothing is planned or locked in: pick a task and paint.
+Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. You pick one thing to paint and the run builds itself around it.
 
-- **What do you feel like painting?** Up to three suggestions, each saying why: the one you painted last, one using a paint you had out recently, one that is a step or two from finished, or the top of your queue. Each shows its next step.
-- **All in your queue**: every queued task (every unfinished task if nothing is queued), with models and steps left. Any of them can be started, with or without a recipe.
-- **Start** starts the timer and opens Focus on that task.
+- **Pick your start**: every unfinished task is listed, queue first. **Pick** takes its next step; **All N steps** lets you pick any other. A task with no recipe has **Start**.
+- **The run**: every unfinished task on the same recipe whose step isn't checked off, queued or not, with the model count and a time estimate. A task with an earlier step of that part still open is marked (e.g. "recess shade not done") and left out unless you tick it. Other steps using the same paint are listed as an add-on.
+- **Start run** starts the timer and opens Focus. Your pick goes first, then the biggest tasks; if the run is longer than your time, the quickest tasks come first so some get finished. Your queue order breaks ties.
+- While painting, checking off a step moves you to the next task in the run. **This run** lists each task and the models to go.
+- **Run done** offers the same paint again, the next step on what you just painted, and the biggest run going. With a time limit, one that fits the time left comes first.
 - **Time limit** (optional): None, 30, 60 or 90 min; your choice is remembered.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged.
 - While a timer is running, **Back to painting** returns to it.

@@ -53,13 +53,12 @@ async function open(options = { viewport: { width: 1280, height: 900 } }) {
 }
 const sessionTab = page => page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
 
-test('a long queue is all listed, only a few are suggested, and a task without a recipe can be started', async () => {
+test('a long queue is all listed with a way in to each, and a task without a recipe can be started', async () => {
   const { context, page, errors } = await open({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
-  await seedQueue(page, { withRecipeEvery: 9 }); // every 9th job (10 of them) has no recipe
+  await seedQueue(page, { withRecipeEvery: 9 }); // every 9th job (10 of them) has a recipe
   await sessionTab(page);
-  await page.locator('.ss-picks').waitFor();
-  assert.equal(await page.locator('.ss-picks .ss-row').count(), 3);
-  assert.equal(await page.locator('#view-plan .ss-row').count(), 99, '87 added plus 9 sample tasks queued, and the 3 suggestions');
+  await page.locator('.ss-tasks').waitFor();
+  assert.equal(await page.locator('.ss-tasks > li:not(.ss-more)').count(), 96, '87 added plus 9 unfinished sample tasks');
   assert.ok(await page.locator('#modal-root').isHidden(), 'a full tab, not a sheet');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing cut off on the right');
 

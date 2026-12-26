@@ -55,13 +55,13 @@ test('Design A1 Desktop: Sidekick Queue, Session tab, At the Desk, and 3-button 
   assert.equal(await page.locator('#btn-start-session').count(), 0, 'no duplicate Start Session banner');
   assert.ok(await page.locator('#home-queue-sidekick .hq-item').count() >= 2, 'queued jobs shown in Sidekick');
 
-  // The Session tab offers suggestions and the queue, each a tap from painting.
+  // The Session tab lists tasks; picking a step shows its run.
   await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
-  await page.locator('.ss-picks').waitFor();
-  assert.ok(await page.locator('.ss-picks .ss-row').count() <= 3, 'a few suggestions, not a plan');
+  await page.locator('.ss-tasks').waitFor();
   assert.deepEqual(await page.locator('[data-ss-limit]').evaluateAll(els => els.map(e => e.dataset.ssLimit)), ['open', '30', '60', '90'], 'optional time limit');
   await page.locator('[data-ss-limit="60"]').click();
-  await page.locator('.ss-picks [data-ss-start]').first().click();
+  await page.locator('[data-ss-pick]').first().click();
+  await page.locator('#ss-run').click();
   await page.locator('#desk-rec-box').waitFor();
   await page.locator('#desk-paint-runs-panel').waitFor();
   await page.locator('.desk-hero-model-title').waitFor();

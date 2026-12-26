@@ -169,16 +169,19 @@ test('Convert to My Paints: preset uses owned paints, brand + slider change resu
   assert.equal(await page.evaluate(() => (window.__modules['src/state/store.js'].store.state.shoppingExtras || []).length), extrasBefore);
   const buyBtn = page.locator('[data-cv-buy]:not([disabled])').first();
   if (await buyBtn.count()) {
+    // The sheet redraws after saving; fill the name in only once it has. Count
+    // the disabled buttons: some are disabled from the start.
+    const listed = () => page.locator('[data-cv-buy][disabled]').count();
+    const before = await listed();
     await buyBtn.click();
-    // The sheet redraws after saving; fill the name in only once it has.
-    await page.waitForSelector('[data-cv-buy][disabled]');
+    await page.waitForFunction(n => document.querySelectorAll('[data-cv-buy][disabled]').length > n, before);
     assert.equal(await page.evaluate(() => (window.__modules['src/state/store.js'].store.state.shoppingExtras || []).length), extrasBefore + 1);
   }
   await page.fill('#cv-name', 'E2E converted');
   await page.click('#cv-save');
   await page.waitForSelector('#modal-root.hidden', { state: 'attached' });
   const r = await getRecipe(page, 'E2E converted');
-  assert.ok(r);
+  assert.ok(r, `saved recipes: ${await page.evaluate(() => window.__modules['src/state/store.js'].store.state.recipes.map(x => x.name).join(', '))}`);
   assert.equal(r.source.type, 'converted');
   assert.equal(r.source.fromPresetId, 'pre_blood_angels');
   // Washes stay washes, metallics stay metallics: every converted paint has the same type family as the preset's paint

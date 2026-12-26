@@ -10920,7 +10920,9 @@ __modules['src/state/store.js'] = (function () {
 // ==========================================================================
 // Central Application Store, Selectors, Velocity/ETA, Streak & Undo Engine
 // ==========================================================================
-const { DEFAULT_BRANDS } = __modules['src/data/masterPaints.js'];
+const { DEFAULT_BRANDS, MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
+const { PRESET_RECIPES } = __modules['src/data/presetRecipes.js'];
+const { paintKey } = __modules['src/utils/paintKey.js'];
 const { mixPaintsHex, normalizeHex } = __modules['src/utils/color.js'];
 const { migrateStateToV2, mergeStates, loadPersistedState, savePersistedState, getLinkedFileHandle, writeStateToHandle, readStateFromHandle, markSynced } = __modules['src/db/storage.js'];
 const { buildStepTimeProfiles, estimateRecipeTime: _estimateRecipeTime, estimateJobRemainingFromSteps } = __modules['src/state/stepProfile.js'];
@@ -11110,6 +11112,83 @@ function isoDaysAgo(daysAgo) {
   return d.toISOString().slice(0, 10);
 }
 
+// The rest of the sample army: squads from other 40K factions, each painted with
+// one of the built-in preset schemes. Ids are fixed so two devices that both
+// start on the sample data merge into one army instead of two.
+const DEMO_ARMY = [
+  { key: 'necron', preset: 'pre_ea_szarekhan_necrons', folderId: 'fld_nec', folder: '40K / Necrons',
+    title: 'Necron Warriors', models: 10, points: 90, tags: ['infantry', 'necrons', 'batch'], stepsDone: 4, minutes: 70,
+    notes: 'Brass is done on all ten. Skeletons next.' },
+  { key: 'orks', preset: 'pre_ea_ghazghkull_orks', folderId: 'fld_ork', folder: '40K / Orks',
+    title: 'Ork Boyz Mob', models: 10, points: 85, tags: ['infantry', 'orks', 'batch'], stepsDone: 2, minutes: 35,
+    notes: 'Skin first, then armour over the top.' },
+  { key: 'ba', preset: 'pre_blood_angels', folderId: 'fld_sm', folder: '40K / Space Marines',
+    title: 'Blood Angels Assault Intercessors', models: 5, points: 75, tags: ['infantry', 'blood-angels'], stepsDone: 0, minutes: 0,
+    notes: 'Primed and ready for the airbrush.' },
+  { key: 'dg', preset: 'pre_ea_death_guard', folderId: 'fld_dg', folder: '40K / Death Guard',
+    title: 'Plague Marines', models: 7, points: 125, tags: ['infantry', 'death-guard'], stepsDone: 0, minutes: 0,
+    notes: 'Glue the backpacks on after painting the cloaks.' },
+  { key: 'tau', preset: 'pre_ea_tau_sept', folderId: 'fld_tau', folder: "40K / T'au Empire",
+    title: "Fire Warrior Strike Team", models: 10, points: 70, tags: ['infantry', 'tau', 'batch'], stepsDone: 7, minutes: 90,
+    notes: 'Armour is done. Fatigues and weapons next.' },
+  { key: 'nid', preset: 'pre_tyranid_leviathan', folderId: 'fld_tyr', folder: '40K / Tyranids',
+    title: 'Tyranid Warriors', models: 3, points: 75, tags: ['tyranids', 'leviathan'], stepsDone: 1, minutes: 20,
+    notes: 'Try the carapace feathering on one model first.' }
+];
+
+function addDemoArmy({ folders, paints, recipes, jobs }) {
+  const paintIdFor = ref => {
+    const key = paintKey(ref);
+    const owned = paints.find(p => paintKey(p) === key);
+    if (owned) return owned.id;
+    const m = MASTER_PAINTS.find(p => paintKey(p) === key) ||
+      MASTER_PAINTS.find(p => p.name.toLowerCase() === ref.name.toLowerCase());
+    const id = `pnt_${paints.length + 1}`;
+    paints.push({ id, brand: m?.brand || ref.brand, name: m?.name || ref.name, productNumber: m?.productNumber || '',
+      setName: m?.setName || '', paintType: m?.paintType || 'Layer', hex: m?.hex || '#64748B', stock: 'in_stock' });
+    return id;
+  };
+
+  DEMO_ARMY.forEach((demo, i) => {
+    const preset = PRESET_RECIPES.find(r => r.presetId === demo.preset);
+    if (!preset) return;
+    if (!folders.some(f => f.id === demo.folderId)) folders.push({ id: demo.folderId, name: demo.folder, targetPoints: 500 });
+    const sections = preset.sections.map((sec, s) => ({
+      id: `sec_${demo.key}_${s + 1}`,
+      partName: sec.partName,
+      steps: sec.steps.map((st, n) => {
+        const components = st.paints.map(c => ({ paintId: paintIdFor(c), parts: c.parts || 1 }));
+        return { id: `st_${demo.key}_${s + 1}_${n + 1}`, paintId: components[0].paintId, components,
+          technique: st.technique, medium: st.medium || '', note: st.note || '' };
+      })
+    }));
+    const recipeId = `rec_demo_${demo.key}`;
+    recipes.push({ id: recipeId, name: preset.name, folderId: demo.folderId, tags: [...preset.tags], notes: preset.notes, sections });
+    const steps = sections.flatMap(sec => sec.steps);
+    const done = steps.slice(0, demo.stepsDone);
+    jobs.push({
+      id: `job_demo_${demo.key}`,
+      title: demo.title,
+      modelCount: demo.models,
+      points: demo.points,
+      folderId: demo.folderId,
+      tags: [...demo.tags],
+      status: done.length === steps.length ? 'done' : 'ready',
+      queueOrder: 5 + i,
+      paintIds: [...new Set(steps.flatMap(st => st.components.map(c => c.paintId)))],
+      appliedRecipeIds: [recipeId],
+      completedSteps: done.map(st => st.id),
+      batchMatrix: {},
+      subAssemblies: [],
+      timeLogs: demo.minutes ? [{ id: `tl_demo_${demo.key}`, minutes: demo.minutes, date: isoDaysAgo(6 + i), source: 'manual', note: '' }] : [],
+      photos: [],
+      notes: demo.notes,
+      createdAt: Date.now() - 86400000 * (8 + i),
+      updatedAt: Date.now() - 86400000 * (6 + i)
+    });
+  });
+}
+
 function createSeedState() {
   const folders = [
     { id: 'fld_sm', name: '40K / Space Marines', targetPoints: 1000 },
@@ -11273,6 +11352,8 @@ function createSeedState() {
       updatedAt: Date.now() - 86400000 * 4
     }
   ];
+
+  addDemoArmy({ folders, paints, recipes, jobs });
 
   return migrateStateToV2({
     folders,

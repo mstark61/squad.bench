@@ -59,7 +59,7 @@ test('a long queue is all listed, only a few are suggested, and a task without a
   await sessionTab(page);
   await page.locator('.ss-picks').waitFor();
   assert.equal(await page.locator('.ss-picks .ss-row').count(), 3);
-  assert.equal(await page.locator('#view-plan .ss-row').count(), 93, '90 queued tasks plus the 3 suggestions');
+  assert.equal(await page.locator('#view-plan .ss-row').count(), 99, '87 added plus 9 sample tasks queued, and the 3 suggestions');
   assert.ok(await page.locator('#modal-root').isHidden(), 'a full tab, not a sheet');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing cut off on the right');
 

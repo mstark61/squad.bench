@@ -21,6 +21,14 @@ for (const [label, viewport, showAll] of [['iPhone', { width: 390, height: 844 }
     if (showAll) await page.locator('#btn-master-show-all').click();
     await page.evaluate(() => window.scrollTo(0, 2000));
     await page.waitForTimeout(300);
+    // The sample rack owns a run of paints, so scroll on until three + Rack buttons are on screen.
+    for (let i = 0; i < 40; i++) {
+      const visible = await page.evaluate(() => [...document.querySelectorAll('#master-grid [data-add-master-rack]')]
+        .filter(el => { const r = el.getBoundingClientRect(); return r.top > 200 && r.bottom < innerHeight - 120; }).length);
+      if (visible >= 3) break;
+      await page.evaluate(() => window.scrollBy(0, 300));
+      await page.waitForTimeout(100);
+    }
     const rackBefore = await page.evaluate(() => document.querySelector('[data-paint-subtab="rack"]').dataset.count).then(Number);
     await startWatching(page);
 

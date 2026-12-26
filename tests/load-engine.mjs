@@ -12,8 +12,10 @@ export function loadEngine() {
   const start = html.indexOf('// --- Module: src/utils/paintKey.js ---');
   const end = html.indexOf('// --- Module: src/db/storage.js ---');
   if (start < 0 || end < 0) throw new Error('Sync engine module not found in index.html');
-  const code = html.slice(start, end);
   const modules = Object.create(null);
+  // Paint matching looks names up in the catalog.
+  const catalog = html.indexOf('// --- Module: src/data/masterPaints.js ---');
+  const code = html.slice(catalog, html.indexOf('// --- Module: ', catalog + 10)) + html.slice(start, end);
   new Function('__modules', code)(modules);
   return modules['src/sync/engine.js'];
 }

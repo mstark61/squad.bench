@@ -15,7 +15,7 @@ function slice(html, from, to) {
 function loadPalette() {
   const html = readFileSync(INDEX_HTML, 'utf8');
   const code = slice(html, 'src/utils/color.js', 'src/utils/image.js') +
-    slice(html, 'src/utils/photoPalette.js', 'src/sync/engine.js');
+    slice(html, 'src/utils/photoPalette.js', 'src/utils/paletteEngine.js');
   const modules = Object.create(null);
   new Function('__modules', code)(modules);
   return { PP: modules['src/utils/photoPalette.js'], C: modules['src/utils/color.js'] };

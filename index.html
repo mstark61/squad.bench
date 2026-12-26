@@ -8595,11 +8595,17 @@ return {
 })();
 // --- Module: src/utils/paintKey.js ---
 __modules['src/utils/paintKey.js'] = (function () {
-// One key per distinct paint: brand + name, plus the range kind for paints
-// whose names repeat across ranges (an Air or Contrast/1-Step "Black" is a
-// different paint from the standard "Black"). Use it wherever paints are
-// matched for ownership, de-duplication, sync or import, so they all agree.
-function paintKey(p) {
+// One key per distinct paint. Use it wherever paints are matched for ownership,
+// de-duplication, sync or import, so they all agree.
+//
+// The key is brand + name, plus the range kind for paints whose names repeat
+// across ranges (an Air or Contrast/1-Step "Black" is a different paint from the
+// standard "Black"). A few names still belong to two paints, such as Tamiya Black
+// in acrylic (X-1) and lacquer (LP-1). There, the first in the catalog keeps the
+// plain key and the others add their range, so every other key stays as it was.
+const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
+
+function nameKey(p) {
   const setName = (p && p.setName) || '';
   const paintType = p && p.paintType;
   const kind = (paintType === 'Air' || /^warpaints air/i.test(setName))
@@ -8610,7 +8616,37 @@ function paintKey(p) {
   return `${String((p && p.brand) || '').toLowerCase()}::${String((p && p.name) || '').toLowerCase()}${kind}`;
 }
 
-return { paintKey };
+const plainSku = v => String(v || '').toLowerCase().replace(/[\s.-]/g, '');
+const plainSet = v => String(v || '').trim().toLowerCase();
+
+const sameNamed = new Map();
+for (const mp of MASTER_PAINTS) {
+  const key = nameKey(mp);
+  if (sameNamed.has(key)) sameNamed.get(key).push(mp);
+  else sameNamed.set(key, [mp]);
+}
+for (const [key, group] of sameNamed) if (group.length < 2) sameNamed.delete(key);
+
+// True when only the SKU or range tells this paint from another in the catalog.
+function sharesItsName(p) {
+  return sameNamed.has(nameKey(p));
+}
+
+function paintKey(p) {
+  const key = nameKey(p);
+  const group = sameNamed.get(key);
+  if (!group) return key;
+  const sku = plainSku(p.productNumber);
+  const set = plainSet(p.setName);
+  const match = (sku && group.find(mp => plainSku(mp.productNumber) === sku)) ||
+    (set && group.find(mp => plainSet(mp.setName) === set)) ||
+    // Paints from older share links have only a color to go by.
+    (!sku && !set && p.hex && group.find(mp => mp.hex === String(p.hex).toUpperCase())) ||
+    group[0];
+  return match === group[0] ? key : `${key}::${plainSet(match.setName)}`;
+}
+
+return { paintKey, sharesItsName };
 })();
 // --- Module: src/sync/engine.js ---
 __modules['src/sync/engine.js'] = (function () {
@@ -19746,7 +19782,7 @@ function openCsvImportModal() {
 })();
 // --- Module: src/utils/recipeShare.js ---
 __modules['src/utils/recipeShare.js'] = (function () {
-const { paintKey } = __modules['src/utils/paintKey.js'];
+const { paintKey, sharesItsName } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 // Zero-Backend Recipe Sharing (URL Hash + Standard ISO/IEC 18004 QR SVG)
 // & Printable Desk Reference Cards
@@ -20124,7 +20160,10 @@ function packRecipeCompact(recipe, paintsList) {
     const p = paintById.get(id);
     if (!p) return -1;
     const idx = packedPaints.length;
-    packedPaints.push([p.brand || '', p.name || '', p.paintType || 'Base', normalizeHex(p.hex)]);
+    const row = [p.brand || '', p.name || '', p.paintType || 'Base', normalizeHex(p.hex)];
+    // Only when the name isn't enough, to keep links and QR codes short.
+    if (p.productNumber && sharesItsName(p)) row.push(p.productNumber);
+    packedPaints.push(row);
     idxById.set(id, idx);
     return idx;
   };
@@ -20159,7 +20198,8 @@ function unpackRecipeCompact(obj) {
     brand: row[0] || 'Custom',
     name: row[1] || 'Paint',
     paintType: row[2] || 'Base',
-    hex: normalizeHex(row[3])
+    hex: normalizeHex(row[3]),
+    productNumber: typeof row[4] === 'string' ? row[4].slice(0, 40) : ''
   }));
   const sections = obj.s.map(sec => ({
     partName: sec[0] || 'Part',
@@ -20577,7 +20617,7 @@ async function checkIncomingSharedRecipe({ onImported } = {}) {
             id: newId,
             brand: bp.brand,
             name: bp.name,
-            productNumber: '',
+            productNumber: bp.productNumber || '',
             setName: '',
             paintType: bp.paintType || 'Base',
             hex: normalizeHex(bp.hex),

@@ -21,10 +21,6 @@ const repeats = key => {
   return [...groups.values()].filter(g => g.length > 1);
 };
 
-// Names that already belong to more than one paint, which the app can't tell
-// apart. Lower this if some are resolved. Never raise it without asking Matthew.
-const KNOWN_NAME_CLASHES = 56;
-
 test('every catalog paint is complete and well formed', () => {
   const types = new Set(PAINT_TYPES.map(t => t.value));
   for (const p of MASTER_PAINTS) {
@@ -43,8 +39,22 @@ test('no two paints share a SKU', () => {
   assert.deepEqual(clashes.map(g => g.map(describe)), []);
 });
 
-test('no new paints share a name the app cannot tell apart', () => {
-  const clashes = repeats(paintKey);
-  assert.ok(clashes.length <= KNOWN_NAME_CLASHES,
-    `${clashes.length} clashes, expected at most ${KNOWN_NAME_CLASHES}:\n${clashes.map(g => g.map(describe).join('  =  ')).join('\n')}`);
+test('the app can tell every catalog paint apart', () => {
+  assert.deepEqual(repeats(paintKey).map(g => g.map(describe)), []);
+});
+
+const find = sku => MASTER_PAINTS.find(p => p.productNumber === sku);
+
+test('same-name paints are matched by SKU, then range, then color', () => {
+  const [acrylic, lacquer] = [find('X-1'), find('LP-1')];
+  assert.notEqual(paintKey(acrylic), paintKey(lacquer));
+  assert.equal(paintKey({ brand: 'Tamiya', name: 'Black', productNumber: 'lp 1' }), paintKey(lacquer), 'SKU, however it is typed');
+  assert.equal(paintKey({ brand: 'Tamiya', name: 'Black', setName: 'Lacquer' }), paintKey(lacquer), 'range');
+  const { brand, name, hex } = find('72.064');
+  assert.equal(paintKey({ brand, name, hex }), paintKey(find('72.064')), 'color, when that is all there is');
+  assert.equal(paintKey({ brand: 'Tamiya', name: 'Black' }), paintKey(acrylic), 'otherwise the first in the catalog');
+});
+
+test('paints with a name of their own are still matched by brand and name alone', () => {
+  assert.equal(paintKey({ brand: 'Citadel / Warhammer', name: 'Macragge Blue', setName: 'My shelf', productNumber: '?' }), 'citadel / warhammer::macragge blue');
 });

@@ -34,7 +34,7 @@ If you can't confirm a SKU or color, leave that paint out and list it for Matthe
 - Hex is six digits, uppercase.
 - Keep a range together, under a comment, in the maker's order.
 
-**The same name in two ranges.** The app recognizes a paint by brand and name, plus whether it's an Air or Contrast paint (`src/utils/paintKey.js`). Two others with the same name are treated as one paint, so owning one looks like owning both. The test will stop you. Don't invent a new name or change `paintKey` to get past it: ask Matthew.
+**The same name in two ranges** is fine, as long as each has its own SKU and range. The app tells them apart by SKU, then range (`src/utils/paintKey.js`). Put a new range **after** the existing one in the catalog: the first keeps the plain identity that painters' saved racks may rely on.
 
 **Renaming a paint** changes how it's recognized. Painters who own it under the old name will see it as missing from the catalog. Ask first.
 
@@ -44,7 +44,7 @@ If you can't confirm a SKU or color, leave that paint out and list it for Matthe
 cd tests && node --test master-catalog.test.mjs
 ```
 
-It checks every entry's format, and that no name or SKU is repeated by mistake. Then:
+It checks every entry's format, that no SKU is repeated by mistake, and that the app can tell every paint apart. Then:
 
 1. Compare at least 10 entries, or all of a small batch, with the source again, SKU and color both.
 2. Open Paints › Catalog, filter to the brand, and look at the swatches beside the maker's chart. A color that's clearly off is a sampling mistake.

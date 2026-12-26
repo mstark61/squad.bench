@@ -453,12 +453,13 @@ input[type="range"] { accent-color: var(--accent); }
 
 /* ---------- Toasts ---------- */
 .toast-container { position: fixed; z-index: 120; left: 16px; right: 16px; bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
-.toast-item { pointer-events: auto; max-width: 480px; min-height: 48px; padding: 8px 10px 8px 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; font-size: 14.5px; font-weight: 550; background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-primary); box-shadow: var(--shadow-lg); transition: opacity 0.25s ease, transform 0.25s ease; }
+/* Taps go through to whatever is underneath, except on the parts made for tapping. */
+.toast-item { pointer-events: none; max-width: 480px; min-height: 48px; padding: 8px 10px 8px 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; font-size: 14.5px; font-weight: 550; background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-primary); box-shadow: var(--shadow-lg); transition: opacity 0.25s ease, transform 0.25s ease; }
 .toast-item > span { flex: 1; padding-right: 6px; }
 .toast-success { border-left: 3px solid var(--ok-t); }
 .toast-error { border-left: 3px solid var(--bad-t); }
 .toast-info { border-left: 3px solid var(--info-t); }
-.toast-undo-btn { flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 700; }
+.toast-undo-btn { pointer-events: auto; flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 700; }
 @media (min-width: 900px) { .toast-container { left: auto; right: 24px; bottom: 24px; align-items: flex-end; } }
 
 @page { size: letter; margin: 0.4in; }
@@ -1957,7 +1958,9 @@ body.ra-open { overflow: hidden; }
 .ach-card-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--text-muted); }
 .ach-tier-tag { display: inline-flex; align-items: center; gap: 6px; }
 .ach-earned { color: var(--ok-t); font-weight: 600; }
-button.ach-toast { width: 100%; cursor: pointer; text-align: left; padding: 8px 14px 8px 10px; border: 1px solid var(--border-default); font: inherit; animation: ach-in 0.25s ease-out; }
+button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-align: left; padding: 8px 14px 8px 10px; border: 1px solid var(--border-default); font: inherit; animation: ach-in 0.25s ease-out; }
+/* With a sheet open it can cover Save, and opening Achievements would lose the work. */
+#modal-root:not(.hidden) ~ #toast-root button.ach-toast { pointer-events: none; }
 .ach-toast .ach-medal { width: 38px; height: 38px; font-size: 18px; }
 .toast-item > .ach-medal { flex: none; }
 .toast-item > .ach-toast-text { display: flex; flex-direction: column; min-width: 0; padding: 0; }

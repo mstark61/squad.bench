@@ -10749,11 +10749,6 @@ const SESSION_BUFFER_MIN = 5;
 const SMART_MAX_JOBS = SMART_POOL_MAX;
 const OPEN_SESSION_MIN = 120; // planning horizon for an open-ended session
 
-function candidateMinutes(c) {
-  return Math.round(c.perModelMin * c.remModels * 10) / 10;
-}
-
-
 // Groups consecutive plan items that share a paint into "paint runs".
 function groupPaintRuns(items, paintsById = new Map()) {
   const runs = [];

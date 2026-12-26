@@ -669,7 +669,7 @@ All recipe tools share an **owned-first matching engine**:
   - ⇄ Sub checks whether you already own an equivalent.
 - **📋 Copy Text List** copies a store checklist. If the clipboard isn't available, it downloads a `.txt` file instead.
 
-**📚 Master Catalog (2,750 paints)**
+**📚 Master Catalog (2,831 paints)**
 - Search, plus brand and finish filters.
 - Card buttons:
   - **+ Rack** adds the paint as In Stock. The card then shows "✓ In Rack".

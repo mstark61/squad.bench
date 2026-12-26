@@ -14,7 +14,7 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 | Module | Removed |
 |---|---|
-| `src/state/sessionPlanner.js` | The `time`, `job` and `paint` modes of `generateSessionPlan`, and the scoring only they used (squad size, confidence, pulled paints, forced first task). `rankPalettePaints`, `previewPaletteUnlocks`, `SESSION_MAX_JOBS` |
+| `src/state/sessionPlanner.js` | The `time`, `job` and `paint` modes of `generateSessionPlan`, and the scoring only they used (squad size, confidence, pulled paints, forced first task). `rankPalettePaints`, `previewPaletteUnlocks`, `candidateMinutes`, `SESSION_MAX_JOBS` |
 | `src/state/smartQueue.js` | `rankNextSteps`, `addJobToDeskSession`, `removeJobFromDeskSession`, `setUseSuggestedOrder` |
 | `src/views/sessionPrep.js` | `setPulled`, `clearPulled` |
 | `src/views/sessionWizard.js` | `availableJobs` |

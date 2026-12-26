@@ -6,6 +6,26 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 ---
 
+## 2026-12-26 — Up-front session planner replaced
+
+- **Base commit (before):** `7fd48b3`
+- **Branch:** `feat-paint-journal`
+- **What it was:** the Session tab planned a session before it started (My queue or Smart queue, a length, paint runs). Matthew chose a lighter nudge: a few suggested tasks, each started directly.
+
+| Module | Removed |
+|---|---|
+| `src/state/sessionPlanner.js` | The whole module |
+| `src/views/sessionWizard.js` | The whole module (now `src/views/sessionStart.js`) |
+| `src/state/smartQueue.js` | The paint-order optimizer (`optimizeSessionOrder`) |
+| `src/views/deskMode.js` | The multi-task tray, and following a planned order across tasks |
+| `src/views/sessionPrep.js` | `getPulledPaintIds` |
+
+- **Kept:** the queue, its order and everything saved. The optional time limit and the time-up prompt still work.
+- **Tests:** `session-wizard.test.mjs` and `planner-queue-e2e.test.mjs` went with the code; `session-start-e2e.test.mjs` and `desk-checklist-e2e.test.mjs` cover the replacement. The painting journal screen added earlier in this branch was folded into the task's step checklist before it shipped; saved `journal` entries are still cleaned and kept.
+- **If you need it back:** `git show 7fd48b3:index.html`.
+
+---
+
 ## 2026-12-26 — Unused session planning code
 
 - **Base commit (before):** `625da04`
@@ -315,3 +335,11 @@ Splitting `index.html` into source files with a build step, breaking up the 200+
 - **Split:** `master-catalog-e2e.test.mjs` (Show all, + Shop, Sub finder) and `master-catalog-rack-e2e.test.mjs` (+ Rack), with shared helpers in `tests/master-catalog-helpers.mjs` (not a test file, so `run-tests.mjs` skips it).
 - **Timings (one file at a time, in this cloud container):** Master Catalog 68 s → 24 s + 21 s, which now run in parallel; iCloud sync 43 s → 29 s.
 - **What could break:** nothing in the app, which is unchanged. If Playwright's clock API changes, the tests above fail loudly rather than pass wrongly.
+
+---
+
+## 2026-12-26 — Suggestions and per-task paint runs replaced by runs
+
+- **Base commit (before):** `fd4420e`
+- **Removed:** the `src/state/suggestions.js` module (the Session tab's suggested tasks) and Focus's per-task "Paint Runs" grouping. Both are replaced by runs across every unfinished task (`src/state/runs.js`).
+- **Get it back:** `git show fd4420e:index.html`.

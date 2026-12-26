@@ -1,5 +1,5 @@
 // Playwright E2E: Design A1 workflow — Jobs + Sidekick Up Next Queue,
-// 1-Sheet Plan Session (By Time Smart & By Job), At the Desk (Model-First Hero,
+// the Session tab, At the Desk (Model-First Hero,
 // persistent Paint Runs, top red-dot recording box), and 3-button End modal.
 // Run: cd tests && node --test session-tools-e2e.test.mjs
 import { test, before, after } from 'node:test';
@@ -41,7 +41,7 @@ const planState = page => page.evaluate(() => {
   };
 });
 
-test('Design A1 Desktop: Sidekick Queue, 1-Sheet Plan Session (By Time & By Job), At the Desk, and 3-button End modal', async () => {
+test('Design A1 Desktop: Sidekick Queue, Session tab, At the Desk, and 3-button End modal', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const errors = [];
@@ -55,25 +55,13 @@ test('Design A1 Desktop: Sidekick Queue, 1-Sheet Plan Session (By Time & By Job)
   assert.equal(await page.locator('#btn-start-session').count(), 0, 'no duplicate Start Session banner');
   assert.ok(await page.locator('#home-queue-sidekick .hq-item').count() >= 2, 'queued jobs shown in Sidekick');
 
-  // Single ▶ Plan Session button opens the 1-Sheet Plan Session modal (By Time & By Job only)
+  // The Session tab lists tasks; picking a step shows its run.
   await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
-  await page.locator('#session-wizard[data-step="sheet"]').waitFor();
-  assert.equal(await page.locator('[data-sw-mode]').count(), 2, 'Queue as is and Smart queue');
-  assert.equal(await page.locator('[data-sw-mode="time"], [data-sw-mode="job"], [data-sw-mode="paint"]').count(), 0, 'old modes removed');
-  assert.deepEqual(await page.locator('[data-sw-len]').evaluateAll(els => els.map(e => e.dataset.swLen)), ['30', '60', '90', 'open'], '30/60/90/Open length pills');
-
-  // Toggle 60 min and verify Paint Runs preview updates live on the same sheet
-  await page.locator('[data-sw-len="60"]').click();
-  await page.locator('[data-sw-mode="asis"]').click();
-  await page.locator('.sw-run-compact').first().waitFor();
-  assert.ok(await page.locator('.sw-asis-list .sw-needs-row').count() >= 2, 'Queue listed');
-
-  // Switch to Smart queue (pool with checkboxes) and back
-  await page.locator('[data-sw-mode="smart"]').click();
-  await page.locator('#sw-similar').waitFor();
-  await page.locator('[data-sw-mode="asis"]').click();
-
-  await page.locator('#sw-start').click();
+  await page.locator('.ss-tasks').waitFor();
+  assert.deepEqual(await page.locator('[data-ss-limit]').evaluateAll(els => els.map(e => e.dataset.ssLimit)), ['open', '30', '60', '90'], 'optional time limit');
+  await page.locator('[data-ss-limit="60"]').click();
+  await page.locator('[data-ss-pick]').first().click();
+  await page.locator('#ss-run').click();
   await page.locator('#desk-rec-box').waitFor();
   await page.locator('#desk-paint-runs-panel').waitFor();
   await page.locator('.desk-hero-model-title').waitFor();
@@ -90,17 +78,17 @@ test('Design A1 Desktop: Sidekick Queue, 1-Sheet Plan Session (By Time & By Job)
   assert.equal(st.running, true);
   assert.equal(st.deskOpen, true);
   assert.ok(st.plan.items.length >= 1);
+  assert.ok(st.remMs > 59 * 60000, 'countdown runs for the chosen limit');
   assert.ok(await page.locator('#desk-paint-runs-panel .desk-run-card').count() >= 1, 'persistent Paint Runs visible');
   assert.equal(await page.locator('#desk-pull-paints-btn').count(), 0);
   assert.equal(await page.locator('#desk-thumb-skip').count(), 0, 'clean single-button bottom bar');
 
-  // Complete a step via Done · Next Step
+  // Complete a step via Done; a batch asks how many models first
   const firstStepKey = st.plan.items[0].stepKey;
   await page.locator('#desk-check-step').click();
-  await page.waitForFunction(key => {
-    const { store } = window.__modules['src/state/store.js'];
-    return store.state.jobs.some(j => (j.completedSteps || []).includes(key));
-  }, firstStepKey);
+  if (await page.locator('#desk-log-sheet').count()) await page.locator('#desk-log-form button[type="submit"]').click();
+  await page.waitForFunction(key => window.__modules['src/state/store.js'].store.state.jobs.some(j => (j.completedSteps || []).includes(key)), firstStepKey);
+  assert.ok(await page.evaluate(key => window.__modules['src/state/store.js'].store.state.jobs.some(j => (j.completedSteps || []).includes(key)), firstStepKey));
 
   // Pause & Resume timer in the top recording box
   await page.locator('#desk-timer-pause').click();
@@ -149,10 +137,9 @@ test('Design A1 Phone: Tasks | Queue toggle and End & Discard Time from End moda
   assert.ok(await page.locator('#home-queue-sidekick').isVisible(), 'Queue visible on phone when toggled');
   await page.locator('[data-home-sub="jobs"]').click();
 
-  // Open Plan Session from the phone bottom nav, pick Open-ended, start, then End & Discard Time
+  // Open Session from the phone bottom nav, start, then End & Discard Time
   await page.locator('#btn-open-desk-mobile').click();
-  await page.locator('[data-sw-len="open"]').click();
-  await page.locator('#sw-start').click();
+  await page.locator('[data-ss-start]').first().click();
   await page.locator('#desk-rec-box').waitFor();
 
   const logsBefore = await page.evaluate(() =>

@@ -47,3 +47,31 @@ for (const input of ['#bk-replace-json', '#bk-merge-json']) {
     await context.close();
   });
 }
+
+for (const input of ['#bk-replace-json', '#bk-merge-json']) {
+  test(`an imported journal entry cannot run code or load from another site (${input})`, async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    const outside = [];
+    context.on('request', r => { if (/^https?:/.test(r.url())) outside.push(r.url()); });
+    await context.route(/^https?:/, r => r.abort());
+    await page.goto(APP);
+    await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+    const bad = '"><img src=x onerror="window.__ran = true">';
+    const file = {
+      schemaVersion: 2, folders: [{ id: 'f1', name: 'Army' }], paints: [], recipes: [], jobs: [],
+      journal: [{
+        id: bad, title: bad, date: bad, jobId: bad, recipeId: bad, modelCount: bad, notes: bad,
+        photos: [{ id: bad, dataUrl: 'https://example.com/track.png' }, { id: 'ph1', dataUrl: PHOTO }],
+        steps: [{ id: bad, partName: bad, technique: bad, medium: bad, note: bad, models: bad, minutes: bad, paints: [{ paintId: bad, parts: bad }] }]
+      }]
+    };
+    await page.click('#btn-open-data');
+    await page.setInputFiles(input, { name: 'sync.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+    if (input === '#bk-merge-json') await page.locator('#modal-panel .btn-primary').last().click();
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => window.__ran), undefined);
+    assert.deepEqual(outside, []);
+    await context.close();
+  });
+}

@@ -9605,9 +9605,22 @@ async function idbDelete(key) {
   });
 }
 
+// The localStorage copy is only written when IndexedDB can't save.
+function readFallbackCopy() {
+  try {
+    const copy = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    return copy && copy.jobs && copy.paints ? copy : null;
+  } catch {
+    return null;
+  }
+}
+
 async function loadPersistedState() {
   try {
-    const saved = await idbGet('main');
+    let saved = await idbGet('main');
+    // Newer work may be in the fallback copy if the last saves couldn't reach IndexedDB.
+    const copy = readFallbackCopy();
+    if (copy && (!saved || (Number(copy.updatedAt) || 0) > (Number(saved.updatedAt) || 0))) saved = copy;
     if (saved && saved.jobs && saved.paints) {
       const state = migrateStateToV2(saved);
       syncTracker.track(state);
@@ -9643,16 +9656,20 @@ function stampLocalChanges(state) {
   return syncTracker.stamp(state);
 }
 
+// Returns where the state was saved. 'Session Memory' means it was not saved at all.
 async function savePersistedState(state) {
   state.updatedAt = Date.now();
   stampLocalChanges(state);
   try {
     await idbPut('main', state);
+    try { localStorage.removeItem(LS_KEY); } catch { /* nothing to clean up */ }
+    return 'Device IndexedDB';
   } catch {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(state));
+      return 'Browser LocalStorage';
     } catch {
-      // Session memory fallback
+      return 'Session Memory';
     }
   }
 }
@@ -12012,7 +12029,7 @@ const store = {
     if (loaded) {
       this.state = loaded;
     } else {
-      await savePersistedState(this.state);
+      this.storageMode = await savePersistedState(this.state);
     }
     const handle = await getLinkedFileHandle();
     if (handle && handle.name) {
@@ -12045,7 +12062,14 @@ const store = {
   },
 
   async persist() {
-    await savePersistedState(this.state);
+    const wasSaving = this.storageMode !== 'Session Memory';
+    this.storageMode = await savePersistedState(this.state);
+    // Warn once when saving stops working, not on every edit after that.
+    if (this.storageMode === 'Session Memory' && wasSaving) {
+      toast('Your changes are not being saved: this device may be out of space. Open Sync and save a sync file before closing.', 'error', { duration: 15000 });
+    }
+    // The header says "not saved" only while that is true.
+    if (wasSaving !== (this.storageMode !== 'Session Memory')) this.notify();
     if (this.autoSyncLinkedFile) {
       // Queue file writes so rapid edits never interleave reads and writes
       this._fileQueue = this._fileQueue.then(() => this.autoSaveLinkedFile());
@@ -12427,7 +12451,7 @@ function toast(msg, type = 'info', opts = {}) {
   }
 
   root.appendChild(el);
-  const ttl = opts.onUndo ? 5200 : 2800;
+  const ttl = opts.duration || (opts.onUndo ? 5200 : 2800);
   setTimeout(() => {
     el.style.opacity = '0';
     el.style.transform = 'translateY(-6px)';

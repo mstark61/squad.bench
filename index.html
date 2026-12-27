@@ -726,6 +726,21 @@ button.upnext-title:hover { color: var(--accent-text); }
 .nj-count { display: grid; grid-template-columns: minmax(64px, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 8px; }
 .nj-count .input { min-height: 44px; }
 .nj-count .btn { padding: 0; }
+.nj-count .btn[aria-pressed="true"] { border-color: var(--accent); }
+.nj-help { font-size: 13.5px; color: var(--text-muted); margin-top: 6px; }
+.nj-note { font-weight: 400; color: var(--text-muted); }
+.nj-est { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nj-unit { position: relative; display: block; min-width: 0; }
+.nj-unit .input { width: 100%; padding-right: 44px; }
+.nj-unit span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; pointer-events: none; }
+.te-type { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.te-type h3 { font-size: 17px; font-weight: 700; }
+.te-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.te-row .field-label { font-size: 13px; }
+.te-row .input { min-width: 0; padding-right: 34px; }
+.te-row .nj-unit span { right: 10px; }
+@media (max-width: 360px) { .te-row .input { padding-left: 8px; padding-right: 30px; } .te-row .nj-unit span { right: 6px; } }
+.te-reset { align-self: flex-start; }
 .nj-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 .nj-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
 .nj .group-head { margin-top: 6px; }
@@ -8582,6 +8597,103 @@ function paintKey(p) {
 
 return { paintKey, sharesItsName };
 })();
+// --- Module: src/utils/timeEstimate.js ---
+__modules['src/utils/timeEstimate.js'] = (function () {
+// ==========================================================================
+// Task time estimates from a model type. Times are for one model at Normal
+// effort; finished, timed tasks of a type replace the starting time.
+// ==========================================================================
+const MODEL_TYPES = [
+  { id: 'light', name: 'Light Infantry', normal: 30, models: 10, savings: 35 },
+  { id: 'heavy', name: 'Heavy Infantry', normal: 110, models: 5, savings: 30 },
+  { id: 'elite', name: 'Elite Infantry', normal: 170, models: 3, savings: 30 },
+  { id: 'character', name: 'Characters', normal: 250, models: 1, savings: 15 },
+  { id: 'vehicle', name: 'Vehicle / Walker / Monster', normal: 400, models: 1, savings: 5 },
+  { id: 'large', name: 'Large Monster / Knight', normal: 1050, models: 1, savings: 0 }
+];
+const EFFORT_DEFAULTS = { quick: 0.6, extra: 1.5, sub: 15 };
+const DEFAULT_TYPE = 'heavy';
+const LEARN_AFTER = 3;
+
+const isType = id => MODEL_TYPES.some(t => t.id === id);
+const num = v => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
+const has = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+
+// Saved settings hold only what the painter changed; null means "not set".
+function normalizeEstimateSettings(raw) {
+  const out = [];
+  for (const e of Array.isArray(raw) ? raw : []) {
+    if (!e || (!isType(e.id) && e.id !== 'effort')) continue;
+    const clean = { id: e.id, updatedAt: Number(e.updatedAt) || 0 };
+    for (const f of e.id === 'effort' ? ['quick', 'extra', 'sub'] : ['normal', 'models', 'savings']) {
+      clean[f] = has(e[f]) ? Math.max(0, Number(e[f])) : null;
+    }
+    out.push(clean);
+  }
+  return out;
+}
+
+function effortSettings(state) {
+  const saved = (state?.estimateTypes || []).find(e => e.id === 'effort') || {};
+  const out = {};
+  for (const [f, v] of Object.entries(EFFORT_DEFAULTS)) out[f] = has(saved[f]) ? Number(saved[f]) : v;
+  return out;
+}
+
+const effortFactor = (effort, fx) => (effort === 'quick' ? fx.quick : effort === 'extra' ? fx.extra : 1);
+const batchFactor = (batch, savings) => (batch ? 1 - Math.min(100, num(savings)) / 100 : 1);
+
+// Total minutes for a task.
+function estimateMinutes({ normal, models, factor = 1, batch = true, savings = 0, subassembly = false, sub = 0 }) {
+  return num(normal) * num(factor) * num(models) * batchFactor(batch, savings) + (subassembly ? num(sub) * num(models) : 0);
+}
+
+// The painter's own Normal minutes per model, worked back from finished tasks.
+function learnedTimes(state) {
+  const fx = effortSettings(state);
+  const found = new Map();
+  for (const job of state?.jobs || []) {
+    if (job.status !== 'done' || !isType(job.baseType)) continue;
+    const logged = (job.timeLogs || []).reduce((a, l) => a + (Number(l.minutes) || 0), 0);
+    if (!(logged > 0)) continue;
+    const saved = (state.estimateTypes || []).find(e => e.id === job.baseType);
+    const base = MODEL_TYPES.find(t => t.id === job.baseType);
+    const savings = has(saved?.savings) ? saved.savings : base.savings;
+    const models = Math.max(1, Number(job.modelCount) || 1);
+    const per = effortFactor(job.effort, fx) * models * batchFactor(job.batchTask !== false, savings);
+    const painting = logged - (job.subassembly ? num(fx.sub) * models : 0);
+    if (!(per > 0) || !(painting > 0)) continue;
+    if (!found.has(job.baseType)) found.set(job.baseType, []);
+    found.get(job.baseType).push(painting / per);
+  }
+  const out = new Map();
+  for (const [id, list] of found) {
+    if (list.length >= LEARN_AFTER) out.set(id, { normal: Math.round(list.reduce((a, b) => a + b, 0) / list.length), tasks: list.length });
+  }
+  return out;
+}
+
+// Each type as it applies now: a value the painter set, else their own
+// average, else the starting value.
+function modelTypes(state) {
+  const learned = learnedTimes(state);
+  return MODEL_TYPES.map(t => {
+    const saved = (state?.estimateTypes || []).find(e => e.id === t.id) || {};
+    const own = learned.get(t.id) || null;
+    return {
+      id: t.id,
+      name: t.name,
+      normal: has(saved.normal) ? Number(saved.normal) : own ? own.normal : t.normal,
+      models: has(saved.models) ? Number(saved.models) : t.models,
+      savings: has(saved.savings) ? Number(saved.savings) : t.savings,
+      setByPainter: has(saved.normal),
+      learned: own
+    };
+  });
+}
+
+return { MODEL_TYPES, EFFORT_DEFAULTS, DEFAULT_TYPE, LEARN_AFTER, normalizeEstimateSettings, effortSettings, effortFactor, estimateMinutes, learnedTimes, modelTypes };
+})();
 // --- Module: src/sync/engine.js ---
 __modules['src/sync/engine.js'] = (function () {
 const { paintKey } = __modules['src/utils/paintKey.js'];
@@ -8617,6 +8729,8 @@ const COLLECTIONS = {
     lists: ['timeLogs', 'photos', 'subAssemblies', 'stepSamples']
   },
   shoppingExtras: { kind: 'extra', noun: 'shopping list item', label: x => `${x.brand || ''} ${x.name || ''}`.trim() },
+  // Changed time estimate settings, one entry per model type plus one for effort
+  estimateTypes: { kind: 'estimate', noun: 'time estimate setting', label: e => ({ light: 'Light Infantry', heavy: 'Heavy Infantry', elite: 'Elite Infantry', character: 'Characters', vehicle: 'Vehicle / Walker / Monster', large: 'Large Monster / Knight', effort: 'Effort and subassemblies' })[e.id] },
   palettes: { kind: 'palette', noun: 'palette', label: p => p.name },
   goals: { kind: 'goal', noun: 'goal', label: g => g.name, sets: ['taskIds', 'recipeIds', 'paintIds'] },
   journal: { kind: 'journal', noun: 'journal entry', label: e => e.title, lists: ['photos', 'steps'] },
@@ -9112,7 +9226,7 @@ function mergeSyncStates(baseRaw, incomingRaw, opts = {}) {
 
   const changes = [];
   const stats = {
-    foldersAdded: 0, paintsAdded: 0, recipesAdded: 0, jobsAdded: 0, extrasAdded: 0, palettesAdded: 0, goalsAdded: 0, journalAdded: 0, achievementsAdded: 0,
+    foldersAdded: 0, paintsAdded: 0, recipesAdded: 0, jobsAdded: 0, extrasAdded: 0, palettesAdded: 0, goalsAdded: 0, journalAdded: 0, achievementsAdded: 0, estimatesAdded: 0,
     jobsMerged: 0, updated: 0, removed: 0, total: 0
   };
 
@@ -9157,7 +9271,7 @@ function mergeSyncStates(baseRaw, incomingRaw, opts = {}) {
         if (result.some(j => Number(j.queueOrder) === Number(added.queueOrder))) added.queueOrder = maxQ + 1;
       }
       result.push(added);
-      const statKey = { folders: 'foldersAdded', paints: 'paintsAdded', recipes: 'recipesAdded', jobs: 'jobsAdded', shoppingExtras: 'extrasAdded', palettes: 'palettesAdded', goals: 'goalsAdded', journal: 'journalAdded', achievements: 'achievementsAdded' }[coll];
+      const statKey = { folders: 'foldersAdded', paints: 'paintsAdded', recipes: 'recipesAdded', jobs: 'jobsAdded', shoppingExtras: 'extrasAdded', palettes: 'palettesAdded', goals: 'goalsAdded', journal: 'journalAdded', achievements: 'achievementsAdded', estimateTypes: 'estimatesAdded' }[coll];
       stats[statKey]++;
       changes.push({ type: 'added', coll, kind: cfg.kind, noun: cfg.noun, id, label: label(added) });
     }
@@ -9559,6 +9673,7 @@ function migrateStateToV2(raw) {
     recipes,
     jobs,
     shoppingExtras: Array.isArray(raw.shoppingExtras) ? raw.shoppingExtras : [],
+    estimateTypes: __modules['src/utils/timeEstimate.js'].normalizeEstimateSettings(raw.estimateTypes),
     palettes,
     goals: normalizeGoals(raw.goals),
     journal: normalizeJournal(raw.journal),
@@ -10500,7 +10615,7 @@ function collectNextAvailableSteps(state, jobIds, opts = {}) {
       const r = recipesById.get(rid);
       return acc + (r ? (r.sections || []).reduce((s, sec) => s + (sec.steps || []).length, 0) : 0);
     }, 0);
-    const fallbackPerStep = totalSteps > 0 ? velocityPerModel / totalSteps : 5;
+    const fallbackPerStep = totalSteps > 0 ? (Number(job.estimatePerModel) || velocityPerModel) / totalSteps : 5;
 
     for (const rid of (job.appliedRecipeIds || [])) {
       const rec = recipesById.get(rid);
@@ -11616,7 +11731,7 @@ const store = {
       return { minutes: 0, source: 'done', confidenceLabel: 'done', measuredSteps: 0, totalSteps: 0 };
     }
     const { avgByType } = this.computeVelocityMetrics();
-    const perModel = avgByType[jobSizeClass(job)] || 45;
+    const perModel = Number(job.estimatePerModel) || avgByType[jobSizeClass(job)] || 45;
     const stepEst = estimateJobRemainingFromSteps(job, this.state, profiles || this.getStepTimeProfiles(), perModel);
     if (stepEst) {
       return {
@@ -11631,8 +11746,8 @@ const store = {
     const logged = this.jobTotalMinutes(job);
     return {
       minutes: Math.max(15, estTotal - logged),
-      source: 'velocity',
-      confidenceLabel: 'default',
+      source: job.estimatePerModel > 0 ? 'estimate' : 'velocity',
+      confidenceLabel: job.estimatePerModel > 0 ? 'from model type' : 'default',
       measuredSteps: 0,
       totalSteps: 0
     };
@@ -16700,7 +16815,7 @@ function rowFor(job, steps, idx, profiles, paints) {
   const s = steps[idx];
   const earlier = steps.slice(0, idx).reverse().find(x => x.recipeId === s.recipeId && x.sectionId === s.sectionId && !isDone(job, x.stepKey));
   const models = modelsLeft(job, s.stepKey);
-  const est = estimateStepMinutes(s.step, { recipeId: s.recipeId, sectionId: s.sectionId, paintType: resolveStepPaintType(s.step, paints) }, profiles, 45 / steps.length);
+  const est = estimateStepMinutes(s.step, { recipeId: s.recipeId, sectionId: s.sectionId, paintType: resolveStepPaintType(s.step, paints) }, profiles, (Number(job.estimatePerModel) || 45) / steps.length);
   return {
     jobId: job.id, stepKey: s.stepKey, recipeId: s.recipeId, sectionId: s.sectionId,
     title: job.title, partName: s.partName, technique: s.step.technique || 'Layer', label: s.info.label, hex: s.info.swatchHex,
@@ -24704,18 +24819,16 @@ function openNewJobModal(opts) {
       : (store.state.folders.some(f => f.id === lastUsedFolderId) ? lastUsedFolderId : (store.state.folders[0]?.id || ''));
   const defaultRecipeId = store.state.recipes.some(r => r.id === lastUsedRecipeId) ? lastUsedRecipeId : '';
 
+  const est = __modules['src/utils/timeEstimate.js'];
+  const types = est.modelTypes(store.state);
+  const fx = est.effortSettings(store.state);
+  const startType = types.find(t => t.id === est.DEFAULT_TYPE);
+
   showModal('New task', `
     <form id="new-job-form" class="nj">
       <div>
         <label class="field-label" for="nj-title">Name</label>
         <input id="nj-title" name="title" required placeholder="Sternguard Veteran Squad" class="input nj-title" />
-      </div>
-      <div>
-        <label class="field-label" for="nj-model-count">Models</label>
-        <div class="nj-count">
-          <input id="nj-model-count" name="modelCount" type="number" min="1" inputmode="numeric" value="1" class="input num" />
-          ${[1, 3, 5, 10].map(n => `<button type="button" data-nj-count="${n}" class="btn btn-secondary num" aria-label="${n} model${n === 1 ? '' : 's'}">${n}</button>`).join('')}
-        </div>
       </div>
       <div class="nj-pair">
         <div>
@@ -24732,6 +24845,48 @@ function openNewJobModal(opts) {
             ${store.state.recipes.map(r => `<option value="${esc(r.id)}" ${r.id === defaultRecipeId ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
           </select>
         </div>
+      </div>
+      <div>
+        <label class="field-label" for="nj-type">Model type</label>
+        <select id="nj-type" name="modelType" class="select">
+          ${types.map(t => `<option value="${t.id}" ${t.id === startType.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
+          <option value="custom">Custom</option>
+        </select>
+        <p id="nj-type-help" class="nj-help"></p>
+        <input type="hidden" name="baseType" value="${startType.id}" />
+      </div>
+      <div>
+        <label class="field-label" for="nj-model-count">Models</label>
+        <div class="nj-count">
+          <input id="nj-model-count" name="modelCount" type="number" min="1" inputmode="numeric" value="${startType.models}" class="input num" />
+          ${[1, 3, 5, 10].map(n => `<button type="button" data-nj-count="${n}" class="btn btn-secondary num" aria-label="${n} model${n === 1 ? '' : 's'}">${n}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="nj-effort">Effort</label>
+        <select id="nj-effort" name="effort" class="select">
+          <option value="quick">Quick</option>
+          <option value="normal" selected>Normal</option>
+          <option value="extra">Extraordinary</option>
+        </select>
+      </div>
+      <div>
+        <label class="nj-check">
+          <input type="checkbox" name="batchTask" checked />
+          <span>Batch Task <span id="nj-batch-note" class="nj-note"></span></span>
+        </label>
+        <label class="nj-check">
+          <input type="checkbox" name="subassembly" />
+          <span>Has subassemblies <span class="nj-note num">(+${fx.sub} min per model)</span></span>
+        </label>
+      </div>
+      <div>
+        <p class="field-label" id="nj-est-label">Estimated time for the task</p>
+        <div class="nj-est" role="group" aria-labelledby="nj-est-label">
+          <label class="nj-unit"><input name="estHours" type="number" min="0" inputmode="numeric" class="input num" aria-label="Estimated hours" /><span aria-hidden="true">hr</span></label>
+          <label class="nj-unit"><input name="estMinutes" type="number" min="0" inputmode="numeric" class="input num" aria-label="Estimated minutes" /><span aria-hidden="true">min</span></label>
+        </div>
+        <p id="nj-est-help" class="nj-help num"></p>
       </div>
 
       <p class="group-head">More</p>
@@ -24777,6 +24932,70 @@ function openNewJobModal(opts) {
     // A folder deleted in the meantime keeps the default instead.
     else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === value)) el.value = value;
   }
+  // Model type and estimate. Choosing a type fills the fields; changing any of
+  // them makes the task Custom, which still counts toward the type it began as.
+  const field = name => form.elements[name];
+  const baseType = () => types.find(t => t.id === field('baseType').value) || startType;
+  const showEstimate = () => {
+    const t = baseType();
+    const custom = field('modelType').value === 'custom';
+    document.getElementById('nj-type-help').textContent = custom ? `Changed from ${t.name}.` : 'Fills in models and estimated time.';
+    document.getElementById('nj-batch-note').textContent = `(${t.savings}% time savings)`;
+    form.querySelectorAll('[data-nj-count]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.njCount === field('modelCount').value)));
+  };
+  const explain = () => {
+    const t = baseType();
+    const models = Number(field('modelCount').value) || 0;
+    const factor = est.effortFactor(field('effort').value, fx);
+    const parts = `${t.normal} min${factor === 1 ? '' : ` × ${factor}`} × ${models} model${models === 1 ? '' : 's'}`;
+    const off = field('batchTask').checked ? `, less ${t.savings}% batch savings` : '';
+    const add = field('subassembly').checked ? ` Subassemblies add ${formatMinutes(fx.sub * models)}.` : '';
+    document.getElementById('nj-est-help').textContent = `${parts}${off}.${add}`;
+  };
+  const recalculate = () => {
+    const total = Math.round(est.estimateMinutes({
+      normal: baseType().normal,
+      models: Number(field('modelCount').value) || 0,
+      factor: est.effortFactor(field('effort').value, fx),
+      batch: field('batchTask').checked,
+      savings: baseType().savings,
+      subassembly: field('subassembly').checked,
+      sub: fx.sub
+    }));
+    field('estHours').value = Math.floor(total / 60);
+    field('estMinutes').value = total % 60;
+    explain();
+  };
+  const toCustom = () => { field('modelType').value = 'custom'; showEstimate(); };
+  const changed = () => { toCustom(); recalculate(); };
+  field('modelType').addEventListener('change', () => {
+    if (field('modelType').value !== 'custom') {
+      field('baseType').value = field('modelType').value;
+      field('modelCount').value = baseType().models;
+      field('effort').value = 'normal';
+      field('batchTask').checked = true;
+      field('subassembly').checked = false;
+      recalculate();
+    }
+    showEstimate();
+  });
+  field('modelCount').addEventListener('input', changed);
+  for (const name of ['effort', 'batchTask', 'subassembly']) field(name).addEventListener('change', changed);
+  for (const name of ['estHours', 'estMinutes']) {
+    field(name).addEventListener('input', () => {
+      toCustom();
+      document.getElementById('nj-est-help').textContent = 'Your own estimate.';
+    });
+  }
+  if (draft) {
+    explain();
+    const total = (Number(field('estHours').value) || 0) * 60 + (Number(field('estMinutes').value) || 0);
+    if (draft.estHours !== undefined) { field('estHours').value = Math.floor(total / 60); field('estMinutes').value = total % 60; }
+  } else {
+    recalculate();
+  }
+  showEstimate();
+
   document.getElementById('nj-manage-folders').addEventListener('click', () => {
     const kept = Object.fromEntries([...form.elements].filter(el => el.name).map(el => [el.name, el.type === 'checkbox' ? el.checked : el.value]));
     openFoldersModal({ onBack: addedId => openNewJobModal({ draft: addedId ? { ...kept, folderId: addedId } : kept }) });
@@ -24786,7 +25005,10 @@ function openNewJobModal(opts) {
   document.querySelectorAll('[data-nj-count]').forEach(btn => {
     btn.addEventListener('click', () => {
       const inp = document.getElementById('nj-model-count');
-      if (inp) inp.value = btn.dataset.njCount;
+      if (inp && inp.value !== btn.dataset.njCount) {
+        inp.value = btn.dataset.njCount;
+        changed();
+      }
     });
   });
 
@@ -24800,10 +25022,20 @@ function openNewJobModal(opts) {
     lastUsedFolderId = folderId || '';
     lastUsedRecipeId = recipeId || '';
 
+    const models = Math.max(1, Number(fd.get('modelCount')) || 1);
+    const estimate = (Number(fd.get('estHours')) || 0) * 60 + (Number(fd.get('estMinutes')) || 0);
+
     const job = {
       id: uid('job'),
       title: String(fd.get('title')).trim(),
-      modelCount: Math.max(1, Number(fd.get('modelCount')) || 1),
+      modelCount: models,
+      modelType: fd.get('modelType'),
+      baseType: fd.get('baseType'),
+      effort: fd.get('effort'),
+      batchTask: fd.get('batchTask') === 'on',
+      subassembly: fd.get('subassembly') === 'on',
+      // Kept per model so a later change to the model count scales it
+      ...(estimate > 0 ? { estimatePerModel: Math.round((estimate / models) * 100) / 100 } : {}),
       points: Math.max(0, Number(fd.get('points')) || 0),
       folderId,
       tags: String(fd.get('tags') || '').split(',').map(s => s.trim()).filter(Boolean),
@@ -24908,7 +25140,7 @@ function openJobModal(jobId) {
           ${isDone
             ? `<p class="jm-est-main">${icon('check')}Complete</p>`
             : `<p id="jm-est-remaining" class="jm-est-main num">About ${formatMinutes(est.minutes)} left</p>
-               <p id="jm-est-confidence" class="sub">${est.source === 'steps' ? 'Step estimate' : 'Speed estimate'} · ${esc(est.confidenceLabel)}</p>`}
+               <p id="jm-est-confidence" class="sub">${est.source === 'steps' ? 'Step estimate' : est.source === 'estimate' ? 'Task estimate' : 'Speed estimate'} · ${esc(est.confidenceLabel)}</p>`}
         </div>
       </div>
 
@@ -25465,6 +25697,7 @@ function bindJobModalEvents(job) {
       id: uid('job'),
       title: `${job.title} (Copy)`,
       modelCount: job.modelCount || 1,
+      ...(job.baseType ? { modelType: job.modelType, baseType: job.baseType, effort: job.effort, batchTask: job.batchTask, subassembly: job.subassembly, estimatePerModel: job.estimatePerModel } : {}),
       points: job.points || 0,
       folderId: job.folderId,
       tags: [...(job.tags || [])],
@@ -27003,6 +27236,7 @@ function computeBacklogAnalytics(jobs, overallAvgMin = 45, nowDate = new Date())
   }
 
   let remainingModels = 0;
+  let remainingMin = 0;
   for (const j of (jobs || [])) {
     const count = Math.max(1, Number(j.modelCount) || 1);
     const addedKey = monthKeyFromValue(j.createdAt || j.updatedAt);
@@ -27016,6 +27250,7 @@ function computeBacklogAnalytics(jobs, overallAvgMin = 45, nowDate = new Date())
       }
     } else {
       remainingModels += count;
+      remainingMin += count * (Number(j.estimatePerModel) || overallAvgMin || 45);
     }
   }
 
@@ -27031,7 +27266,7 @@ function computeBacklogAnalytics(jobs, overallAvgMin = 45, nowDate = new Date())
   }
 
   const netDelta6m = totalAdded6m - totalPainted6m;
-  const estMinutesRemaining = Math.round(remainingModels * (overallAvgMin || 45));
+  const estMinutesRemaining = Math.round(remainingMin);
   const modelsPerMonth = totalPainted6m > 0 ? Math.round((totalPainted6m / 6) * 10) / 10 : 0;
   const estMonthsToClear = modelsPerMonth > 0 && remainingModels > 0
     ? Math.round((remainingModels / modelsPerMonth) * 10) / 10
@@ -28025,6 +28260,120 @@ function openGoalSheet(id, startType = 'task') {
 
 return { renderGoalsScreen, summary, openGoalSheet };
 })();
+// --- Module: src/views/timeEstimates.js ---
+__modules['src/views/timeEstimates.js'] = (function () {
+// ==========================================================================
+// Tools > Time estimates: the painter's own times and batch savings.
+// ==========================================================================
+const { store, esc, showModal, closeModal, toast, formatMinutes } = __modules['src/state/store.js'];
+const { MODEL_TYPES, EFFORT_DEFAULTS, effortSettings, estimateMinutes, modelTypes } = __modules['src/utils/timeEstimate.js'];
+
+function fieldHtml(name, label, value, unit, step = '1') {
+  return `<label><span class="field-label">${label}</span><span class="nj-unit"><input name="${name}" type="number" min="0" step="${step}" inputmode="decimal" value="${value}" class="input num" /><span aria-hidden="true">${unit}</span></span></label>`;
+}
+
+function note(t) {
+  if (!t.learned) return '';
+  const n = `${t.learned.tasks} finished tasks`;
+  return `<p class="nj-help num">${t.setByPainter ? `Your ${n} average ${t.learned.normal} min.` : `Normal is the average of your ${n}.`}</p>`;
+}
+
+function openTimeEstimates() {
+  const types = modelTypes(store.state);
+  const fx = effortSettings(store.state);
+  showModal('Time estimates', `
+    <form id="te-form" class="nj" novalidate>
+      <p class="nj-help">Set the Normal time for one model. Quick and Extraordinary multiply it.</p>
+      ${types.map(t => `<section class="te-type" data-te="${t.id}">
+        <h3>${esc(t.name)}</h3>
+        <div class="te-row">
+          ${fieldHtml(`${t.id}-normal`, 'Normal', t.normal, 'min')}
+          ${fieldHtml(`${t.id}-models`, 'Models', t.models, '')}
+          ${fieldHtml(`${t.id}-savings`, 'Batch Savings', t.savings, '%')}
+        </div>
+        <p class="nj-help num" data-te-total></p>
+        ${note(t)}
+      </section>`).join('')}
+      <section class="te-type">
+        <h3>Effort and subassemblies</h3>
+        <div class="te-row">
+          ${fieldHtml('quick', 'Quick', fx.quick, '×', '0.1')}
+          ${fieldHtml('extra', 'Extraordinary', fx.extra, '×', '0.1')}
+          ${fieldHtml('sub', 'Subassembly', fx.sub, 'min')}
+        </div>
+        <p class="nj-help">Subassembly time is added per model.</p>
+      </section>
+      <button type="button" id="te-reset" class="link-btn te-reset">Reset to defaults</button>
+      <div class="modal-foot tk-sticky">
+        <button type="button" id="te-cancel" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-lg">Save</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('modal-body').scrollTop = 0;
+
+  const form = document.getElementById('te-form');
+  // An empty field counts as zero.
+  const value = name => Math.max(0, Number(form.elements[name].value) || 0);
+  const totals = () => {
+    for (const t of types) {
+      const models = value(`${t.id}-models`);
+      const total = factor => formatMinutes(estimateMinutes({ normal: value(`${t.id}-normal`), models, factor, savings: value(`${t.id}-savings`) }));
+      form.querySelector(`[data-te="${t.id}"] [data-te-total]`).textContent =
+        `${models > 1 ? `All ${models}` : 'Task total'}: Quick ${total(value('quick'))} · Normal ${total(1)} · Extra ${total(value('extra'))}`;
+    }
+  };
+  // Only fields the painter touches are saved, so the rest keep following
+  // the defaults and their own painting times.
+  const touched = new Set();
+  let reset = false;
+  form.addEventListener('input', e => { touched.add(e.target.name); totals(); });
+  totals();
+
+  document.getElementById('te-reset').addEventListener('click', () => {
+    reset = true;
+    touched.clear();
+    const learned = new Map(types.map(t => [t.id, t.learned]));
+    for (const t of MODEL_TYPES) {
+      form.elements[`${t.id}-normal`].value = learned.get(t.id)?.normal ?? t.normal;
+      form.elements[`${t.id}-models`].value = t.models;
+      form.elements[`${t.id}-savings`].value = t.savings;
+    }
+    for (const [f, v] of Object.entries(EFFORT_DEFAULTS)) form.elements[f].value = v;
+    totals();
+  });
+  document.getElementById('te-cancel').addEventListener('click', closeModal);
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!reset && !touched.size) return closeModal();
+    store.pushUndo('Change time estimates');
+    const saved = new Map((store.state.estimateTypes || []).map(x => [x.id, x]));
+    const groups = [...MODEL_TYPES.map(t => [t.id, ['normal', 'models', 'savings'], f => `${t.id}-${f}`]), ['effort', ['quick', 'extra', 'sub'], f => f]];
+    const next = [];
+    for (const [id, fields, nameOf] of groups) {
+      const old = saved.get(id);
+      const entry = { id, updatedAt: old?.updatedAt || 0 };
+      let changed = false;
+      for (const f of fields) {
+        const name = nameOf(f);
+        const before = old?.[f] ?? null;
+        entry[f] = touched.has(name) ? value(name) : reset ? null : before;
+        if (entry[f] !== before) changed = true;
+      }
+      if (changed) entry.updatedAt = Date.now();
+      if (fields.some(f => entry[f] !== null)) next.push(entry);
+    }
+    store.state.estimateTypes = next;
+    await store.persist();
+    store.notify();
+    closeModal();
+    toast('Saved time estimates', 'success', { onUndo: () => store.popUndo() });
+  });
+}
+
+return { openTimeEstimates };
+})();
 // --- Module: src/views/toolsView.js ---
 __modules['src/views/toolsView.js'] = (function () {
 // ==========================================================================
@@ -28040,6 +28389,7 @@ const TOOL_SECTIONS = [
     { id: 'tool-theme', name: 'Theme', desc: 'Pick a dark or light color scheme.', icon: 'palette' }
   ] },
   { label: 'Add tasks', tools: [
+    { id: 'tool-estimates', name: 'Time estimates', desc: 'Your own times and batch savings per model type.', icon: 'session' },
     { id: 'tool-mass-add', name: 'Mass Add', desc: 'Several tasks at once from a list.', icon: 'list' },
     { id: 'tool-jobs-csv', name: 'Task CSV', desc: 'Import or export all tasks as a spreadsheet.', icon: 'download' }
   ] },
@@ -28174,6 +28524,7 @@ function renderToolsView() {
   const recipes = () => __modules['src/views/recipesView.js'];
   const paints = () => __modules['src/views/paintsView.js'];
   const bulk = () => __modules['src/views/bulkJobs.js'];
+  on('tool-estimates', () => __modules['src/views/timeEstimates.js'].openTimeEstimates());
   on('tool-mass-add', () => bulk().openMassAddModal());
   on('tool-jobs-csv', () => bulk().openCsvModal());
   on('tool-paste-recipe', () => recipes().openPasteRecipe({ onSaved: showSavedRecipe }));

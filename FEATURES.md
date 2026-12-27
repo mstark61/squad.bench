@@ -163,15 +163,28 @@ Home answers "what do I paint next?" first, then lists everything.
 **New Paint Task modal**
 - Fields:
   - Name (required)
-  - Models, with quick buttons for 1, 3, 5 and 10
-  - Army points
-  - Starting stage
   - Folder (remembers the current filter or last-used folder), with a **Manage folders** link under it. Coming back keeps what you typed and picks a folder you just added.
   - Optional recipe (remembered for next time)
+  - **Model type** (Heavy Infantry to start), which fills in the model count and estimated time. See **Time estimates** below.
+  - Models, with quick buttons for 1, 3, 5 and 10
+  - Effort: Quick, Normal or Extraordinary
+  - **Batch Task** (on by default) and **Has subassemblies**
+  - Estimated time, which you can type over
+  - Army points
+  - Starting stage
   - Tags
   - Notes
 - **Add to queue** is on by default.
 - After you create a task, it opens.
+
+**Time estimates**
+
+- The estimate is: minutes per model × effort × models, less the batch savings if **Batch Task** is on, plus the subassembly time per model.
+- Model types: Light, Heavy and Elite Infantry, Characters, Vehicle / Walker / Monster, and Large Monster / Knight.
+- Changing models, effort, a tick box or the time turns the type to **Custom**. The task still counts toward the type it started as.
+- **Tools › Time estimates** sets the Normal time, models and Batch Savings for each type, the Quick and Extraordinary multipliers, and the subassembly time. An empty box counts as zero.
+- After 3 finished tasks of a type with logged time, their average becomes that type's Normal time, unless you have typed your own.
+- A task's estimate is used for time left and session planning until there are measured step times for it. Tasks made before this, or with Mass Add or CSV, have no type and are estimated as before.
 
 **⚡ Mass Add**
 

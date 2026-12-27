@@ -51,3 +51,7 @@ test('time added by hand counts as the whole task', () => {
   assert.deepEqual(ids([byHand]), ['hand']);
   assert.deepEqual(leftOff([byHand]), []);
 });
+
+test('a task with no models has no time per model', () => {
+  assert.equal(timesBySize([job('none', { modelCount: 0 })]).flatMap(s => s.points).length, 0);
+});

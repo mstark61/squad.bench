@@ -166,9 +166,9 @@ Home answers "what do I paint next?" first, then lists everything.
   - Folder (remembers the current filter or last-used folder), with a **Manage folders** link under it. Coming back keeps what you typed and picks a folder you just added.
   - Optional recipe (remembered for next time)
   - **Model size**: Small, Medium (the default), Large or Extra Large
-  - Models, with quick buttons for 1, 3, 5 and 10
+  - Models (0 to 60), typed or changed with **−1**, **+1** and **+5**. A task with 0 models is left out of runs and Time per model.
   - Army points
-  - Starting stage
+  - Ready to Paint? (Not Ready, Ready or Complete)
   - Tags
   - Notes
 - **Add to queue** is on by default.

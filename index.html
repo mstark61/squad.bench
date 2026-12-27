@@ -723,7 +723,7 @@ button.upnext-title:hover { color: var(--accent-text); }
 /* ---------- New task ---------- */
 .nj { display: flex; flex-direction: column; gap: 20px; }
 .nj-title { min-height: 56px; font-size: 20px; font-weight: 680; }
-.nj-count { display: grid; grid-template-columns: minmax(64px, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 8px; }
+.nj-count { display: grid; grid-template-columns: minmax(64px, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 8px; }
 .nj-count .input { min-height: 44px; }
 .nj-count .btn { padding: 0; }
 .nj-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
@@ -8626,7 +8626,8 @@ function partlyTimed(job) {
 function timesBySize(jobs) {
   const out = SIZES.map(s => ({ ...s, points: [] }));
   for (const job of jobs || []) {
-    if (job.status !== 'done' || partlyTimed(job)) continue;
+    // A task with no models has no time per model.
+    if (job.status !== 'done' || job.modelCount === 0 || partlyTimed(job)) continue;
     const logs = job.timeLogs || [];
     const minutes = logs.reduce((sum, l) => sum + (Number(l.minutes) || 0), 0);
     if (!(minutes > 0)) continue;
@@ -9525,7 +9526,7 @@ function migrateStateToV2(raw) {
     ...jobRest,
     id: j.id || uid('job'),
     title: String(j.title || 'Untitled Task').trim(),
-    modelCount: Math.max(1, Number(j.modelCount) || 1),
+    modelCount: j.modelCount === 0 || j.modelCount === '0' ? 0 : Math.max(1, Number(j.modelCount) || 1),
     points: Math.max(0, Number(j.points) || 0),
     folderId: j.folderId || folders[0]?.id || '',
     tags: Array.isArray(j.tags) ? j.tags : [],
@@ -12000,7 +12001,7 @@ function ringThroughSilent() {
   try {
     session.type = 'playback';
     clearTimeout(audioSessionReset);
-    audioSessionReset = setTimeout(() => { session.type = 'auto'; }, 6000);
+    audioSessionReset = setTimeout(() => { session.type = 'auto'; }, 9000);
   } catch { /* not supported */ }
 }
 
@@ -12011,23 +12012,23 @@ function playSessionChime(kind = 'countdown') {
     if (!ctx) return;
     ringThroughSilent();
     if (kind === 'cozy') {
-      // Session time's up: a soft music-box arpeggio (C E G C), played three
-      // times with rests, quiet enough not to startle.
-      const notes = [523.25, 659.25, 783.99, 1046.5];
+      // Session time's up: three soft bells rising (G C E), played three times.
+      // Plain sine waves with a slow start and long fade, so nothing clicks.
+      const notes = [392, 523.25, 659.25];
       for (let r = 0; r < 3; r++) {
         notes.forEach((freq, i) => {
-          const t = ctx.currentTime + r * 1.6 + i * 0.22;
+          const t = ctx.currentTime + r * 2.6 + i * 0.4;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'triangle';
+          osc.type = 'sine';
           osc.frequency.value = freq;
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.exponentialRampToValueAtTime(0.3, t + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+          gain.gain.exponentialRampToValueAtTime(0.2, t + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(t);
-          osc.stop(t + 0.95);
+          osc.stop(t + 1.75);
         });
       }
       return;
@@ -16487,7 +16488,8 @@ const { store } = __modules['src/state/store.js'];
 const { stepPaintIds } = __modules['src/state/stepProfile.js'];
 
 const queueRank = job => (job.inQueue === false ? 100000 : 0) + (Number(job.queueOrder) || 9999);
-const unfinished = () => store.state.jobs.filter(j => j.status !== 'done').sort((a, b) => queueRank(a) - queueRank(b));
+// A task with no models has nothing to put in a run.
+const unfinished = () => store.state.jobs.filter(j => j.status !== 'done' && j.modelCount !== 0).sort((a, b) => queueRank(a) - queueRank(b));
 const modelsOf = job => Math.max(1, Number(job.modelCount) || 1);
 const isDone = (job, key) => (job.completedSteps || []).includes(key);
 const paintKeyOf = step => [...new Set(stepPaintIds(step))].sort().join('+');
@@ -22563,7 +22565,7 @@ function openApplyRecipeModal(recipeId) {
             ${tileHtml(jobColors(j))}
             <span class="rec-row-text">
               <span class="rec-row-name truncate">${esc(j.title)}</span>
-              <span class="sub">${esc(store.getFolderName(j.folderId))}, ${esc(getJobStatusLabel(j, store.state))}, ${plural(j.modelCount || 1, 'model')}</span>
+              <span class="sub">${esc(store.getFolderName(j.folderId))}, ${esc(getJobStatusLabel(j, store.state))}, ${plural(j.modelCount ?? 1, 'model')}</span>
             </span>
             <span class="rec-row-action">Apply</span>
           </button>
@@ -23292,7 +23294,7 @@ function jobToCsvRecord(job) {
     id: job.id,
     title: job.title,
     status: getJobStatusLabel(job, store.state),
-    modelCount: job.modelCount || 1,
+    modelCount: job.modelCount ?? 1,
     points: job.points || 0,
     folder: store.state.folders.some(f => f.id === job.folderId) ? store.getFolderName(job.folderId) : '',
     tags: (job.tags || []).join('; '),
@@ -23458,7 +23460,7 @@ function planCsvImport(text, { matchByName = true } = {}) {
     }
     if (has('modelCount') && rec.modelCount !== '') {
       const n = Number(rec.modelCount);
-      if (Number.isFinite(n) && n >= 1) patch.modelCount = Math.round(n); else warnings.push(`Models "${rec.modelCount}" is not a number`);
+      if (Number.isFinite(n) && n >= 0) patch.modelCount = Math.round(n); else warnings.push(`Models "${rec.modelCount}" is not a number`);
     }
     if (has('points') && rec.points !== '') {
       const n = Number(String(rec.points).replace(/\s*(pts?|points?)$/i, ''));
@@ -23545,7 +23547,7 @@ async function applyCsvImport(plan) {
       updated++;
     } else {
       const p = r.patch;
-      const count = p.modelCount || 1;
+      const count = p.modelCount ?? 1;
       const job = {
         id: uid('job'),
         title: p.title,
@@ -23809,7 +23811,7 @@ function upNextHtml(queued) {
   const step = info?.step;
   const out = step ? step.info.outPaints || [] : [];
   const others = queued.filter(j => j.id !== job.id);
-  const n = Math.max(1, Number(job.modelCount) || 1);
+  const n = job.modelCount ?? 1;
   return `
     <section class="upnext" aria-label="Up next" data-upnext="${esc(job.id)}">
       <p class="eyebrow">${timing ? `<span class="pulse-dot"></span>${paused ? 'Paused' : 'Painting now'}` : 'Up next'}</p>
@@ -24468,6 +24470,8 @@ function openCatalogFilterSheet() {
 // New Paint Job Modal
 // ==========================================================================
 // opts.draft restores a half-filled form, e.g. after a trip to Folders.
+const clampModels = value => Math.min(60, Math.max(0, Math.round(Number(value) || 0)));
+
 function openNewJobModal(opts) {
   const draft = opts?.draft;
   const defaultFolderId =
@@ -24507,8 +24511,8 @@ function openNewJobModal(opts) {
       <div>
         <label class="field-label" for="nj-model-count">Models</label>
         <div class="nj-count">
-          <input id="nj-model-count" name="modelCount" type="number" min="1" inputmode="numeric" value="1" class="input num" />
-          ${[1, 3, 5, 10].map(n => `<button type="button" data-nj-count="${n}" class="btn btn-secondary num" aria-label="${n} model${n === 1 ? '' : 's'}">${n}</button>`).join('')}
+          <input id="nj-model-count" name="modelCount" type="number" min="0" max="60" inputmode="numeric" value="1" class="input num" />
+          ${[-1, 1, 5].map(n => `<button type="button" data-nj-step="${n}" class="btn btn-secondary num" aria-label="${n < 0 ? 'Remove 1 model' : `Add ${plural(n, 'model')}`}">${n < 0 ? '−' : '+'}${Math.abs(n)}</button>`).join('')}
         </div>
       </div>
 
@@ -24519,7 +24523,7 @@ function openNewJobModal(opts) {
           <input id="nj-points" name="points" type="number" min="0" inputmode="numeric" value="0" class="input num" />
         </div>
         <div>
-          <label class="field-label" for="nj-status">Starting status</label>
+          <label class="field-label" for="nj-status">Ready to Paint?</label>
           <select id="nj-status" name="status" class="select">
             ${STATUS_FLOW.map(s => `<option value="${s}">${STATUS_LABELS[s]}</option>`).join('')}
           </select>
@@ -24561,11 +24565,14 @@ function openNewJobModal(opts) {
   });
 
   document.getElementById('cancel-new-job').addEventListener('click', closeModal);
-  document.querySelectorAll('[data-nj-count]').forEach(btn => {
+  const countInput = document.getElementById('nj-model-count');
+  document.querySelectorAll('[data-nj-step]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const inp = document.getElementById('nj-model-count');
-      if (inp) inp.value = btn.dataset.njCount;
+      countInput.value = clampModels((Number(countInput.value) || 0) + Number(btn.dataset.njStep));
     });
+  });
+  countInput.addEventListener('change', () => {
+    if (countInput.value !== '') countInput.value = clampModels(countInput.value);
   });
 
   document.getElementById('new-job-form').addEventListener('submit', async e => {
@@ -24581,7 +24588,7 @@ function openNewJobModal(opts) {
     const job = {
       id: uid('job'),
       title: String(fd.get('title')).trim(),
-      modelCount: Math.max(1, Number(fd.get('modelCount')) || 1),
+      modelCount: fd.get('modelCount') === '' ? 1 : clampModels(fd.get('modelCount')),
       size: fd.get('size'),
       points: Math.max(0, Number(fd.get('points')) || 0),
       folderId,
@@ -24627,7 +24634,7 @@ function tkScrollTop() {
 }
 
 function jobMetaLine(job) {
-  const n = Math.max(1, job.modelCount || 1);
+  const n = job.modelCount ?? 1;
   const total = store.jobTotalMinutes(job);
   return [
     `${n} model${n === 1 ? '' : 's'}`,
@@ -24929,7 +24936,7 @@ function jmDetailsHtml(job) {
       </div>
       <div>
         <label class="field-label" for="jm-count">Models</label>
-        <input id="jm-count" type="number" min="1" inputmode="numeric" value="${Math.max(1, job.modelCount || 1)}" class="input num" />
+        <input id="jm-count" type="number" min="0" inputmode="numeric" value="${job.modelCount ?? 1}" class="input num" />
       </div>
       <div>
         <label class="field-label" for="jm-points">Army points</label>
@@ -25057,7 +25064,7 @@ function bindJobModalEvents(job) {
   });
   document.getElementById('jm-folder').addEventListener('change', e => saveField(() => { job.folderId = e.target.value; }));
   document.getElementById('jm-count').addEventListener('change', async e => {
-    await saveField(() => { job.modelCount = Math.max(1, Number(e.target.value) || 1); });
+    await saveField(() => { job.modelCount = e.target.value === '' ? 1 : Math.max(0, Math.round(Number(e.target.value) || 0)); });
     openJobModal(job.id);
   });
   document.getElementById('jm-size').addEventListener('change', e => saveField(() => { job.size = e.target.value; }));
@@ -25244,7 +25251,7 @@ function bindJobModalEvents(job) {
     const cloned = {
       id: uid('job'),
       title: `${job.title} (Copy)`,
-      modelCount: job.modelCount || 1,
+      modelCount: job.modelCount ?? 1,
       size: sizeOf(job),
       points: job.points || 0,
       folderId: job.folderId,
@@ -26184,7 +26191,7 @@ function buildContext(state) {
   const folders = Array.isArray(state.folders) ? state.folders : [];
   const paintsById = new Map(paints.map(p => [p.id, p]));
   const recipesById = new Map(recipes.map(r => [r.id, r]));
-  const models = j => Math.max(1, Number(j.modelCount) || 1);
+  const models = j => Number(j.modelCount ?? 1) || 0;
   const jobMinutes = j => (j.timeLogs || []).reduce((s, tl) => s + (Number(tl.minutes) || 0), 0);
 
   const recipeSteps = r => (r.sections || []).flatMap(sec => sec.steps || []);
@@ -26785,7 +26792,7 @@ function computeBacklogAnalytics(jobs, nowDate = new Date()) {
 
   let remainingModels = 0;
   for (const j of (jobs || [])) {
-    const count = Math.max(1, Number(j.modelCount) || 1);
+    const count = Number(j.modelCount ?? 1) || 0;
     const addedKey = monthKeyFromValue(j.createdAt || j.updatedAt);
     if (addedKey && monthIndex.has(addedKey)) {
       monthIndex.get(addedKey).added += count;
@@ -26835,10 +26842,10 @@ function renderStatsView() {
 
   const jobs = store.state.jobs;
   const doneJobs = jobs.filter(j => j.status === 'done');
-  const modelsDone = doneJobs.reduce((s, j) => s + (Number(j.modelCount) || 1), 0);
-  const modelsTotal = jobs.reduce((s, j) => s + (Number(j.modelCount) || 1), 0);
+  const modelsDone = doneJobs.reduce((s, j) => s + (Number(j.modelCount ?? 1) || 0), 0);
+  const modelsTotal = jobs.reduce((s, j) => s + (Number(j.modelCount ?? 1) || 0), 0);
   const modelsQueued = modelsTotal - modelsDone;
-  const unbuiltModels = jobs.filter(j => getJobStatusKey(j, store.state) === 'not_ready').reduce((s, j) => s + (Number(j.modelCount) || 1), 0);
+  const unbuiltModels = jobs.filter(j => getJobStatusKey(j, store.state) === 'not_ready').reduce((s, j) => s + (Number(j.modelCount ?? 1) || 0), 0);
 
   const totalMinutes = jobs.reduce((s, j) => s + store.jobTotalMinutes(j), 0);
 
@@ -26853,7 +26860,7 @@ function renderStatsView() {
   const stageCounts = [['not_ready', 'Not Ready'], ['ready', 'Ready'], ['in_progress', 'In Progress'], ['done', 'Complete']].map(([st, label]) => ({
     status: st,
     label,
-    models: jobs.filter(j => stageOf(j) === st).reduce((s, j) => s + (Number(j.modelCount) || 1), 0)
+    models: jobs.filter(j => stageOf(j) === st).reduce((s, j) => s + (Number(j.modelCount ?? 1) || 0), 0)
   }));
 
   // Heatmap: columns are weeks starting on the first cell's weekday.
@@ -26963,8 +26970,8 @@ function renderStatsView() {
             <ul class="row-list">
               ${store.state.folders.map(f => {
                 const fJobs = jobs.filter(j => j.folderId === f.id);
-                const fModelsDone = fJobs.filter(j => j.status === 'done').reduce((s, j) => s + (j.modelCount || 1), 0);
-                const fModelsTotal = fJobs.reduce((s, j) => s + (j.modelCount || 1), 0);
+                const fModelsDone = fJobs.filter(j => j.status === 'done').reduce((s, j) => s + (j.modelCount ?? 1), 0);
+                const fModelsTotal = fJobs.reduce((s, j) => s + (j.modelCount ?? 1), 0);
                 const modelPct = fModelsTotal ? Math.round((fModelsDone / fModelsTotal) * 100) : 0;
                 const fPtsDone = fJobs.filter(j => j.status === 'done').reduce((s, j) => s + (j.points || 0), 0);
                 const fPtsTotal = fJobs.reduce((s, j) => s + (j.points || 0), 0);

@@ -83,10 +83,9 @@ test('Design A1 Desktop: Sidekick Queue, Session tab, At the Desk, and 3-button 
   assert.equal(await page.locator('#desk-pull-paints-btn').count(), 0);
   assert.equal(await page.locator('#desk-thumb-skip').count(), 0, 'clean single-button bottom bar');
 
-  // Complete a step via Done; a batch asks how many models first
+  // Complete a step via Done
   const firstStepKey = st.plan.items[0].stepKey;
   await page.locator('#desk-check-step').click();
-  if (await page.locator('#desk-log-sheet').count()) await page.locator('#desk-log-form button[type="submit"]').click();
   await page.waitForFunction(key => window.__modules['src/state/store.js'].store.state.jobs.some(j => (j.completedSteps || []).includes(key)), firstStepKey);
   assert.ok(await page.evaluate(key => window.__modules['src/state/store.js'].store.state.jobs.some(j => (j.completedSteps || []).includes(key)), firstStepKey));
 

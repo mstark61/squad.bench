@@ -53,7 +53,6 @@ const checked = page => page.locator('[data-run-row]:checked').evaluateAll(els =
 async function finishStep(page) {
   await clearToasts(page);
   await page.locator('#desk-check-step').click();
-  await page.locator('#desk-log-form button[type="submit"]').click();
 }
 
 test('a run gathers every unfinished task needing the step, queued or not', async () => {
@@ -85,6 +84,9 @@ test('checking models off moves along the run, then offers the next one', async 
   await finishStep(page);
   await page.locator('.desk-run-next').waitFor();
   assert.ok((await job(page, 'job_beta')).completedSteps.includes('st_u4'));
+  // No prompt: Done counts every model, including ones already ticked.
+  assert.equal((await job(page, 'job_1')).batchMatrix.st_u4.length, 5);
+  assert.equal((await job(page, 'job_beta')).batchMatrix.st_u4.length, 10);
   assert.match(await page.locator('.desk-run-next').innerText(), /Run done: 13 models/);
 
   await clearToasts(page);

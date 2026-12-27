@@ -1002,9 +1002,6 @@ body:has(#desk-overlay-root:not(.hidden) .desk-overlay) .toast-container { botto
 .desk-photos img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--radius-md); }
 .desk-own { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .desk-own label { flex: 1 1 130px; min-width: 0; }
-.desk-count { display: flex; gap: 10px; }
-.desk-count .btn { flex: none; min-width: 60px; }
-.desk-count .input { flex: 1; min-width: 0; text-align: center; font-size: 28px; font-weight: 730; }
 .desk-end-card > * { flex: none; }
 
 
@@ -10263,59 +10260,6 @@ function stepClockMs(state, job, now = Date.now()) {
   return activeElapsedMs(since, end, active.pauses || []);
 }
 
-// Log a step the painter has confirmed: how many models they got through and
-// how long it took. The step is only checked off once every model has had it.
-function logStepWork(state, job, stepKey, { models, minutes, now = Date.now() } = {}) {
-  const count = Math.max(1, Number(job.modelCount) || 1);
-  job.batchMatrix = job.batchMatrix || {};
-  job.batchDoneAt = job.batchDoneAt || {};
-  job.stepDoneAt = job.stepDoneAt || {};
-  job.completedSteps = job.completedSteps || [];
-  const ticked = new Set((job.batchMatrix[stepKey] || []).filter(i => i < count));
-  const remaining = Math.max(1, count - ticked.size);
-  const done = Math.max(1, Math.min(remaining, Math.round(Number(models) || remaining)));
-  let added = 0;
-  for (let i = 0; i < count && added < done; i++) {
-    if (ticked.has(i)) continue;
-    ticked.add(i);
-    job.batchDoneAt[`${stepKey}:${i}`] = now;
-    added++;
-  }
-  job.batchMatrix[stepKey] = [...ticked].sort((a, b) => a - b);
-  const finished = ticked.size >= count;
-  if (finished) {
-    if (!job.completedSteps.includes(stepKey)) job.completedSteps.push(stepKey);
-    job.stepDoneAt[stepKey] = now;
-  }
-
-  const durationMin = Number(minutes) > 0 ? Number(minutes) : 0;
-  if (durationMin) {
-    const meta = resolveStepMeta(state, job, stepKey);
-    job.stepSamples = job.stepSamples || [];
-    job.stepSamples.push({
-      id: uid('ss'),
-      stepKey,
-      recipeId: meta.recipeId,
-      sectionId: meta.sectionId,
-      partName: meta.partName,
-      stepLabel: meta.stepLabel,
-      technique: meta.technique,
-      paintType: meta.paintType,
-      totalMin: round2(durationMin),
-      modelCount: done,
-      perModelMin: round2(durationMin / done),
-      startedAt: Math.round(now - durationMin * 60000),
-      endedAt: now,
-      sessionStartedAt: state.activeTimer?.jobId === job.id ? state.activeTimer.startedAt : 0,
-      timeLogId: '',
-      mode: 'batch',
-      excluded: false,
-      editedMin: null
-    });
-  }
-  return { models: done, minutes: durationMin, finished };
-}
-
 // Record a checklist step completion tick (+ optional duration sample if timer is running on this job)
 function recordStepCompletion(state, job, stepKey, opts = {}) {
   if (!job || !stepKey) return null;
@@ -10418,7 +10362,6 @@ return {
   estimateJobRemainingFromSteps,
   recordStepCompletion,
   stepClockMs,
-  logStepWork,
   attachTimeLogToSessionSamples,
   formatStepMin,
   round1,
@@ -15844,12 +15787,10 @@ const {
   discardTimer, getSessionToolsState, formatCountdownMMSS,
   finishQuickSession, discardQuickSession, isQuickSessionRunning
 } = __modules['src/state/timer.js'];
-const { recordStepCompletion, stepClockMs, logStepWork } = __modules['src/state/stepProfile.js'];
+const { recordStepCompletion, stepClockMs } = __modules['src/state/stepProfile.js'];
 const Steps = __modules['src/state/taskSteps.js'];
 let wakeLockSentinel = null;
 let showEndSessionModal = false;
-// The "how many models did you do?" sheet: { jobId, stepKey, models, minutes }
-let logDraft = null;
 
 async function acquireWakeLock() {
   if (!('wakeLock' in navigator)) {
@@ -16000,7 +15941,6 @@ async function reacquireDeskWakeLock() {
 
 async function closeDeskMode() {
   showEndSessionModal = false;
-  logDraft = null;
   const sq = __modules['src/state/smartQueue.js'];
   if (store.deskState.jobId) sq.setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
   store.deskState.open = false;
@@ -16037,6 +15977,8 @@ async function toggleDeskStepComplete(job, stepKey) {
   const count = Math.max(1, job.modelCount || 1);
   let markedDone = false;
 
+  // Done means every model on the task; time is for the ones still to do.
+  const left = remainingModels(job, stepKey);
   if (job.completedSteps.includes(stepKey)) {
     job.completedSteps = job.completedSteps.filter(k => k !== stepKey);
     job.batchMatrix[stepKey] = [];
@@ -16045,7 +15987,7 @@ async function toggleDeskStepComplete(job, stepKey) {
     job.batchMatrix[stepKey] = Array.from({ length: count }, (_, i) => i);
     markedDone = true;
   }
-  recordStepCompletion(store.state, job, stepKey, { done: markedDone });
+  recordStepCompletion(store.state, job, stepKey, { done: markedDone, modelCount: left });
   if (markedDone) {
     advanceJobPartIfFinished(job, store.state); // silent: the status pill updates on re-render
     onDeskStepCompleted(job, stepKey);
@@ -16062,41 +16004,6 @@ async function toggleDeskStepComplete(job, stepKey) {
 function remainingModels(job, stepKey) {
   const count = Math.max(1, job.modelCount || 1);
   return Math.max(1, count - (job.batchMatrix?.[stepKey] || []).filter(i => i < count).length);
-}
-
-function openLogSheet(job, stepKey) {
-  const ms = stepClockMs(store.state, job);
-  logDraft = {
-    jobId: job.id,
-    stepKey,
-    models: remainingModels(job, stepKey),
-    minutes: ms == null ? '' : String(Math.max(1, Math.round(ms / 60000)))
-  };
-  renderDeskOverlay();
-}
-
-async function saveLogSheet() {
-  const draft = logDraft;
-  const job = draft && store.state.jobs.find(j => j.id === draft.jobId);
-  if (!job) return;
-  logDraft = null;
-  store.pushUndo('Step logged');
-  const count = Math.max(1, job.modelCount || 1);
-  const result = logStepWork(store.state, job, draft.stepKey, { models: draft.models, minutes: draft.minutes });
-  const ticksCurrent = store.getFlattenedJobSteps(job)[store.deskState.stepIdx]?.stepKey === draft.stepKey;
-  if (result.finished) {
-    advanceJobPartIfFinished(job, store.state);
-    onDeskStepCompleted(job, draft.stepKey);
-    if (ticksCurrent && !(await moveAlongRun(job, draft.stepKey))) advanceDeskToNextIncomplete(job);
-  }
-  __modules['src/state/smartQueue.js'].setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
-  job.updatedAt = Date.now();
-  await store.persist();
-  store.notify();
-  renderDeskOverlay();
-  const left = count - (job.batchMatrix[draft.stepKey] || []).length;
-  const timed = result.minutes ? ` at ${perModelText(result.minutes, result.models)} a model` : '';
-  toast(`${result.models} model${result.models === 1 ? '' : 's'} logged${timed}${left ? `, ${left} to go` : ''}`, 'success', { onUndo: async () => { await store.popUndo(); renderDeskOverlay(); } });
 }
 
 function perModelText(minutes, models) {
@@ -16381,35 +16288,6 @@ async function renderDeskOverlay() {
       <button type="button" class="btn btn-ghost icon-btn" id="desk-own-remove" aria-label="Remove this step">${icon('trash')}</button>
     </div>` : '';
 
-  const logSheetHtml = () => {
-    const entry = steps.find(s => s.stepKey === logDraft.stepKey);
-    const max = remainingModels(job, logDraft.stepKey);
-    return `
-      <div id="desk-log-sheet" class="desk-end-backdrop" role="dialog" aria-modal="true" aria-labelledby="desk-log-title">
-        <form class="desk-end-card" id="desk-log-form" novalidate>
-          <div>
-            <h3 id="desk-log-title">How many models did you do?</h3>
-            <p class="sub">${esc(entry?.info.label || '')}, ${esc(entry?.partName || '')}. ${max} of ${modelCount} left.</p>
-          </div>
-          <div class="desk-count">
-            <button type="button" class="btn btn-secondary btn-lg" data-desk-count="-1" aria-label="One fewer">${icon('minus')}</button>
-            <input id="desk-log-models" class="input num" type="number" inputmode="numeric" min="1" max="${max}" value="${logDraft.models}" aria-label="Models done" />
-            <button type="button" class="btn btn-secondary btn-lg" data-desk-count="1" aria-label="One more">${icon('plus')}</button>
-          </div>
-          <div>
-            <label class="field-label" for="desk-log-minutes">Minutes it took</label>
-            <input id="desk-log-minutes" class="input num" type="number" inputmode="decimal" min="0" step="any" value="${esc(logDraft.minutes)}" placeholder="Not timed" />
-            <p class="sub num" id="desk-log-each" aria-live="polite">${Number(logDraft.minutes) > 0 ? `${perModelText(logDraft.minutes, logDraft.models)} a model` : ''}</p>
-          </div>
-          <div class="desk-end-actions">
-            <button type="submit" class="btn btn-primary btn-lg">${icon('check')}Log it</button>
-            <button id="desk-log-cancel" type="button" class="btn btn-secondary">Keep painting</button>
-          </div>
-        </form>
-      </div>`;
-  };
-  if (logDraft && (logDraft.jobId !== job.id || !steps.some(s => s.stepKey === logDraft.stepKey))) logDraft = null;
-
   root.innerHTML = `
     <div class="desk-overlay">
       ${showEndSessionModal ? `
@@ -16435,7 +16313,6 @@ async function renderDeskOverlay() {
           </div>
         </div>
       ` : ''}
-      ${logDraft ? logSheetHtml() : ''}
 
       <header class="desk-top">
         <div id="desk-rec-box" class="desk-rec-box">
@@ -16593,8 +16470,6 @@ async function renderDeskOverlay() {
   document.getElementById('desk-check-step')?.addEventListener('click', async () => {
     if (!current) return;
     const wasDone = (job.completedSteps || []).includes(current.stepKey);
-    // A batch asks how far you got instead of assuming every model.
-    if (!wasDone && modelCount > 1) return openLogSheet(job, current.stepKey);
     store.pushUndo(wasDone ? 'Marked step not done' : 'Step done');
     await toggleDeskStepComplete(job, current.stepKey);
     toast(wasDone ? 'Step marked not done' : 'Step done', wasDone ? 'info' : 'success', { onUndo: async () => { await store.popUndo(); renderDeskOverlay(); } });
@@ -16625,8 +16500,6 @@ async function renderDeskOverlay() {
   root.querySelectorAll('[data-desk-tick]').forEach(btn => btn.addEventListener('click', async () => {
     const step = steps[Number(btn.dataset.deskTick)];
     const wasDone = (job.completedSteps || []).includes(step.stepKey);
-    // A batch asks how far you got instead of assuming every model.
-    if (!wasDone && modelCount > 1) return openLogSheet(job, step.stepKey);
     store.pushUndo(wasDone ? 'Marked step not done' : 'Step done');
     await toggleDeskStepComplete(job, step.stepKey);
     toast(wasDone ? 'Step marked not done' : 'Step done', wasDone ? 'info' : 'success', { onUndo: undo });
@@ -16758,31 +16631,6 @@ async function renderDeskOverlay() {
   notes?.addEventListener('input', () => { job.notes = notes.value; });
   notes?.addEventListener('change', async () => { job.updatedAt = Date.now(); await store.persist(); store.notify(); });
 
-  const logModels = document.getElementById('desk-log-models');
-  const logMinutes = document.getElementById('desk-log-minutes');
-  const readLog = () => {
-    if (!logDraft) return;
-    const max = Number(logModels.max) || 1;
-    logDraft.models = Math.max(1, Math.min(max, Math.round(Number(logModels.value) || max)));
-    logDraft.minutes = logMinutes.value;
-    document.getElementById('desk-log-each').textContent = Number(logDraft.minutes) > 0 ? `${perModelText(logDraft.minutes, logDraft.models)} a model` : '';
-  };
-  logModels?.addEventListener('input', readLog);
-  logModels?.addEventListener('change', () => { readLog(); logModels.value = logDraft.models; });
-  logMinutes?.addEventListener('input', readLog);
-  root.querySelectorAll('[data-desk-count]').forEach(btn => btn.addEventListener('click', () => {
-    logModels.value = Math.max(1, Math.min(Number(logModels.max), logDraft.models + Number(btn.dataset.deskCount)));
-    readLog();
-  }));
-  document.getElementById('desk-log-form')?.addEventListener('submit', e => {
-    e.preventDefault();
-    readLog();
-    saveLogSheet();
-  });
-  document.getElementById('desk-log-cancel')?.addEventListener('click', () => {
-    logDraft = null;
-    renderDeskOverlay();
-  });
   root.querySelectorAll('[data-desk-run]').forEach(btn => btn.addEventListener('click', async () => {
     if (await goToRunItem(run.items[Number(btn.dataset.deskRun)])) renderDeskOverlay();
   }));
@@ -29043,7 +28891,7 @@ function bindGlobalEvents() {
       }
       if (store.deskState.open) {
         // Escape backs out of the End Session dialog before leaving the desk.
-        const keep = document.querySelector('#desk-end-keep, #desk-log-cancel');
+        const keep = document.querySelector('#desk-end-keep');
         if (keep) keep.click();
         else closeDeskMode();
         return;
@@ -29054,7 +28902,7 @@ function bindGlobalEvents() {
     if (isTyping) return;
     // Cmd/Ctrl/Alt combos (copy, save, browser shortcuts) are not ours.
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (store.deskState.open && document.querySelector('#desk-end-keep, #desk-log-cancel')) return;
+    if (store.deskState.open && document.querySelector('#desk-end-keep')) return;
 
     if (store.deskState.open) {
       if (e.key === 'ArrowRight') {

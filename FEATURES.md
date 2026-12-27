@@ -341,7 +341,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - When a timed session runs out, Focus plays the alarm and asks what to do next (see §9).
 
 **The paint**
-- **Steps** is a checklist of every step for the task. Tap a step to paint it, or tick it when it's done, in any order. A batch asks how many models you did.
+- **Steps** is a checklist of every step for the task. Tap a step to paint it, or tick it when it's done, in any order.
 - Drag a step by its handle (or focus the handle and use ↑ ↓) to put this task in your own order. The recipe isn't changed. **Save as recipe** keeps your order as a new recipe.
 - A task with no recipe builds its own: **Add a step** picks a paint from your rack, and you can change its technique and part or remove it.
 - **Add photo** and **Notes** are saved on the task. **Steps from photo** (tasks without a shared recipe) reads the latest photo with Recipe from Photo; paints you don't own are skipped.
@@ -362,7 +362,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 **Bottom dock**
 - Full width, like the app's tab bar, with a thin line along its top edge that fills as the session's steps get done.
 - **‹** and **›** step back and forward. The big button reads **Done, next step**, or lets you mark the step not done when the step is already done. With nothing left to paint it becomes **End & Log Session**.
-- On a task with more than one model, Done first asks **How many models did you do?** and how many minutes it took (filled in from the timer, and editable), and shows the time per model. If you did only some, the step stays open with the rest to go.
+- Done marks the step for every model on the task. The time since your last Done comes from the timer and is split across the models.
 - Marking a step done records when it happened (these times feed the step time estimates), and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
 - **Auto-advance** is on: after Done, Focus moves to the next unfinished step.
 - A toast with **Undo** follows each Done.

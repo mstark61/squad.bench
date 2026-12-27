@@ -828,7 +828,7 @@ All recipe tools share an **owned-first matching engine**:
   - The 5 most recent snapshots are kept (2 when using localStorage).
   - One is saved automatically before every merge, sync, replace or reset. **Save one now** saves one by hand.
 - **Reset to Sample Data**:
-  - The demo data has 10 tasks across six 40K armies and Star Wars Legion / terrain folders: the original 4 (with the "Ultramarines Parade Armor" recipe) plus Necrons, Orks, Blood Angels, Death Guard, T'au and Tyranids, each with a preset scheme.
+  - The demo data has 22 tasks across six 40K armies and Star Wars Legion / terrain folders: the original 4 (with the "Ultramarines Parade Armor" recipe) plus Necrons, Orks, Blood Angels, Death Guard, T'au and Tyranids, each with a preset scheme. Twelve of them are finished Blood Angels units with logged time, three of each size, to show Time per model.
   - A snapshot is saved before the reset.
 
 ## 20. Color science engine

@@ -10866,6 +10866,57 @@ const DEMO_ARMY = [
     notes: 'Try the carapace feathering on one model first.' }
 ];
 
+// Finished Blood Angels units with logged time, so Time per model has a line for
+// every size: [key, title, size, models, minutes a model, days since finished].
+const DEMO_FINISHED = [
+  ['scouts', 'Scout Squad', 'small', 5, 142, 330],
+  ['infiltrators', 'Infiltrator Squad', 'small', 5, 126, 215],
+  ['incursors', 'Incursor Squad', 'small', 5, 131, 120],
+  ['intercessors', 'Intercessor Squad', 'medium', 5, 305, 300],
+  ['deathco', 'Death Company', 'medium', 5, 262, 185],
+  ['sanguinary', 'Sanguinary Guard', 'medium', 3, 248, 75],
+  ['terminators', 'Terminator Squad', 'large', 5, 540, 270],
+  ['outriders', 'Outrider Squad', 'large', 3, 455, 150],
+  ['aggressors', 'Aggressor Squad', 'large', 3, 470, 45],
+  ['landraider', 'Land Raider Redeemer', 'xlarge', 1, 990, 240],
+  ['stormraven', 'Stormraven Gunship', 'xlarge', 1, 915, 130],
+  ['predator', 'Baal Predator', 'xlarge', 1, 850, 20]
+];
+
+function addFinishedUnits({ folders, recipes, jobs }) {
+  const recipe = recipes.find(r => r.id === 'rec_demo_ba');
+  if (!recipe) return;
+  folders.push({ id: 'fld_ba', name: '40K / Blood Angels', targetPoints: 2000 });
+  const steps = recipe.sections.flatMap(sec => sec.steps);
+  DEMO_FINISHED.forEach(([key, title, size, models, perModel, daysAgo], i) => {
+    const date = isoDaysAgo(daysAgo);
+    const at = Date.now() - 86400000 * daysAgo;
+    jobs.push({
+      id: `job_demo_done_${key}`,
+      title,
+      modelCount: models,
+      size,
+      points: models * { small: 14, medium: 20, large: 40, xlarge: 200 }[size],
+      folderId: 'fld_ba',
+      tags: ['blood-angels'],
+      status: 'done',
+      queueOrder: 20 + i,
+      paintIds: [...new Set(steps.flatMap(st => st.components.map(c => c.paintId)))],
+      appliedRecipeIds: [recipe.id],
+      completedSteps: steps.map(st => st.id),
+      completedAt: date,
+      batchMatrix: {},
+      subAssemblies: [],
+      // Added by hand, so the whole task counts as timed.
+      timeLogs: [{ id: `tl_demo_done_${key}`, minutes: models * perModel, date, source: 'manual', note: '' }],
+      photos: [],
+      notes: '',
+      createdAt: at - 86400000 * 14,
+      updatedAt: at
+    });
+  });
+}
+
 function addDemoArmy({ folders, paints, recipes, jobs }) {
   const paintIdFor = ref => {
     const key = paintKey(ref);
@@ -10917,6 +10968,7 @@ function addDemoArmy({ folders, paints, recipes, jobs }) {
       updatedAt: Date.now() - 86400000 * (6 + i)
     });
   });
+  addFinishedUnits({ folders, recipes, jobs });
 }
 
 function createSeedState() {

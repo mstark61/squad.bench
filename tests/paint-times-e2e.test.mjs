@@ -16,7 +16,8 @@ const testHtml = join(dir, 'index.html');
 writeFileSync(testHtml, readFileSync(INDEX_HTML, 'utf8').replace(
   'const __modules = Object.create(null);',
   'const __modules = Object.create(null); window.__modules = __modules;'
-));
+// Start without the sample data's finished units: these tests earn their own.
+).replace('  addFinishedUnits({ folders, recipes, jobs });\n', ''));
 const APP_URL = pathToFileURL(testHtml).href + '?welcome=0';
 
 let browser;
@@ -74,5 +75,20 @@ test('a custom number of minutes sets the session alarm and is remembered', asyn
   const plan = await page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState().activePlan.targetMinutes);
   assert.equal(plan, 45);
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the sample data draws a line for every size', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(pathToFileURL(INDEX_HTML).href + '?welcome=0');
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.click('[data-nav-tab="tools"]:visible');
+  await page.click('#tool-paint-times');
+  for (const size of ['small', 'medium', 'large', 'xlarge']) {
+    const dots = await page.locator(`.pt-size[data-size="${size}"] .pt-dot`).count();
+    assert.ok(dots >= 3, `${size}: ${dots} dots`);
+  }
+  assert.equal(await page.locator('#pt-left-off').count(), 0);
   await context.close();
 });

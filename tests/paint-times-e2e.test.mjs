@@ -92,3 +92,35 @@ test('the sample data draws a line for every size', async () => {
   assert.equal(await page.locator('#pt-left-off').count(), 0);
   await context.close();
 });
+
+test('the session alarm plays through audio opened by a tap, and rings on silent', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.__audio = { made: 0, tones: 0, types: [] };
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor() { super(); window.__audio.made++; }
+      createOscillator() { window.__audio.tones++; return super.createOscillator(); }
+    };
+    Object.defineProperty(navigator, 'audioSession', { value: { set type(v) { window.__audio.types.push(v); } } });
+  });
+  await page.clock.install();
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
+  await page.click('#ss-test-alarm');
+  assert.deepEqual(await page.evaluate(() => window.__audio), { made: 1, tones: 12, types: ['playback'] });
+  await page.clock.runFor(7000);
+  await page.fill('#ss-custom-min', '1');
+  await page.locator('[data-ss-pick="job_1"][aria-label]').click();
+  await page.locator('#ss-run').click();
+  await page.locator('.desk-run-line').waitFor();
+  await page.clock.runFor(65000);
+  await page.waitForFunction(() => window.__audio.tones === 24);
+  await page.clock.runFor(7000);
+  const audio = await page.evaluate(() => window.__audio);
+  assert.equal(audio.made, 1, 'the alarm reuses the audio opened by the tap');
+  assert.deepEqual(audio.types, ['playback', 'auto', 'playback', 'auto']);
+  await context.close();
+});

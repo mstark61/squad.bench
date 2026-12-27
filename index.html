@@ -11974,12 +11974,42 @@ function formatCountdownMMSS(ms) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+// iPhone only lets a page make sound through audio it started during a tap, and
+// the alarm goes off on its own. So one AudioContext is opened on any tap and
+// kept for later.
+let chimeContext = null;
+function primeChimeAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!chimeContext || chimeContext.state === 'closed') chimeContext = new AC();
+    if (chimeContext.state !== 'running') chimeContext.resume()?.catch(() => {});
+    return chimeContext;
+  } catch { return null; }
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  for (const type of ['touchend', 'click', 'keydown']) document.addEventListener(type, primeChimeAudio, { capture: true, passive: true });
+}
+
+// An iPhone on silent mutes web sounds unless the page asks to be treated as
+// playback. Ask only while the chime sounds, so it does not hold other audio.
+let audioSessionReset = null;
+function ringThroughSilent() {
+  const session = typeof navigator !== 'undefined' ? navigator.audioSession : null;
+  if (!session) return;
+  try {
+    session.type = 'playback';
+    clearTimeout(audioSessionReset);
+    audioSessionReset = setTimeout(() => { session.type = 'auto'; }, 6000);
+  } catch { /* not supported */ }
+}
+
 // Reuses the existing two-note Web Audio chime pattern with distinct tones per event
 function playSessionChime(kind = 'countdown') {
   try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
+    const ctx = primeChimeAudio();
+    if (!ctx) return;
+    ringThroughSilent();
     if (kind === 'cozy') {
       // Session time's up: a soft music-box arpeggio (C E G C), played three
       // times with rests, quiet enough not to startle.
@@ -11992,7 +12022,7 @@ function playSessionChime(kind = 'countdown') {
           osc.type = 'triangle';
           osc.frequency.value = freq;
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.exponentialRampToValueAtTime(0.07, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.3, t + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -12011,7 +12041,7 @@ function playSessionChime(kind = 'countdown') {
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.16);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.16);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.34);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -16690,6 +16720,7 @@ function tasksHtml(jobs) {
           ${LIMITS.map(m => `<button type="button" role="radio" aria-checked="${limit === m}" data-ss-limit="${m}" class="${limit === m ? 'on' : ''}">${m === 'open' ? 'None' : `${m} min`}</button>`).join('')}
         </div>
         <label class="ss-custom"><span class="sub">Custom</span><input id="ss-custom-min" type="number" min="1" max="480" inputmode="numeric" class="input num" value="${LIMITS.includes(limit) ? '' : limit}" placeholder="min" aria-label="Custom minutes" /></label>
+        <button type="button" class="btn" id="ss-test-alarm">Test alarm</button>
       </div>
     </section>
     <ul class="row-list ss-tasks">
@@ -16778,6 +16809,7 @@ function renderPlanView() {
       b.setAttribute('aria-checked', String(on));
     });
   });
+  host.querySelector('#ss-test-alarm')?.addEventListener('click', () => __modules['src/state/timer.js'].playSessionChime('cozy'));
   host.querySelector('#ss-resume')?.addEventListener('click', () => {
     const d = __modules['src/views/deskMode.js'];
     if (!d.resumeQuickSession()) d.openDeskMode(store.state.activeTimer?.jobId);

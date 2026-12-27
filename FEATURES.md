@@ -399,7 +399,7 @@ Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. Yo
 - **Start run** starts the timer and opens Focus. Your pick goes first, then the biggest tasks. Your queue order breaks ties.
 - While painting, checking off a step moves you to the next task in the run. **This run** lists each task and the models to go.
 - **Run done** offers the same paint again, the next step on what you just painted, and the biggest run going.
-- **Time limit** (optional): a gentle alarm after None, 30, 60, 90 or your own number of minutes (1 to 480). Your choice is remembered. It doesn't change what is in a run.
+- **Time limit** (optional): a gentle alarm after None, 30, 60, 90 or your own number of minutes (1 to 480). Your choice is remembered. It doesn't change what is in a run. **Test alarm** plays it. It sounds on an iPhone set to silent, and may pause music or a podcast. It can't sound while the phone is locked or another app is open, so stay on the painting screen, which keeps the display awake.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged.
 - While a timer is running, **Back to painting** returns to it.
 

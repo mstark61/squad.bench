@@ -54,7 +54,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/utils/photoPalette.js` | Finds parts, tones and main colors in a photo |
 | `src/utils/paletteEngine.js` | Color harmonies and palette rules |
 | `src/utils/paintKey.js` | Decides when two paints are the same paint: brand and name, plus the range for names the catalog uses twice |
-| `src/utils/timeEstimate.js` | Task time estimates by model type, and learning from finished tasks |
+| `src/utils/paintTimes.js` | Model sizes, and logged time per model |
 
 ### Saving and syncing
 | Module | What it does |
@@ -65,7 +65,7 @@ Lower layers never depend on higher ones at the top of their code.
 ### State and rules
 | Module | What it does |
 |---|---|
-| `src/state/stepProfile.js` | Learns how long steps take |
+| `src/state/stepProfile.js` | Records how long steps take |
 | `src/state/smartQueue.js` | Paint runs and recently used paints |
 | `src/state/goals.js` | Goal progress and forecasts |
 | `src/state/store.js` | **The center of the app:** the `store`, plus `esc`, `toast`, `showModal` and icons |
@@ -99,7 +99,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/welcomeTour.js` | Welcome sheet and tour |
 | `src/views/readMe.js` | Shows `FEATURES.md` in the app |
 | `src/views/goalsView.js` | Goals |
-| `src/views/timeEstimates.js` | The painter's own times and batch savings |
+| `src/views/paintTimesView.js` | Tools > Time per model: the graph |
 | `src/views/toolsView.js` | Tools tab |
 | `src/app.js` | Startup, tab switching, keyboard shortcuts, backup and sync screens |
 

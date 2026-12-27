@@ -6,6 +6,24 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 ---
 
+## 2026-12-27 — Time estimates removed
+
+- **Base commit (before):** `3672305`
+- **Branch:** `feat-paint-journal`
+- **What it was:** estimated time left on Home, tasks, the queue, runs, recipes and Stats, worked out from measured step times, painting speed, or the model type templates tried on this branch. Matthew found it overcomplicated: tasks now have a size, and Stats graphs logged time per model.
+
+| Module | Removed |
+|---|---|
+| `src/utils/timeEstimate.js`, `src/views/timeEstimates.js` | Both modules (never on `main`) |
+| `src/state/stepProfile.js` | `buildStepTimeProfiles` and the three `estimate...` functions |
+| `src/state/store.js` | `computeVelocityMetrics`, `estimateRecipeTime`, `estimateJobRemaining...` |
+| `src/views/recipesView.js` | Time per part |
+
+- **Kept:** the timer, time logs, measured step times and the session time limit.
+- **If you need it back:** `git show 3672305:index.html`.
+
+---
+
 ## 2026-12-26 — Up-front session planner replaced
 
 - **Base commit (before):** `7fd48b3`

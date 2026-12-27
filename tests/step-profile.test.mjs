@@ -29,10 +29,6 @@ const {
   median,
   idleThresholdMinutes,
   isIdleGap,
-  buildStepTimeProfiles,
-  estimateStepMinutes,
-  estimateRecipeTime,
-  estimateJobRemainingFromSteps,
   recordStepCompletion
 } = mods['src/state/stepProfile.js'];
 
@@ -162,75 +158,3 @@ test('pause subtraction applies during live step completion recording', () => {
   assert.equal(s.perModelMin, 12);
 });
 
-test('fallback chain resolves step -> technique×paintType -> technique -> paintType -> default with confidence', () => {
-  const state = makeFixtureState();
-  state.jobs[0].stepSamples = [
-    // st_1 own data (Basecoat + Base): median of [6, 8, 10] = 8
-    { id: 'a1', stepKey: 'st_1', recipeId: 'rec_1', technique: 'Basecoat', paintType: 'Base', totalMin: 6, modelCount: 1, perModelMin: 6, excluded: false, editedMin: null },
-    { id: 'a2', stepKey: 'st_1', recipeId: 'rec_1', technique: 'Basecoat', paintType: 'Base', totalMin: 8, modelCount: 1, perModelMin: 8, excluded: false, editedMin: null },
-    { id: 'a3', stepKey: 'st_1', recipeId: 'rec_1', technique: 'Basecoat', paintType: 'Base', totalMin: 10, modelCount: 1, perModelMin: 10, excluded: false, editedMin: null },
-    // Other step with Layer + Layer = 12
-    { id: 'b1', stepKey: 'other_layer', recipeId: 'rec_x', technique: 'Layer', paintType: 'Layer', totalMin: 12, modelCount: 1, perModelMin: 12, excluded: false, editedMin: null },
-    // Other step with Glaze + Contrast = 7
-    { id: 'c1', stepKey: 'other_glaze', recipeId: 'rec_x', technique: 'Glaze', paintType: 'Contrast', totalMin: 7, modelCount: 1, perModelMin: 7, excluded: false, editedMin: null },
-    // Excluded outlier (99 min) must be ignored
-    { id: 'bad', stepKey: 'st_1', recipeId: 'rec_1', technique: 'Basecoat', paintType: 'Base', totalMin: 99, modelCount: 1, perModelMin: 99, excluded: true, editedMin: null }
-  ];
-
-  const profiles = buildStepTimeProfiles(state);
-
-  // 1. Own step data
-  const e1 = estimateStepMinutes({ id: 'st_1', technique: 'Basecoat' }, { recipeId: 'rec_1', paintType: 'Base' }, profiles, 5);
-  assert.equal(e1.source, 'step');
-  assert.equal(e1.perModelMin, 8);
-  assert.equal(e1.samples, 3);
-  assert.equal(e1.confidenceLabel, '3 samples');
-
-  // 2. Technique × paintType
-  const e2 = estimateStepMinutes({ id: 'st_new', technique: 'Layer' }, { recipeId: 'rec_1', paintType: 'Layer' }, profiles, 5);
-  assert.equal(e2.source, 'technique_paint');
-  assert.equal(e2.perModelMin, 12);
-  assert.equal(e2.samples, 1);
-
-  // 3. Technique only (Layer + Metallic: no Layer×Metallic, falls back to Layer)
-  const e3 = estimateStepMinutes({ id: 'st_new2', technique: 'Layer' }, { recipeId: 'rec_1', paintType: 'Metallic' }, profiles, 5);
-  assert.equal(e3.source, 'technique');
-  assert.equal(e3.perModelMin, 12);
-
-  // 4. Paint type only (Drybrush + Contrast: no Drybrush, falls back to Contrast)
-  const e4 = estimateStepMinutes({ id: 'st_new3', technique: 'Drybrush' }, { recipeId: 'rec_1', paintType: 'Contrast' }, profiles, 5);
-  assert.equal(e4.source, 'paint_type');
-  assert.equal(e4.perModelMin, 7);
-
-  // 5. Default velocity fallback (Airbrush + Primer: no match anywhere)
-  const e5 = estimateStepMinutes({ id: 'st_new4', technique: 'Airbrush' }, { recipeId: 'rec_1', paintType: 'Primer' }, profiles, 11);
-  assert.equal(e5.source, 'default');
-  assert.equal(e5.perModelMin, 11);
-  assert.equal(e5.samples, 0);
-  assert.equal(e5.confidenceLabel, 'default');
-});
-
-test('edited samples, recipe breakdown, remaining job time, and Stats breakdown reflect overrides', () => {
-  const state = makeFixtureState();
-  state.jobs[0].stepSamples = [
-    { id: 's1', stepKey: 'st_1', recipeId: 'rec_1', sectionId: 'sec_1', partName: 'Armor', stepLabel: 'Basecoat: Macragge Blue', technique: 'Basecoat', paintType: 'Base', totalMin: 10, modelCount: 1, perModelMin: 10, excluded: false, editedMin: 4 },
-    { id: 's2', stepKey: 'st_3', recipeId: 'rec_1', sectionId: 'sec_1', partName: 'Armor', stepLabel: 'Edge Highlight: Calgar Blue', technique: 'Edge Highlight', paintType: 'Layer', totalMin: 12, modelCount: 1, perModelMin: 12, excluded: false, editedMin: null }
-  ];
-
-  const profiles = buildStepTimeProfiles(state);
-  assert.equal(profiles.byStep.get('rec_1::st_1').median, 4, 'honors editedMin override');
-
-  const recEst = estimateRecipeTime(state.recipes[0], state, profiles, 40);
-  assert.equal(recEst.parts.length, 2);
-  assert.equal(recEst.measuredSteps, 2);
-
-  // Partial batch progress on 5-model job: st_1 done on all 5, st_3 done on 2 of 5 (3 remaining * 12 = 36)
-  state.jobs[1].completedSteps = ['st_1'];
-  state.jobs[1].batchMatrix = { st_1: [0, 1, 2, 3, 4], st_3: [0, 1] };
-  const rem = estimateJobRemainingFromSteps(state.jobs[1], state, profiles, 40);
-  assert.ok(rem && rem.hasMeasured);
-  // Remaining: st_2 (5 * 10 default) + st_3 (3 * 12) + st_4 (5 * 10 default) = 50 + 36 + 50 = 136
-  assert.equal(rem.remainingMin, 136);
-
-  assert.equal(median([2, 10, 4]), 4);
-});

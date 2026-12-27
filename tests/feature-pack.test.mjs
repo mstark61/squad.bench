@@ -201,13 +201,12 @@ test('computeBacklogAnalytics tallies 6-month Added vs. Painted and clearance fo
     { id: 'j2', status: 'done', modelCount: 8, createdAt: '2026-04-05', completedAt: '2026-05-20' },
     { id: 'j3', status: 'unbuilt', modelCount: 12, createdAt: '2026-06-01' }
   ];
-  const stats = computeBacklogAnalytics(jobs, 30, now);
+  const stats = computeBacklogAnalytics(jobs, now);
   assert.equal(stats.months.length, 6);
   assert.equal(stats.totalAdded6m, 30);
   assert.equal(stats.totalPainted6m, 18);
   assert.equal(stats.netDelta6m, 12);
   assert.equal(stats.remainingModels, 12);
-  assert.equal(stats.estMinutesRemaining, 360);
   assert.equal(stats.modelsPerMonth, 3);
   assert.equal(stats.estMonthsToClear, 4);
 });

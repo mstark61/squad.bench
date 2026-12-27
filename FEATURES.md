@@ -165,26 +165,14 @@ Home answers "what do I paint next?" first, then lists everything.
   - Name (required)
   - Folder (remembers the current filter or last-used folder), with a **Manage folders** link under it. Coming back keeps what you typed and picks a folder you just added.
   - Optional recipe (remembered for next time)
-  - **Model type** (Heavy Infantry to start), which fills in the model count and estimated time. See **Time estimates** below.
+  - **Model size**: Small, Medium (the default), Large or Extra Large
   - Models, with quick buttons for 1, 3, 5 and 10
-  - Effort: Quick, Normal or Extraordinary
-  - **Batch Task** (on by default) and **Has subassemblies**
-  - Estimated time, which you can type over
   - Army points
   - Starting stage
   - Tags
   - Notes
 - **Add to queue** is on by default.
 - After you create a task, it opens.
-
-**Time estimates**
-
-- The estimate is: minutes per model × effort × models, less the batch savings if **Batch Task** is on, plus the subassembly time per model.
-- Model types: Light, Heavy and Elite Infantry, Characters, Vehicle / Walker / Monster, and Large Monster / Knight.
-- Changing models, effort, a tick box or the time turns the type to **Custom**. The task still counts toward the type it started as.
-- **Tools › Time estimates** sets the Normal time, models and Batch Savings for each type, the Quick and Extraordinary multipliers, and the subassembly time. An empty box counts as zero.
-- After 3 finished tasks of a type with logged time, their average becomes that type's Normal time, unless you have typed your own.
-- A task's estimate is used for time left and session planning until there are measured step times for it. Tasks made before this, or with Mass Add or CSV, have no type and are estimated as before.
 
 **⚡ Mass Add**
 
@@ -236,7 +224,7 @@ A task opens in a panel: from the right on computers, full height from the botto
 **Top of the panel**
 - Cover photo (the "finished" photo if there is one, otherwise the first) or the color tile, folder, models, points, time logged, and which paints are out.
 - **Status** menu (the task's Parts for a task with a recipe) and **›** to move to the next status.
-- Time left, with where the estimate comes from (`n=X`, `k/n measured`, or `default`). It uses the remaining steps × remaining models once step timing data exists, falling back to stage-proportion velocity.
+- The model size can be changed on the Details tab. Mass Add and CSV tasks, and tasks from before sizes, count as Medium.
 - The paint strip for the whole recipe.
 - **Start painting**, **Add to queue / In queue**, **Start painting** (starts the timer on this task), **Pull paints**, **Paint next** (moves it to the top of the queue) and **Compare photos** (with two or more photos).
 
@@ -376,7 +364,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - Full width, like the app's tab bar, with a thin line along its top edge that fills as the session's steps get done.
 - **‹** and **›** step back and forward. The big button reads **Done, next step**, or lets you mark the step not done when the step is already done. With nothing left to paint it becomes **End & Log Session**.
 - Done marks the step for every model on the task. The time since your last Done comes from the timer and is split across the models.
-- Marking a step done records when it happened (these times feed the step time estimates), and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
+- Marking a step done records when it happened and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
 - **Auto-advance** is on: after Done, Focus moves to the next unfinished step.
 - A toast with **Undo** follows each Done.
 
@@ -396,29 +384,22 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - **Session countdown**:
   - Warns at 5 minutes left ("Finish this step and rinse your brush.") and plays a distinct two-note chime at zero.
   - The countdown stores its end timestamp in `localStorage` so it survives page reloads and background throttling, firing a browser Notification if permission is already granted and always showing a toast when you return.
-- **Step time profiles**:
+- **Step times**:
   - Checklist ticks (`stepDoneAt`) record timestamps and sync across devices. Older batch-matrix ticks (`batchDoneAt`) are still read and synced so existing data keeps working, but no new ones are recorded.
   - While the session timer is running on a task, step durations are measured between consecutive completions (and from session start to the first completion), subtracting paused time.
   - **Idle-gap exclusion**: gaps longer, per model, than `max(3 × running technique median, 45 min)` and gaps crossing a timer stop/start are automatically dropped.
   - Per-model time for a step is its measured step time divided by the task's model count.
-  - Tracks four robust median profiles with sample counts: per model per step, total per step for a task, per technique (all 13 techniques), and per paint type.
-  - **Fallback chain**: recipe step's own data → technique × paint type → technique → paint type → existing velocity defaults. Every estimate shows its confidence (`n=X`, `k/n measured`, or `default`).
   - Samples can be edited or excluded in the Task Detail Studio log list (with Undo).
-- **Velocity and ETA forecasting**:
-  - Average minutes per model are calculated separately for single models (1), units (2–9) and batches (10 or more).
-  - Tasks still in progress count in proportion to their stage when no step-profile data is available yet.
-  - With no data yet, the defaults are 45 min per model, with singles at ×1.4 and batches at ×0.75.
-
 ### The Session tab
 
 Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. You pick one thing to paint and the run builds itself around it.
 
 - **Pick your start**: every unfinished task is listed, queue first. **Pick** takes its next step; **All N steps** lets you pick any other. A task with no recipe has **Start**.
-- **The run**: every unfinished task on the same recipe whose step isn't checked off, queued or not, with the model count and a time estimate. A task with an earlier step of that part still open is marked (e.g. "recess shade not done") and left out unless you tick it. Other steps using the same paint are listed as an add-on.
-- **Start run** starts the timer and opens Focus. Your pick goes first, then the biggest tasks; if the run is longer than your time, the quickest tasks come first so some get finished. Your queue order breaks ties.
+- **The run**: every unfinished task on the same recipe whose step isn't checked off, queued or not, with the model count. A task with an earlier step of that part still open is marked (e.g. "recess shade not done") and left out unless you tick it. Other steps using the same paint are listed as an add-on.
+- **Start run** starts the timer and opens Focus. Your pick goes first, then the biggest tasks. Your queue order breaks ties.
 - While painting, checking off a step moves you to the next task in the run. **This run** lists each task and the models to go.
-- **Run done** offers the same paint again, the next step on what you just painted, and the biggest run going. With a time limit, one that fits the time left comes first.
-- **Time limit** (optional): None, 30, 60 or 90 min; your choice is remembered.
+- **Run done** offers the same paint again, the next step on what you just painted, and the biggest run going.
+- **Time limit** (optional): a gentle alarm after None, 30, 60, 90 or your own number of minutes (1 to 480). Your choice is remembered. It doesn't change what is in a run.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged.
 - While a timer is running, **Back to painting** returns to it.
 
@@ -445,7 +426,7 @@ Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. Yo
 - **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §11).
 - **Recipe screen**, top to bottom (one layout that fits a phone, tablet or computer):
   - **‹ Recipes** goes back to the list, next to the recipe's folder.
-  - **⋯ menu**: Convert to My Paints, Clone recipe, Print card, Share, **Time per part** (shows `~X min/model`; opens the per-part breakdown with a confidence badge), and Delete recipe… (asks for confirmation first and says how many tasks use the recipe; can be undone).
+  - **⋯ menu**: Convert to My Paints, Clone recipe, Print card, Share, and Delete recipe… (asks for confirmation first and says how many tasks use the recipe; can be undone).
   - Inline name.
   - A summary line: parts, steps and paints out. **Details** opens folder, tags and notes.
   - **Apply to a task**.
@@ -741,10 +722,17 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 16. Stats & Momentum
 
+**Tools › Time per model**
+
+- A graph for each model size, one dot for each Complete task with logged time (its total time divided by its models), oldest to newest. Each size has its own scale, starting at zero. Tap a dot for the task, or open **Show as list**.
+- A partly timed task stays off the graph and is named under it: one where a step was checked off with no timer running or in the 12 hours before. Time added by hand counts as the whole task.
+
+**Stats screen**
+
 - **KPI cards**:
   - Models Painted (done / total, and tasks completed).
   - Pile of Potential (models still in the box and models in progress).
-  - Paint Time & Velocity (total time and average per model).
+  - Paint Time (total logged).
   - Force Points Painted.
 - **Achievements summary** (on the **Stats** screen; has a **View all** button): unlocked count, Hobby Score, the 6 most recent medals, and the closest one to unlocking.
 - **Hobby Momentum heatmap**:
@@ -752,7 +740,7 @@ All recipe tools share an **owned-first matching engine**:
   - **Current streak** (still alive if you painted yesterday but not yet today), **best streak**, and **active days**.
 - **Pile of Potential Pipeline**: a stacked bar of models by Not Ready, Ready, In Progress and Complete.
 - **Added vs. Painted** for the last 6 months, with a net change badge.
-- **Backlog Clearance Forecast**: estimated paint time left, your 6-month pace, and how many months until the backlog is cleared.
+- **Backlog Clearance Forecast**: your 6-month pace and how many months until the backlog is cleared.
 - **Army Force Milestones**: progress for each folder, by models and by points goal.
 - **Paint Rack by Brand & Finish**: in stock / total for each brand, with counts by type.
 

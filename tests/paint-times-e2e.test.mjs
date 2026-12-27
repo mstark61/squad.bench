@@ -1,0 +1,78 @@
+// Model size on tasks, Tools > Time per model, and the session alarm's custom minutes.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { INDEX_HTML } from './load-engine.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const dir = mkdtempSync(join(tmpdir(), 'squadbench-times-'));
+const testHtml = join(dir, 'index.html');
+writeFileSync(testHtml, readFileSync(INDEX_HTML, 'utf8').replace(
+  'const __modules = Object.create(null);',
+  'const __modules = Object.create(null); window.__modules = __modules;'
+));
+const APP_URL = pathToFileURL(testHtml).href + '?welcome=0';
+
+let browser;
+before(async () => { browser = await chromium.launch(); });
+after(async () => { await browser?.close(); });
+
+test('a new task has a size, and finishing timed tasks draws the graph', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+
+  await page.click('#btn-new-job');
+  assert.equal(await page.inputValue('#nj-size'), 'medium');
+  await page.fill('#nj-title', 'Ogres');
+  await page.selectOption('#nj-size', 'large');
+  await page.click('#new-job-form [type="submit"]');
+  await page.locator('#jm-done').waitFor();
+  assert.equal(await page.locator('#jm-est-remaining').count(), 0);
+  await page.click('[data-jm-tab="details"]');
+  assert.equal(await page.inputValue('#jm-size'), 'large');
+  await page.click('[data-jm-tab="time"]');
+  await page.fill('#jm-manual-time-form [name="minutes"]', '50');
+  await page.click('#jm-manual-time-form [type="submit"]');
+  await page.selectOption('#jm-status', 'done');
+  await page.click('#jm-done');
+
+  await page.click('[data-nav-tab="tools"]:visible');
+  await page.click('#tool-paint-times');
+  const large = page.locator('.pt-size[data-size="large"]');
+  await large.waitFor();
+  assert.match(await large.innerText(), /Latest 50m a model/);
+  await large.locator('.pt-dot').click();
+  assert.match(await large.locator('[data-pt-note]').innerText(), /Ogres: 50m a model/);
+  assert.match(await page.locator('.pt-size[data-size="small"]').innerText(), /No times yet/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a custom number of minutes sets the session alarm and is remembered', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
+  await page.fill('#ss-custom-min', '45');
+  assert.equal(await page.locator('[data-ss-limit].on').count(), 0);
+  await page.locator('[data-ss-pick="job_1"][aria-label]').click();
+  await page.locator('#ss-run').click();
+  await page.locator('.desk-run-line').waitFor();
+  const plan = await page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState().activePlan.targetMinutes);
+  assert.equal(plan, 45);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

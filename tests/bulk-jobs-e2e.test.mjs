@@ -241,7 +241,7 @@ test('CSV export uses the share sheet alone on iPhone (no title or text)', async
   await context.close();
 });
 
-test('job type is gone: old saves load without it, details show only Models, sizes come from model count', async () => {
+test('job type is gone: old saves load without it, details show only Models, achievement sizes come from model count', async () => {
   const { context, page, errors } = await openApp();
   const out = await page.evaluate(() => {
     const { migrateStateToV2 } = window.__modules['src/db/storage.js'];
@@ -250,14 +250,12 @@ test('job type is gone: old saves load without it, details show only Models, siz
     return {
       migrated: m.jobs.map(j => ['jobType' in j, j.modelCount]),
       seedHasType: store.state.jobs.some(j => 'jobType' in j),
-      typeFilter: Boolean(document.getElementById('cat-type-sel')),
-      est: store.estimateJobRemainingMinutes({ status: 'ready', modelCount: 3, timeLogs: [] }) > 0
+      typeFilter: Boolean(document.getElementById('cat-type-sel'))
     };
   });
   assert.deepEqual(out.migrated, [[false, 20], [false, 1]]);
   assert.equal(out.seedHasType, false);
   assert.equal(out.typeFilter, false);
-  assert.ok(out.est);
 
   await page.locator('[data-open-job]').first().click();
   // Models sits on the Details tab of the task drawer

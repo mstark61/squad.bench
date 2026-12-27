@@ -78,7 +78,7 @@ test('checking models off moves along the run, then offers the next one', async 
 
   await finishStep(page);
   await page.waitForFunction(() => document.querySelector('.desk-hero-model-title')?.textContent === 'Squad Beta');
-  // Moving on logs the time to the task just painted, which is what the model type averages learn from.
+  // Moving on logs the time to the task just painted, which is what the time per model graph reads.
   assert.equal((await job(page, 'job_1')).timeLogs.filter(l => l.source === 'timer' && l.startedAt).length, 1);
   assert.ok((await job(page, 'job_1')).completedSteps.includes('st_u4'));
   assert.equal(await page.evaluate(() => window.__modules['src/state/store.js'].store.state.activeTimer.jobId), 'job_beta');
@@ -98,32 +98,16 @@ test('checking models off moves along the run, then offers the next one', async 
   await context.close();
 });
 
-test('with less time than the run needs, the quickest task comes right after your pick', async () => {
+test('the bigger task comes after your pick, whatever the time limit', async () => {
   const { context, page, errors } = await open();
   await page.locator('[data-ss-limit="30"]').click();
   await page.locator('[data-ss-pick="job_1"][aria-label]').click();
   await page.locator('.ss-row', { hasText: 'Captain in Terminator' }).locator('input').check();
-  assert.match(await page.locator('.ss-page').innerText(), /More than your 30 min/);
+  assert.doesNotMatch(await page.locator('.ss-page').innerText(), /about \d+ min|More than your/);
   await page.locator('#ss-run').click();
   await page.locator('.desk-run-line').waitFor();
   const order = await page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState().activePlan.items.map(i => i.jobId));
-  assert.deepEqual(order, ['job_1', 'job_2', 'job_beta']);
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test('a task estimate from its model type sets the run time', async () => {
-  const { context, page, errors } = await open();
-  await page.locator('[data-ss-pick="job_1"][aria-label]').click();
-  const minutes = async () => Number((await page.locator('.ss-total').innerText()).match(/about (.+)/)[1].replace(/^(?:(\d+) hr ?)?(?:(\d+) min)?$/, (_, h, m) => (Number(h) || 0) * 60 + (Number(m) || 0)));
-  const before = await minutes();
-  await page.locator('#ss-back').click();
-  await page.evaluate(() => {
-    const s = window.__modules['src/state/store.js'].store;
-    for (const id of ['job_1', 'job_beta']) s.state.jobs.find(j => j.id === id).estimatePerModel = 450;
-  });
-  await page.locator('[data-ss-pick="job_1"][aria-label]').click();
-  assert.ok(await minutes() > before * 5);
+  assert.deepEqual(order, ['job_1', 'job_beta', 'job_2']);
   assert.deepEqual(errors, []);
   await context.close();
 });

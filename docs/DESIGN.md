@@ -8,17 +8,17 @@ It should feel like **a well-made workshop tool: calm, fast and polished.** The 
 
 These apply to any app of Matthew's.
 
-1. **The content is the color.** Backgrounds, borders and controls stay quiet so the painter's own work stands out. One accent color, used only for the main action, the current item and focus.
-2. **One main action per screen.** It is the only solid accent button. Everything else is outlined, plain, or in a menu.
+1. **The content is the color.** Backgrounds, borders and controls stay quiet so the painter's own work stands out. One accent color, used only for the header's + button, the current item and focus.
+2. **One main action per screen.** It is `.btn-primary`, a neutral filled button. Only the header's + button is filled with the accent color. Everything else is outlined, plain, or in a menu.
 3. **Structure from spacing and type, not boxes.** Use hairlines and headings between rows. Don't put cards inside cards.
-4. **Few taps.** The next likely step is already on screen. Prefer undo to "Are you sure?", and confirm only what can't be undone.
+4. **Few taps.** The next likely step is already on screen. Prefer undo to "Are you sure?", and confirm only what can't be undone. Success shows as the change itself; `notice()` is for errors and for results nothing on screen shows.
 5. **Every state is designed.** Empty, loading, long text, error and offline get the same care as the main view. An empty screen says what to do next.
 6. **Nothing is cut off, overlapping or jumpy** at any size from 320px up. Numbers that change use fixed-width digits.
 7. **Motion explains, briefly.** About a quarter second or less, to show where something came from. None when the device asks for reduced motion.
 8. **Readable by everyone.** Text has at least 4.5:1 contrast in every theme. Focus is visible. Color never carries meaning alone: add a word or an icon.
 9. **Feels at home on the device.** Bottom tabs and sheets on phones, side panels on wide screens, and clear of notches and home bars.
 
-**Don't add:** decorative gradients, glows or glass, emoji as icons (achievements are the exception), all-caps labels, a second accent color, pop-ups that interrupt, or text explaining what the layout should make obvious.
+**Don't add:** decorative gradients, glows or glass, emoji as icons (achievements are the exception), all-caps labels, a second accent color, pop-up messages of any kind, or text explaining what the layout should make obvious.
 
 ### Wording
 
@@ -42,7 +42,7 @@ Everything is defined once near the top of the `<style>` block in `index.html`. 
 - **Corners:** `--radius-sm` to `--radius-xl`. Bigger things get rounder corners.
 - **Type:** Inter if installed, otherwise the system font. 15px body, 13px smallest for anything new. Weight and size show importance, not color.
 - **Icons:** line icons with class `ico`. An icon on its own needs an `aria-label`.
-- **Controls:** `.btn` with `.btn-primary`, `.btn-secondary`, `.btn-ghost` or `.btn-danger`, plus `.input`, `.menu-pop`, `showModal()` and `toast()`.
+- **Controls:** `.btn` with `.btn-primary`, `.btn-secondary`, `.btn-ghost` or `.btn-danger`, plus `.input`, `.menu-pop`, `showModal()` and `notice()`.
 
 ### Signature pieces
 

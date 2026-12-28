@@ -6,6 +6,24 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 ---
 
+## 2026-12-28 — The queue removed
+
+- **Base commit (before):** `8f4c3bc`
+- **Branch:** `ui-header-undo`
+- **What it was:** an "Up next" card, a list of tasks in a hand-set order, Queue buttons and filters, and the "Queue Planner" achievement. Matthew asked for it to go.
+
+| Module | Removed |
+|---|---|
+| `src/views/queueView.js` | The whole module |
+| `src/views/catalogView.js` | Queue panel, drag to reorder, Later, the per-task queue button |
+| `src/state/smartQueue.js` | Renamed to `src/state/deskMemory.js` |
+
+- **Replaced by:** a Continue painting card, and a task list ordered by when each task was last painted.
+- **Saved data:** `inQueue` and `queueOrder` are dropped when a save or import is opened. CSV files with those columns still import.
+- **If you need it back:** `git show 8f4c3bc:index.html`. Saved queue order can't be recovered from a save made since.
+
+---
+
 ## 2026-12-27 — Time estimates removed
 
 - **Base commit (before):** `3672305`

@@ -188,7 +188,7 @@ test('bulk Set Status lists recipe steps from selected tasks and skips tasks wit
     const mk = (id, name, parts) => ({ id, name, folderId: store.state.folders[0]?.id || '', tags: [], notes: '',
       sections: parts.map((p, i) => ({ id: `${id}_s${i}`, partName: p, steps: [{ id: `${id}_s${i}_st`, paintId: '', components: [], technique: 'Layer', medium: '', note: '' }] })) });
     store.state.recipes.push(mk('rA', 'Recipe A', ['Prime', 'Armour', 'Basing']), mk('rB', 'Recipe B', ['Prime', 'Cloak']));
-    const base = { modelCount: 1, points: 0, folderId: store.state.folders[0]?.id || '', tags: [], queueOrder: 999, paintIds: [], completedSteps: [], batchMatrix: {}, timeLogs: [], photos: [], subAssemblies: [], notes: '' };
+    const base = { modelCount: 1, points: 0, folderId: store.state.folders[0]?.id || '', tags: [], paintIds: [], completedSteps: [], batchMatrix: {}, timeLogs: [], photos: [], subAssemblies: [], notes: '' };
     store.state.jobs.push(
       { ...base, id: 'tA', title: 'Bulk A', status: 'ready', appliedRecipeIds: ['rA'] },
       { ...base, id: 'tB', title: 'Bulk B', status: 'ready', appliedRecipeIds: ['rB'] },

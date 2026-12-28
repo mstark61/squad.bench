@@ -32,7 +32,7 @@ Everything runs in your browser. Photos are never uploaded anywhere.
 
 ## Swap a paint in a recipe
 
-Open a recipe on the **Recipes** tab, tap a step, and tap **⇄** beside any of its paints (each paint in a mix has its own). You get the closest paints from your rack, ranked by color match. Paints marked *Out* aren't listed, and paints of the same kind come first: washes for washes, contrast paints for contrast paints, and base, layer, air and dry paints as one group. Tap one to swap it into that step, or tick **Also swap it in the other steps** to change it everywhere in the recipe. **Choose another paint…** opens the full picker, and the toast has **Undo**.
+Open a recipe on the **Recipes** tab, tap a step, and tap **⇄** beside any of its paints (each paint in a mix has its own). You get the closest paints from your rack, ranked by color match. Paints marked *Out* aren't listed, and paints of the same kind come first: washes for washes, contrast paints for contrast paints, and base, layer, air and dry paints as one group. Tap one to swap it into that step, or tick **Also swap it in the other steps** to change it everywhere in the recipe. **Choose another paint…** opens the full picker, and **Undo** in the header takes it back.
 
 ## Blend Ladder
 
@@ -65,7 +65,7 @@ Open any recipe in **Recipes & Mixes** and use its **⋯** menu:
 
 ## Achievements
 
-Open **Stats** in the header and tap **View all** to see 120 video-game style achievements in nine categories: minis painted, paint tasks, colors, recipes, paint rack, time, streaks, photos and armies. Each is Bronze, Silver, Gold or Platinum and adds to your Hobby Score. They are worked out from the data the app already keeps, so past work counts: the first time the app opens with this feature, everything you have already earned unlocks at once. New unlocks pop up as you paint. Once earned, an achievement stays earned, and unlocks sync between devices with Smart Merge (the earliest unlock date wins). A few are secret until you find them.
+Open **Tools › Stats & achievements** and tap **View all** to see 119 video-game style achievements in nine categories: minis painted, paint tasks, colors, recipes, paint rack, time, streaks, photos and armies. Each is Bronze, Silver, Gold or Platinum and adds to your Hobby Score. They are worked out from the data the app already keeps, so past work counts: the first time the app opens with this feature, everything you have already earned unlocks at once. New unlocks are recorded as you paint. Once earned, an achievement stays earned, and unlocks sync between devices with Smart Merge (the earliest unlock date wins). A few are secret until you find them.
 
 ## Tests
 

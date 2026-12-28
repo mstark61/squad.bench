@@ -1,4 +1,4 @@
-// Home: what to paint next, the queue beside it, and starting from a task.
+// Home: the Continue painting card, the task order, and starting from a task.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -18,38 +18,44 @@ async function openApp(opts = {}) {
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   return { page, errors };
 }
-const upNext = page => page.locator('.upnext-title').textContent();
-const queue = page => page.$$eval('.home-queue .hq-main .task-name', els => els.map(e => e.textContent.trim()));
+const cardTitle = page => page.locator('.resume-title').textContent();
+const listed = page => page.$$eval('[data-task-row] .task-name', els => els.map(e => e.textContent.trim()));
 
-test('Later moves the up next task to the end of the queue, and undo brings it back', async () => {
+test('tasks are listed by last painted, then newest, with finished ones last', async () => {
   const { page, errors } = await openApp();
-  const before = await queue(page);
-  assert.ok(before.length > 1);
-  assert.equal(await upNext(page), before[0]);
-  await page.click('[data-paint-later]');
-  await page.waitForFunction(t => document.querySelector('.upnext-title').textContent !== t, before[0]);
-  assert.deepEqual(await queue(page), [...before.slice(1), before[0]]);
-  await page.locator('.toast-undo-btn').last().click();
-  await page.waitForFunction(t => document.querySelector('.upnext-title').textContent === t, before[0]);
-  assert.deepEqual(await queue(page), before);
+  // Paint the task at the bottom of the unfinished ones: it moves to the top and onto the card.
+  const open = page.locator('[data-task-row]:not(.done)');
+  const last = (await open.last().locator('.task-name').textContent()).trim();
+  assert.notEqual((await listed(page))[0], last);
+  await open.last().locator('[data-open-job]').click();
+  await page.click('#jm-open-desk');
+  await page.click('#desk-leave');
+  await page.waitForFunction(t => document.querySelector('.resume-title').textContent === t, last);
+  assert.equal((await listed(page))[0], last);
+  const done = await page.$$eval('[data-task-row]', els => els.map(e => e.classList.contains('done')));
+  assert.deepEqual(done, [...done].sort(), 'finished tasks come last');
+  assert.equal(await cardTitle(page), last);
   assert.deepEqual(errors, []);
   await page.context().close();
 });
 
-test('the queue can be reordered from the keyboard', async () => {
-  const { page } = await openApp();
-  const before = await queue(page);
-  await page.locator('[data-queue-grip]').nth(1).focus();
-  await page.keyboard.press('ArrowUp');
-  await page.waitForFunction(t => document.querySelector('.upnext-title').textContent === t, before[1]);
-  assert.deepEqual((await queue(page)).slice(0, 2), [before[1], before[0]]);
-  await page.context().close();
+test('there is no queue, and only the header + button is filled with the accent', async () => {
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    const { page } = await openApp({ viewport });
+    assert.doesNotMatch(await page.locator('body').innerText(), /queue|up next/i);
+    const colors = await page.evaluate(() => {
+      const bg = sel => getComputedStyle(document.querySelector(sel)).backgroundColor;
+      return { add: bg('#btn-new-job'), start: bg('[data-start-painting]') };
+    });
+    assert.notEqual(colors.add, colors.start);
+    await page.context().close();
+  }
 });
 
 test('Start painting runs the timer and opens the desk, from Home and from a task', async () => {
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const { page, errors } = await openApp({ viewport });
-    const title = await upNext(page);
+    const title = await cardTitle(page);
     await page.click('[data-start-painting]');
     await page.waitForSelector('#desk-live-clock');
     assert.match(await page.textContent('#desk-overlay-root'), new RegExp(title.slice(0, 12)));
@@ -57,7 +63,7 @@ test('Start painting runs the timer and opens the desk, from Home and from a tas
     await page.waitForSelector('#global-timer-pill:not(.hidden)');
     assert.match(await page.textContent('[data-start-painting]'), /Back to the desk/);
 
-    await page.locator('.upnext-title').click();
+    await page.locator('.resume-title').click();
     assert.match(await page.textContent('#jm-open-desk'), /Back to the desk/);
     await page.keyboard.press('Escape');
 
@@ -75,20 +81,19 @@ test('Start painting runs the timer and opens the desk, from Home and from a tas
 
 test('marking a step done on Home moves to the next step', async () => {
   const { page } = await openApp();
-  const step = await page.locator('.upnext').textContent();
+  const step = await page.locator('.resume').textContent();
   await page.click('[data-home-step-done]');
-  await page.waitForFunction(t => document.querySelector('.upnext').textContent !== t, step);
-  await page.locator('.toast-undo-btn').last().click();
-  await page.waitForFunction(t => document.querySelector('.upnext').textContent === t, step);
+  await page.waitForFunction(t => document.querySelector('.resume').textContent !== t, step);
+  await page.locator('#btn-undo').click();
+  await page.waitForFunction(t => document.querySelector('.resume').textContent === t, step);
   await page.context().close();
 });
 
-test('the up next buttons fit inside the bench at iPad and laptop widths', async () => {
+test('the Continue painting buttons fit inside the bench at iPad and laptop widths', async () => {
   for (const width of [900, 1024, 1180, 1280, 1399, 1400, 1600]) {
     const { page } = await openApp({ viewport: { width, height: 820 } });
     const fits = () => page.$eval('.home-bench', el => el.scrollWidth <= el.clientWidth);
     assert.ok(await fits(), `buttons are cut off at ${width}px`);
-    assert.ok(await page.locator('[data-paint-later]').isVisible());
     await page.click('[data-start-painting]');
     await page.click('#desk-leave');
     await page.waitForSelector('#global-timer-pill:not(.hidden)');

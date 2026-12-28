@@ -1,5 +1,5 @@
 // End-to-end tests of Achievements in the real app: retroactive unlocks,
-// live unlock toasts, the Achievements screen, persistence and sync merges.
+// silent live unlocks, the Achievements screen, persistence and sync merges.
 // Run: cd tests && npm install && npx playwright install chromium && node --test achievements-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +20,8 @@ writeFileSync(testHtml, readFileSync(INDEX_HTML, 'utf8').replace(
   'const __modules = Object.create(null);',
   'const __modules = Object.create(null); window.__modules = __modules;'
 // Start without the sample data's finished units: these tests earn their own.
-).replace('  addFinishedUnits({ folders, recipes, jobs });\n', ''));
+).replace('  addFinishedUnits({ folders, recipes, jobs });\n', '')
+  .replace('  addDemoGames({ folders, paints, recipes, jobs }, paintIdFor);\n', ''));
 const APP_URL = pathToFileURL(testHtml).href;
 
 let browser;
@@ -36,12 +37,18 @@ async function boot(context) {
   return { page, errors };
 }
 
-test('past work unlocks quietly, new work toasts, and unlocks persist', async () => {
+async function openStats(page) {
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-stats');
+}
+
+test('past work unlocks quietly, new work unlocks silently, and unlocks persist', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const { page, errors } = await boot(context);
 
-  // Seed data has a finished Dreadnought: earned retroactively with one summary toast
-  await page.waitForSelector('[data-ach-toast]:has-text("unlocked")');
+  // Seed data has a finished Dreadnought: earned retroactively, with no message
+  await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.achievements.length > 0);
+  assert.equal(await page.locator('.notice').count(), 0);
   const first = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.achievements);
   const ids = first.map(a => a.id);
   assert.ok(ids.includes('paint_1'), 'Fresh Paint earned from the finished seed job');
@@ -50,22 +57,23 @@ test('past work unlocks quietly, new work toasts, and unlocks persist', async ()
   assert.ok(!ids.includes('job_unit'), 'no squad finished yet');
   const total = await page.evaluate(() => window.__modules['src/views/achievementsView.js'].ACHIEVEMENTS.length);
   assert.ok(total >= 36, `${total} achievements defined`);
-  await page.click('#btn-achievements'); // the x/total count lives on the Stats screen
+  await openStats(page); // the x/total count lives on the Stats screen
   assert.equal(await page.textContent('#view-stats [data-ach-count]'), `${first.length}/${total}`);
 
-  // Finish the Intercessor squad: Full Squad unlocks live with its own toast
+  // Finish the Intercessor squad: Full Squad unlocks live, without interrupting
   await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
     store.state.jobs.find(j => j.id === 'job_1').status = 'done';
     await store.persist();
     store.notify();
   });
-  await page.waitForSelector('[data-ach-toast]:has-text("Full Squad")');
+  await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.achievements.some(a => a.id === 'job_unit'));
+  assert.equal(await page.locator('.notice').count(), 0);
   const rec = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.achievements.find(a => a.id === 'job_unit'));
   assert.ok(rec && !rec.retro && rec.unlockedAt > 0);
 
   // The Achievements screen lists everything, with filters
-  await page.click('#btn-achievements'); // Stats in the header
+  await openStats(page);
   await page.click('[data-open-achievements]');
   await page.waitForSelector('#modal-body [data-achievements]');
   assert.equal(await page.locator('#modal-body [data-ach-cat] .ach-card').count(), total);
@@ -80,15 +88,15 @@ test('past work unlocks quietly, new work toasts, and unlocks persist', async ()
   await page.click('#modal-close');
 
   // Stats shows the achievements summary
-  await page.click('#btn-achievements');
+  await openStats(page);
   await page.waitForSelector('[data-ach-summary-card]');
   assert.match(await page.textContent('[data-ach-summary-card]'), new RegExp(`${unlockedNow} of ${total} unlocked`));
 
-  // Reload: unlocks are kept and nothing toasts again
+  // Reload: unlocks are kept and nothing is announced again
   await page.reload();
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await page.waitForTimeout(800);
-  assert.equal(await page.locator('[data-ach-toast]').count(), 0);
+  assert.equal(await page.locator('.notice').count(), 0);
   const after = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.achievements.map(a => a.id).sort());
   assert.equal(after.length, unlockedNow);
 
@@ -167,7 +175,7 @@ test('smart merge unions unlocks from both devices and keeps the earliest time',
   await context.close();
 });
 
-test('Phase 1-5 achievements (120 total, 3,995 max Hobby Score) unlock accurately', async () => {
+test('Phase 1-5 achievements (119 total, 3,985 max Hobby Score) unlock accurately', async () => {
   const context = await browser.newContext();
   const { page, errors } = await boot(context);
   const res = await page.evaluate(() => {
@@ -178,17 +186,17 @@ test('Phase 1-5 achievements (120 total, 3,995 max Hobby Score) unlock accuratel
       paintType: 'Base', totalMin: 10, modelCount: i === 0 ? 10 : 1, perModelMin: 10, excluded: false
     }));
     const jobs = [
-      { id: 'j1', title: 'J1', status: 'part:s2', modelCount: 5, inQueue: true, paintIds: ['p1'], appliedRecipeIds: ['r2'], completedSteps: ['vs1'], stepSamples: samples, timeLogs: [
+      { id: 'j1', title: 'J1', status: 'part:s2', modelCount: 5, paintIds: ['p1'], appliedRecipeIds: ['r2'], completedSteps: ['vs1'], stepSamples: samples, timeLogs: [
         { id: 't1', minutes: 20, date: '2026-12-07', source: 'pomodoro', note: 'Pomodoro work block' },
         { id: 't2', minutes: 15, date: '2026-12-07', source: 'timer', note: '' },
         { id: 't3', minutes: 15, date: '2026-12-07', source: 'timer', note: '' },
         { id: 't4', minutes: 15, date: '2026-12-07', source: 'timer', note: '' },
         { id: 't5', minutes: 15, date: '2026-12-07', source: 'timer', note: '' }
       ], photos: [{ id: 'ph1', label: 'wip', dataUrl: '', lastCrop: { x: 0.1, y: 0.1, w: 0.5, h: 0.5 } }], subAssemblies: [] },
-      { id: 'j2', title: 'J2', status: 'wip', modelCount: 1, inQueue: true, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: [], timeLogs: [{ id: 't6', minutes: 15, date: '2026-12-07', source: 'timer', note: '' }], photos: [], subAssemblies: [] },
-      { id: 'j3', title: 'J3', status: 'wip', modelCount: 1, inQueue: true, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: [], timeLogs: [], photos: [], subAssemblies: [] },
-      { id: 'j4', title: 'J4', status: 'wip', modelCount: 1, inQueue: true, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: [], timeLogs: [], photos: [], subAssemblies: [] },
-      { id: 'j5', title: 'J5', status: 'wip', modelCount: 1, inQueue: true, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: [], timeLogs: [], photos: [], subAssemblies: [] }
+      { id: 'j2', title: 'J2', status: 'wip', modelCount: 1, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: [], timeLogs: [{ id: 't6', minutes: 15, date: '2026-12-07', source: 'timer', note: '' }], photos: [], subAssemblies: [] },
+      { id: 'j3', title: 'J3', status: 'wip', modelCount: 1, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: [], timeLogs: [], photos: [], subAssemblies: [] },
+      { id: 'j4', title: 'J4', status: 'wip', modelCount: 1, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: [], timeLogs: [], photos: [], subAssemblies: [] },
+      { id: 'j5', title: 'J5', status: 'wip', modelCount: 1, paintIds: ['p1'], appliedRecipeIds: [], completedSteps: [], stepSamples: [], timeLogs: [], photos: [], subAssemblies: [] }
     ];
     const recipes = [
       { id: 'r1', name: 'Pal Rec', source: { type: 'palette' }, sections: [{ id: 's1', partName: 'Armor', steps: [{ id: 'st1', paintId: 'p1', dryMinutes: 15 }] }] },
@@ -204,9 +212,9 @@ test('Phase 1-5 achievements (120 total, 3,995 max Hobby Score) unlock accuratel
     const r = computeAchievements({ folders: [], paints: [{ id: 'p1', brand: 'B', name: 'P1', hex: '#0000ff', stock: 'in_stock' }], recipes, jobs, palettes, achievements: [] });
     return { total: ACHIEVEMENTS.length, maxScore: r.maxScore, met: r.list.filter(a => a.met).map(a => a.def.id) };
   });
-  assert.equal(res.total, 120);
-  assert.equal(res.maxScore, 3995);
-  for (const id of ['step_first', 'step_25', 'step_100', 'step_tech_5', 'step_batch_10', 'mini_20', 'varnish_1', 'juggler_2', 'queue_5', 'color_runner', 'photo_crop', 'pal_first', 'pal_5', 'pal_photo', 'pal_theorist', 'pal_to_recipe']) {
+  assert.equal(res.total, 119);
+  assert.equal(res.maxScore, 3985);
+  for (const id of ['step_first', 'step_25', 'step_100', 'step_tech_5', 'step_batch_10', 'mini_20', 'varnish_1', 'juggler_2', 'color_runner', 'photo_crop', 'pal_first', 'pal_5', 'pal_photo', 'pal_theorist', 'pal_to_recipe']) {
     assert.ok(res.met.includes(id), `expected achievement ${id} to unlock`);
   }
   assert.deepEqual(errors, []);

@@ -1,4 +1,4 @@
-// Playwright E2E: the Session tab with a long queue, starting a task (with and
+// Playwright E2E: the Session tab with a long task list, starting a task (with and
 // without a recipe), the time-up prompt and the empty state.
 // Run: cd tests && node --test session-start-e2e.test.mjs
 import { test, before, after } from 'node:test';
@@ -18,21 +18,22 @@ const testHtml = join(dir, 'index.html');
 writeFileSync(testHtml, readFileSync(INDEX_HTML, 'utf8').replace(
   'const __modules = Object.create(null);',
   'const __modules = Object.create(null); window.__modules = __modules;'
-));
+// Without the other games' sample units, the long list stays under the 100-row cap.
+).replace('  addDemoGames({ folders, paints, recipes, jobs }, paintIdFor);\n', ''));
 const APP_URL = pathToFileURL(testHtml).href;
 
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-async function seedQueue(page, { withRecipeEvery = 1 } = {}) {
+async function seedTasks(page, { withRecipeEvery = 1 } = {}) {
   await page.evaluate(async every => {
     const s = window.__modules['src/state/store.js'].store;
     const rid = s.state.recipes[0].id;
     for (let i = 0; i < 87; i++) {
       s.state.jobs.push({
         id: 'job_q' + i, title: 'Squad ' + i, modelCount: 1 + (i % 10), points: 0,
-        folderId: s.state.folders[0].id, tags: [], status: 'unbuilt', queueOrder: 10 + i,
+        folderId: s.state.folders[0].id, tags: [], status: 'unbuilt',
         paintIds: [], appliedRecipeIds: i % every === 0 ? [] : [rid], completedSteps: [], batchMatrix: {},
         subAssemblies: [], timeLogs: [], photos: [], notes: '', createdAt: Date.now(), updatedAt: Date.now()
       });
@@ -59,9 +60,9 @@ async function open(options = { viewport: { width: 1280, height: 900 } }) {
 }
 const sessionTab = page => page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
 
-test('a long queue is all listed with a way in to each, and a task without a recipe can be started', async () => {
+test('a long task list is all listed with a way in to each, and a task without a recipe can be started', async () => {
   const { context, page, errors } = await open({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
-  await seedQueue(page, { withRecipeEvery: 9 }); // every 9th job (10 of them) has a recipe
+  await seedTasks(page, { withRecipeEvery: 9 }); // every 9th job (10 of them) has a recipe
   await sessionTab(page);
   await page.locator('[data-ss-view="task"]').click();
   await page.locator('.ss-tasks').waitFor();
@@ -172,7 +173,7 @@ test('the alarm bar says when it rings, and changes a running alarm', async () =
 
 test('a color\'s tasks can all be unticked and ticked again', async () => {
   const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } });
-  await seedQueue(page); // 87 more tasks on one recipe
+  await seedTasks(page); // 87 more tasks on one recipe
   await sessionTab(page);
   await page.locator('[data-ss-view="color"]').click();
   await page.locator('[data-ss-open]').first().click();

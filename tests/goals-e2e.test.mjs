@@ -40,7 +40,7 @@ test('goals timeline: entry card, empty state, add, detail, edit, delete', async
   const { page, errors, context } = await openApp();
   // Goals is the third segment on Tasks, and Tools no longer has a Goals card
   const segs = await page.locator('.home-seg-wrap .seg-btn').allTextContents();
-  assert.match(segs.join('|'), /^Tasks\s*\d+\|Queue\s*\d+\|Goals$/);
+  assert.match(segs.join('|'), /^Tasks\s*\d+\|Goals$/);
   await page.locator('[data-home-sub="goals"]').click();
   await page.waitForSelector('.goals-wrap');
   assert.match(await page.locator('.goals-wrap .empty-state').textContent(), /No goals yet/);
@@ -102,7 +102,7 @@ test('goals timeline: entry card, empty state, add, detail, edit, delete', async
   await context.close();
 });
 
-test('goals timeline: an overdue goal shows the banner and a gentle nudge once', async () => {
+test('goals timeline: an overdue goal shows the banner and a nudge only on demand', async () => {
   const { page, errors, context } = await openApp();
   await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
@@ -115,12 +115,15 @@ test('goals timeline: an overdue goal shows the banner and a gentle nudge once',
   await page.locator('[data-home-sub="goals"]').click();
   await page.waitForSelector('.goal-banner');
   assert.match(await page.locator('.goal-banner').textContent(), /Paint the warband/);
-  // The popup opens by itself after a moment
-  await page.waitForFunction(() => document.getElementById('modal-title')?.textContent === 'A small heads up', null, { timeout: 5000 });
+  // Nothing opens by itself
+  await page.waitForTimeout(1500);
+  assert.ok(await page.evaluate(() => document.getElementById('modal-root').classList.contains('hidden')), 'no pop-up');
+  await page.locator('[data-goal-nudge]').click();
+  await page.waitForFunction(() => document.getElementById('modal-title')?.textContent === 'A small heads up');
   assert.match(await page.locator('#modal-body').textContent(), /past its date/);
   await page.locator('[data-nudge-later]').click();
   await page.waitForFunction(() => document.getElementById('modal-root').classList.contains('hidden'));
-  // "See why" brings it back on demand
+  // "See why" brings it back after "later"
   await page.locator('[data-goal-nudge]').click();
   await page.waitForFunction(() => document.getElementById('modal-title')?.textContent === 'A small heads up');
   assert.deepEqual(errors, []);

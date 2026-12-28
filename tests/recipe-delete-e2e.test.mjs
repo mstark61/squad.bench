@@ -65,8 +65,8 @@ test('deleting a recipe asks for confirmation, Cancel keeps it, Delete removes i
   await page.waitForFunction(id => !window.__modules['src/state/store.js'].store.state.recipes.some(r => r.id === id), targetId);
   await page.locator('#rec-search-in').waitFor();
 
-  // Undo from the toast restores it
-  await page.locator('.toast-undo-btn').last().click();
+  // Undo restores it
+  await page.locator('#btn-undo').click();
   await page.waitForFunction(id => window.__modules['src/state/store.js'].store.state.recipes.some(r => r.id === id), targetId);
 
   assert.deepEqual(errors, []);

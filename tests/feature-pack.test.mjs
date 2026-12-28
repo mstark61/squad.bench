@@ -21,7 +21,7 @@ function loadModules(names) {
     STOCK_LABELS: { in_stock: 'In Stock', low: 'Low', out: 'Out / Need' },
     formatMinutes: m => `${m}m`,
     esc: s => String(s ?? ''),
-    toast: () => {},
+    notice: () => {},
     showModal: () => {},
     closeModal: () => {}
   };

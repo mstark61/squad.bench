@@ -1,5 +1,5 @@
 // Playwright E2E tests for Phase 4: Multi-job Desk Mode, Color Run Banners, Suggested Order, old saved dry data
-// Run: cd tests && node --test smart-queue-e2e.test.mjs
+// Run: cd tests && node --test desk-memory-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -12,7 +12,7 @@ import { INDEX_HTML } from './load-engine.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const dir = mkdtempSync(join(tmpdir(), 'squadbench-smart-queue-'));
+const dir = mkdtempSync(join(tmpdir(), 'squadbench-desk-memory-'));
 const testHtml = join(dir, 'index.html');
 writeFileSync(testHtml, readFileSync(INDEX_HTML, 'utf8').replace(
   'const __modules = Object.create(null);',
@@ -24,7 +24,7 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-test('old saved smart-queue data still loads, and the dry-time tool stays gone', async () => {
+test('old saved desk data still loads, and the dry-time tool stays gone', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const errors = [];
@@ -33,7 +33,7 @@ test('old saved smart-queue data still loads, and the dry-time tool stays gone',
   await page.goto(APP_URL);
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
 
-  // Old saved smart-queue data with dry timers/defaults still loads; the dry keys are ignored
+  // Old saved desk data with dry timers/defaults still loads; the dry keys are ignored
   await page.evaluate(() => {
     localStorage.setItem('squadbench_smart_queue_v1', JSON.stringify({
       dryDefaults: { contrast: 99 },
@@ -43,7 +43,7 @@ test('old saved smart-queue data still loads, and the dry-time tool stays gone',
   });
   await page.reload();
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
-  const loaded = await page.evaluate(() => window.__modules['src/state/smartQueue.js'].getSmartQueueState());
+  const loaded = await page.evaluate(() => window.__modules['src/state/deskMemory.js'].getDeskMemory());
   assert.equal('dryTimers' in loaded, false);
   assert.equal('dryDefaults' in loaded, false);
   assert.equal(loaded.paletteIdleMin, 45);

@@ -159,7 +159,7 @@ test('deletes and stock changes survive a round trip between two devices', async
   // Merging the same file again is a no-op
   await openSync(desktop.page);
   await desktop.page.setInputFiles('#bk-merge-json', fromPhone);
-  await desktop.page.waitForSelector('.toast-item:has-text("Already up to date")');
+  await desktop.page.waitForSelector('.notice:has-text("Already up to date")');
 
   assert.deepEqual(desktop.errors, []);
   assert.deepEqual(phone.errors, []);
@@ -260,7 +260,7 @@ test('auto-save never overwrites another device\'s changes in the linked file', 
     const removed = await a.$$eval('[data-merge-group="removed"] li', lis => lis.map(l => l.textContent));
     assert.ok(removed.some(t => t.includes('Ballistus Dreadnought')));
     await a.click('#merge-apply-btn');
-    await a.waitForSelector('.toast-item:has-text("Synced with")');
+    await a.waitForSelector('.notice:has-text("Synced with")');
     await a.waitForSelector('#btn-open-data:not(.sync-behind)');
 
     const merged = JSON.parse(await a.evaluate(() => window.__readLinkedFile()));

@@ -90,8 +90,9 @@ test('timer pause/resume, step completion sampling, and sample edit/exclude with
   }, sid);
   assert.equal(exclAfter, true);
 
-  // Click Undo on the toast to restore the sample
-  await page.locator('.toast-undo-btn').last().click();
+  // Undo in the task panel restores the sample
+  await page.locator('#modal-undo').click();
+  await page.waitForFunction(id => !window.__modules['src/state/store.js'].store.state.jobs.find(x => x.id === 'job_2').stepSamples.find(s => s.id === id).excluded, sid);
   const exclUndone = await page.evaluate((id) => {
     const { store } = window.__modules['src/state/store.js'];
     return store.state.jobs.find(x => x.id === 'job_2').stepSamples.find(s => s.id === id).excluded;
@@ -105,7 +106,8 @@ test('timer pause/resume, step completion sampling, and sample edit/exclude with
   await page.locator('#modal-root').waitFor({ state: 'hidden' });
 
   // Stats tab no longer shows the "Where your time goes" card
-  await page.locator('#btn-achievements').click();
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.locator('#tool-stats').click();
   await page.locator('#stats-heatmap, .heatmap-grid').first().waitFor();
   assert.equal(await page.locator('#stats-where-time-goes').count(), 0);
 

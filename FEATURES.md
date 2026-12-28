@@ -65,14 +65,14 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 - **Welcome sheet** on a first visit only: it appears when the app finds no saved data on this device, so anyone with a saved paint inventory never sees it. It shows four feature tiles (Tasks & queue, Recipes, Paint rack, Focus desk), an offline/privacy note, a sign-off from Matthew, and three equal buttons:
   - **Take the 1-minute tour**
   - **Explore the sample army** (keeps the sample data)
-  - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder, opens Paints, and offers Undo.
+  - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder and opens Paints. **Undo** reverses it.
 - The sample data's achievements are recorded but not announced over the welcome.
 - **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Tasks → Session → Focus. The Session step spotlights the **Session** tab: pick a color or a task, tap play, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to the Tasks tab. Replay it from Tools › Help.
 - Automated browsers skip the welcome unless the URL has `?welcome=auto` (normal first-visit rule) or `?welcome=1` (always); `?welcome=0` never shows it.
 
 **Main views**
 - **Tasks**, **Session**, **Recipes**, **Paints** and **Tools**. On computers they run along the top; on phones (under 900 px) they are the bottom bar.
-- **Goals**, **Stats** and **Sync** are buttons on the right of the header. On phones, Goals is a tab on the Tasks screen, next to the task list and Queue.
+- **Undo**, **Goals** and **Sync** are buttons on the right of the header. On phones, Goals is a tab on the Tasks screen, next to the task list and Queue.
 
 **Header**
 - One row. On phones the title is the current screen's name instead of "Squad Bench".
@@ -107,19 +107,14 @@ These are ignored while you are typing in a field, except Esc.
 | `L` / `Space` (Random Palette Generator) | Lock or unlock a swatch / reroll the unlocked swatches |
 
 **Undo**
-- The last 8 undoable actions are kept. Each one shows a toast with an Undo button for about 5 seconds.
-- Undoable actions:
-  - Status changes
-  - Bulk edits
-  - Mass Add
-  - CSV import
-  - Recipe deletion
-  - Paint removal
-  - Photo deletion
-  - Task deletion
-  - Queue changes
-  - Paint swaps
-  - Step time sample edits and exclusions
+- **Undo** in the header reverses your last change. The painting screen and the task panel have their own Undo button.
+- The last three changes are kept, and the number beside the button says how many. They last until you close the app.
+- Anything that changes saved data counts: tasks, steps, recipes, paints, goals, imports. Starting or pausing the timer on its own does not.
+- Undo puts back only what that change touched, so a running timer and new achievements stay.
+- A sync merge clears the history. Use a restore point to go back past one.
+
+**Messages**
+- There are no pop-up messages. An error, or a result that nothing else on screen shows (a link copied, a sync finished), appears as a line under the header or at the top of the open window.
 
 ## 3. Tasks: paint tasks
 
@@ -315,11 +310,10 @@ Open it from **Goals** in the header, or the **Goals** tab on the **Tasks** scre
 **Forecast and nudge**
 - The forecast uses your finished work over the last 4 weeks. Each goal shows **On track**, **Behind** or **Open-ended**, plus the projected date.
 - Open-ended goals never show a warning. Goals with no recent work show "No forecast yet" instead of guessing.
-- When a dated goal is behind, a banner appears and a gentle "A small heads up" popup opens once when you visit the screen. **Not now** snoozes that goal for 3 days.
-- The popup shows your recent pace and the pace needed to hit the date.
+- When a dated goal is behind, a banner appears. **See why** shows your recent pace and the pace needed to hit the date, and **Not now** snoozes that goal for 3 days.
 
 **Done goals**
-- A goal is marked **Done** the first time it is seen complete, with a short confirmation, and stays on the roadmap for 45 days.
+- A goal is marked **Done** the first time it is seen complete, and stays on the roadmap for 45 days.
 
 **Data**
 - Goals are saved with your data and sync between devices with Smart Merge (a goal's tasks, recipes and colors merge as sets). Deleting a goal never changes your tasks.
@@ -366,7 +360,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - Done marks the step for every model on the task. The time since your last Done comes from the timer and is split across the models.
 - Marking a step done records when it happened and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
 - **Auto-advance** is on: after Done, Focus moves to the next unfinished step.
-- A toast with **Undo** follows each Done.
+- **Undo**, beside **End**, reverses a Done.
 
 **Keys**: `←` / `→` previous or next step, `C` done or not done, `S` / `T` back to the session or the Session tab, `Esc` closes an open sheet, then leaves Focus.
 
@@ -379,17 +373,17 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
   - Start from the **Session** tab (see below), **Start painting** on the Tasks tab or in a task, or the `S` / `T` key opens the tab.
-  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a message says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** in the header) does the same early.
+  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a line under the header says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** in the header) does the same early.
   - During a timed session the header timer pill shows time left and **End**.
 - **Session countdown**:
   - Warns at 5 minutes left ("Finish this step and rinse your brush.") and plays a distinct two-note chime at zero.
-  - The countdown stores its end timestamp in `localStorage` so it survives page reloads and background throttling, firing a browser Notification if permission is already granted and always showing a toast when you return.
+  - The countdown stores its end timestamp in `localStorage` so it survives page reloads and background throttling, firing a browser Notification if permission is already granted and always saying so on screen when you return.
 - **Step times**:
   - Checklist ticks (`stepDoneAt`) record timestamps and sync across devices. Older batch-matrix ticks (`batchDoneAt`) are still read and synced so existing data keeps working, but no new ones are recorded.
   - While the session timer is running on a task, step durations are measured between consecutive completions (and from session start to the first completion), subtracting paused time.
   - **Idle-gap exclusion**: gaps longer, per model, than `max(3 × running technique median, 45 min)` and gaps crossing a timer stop/start are automatically dropped.
   - Per-model time for a step is its measured step time divided by the task's model count.
-  - Samples can be edited or excluded in the Task Detail Studio log list (with Undo).
+  - Samples can be edited or excluded in the Task Detail Studio log list (undoable).
 ### The Session tab
 
 Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` / `T`. You pick a color or a task, and the run builds itself around it.
@@ -424,7 +418,7 @@ Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` 
   - Recipes are **grouped by folder** (e.g. by army). Tap a group's header to fold it; groups always open while you search.
   - Each recipe shows the name, a strip of its paints in order, part and step counts, **Used by N** (tasks that use the recipe) and **N out** when a paint is out of stock.
   - Tap a recipe to open it. On computers the list stays beside the open recipe.
-- **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes) (synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete with Undo).
+- **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes) (synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete).
 - **Header buttons**:
   - **+ New recipe** creates a blank recipe and opens it. The **Tools** tab has: **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (38), and ⬆ **Import scheme file**.
 - **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §11).
@@ -733,6 +727,9 @@ All recipe tools share an **owned-first matching engine**:
 
 **Stats screen**
 
+Open it from **Tools › Your painting › Stats & achievements**.
+
+
 - **KPI cards**:
   - Models Painted (done / total, and tasks completed).
   - Pile of Potential (models still in the box and models in progress).
@@ -788,8 +785,8 @@ All recipe tools share an **owned-first matching engine**:
   - Goal Crusher (a folder's points goal reached).
 - **7 secret achievements**: Speed Demon, Display Piece, Marathon, Night Owl Session, Weekend Warrior, Grey No More, Master Juggler.
 - **Unlocking**:
-  - Past work counts. The first time you open this feature, everything you've already earned unlocks quietly, with one summary toast.
-  - New unlocks show **medal toasts**. If several unlock at once they join into one. A toast waits while a window is open, so it never covers its buttons.
+  - Past work counts. The first time you open this feature, everything you've already earned unlocks.
+  - New unlocks are recorded without a message. See them on the Stats screen.
   - Once earned, an achievement stays earned. Unlocks sync between devices, keeping the earliest date.
 - **Achievements modal**:
   - Tier chips and a progress bar.

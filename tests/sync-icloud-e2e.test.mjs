@@ -114,7 +114,7 @@ test('several iCloud copies merge in one pick, and the status badge tracks sync'
 
   // A is offered to save the combined file back; saving clears the badge
   await a.page.waitForSelector('#sync-saveback-banner');
-  const [download] = await Promise.all([a.page.waitForEvent('download'), a.page.click('#sync-saveback-banner .toast-undo-btn')]);
+  const [download] = await Promise.all([a.page.waitForEvent('download'), a.page.click('#sync-saveback-banner .btn-soft')]);
   const combinedPath = join(workDir, 'combined.json');
   await download.saveAs(combinedPath);
   const combined = JSON.parse(readFileSync(combinedPath, 'utf8'));
@@ -127,8 +127,8 @@ test('several iCloud copies merge in one pick, and the status badge tracks sync'
   writeFileSync(junk, '{"hello": 1}');
   await openSync(a.page);
   await a.page.setInputFiles('#bk-merge-json', [junk, combinedPath]);
-  await a.page.waitForSelector('.toast-item:has-text("Skipped notes.json")');
-  await a.page.waitForSelector('.toast-item:has-text("Already up to date")');
+  await a.page.waitForSelector('.notice:has-text("Skipped notes.json")');
+  await a.page.waitForSelector('.notice:has-text("Already up to date")');
 
   for (const d of [a, b, c]) {
     assert.deepEqual(d.errors, []);
@@ -149,7 +149,7 @@ test('on iPhone the sync file goes to the share sheet (Save to Files)', async ()
   await openSync(phone.page);
   assert.match(await phone.page.textContent('#bk-export-sync-json'), /Save to Files \/ iCloud/);
   await phone.page.click('#bk-export-sync-json');
-  await phone.page.waitForSelector('.toast-item:has-text("Save it to iCloud Drive")');
+  await phone.page.waitForSelector('.notice:has-text("Save it to iCloud Drive")');
   const shared = await phone.page.evaluate(() => window.__shared);
   assert.equal(shared.length, 1);
   assert.equal(shared[0].name, 'squadbench_sync.json');
@@ -233,12 +233,12 @@ test('a linked file is checked for other devices\' changes when the app comes ba
     assert.match(await a.page.textContent('#sync-linked-banner'), /change.* from another device/);
     assert.ok(await a.page.isVisible('#btn-open-data.sync-behind'));
     assert.match(await badge(a.page), /Changes to review/);
-    await a.page.click('#sync-linked-banner .toast-undo-btn');
+    await a.page.click('#sync-linked-banner .btn-soft');
     await a.page.waitForSelector('[data-merge-preview]');
     const removed = await a.page.$$eval('[data-merge-group="removed"] li', lis => lis.map(l => l.textContent));
     assert.ok(removed.some(t => t.includes('Termagant Brood')));
     await a.page.click('#merge-apply-btn');
-    await a.page.waitForSelector('.toast-item:has-text("Synced with")');
+    await a.page.waitForSelector('.notice:has-text("Synced with")');
     await a.page.waitForSelector('#btn-open-data:not(.sync-behind)');
     assert.match(await badge(a.page), /Synced just now/);
 

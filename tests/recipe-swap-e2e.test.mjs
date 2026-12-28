@@ -88,7 +88,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
     assert.deepEqual(await comps(), [optIds[0], ids.src, ids.src]);
 
     // Undo puts it back
-    await page.locator('.toast-undo-btn').last().click();
+    await page.locator('#btn-undo').click();
     await page.waitForFunction(src => window.__modules['src/state/store.js'].store.state.recipes
       .find(r => r.id === 'rec_swap_test').sections[0].steps[0].components[0].paintId === src, ids.src);
 

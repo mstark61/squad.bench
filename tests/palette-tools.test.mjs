@@ -30,7 +30,7 @@ const sandbox = {
   structuredClone
 };
 sandbox.__modules['src/db/storage.js'] = { uid: (p = 'id') => `${p}_test` };
-sandbox.__modules['src/state/store.js'] = { store: {}, esc: s => String(s), toast: () => {}, showModal: () => {}, closeModal: () => {} };
+sandbox.__modules['src/state/store.js'] = { store: {}, esc: s => String(s), notice: () => {}, showModal: () => {}, closeModal: () => {} };
 
 vm.runInNewContext(extractModule('src/data/masterPaints.js'), sandbox);
 vm.runInNewContext(extractModule('src/utils/color.js'), sandbox);

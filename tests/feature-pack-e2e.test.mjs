@@ -139,7 +139,8 @@ test('Photo Studio Contrast & Value Analyzer: readout strip and Notan, Saturatio
 test('Stats & Momentum: Pile of Potential Added vs. Painted chart and Backlog Clearance Forecast', async () => {
   const { page, errors, context } = await openApp();
 
-  await page.locator('#btn-achievements').click();
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.locator('#tool-stats').click();
   await page.waitForSelector('#stats-backlog-chart');
 
   const cols = await page.locator('#stats-backlog-chart .backlog-col').count();

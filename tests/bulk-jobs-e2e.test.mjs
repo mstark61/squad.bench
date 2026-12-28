@@ -85,7 +85,8 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
   assert.match(summary, /2 skipped/);
 
   await page.locator('#ma-submit').click();
-  await page.waitForSelector('.toast-item:has-text("Added 3 tasks as Ready")');
+  await page.waitForFunction(n => window.__modules['src/state/store.js'].store.state.jobs.length === n + 3, before);
+  await page.waitForFunction(() => document.querySelector('#btn-undo').title === 'Undo: Mass Add (3)');
 
   const res = await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
@@ -110,7 +111,7 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
   assert.deepEqual(res.jobs[0].tags, ['crusade', '2027']);
   assert.equal(res.jobs[2].completedAt, true);
 
-  await page.locator('.toast-item:has-text("Added 3 tasks") .toast-undo-btn').click();
+  await page.locator('#btn-undo').click();
   await page.waitForFunction(n => window.__modules['src/state/store.js'].store.state.jobs.length === n, before);
   assert.deepEqual(errors, []);
   await context.close();
@@ -195,10 +196,10 @@ test('CSV modal: paste from a spreadsheet (tabs), preview, import, undo', async 
   assert.match(preview, /Type/); // listed as ignored
   assert.equal((await page.locator('#csv-apply').textContent()).trim(), 'Import 2 changes');
   await page.locator('#csv-apply').click();
-  await page.waitForSelector('.toast-item:has-text("CSV imported: 2 added")');
+  await page.waitForSelector('.notice:has-text("CSV imported: 2 added")');
   const jobs = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs.slice(-2).map(j => [j.title, j.status, j.modelCount]));
   assert.deepEqual(jobs, [['Knight Errant', 'ready', 1], ['Boyz', 'not_ready', 20]]);
-  await page.locator('.toast-item:has-text("CSV imported") .toast-undo-btn').click();
+  await page.locator('#btn-undo').click();
   await page.waitForFunction(n => window.__modules['src/state/store.js'].store.state.jobs.length === n, before);
   assert.deepEqual(errors, []);
   await context.close();
@@ -312,7 +313,7 @@ test('Mass Add recipe picker puts the chosen recipe and its paints on every job'
   await page.locator(`[data-ma-recipe="${rec.id}"]`).click();
 
   await page.locator('#ma-submit').click();
-  await page.waitForSelector('.toast-item:has-text("Added 2 tasks")');
+  await page.waitForFunction(() => document.querySelector('#btn-undo').title === 'Undo: Mass Add (2)');
   const jobs = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs.slice(-2)
     .map(j => ({ title: j.title, recipes: j.appliedRecipeIds, paints: [...j.paintIds].sort() })));
   for (const j of jobs) {
@@ -374,7 +375,8 @@ test('Bulk select "No Recipe" removes attached recipes and unlinks their paints 
 
   // Applying "No Recipe" clears appliedRecipeIds and unlinks recipe paints on all selected jobs
   await page.locator('#bulk-apply-recipe').click();
-  await page.waitForSelector(`.toast-item:has-text("Removed recipes from ${withRecCount} task(s)")`);
+  await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.jobs.every(j => !(j.appliedRecipeIds || []).length));
+  await page.waitForFunction(() => document.querySelector('#btn-undo').title === 'Undo: Bulk remove recipes');
 
   const afterClear = await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
@@ -398,9 +400,9 @@ test('Bulk select "No Recipe" removes attached recipes and unlinks their paints 
     }
   }
 
-  // Re-applying when none have recipes shows an info toast
+  // Re-applying when none have recipes shows an info notice
   await page.locator('#bulk-apply-recipe').click();
-  await page.waitForSelector('.toast-item:has-text("Selected task(s) have no attached recipes")');
+  await page.waitForSelector('.notice:has-text("Selected task(s) have no attached recipes")');
 
   // Undo restores both the removed recipes and their linked paints
   await page.evaluate(() => window.__modules['src/state/store.js'].store.popUndo());

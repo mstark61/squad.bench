@@ -25,7 +25,6 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-const clearToasts = page => page.evaluate(() => document.querySelectorAll('.toast-item').forEach(t => t.remove()));
 
 // A second squad on the sample recipe, off the queue, ready for the same step.
 async function open() {
@@ -43,7 +42,6 @@ async function open() {
     await s.persist();
     s.notify();
   });
-  await clearToasts(page);
   await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
   return { context, page, errors };
 }
@@ -59,7 +57,6 @@ async function playTask(page) {
 const checked = page => page.locator('[data-run-row]:checked').evaluateAll(els => els.map(e => e.dataset.runRow.split('::')[0]));
 
 async function finishStep(page) {
-  await clearToasts(page);
   await page.locator('#desk-check-step').click();
 }
 
@@ -98,7 +95,6 @@ test('checking models off moves along the run, then offers the next one', async 
   assert.equal((await job(page, 'job_beta')).batchMatrix.st_u4.length, 10);
   assert.match(await page.locator('.desk-run-next').innerText(), /Run done: 13 models/);
 
-  await clearToasts(page);
   await page.locator('[data-desk-next-run]').first().click();
   await page.waitForFunction(() => /^Run: 0 of/.test(document.querySelector('.desk-run-line')?.textContent || ''));
   assert.deepEqual(errors, []);
@@ -214,7 +210,6 @@ test('ticked tasks are painted one at a time, on the same part when the recipe i
   assert.equal(next.timed, 'job_beta', 'the timer moves too');
   assert.equal(next.choose, null);
 
-  await clearToasts(page);
   await page.locator('#desk-next-task').click();
   await page.waitForTimeout(150);
   assert.equal((await desk(page)).job, 'job_1');
@@ -227,7 +222,6 @@ test('a task on a different recipe shows none of it until a part is picked', asy
   await tick(page, ['job_1', 'job_demo_necron']);
   await page.locator('#ss-start-ticked').click();
   await page.locator('#desk-queue-panel').waitFor();
-  await clearToasts(page);
   await page.locator('#desk-next-task').click();
   await page.locator('.desk-pick').waitFor();
   assert.equal(await page.locator('.desk-slab, #desk-list, #desk-check-step').count(), 0);
@@ -236,14 +230,12 @@ test('a task on a different recipe shows none of it until a part is picked', asy
   await page.locator('#btn-open-desk-mobile').click();
   await page.locator('#ss-resume').click();
   await page.locator('.desk-pick').waitFor();
-  await clearToasts(page);
   await page.locator('[data-desk-part]').nth(1).click();
   await page.locator('.desk-slab').waitFor();
   const picked = await desk(page);
   assert.equal(picked.choose, null);
 
   // Coming back later opens what was picked.
-  await clearToasts(page);
   await page.locator('#desk-next-task').click();
   await page.waitForTimeout(150);
   await page.locator('#desk-next-task').click();

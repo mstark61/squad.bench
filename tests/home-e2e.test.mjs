@@ -29,7 +29,7 @@ test('Later moves the up next task to the end of the queue, and undo brings it b
   await page.click('[data-paint-later]');
   await page.waitForFunction(t => document.querySelector('.upnext-title').textContent !== t, before[0]);
   assert.deepEqual(await queue(page), [...before.slice(1), before[0]]);
-  await page.locator('.toast-undo-btn').last().click();
+  await page.locator('#btn-undo').click();
   await page.waitForFunction(t => document.querySelector('.upnext-title').textContent === t, before[0]);
   assert.deepEqual(await queue(page), before);
   assert.deepEqual(errors, []);
@@ -78,7 +78,7 @@ test('marking a step done on Home moves to the next step', async () => {
   const step = await page.locator('.upnext').textContent();
   await page.click('[data-home-step-done]');
   await page.waitForFunction(t => document.querySelector('.upnext').textContent !== t, step);
-  await page.locator('.toast-undo-btn').last().click();
+  await page.locator('#btn-undo').click();
   await page.waitForFunction(t => document.querySelector('.upnext').textContent === t, step);
   await page.context().close();
 });

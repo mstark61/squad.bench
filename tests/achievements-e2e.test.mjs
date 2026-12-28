@@ -1,5 +1,5 @@
 // End-to-end tests of Achievements in the real app: retroactive unlocks,
-// live unlock toasts, the Achievements screen, persistence and sync merges.
+// silent live unlocks, the Achievements screen, persistence and sync merges.
 // Run: cd tests && npm install && npx playwright install chromium && node --test achievements-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,12 +36,18 @@ async function boot(context) {
   return { page, errors };
 }
 
-test('past work unlocks quietly, new work toasts, and unlocks persist', async () => {
+async function openStats(page) {
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-stats');
+}
+
+test('past work unlocks quietly, new work unlocks silently, and unlocks persist', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const { page, errors } = await boot(context);
 
-  // Seed data has a finished Dreadnought: earned retroactively with one summary toast
-  await page.waitForSelector('[data-ach-toast]:has-text("unlocked")');
+  // Seed data has a finished Dreadnought: earned retroactively, with no message
+  await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.achievements.length > 0);
+  assert.equal(await page.locator('.notice').count(), 0);
   const first = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.achievements);
   const ids = first.map(a => a.id);
   assert.ok(ids.includes('paint_1'), 'Fresh Paint earned from the finished seed job');
@@ -50,22 +56,23 @@ test('past work unlocks quietly, new work toasts, and unlocks persist', async ()
   assert.ok(!ids.includes('job_unit'), 'no squad finished yet');
   const total = await page.evaluate(() => window.__modules['src/views/achievementsView.js'].ACHIEVEMENTS.length);
   assert.ok(total >= 36, `${total} achievements defined`);
-  await page.click('#btn-achievements'); // the x/total count lives on the Stats screen
+  await openStats(page); // the x/total count lives on the Stats screen
   assert.equal(await page.textContent('#view-stats [data-ach-count]'), `${first.length}/${total}`);
 
-  // Finish the Intercessor squad: Full Squad unlocks live with its own toast
+  // Finish the Intercessor squad: Full Squad unlocks live, without interrupting
   await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
     store.state.jobs.find(j => j.id === 'job_1').status = 'done';
     await store.persist();
     store.notify();
   });
-  await page.waitForSelector('[data-ach-toast]:has-text("Full Squad")');
+  await page.waitForFunction(() => window.__modules['src/state/store.js'].store.state.achievements.some(a => a.id === 'job_unit'));
+  assert.equal(await page.locator('.notice').count(), 0);
   const rec = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.achievements.find(a => a.id === 'job_unit'));
   assert.ok(rec && !rec.retro && rec.unlockedAt > 0);
 
   // The Achievements screen lists everything, with filters
-  await page.click('#btn-achievements'); // Stats in the header
+  await openStats(page);
   await page.click('[data-open-achievements]');
   await page.waitForSelector('#modal-body [data-achievements]');
   assert.equal(await page.locator('#modal-body [data-ach-cat] .ach-card').count(), total);
@@ -80,15 +87,15 @@ test('past work unlocks quietly, new work toasts, and unlocks persist', async ()
   await page.click('#modal-close');
 
   // Stats shows the achievements summary
-  await page.click('#btn-achievements');
+  await openStats(page);
   await page.waitForSelector('[data-ach-summary-card]');
   assert.match(await page.textContent('[data-ach-summary-card]'), new RegExp(`${unlockedNow} of ${total} unlocked`));
 
-  // Reload: unlocks are kept and nothing toasts again
+  // Reload: unlocks are kept and nothing is announced again
   await page.reload();
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await page.waitForTimeout(800);
-  assert.equal(await page.locator('[data-ach-toast]').count(), 0);
+  assert.equal(await page.locator('.notice').count(), 0);
   const after = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.achievements.map(a => a.id).sort());
   assert.equal(after.length, unlockedNow);
 

@@ -13,7 +13,7 @@ const marker = '// --- Module: src/views/readMe.js ---';
 const start = html.indexOf(marker);
 const end = html.indexOf('// --- Module: ', start + marker.length);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const modules = { 'src/state/store.js': { esc, showModal() {}, toast() {} } };
+const modules = { 'src/state/store.js': { esc, showModal() {}, notice() {} } };
 new Function('__modules', html.slice(start, end))(modules);
 const { markdownToHtml, slugify } = modules['src/views/readMe.js'];
 const FEATURES = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'FEATURES.md'), 'utf8');

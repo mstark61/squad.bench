@@ -66,7 +66,7 @@ Lower layers never depend on higher ones at the top of their code.
 | Module | What it does |
 |---|---|
 | `src/state/stepProfile.js` | Records how long steps take |
-| `src/state/smartQueue.js` | Paint runs and recently used paints |
+| `src/state/deskMemory.js` | The painting screen's memory on this device: step per task, recently used paints |
 | `src/state/goals.js` | Goal progress and forecasts |
 | `src/state/store.js` | **The center of the app:** the `store`, plus `esc`, `notice`, undo, `showModal` and icons |
 | `src/state/timer.js` | The live session timer |
@@ -91,7 +91,6 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/utils/recipeParser.js` | Turns pasted text into a recipe |
 | `src/views/paletteTools.js` | Palette from Photo and Palette Generator |
 | `src/views/recipesView.js` | Recipes tab |
-| `src/views/queueView.js` | Moving tasks in the queue |
 | `src/views/bulkJobs.js` | Mass Add and task CSV |
 | `src/views/catalogView.js` | Tasks tab, the task panel and Photo Studio |
 | `src/views/achievementsView.js` | Achievements |

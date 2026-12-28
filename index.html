@@ -10190,19 +10190,19 @@ return {
   stepPaintIds
 };
 })();
-// --- Module: src/state/smartQueue.js ---
-__modules['src/state/smartQueue.js'] = (function () {
+// --- Module: src/state/deskMemory.js ---
+__modules['src/state/deskMemory.js'] = (function () {
 // ==========================================================================
-// Smart Queueing Engine:
+// Desk memory, kept on this device only:
 // - Multi-job Desk Mode tray state (up to 3 jobs, per-job step memory)
 // - On-palette paint tracking & Color Run detection (respecting recipe order)
 // ==========================================================================
 const { resolveStepPaintType, stepPaintIds } = __modules['src/state/stepProfile.js'];
 
-const SMART_QUEUE_LS_KEY = 'squadbench_smart_queue_v1';
+const DESK_LS_KEY = 'squadbench_smart_queue_v1';
 const MAX_DESK_JOBS = 3;
 
-function defaultSmartQueueState() {
+function defaultDeskMemory() {
   return {
     paletteIdleMin: 60,
     palettePaints: {},
@@ -10212,9 +10212,9 @@ function defaultSmartQueueState() {
   };
 }
 
-function loadSmartQueueState() {
+function loadDeskMemory() {
   try {
-    const raw = JSON.parse(localStorage.getItem(SMART_QUEUE_LS_KEY) || 'null');
+    const raw = JSON.parse(localStorage.getItem(DESK_LS_KEY) || 'null');
     if (raw && typeof raw === 'object') {
       const palettePaints = {};
       if (raw.palettePaints && typeof raw.palettePaints === 'object') {
@@ -10231,21 +10231,21 @@ function loadSmartQueueState() {
       };
     }
   } catch (err) {
-    console.warn('Smart queue settings could not be read; using defaults.', err);
+    console.warn('Desk settings could not be read; using defaults.', err);
   }
-  return defaultSmartQueueState();
+  return defaultDeskMemory();
 }
 
-let sqState = loadSmartQueueState();
+let deskMemory = loadDeskMemory();
 
-function saveSmartQueueState() {
+function saveDeskMemory() {
   try {
-    localStorage.setItem(SMART_QUEUE_LS_KEY, JSON.stringify(sqState));
+    localStorage.setItem(DESK_LS_KEY, JSON.stringify(deskMemory));
   } catch { /* storage full or blocked (private mode) */ }
 }
 
-function getSmartQueueState() {
-  return sqState;
+function getDeskMemory() {
+  return deskMemory;
 }
 
 // --- On-Palette Paint Tracking ---
@@ -10254,13 +10254,13 @@ function touchPalettePaints(paintIds, now = Date.now()) {
   let changed = false;
   for (const pid of (paintIds || [])) {
     if (!pid) continue;
-    sqState.palettePaints[pid] = now;
+    deskMemory.palettePaints[pid] = now;
     changed = true;
   }
-  if (changed) saveSmartQueueState();
+  if (changed) saveDeskMemory();
 }
 
-function getActivePalettePaints(paletteMap = sqState.palettePaints, pulledSet = null, idleMin = sqState.paletteIdleMin, now = Date.now()) {
+function getActivePalettePaints(paletteMap = deskMemory.palettePaints, pulledSet = null, idleMin = deskMemory.paletteIdleMin, now = Date.now()) {
   const out = new Set();
   if (pulledSet) {
     for (const pid of pulledSet) out.add(pid);
@@ -10282,20 +10282,20 @@ function setDeskSessionJobs(jobIds) {
     if (s && !unique.includes(s)) unique.push(s);
     if (unique.length >= MAX_DESK_JOBS) break;
   }
-  sqState.deskSessionJobs = unique;
-  saveSmartQueueState();
+  deskMemory.deskSessionJobs = unique;
+  saveDeskMemory();
   return unique;
 }
 
 
 function setDeskStepForJob(jobId, stepIdx) {
   if (!jobId) return;
-  sqState.deskStepByJob[jobId] = Math.max(0, Number(stepIdx) || 0);
-  saveSmartQueueState();
+  deskMemory.deskStepByJob[jobId] = Math.max(0, Number(stepIdx) || 0);
+  saveDeskMemory();
 }
 
 function getDeskStepForJob(jobId) {
-  return sqState.deskStepByJob[jobId];
+  return deskMemory.deskStepByJob[jobId];
 }
 
 
@@ -10403,8 +10403,8 @@ function findColorRunSteps(state, paintIds, loadedJobIds = [], now = Date.now())
 
 
 return {
-  getSmartQueueState,
-  saveSmartQueueState,
+  getDeskMemory,
+  saveDeskMemory,
   touchPalettePaints,
   getActivePalettePaints,
   setDeskSessionJobs,
@@ -15844,9 +15844,9 @@ function getDeskJob() {
 let activeColorRun = null;
 
 function getLoadedDeskJobIds(currentJobId) {
-  const sq = __modules['src/state/smartQueue.js'];
+  const sq = __modules['src/state/deskMemory.js'];
   const validIds = new Set(store.state.jobs.filter(j => j.status !== 'done').map(j => j.id));
-  let ids = (sq.getSmartQueueState().deskSessionJobs || []).filter(id => validIds.has(id));
+  let ids = (sq.getDeskMemory().deskSessionJobs || []).filter(id => validIds.has(id));
   if (currentJobId && !ids.includes(currentJobId)) {
     if (ids.length < 4) ids.push(currentJobId);
     else ids = [currentJobId, ...ids.slice(0, 3)];
@@ -15873,7 +15873,7 @@ async function goToRunItem(item) {
   const running = store.state.activeTimer;
   if (running && running.jobId !== target.id) await startTimerForJob(target.id, { silent: true });
   ds.stepIdx = Math.max(0, store.getFlattenedJobSteps(target).findIndex(s => s.stepKey === item.stepKey));
-  __modules['src/state/smartQueue.js'].setDeskStepForJob(target.id, ds.stepIdx);
+  __modules['src/state/deskMemory.js'].setDeskStepForJob(target.id, ds.stepIdx);
   return true;
 }
 
@@ -15943,7 +15943,7 @@ async function moveAlongQueue(job, done) {
 }
 
 function onDeskStepCompleted(job, stepKey) {
-  const sq = __modules['src/state/smartQueue.js'];
+  const sq = __modules['src/state/deskMemory.js'];
   const steps = store.getFlattenedJobSteps(job);
   const found = steps.find(s => s.stepKey === stepKey);
   if (!found) return;
@@ -15960,7 +15960,7 @@ function onDeskStepCompleted(job, stepKey) {
 }
 
 async function openDeskMode(jobId = null, opts = {}) {
-  const sq = __modules['src/state/smartQueue.js'];
+  const sq = __modules['src/state/deskMemory.js'];
   if (Array.isArray(opts.multiJobIds) && opts.multiJobIds.length) {
     sq.setDeskSessionJobs(opts.multiJobIds);
   }
@@ -15996,7 +15996,7 @@ async function reacquireDeskWakeLock() {
 
 async function closeDeskMode() {
   showEndSessionModal = false;
-  const sq = __modules['src/state/smartQueue.js'];
+  const sq = __modules['src/state/deskMemory.js'];
   if (store.deskState.jobId) sq.setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
   store.deskState.open = false;
   document.getElementById('btn-open-desk-mobile')?.classList.remove('active');
@@ -16046,11 +16046,11 @@ async function toggleDeskStepComplete(job, stepKey) {
   if (markedDone) {
     advanceJobPartIfFinished(job, store.state); // silent: the status pill updates on re-render
     onDeskStepCompleted(job, stepKey);
-    __modules['src/state/smartQueue.js'].setDeskStepForJob(job.id, store.deskState.stepIdx);
+    __modules['src/state/deskMemory.js'].setDeskStepForJob(job.id, store.deskState.stepIdx);
     const done = store.getFlattenedJobSteps(job).find(s => s.stepKey === stepKey);
     if (ticksCurrent && !(await moveAlongQueue(job, done)) && !(await moveAlongRun(job, stepKey))) advanceDeskToNextIncomplete(job);
   }
-  __modules['src/state/smartQueue.js'].setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
+  __modules['src/state/deskMemory.js'].setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
   job.updatedAt = Date.now();
   await store.persist();
   store.notify();
@@ -16070,7 +16070,7 @@ function getDeskStepInfo(jobId) {
   const steps = store.getFlattenedJobSteps(job);
   if (!steps.length) return null;
   const done = new Set(job.completedSteps || []);
-  const saved = __modules['src/state/smartQueue.js'].getDeskStepForJob(job.id);
+  const saved = __modules['src/state/deskMemory.js'].getDeskStepForJob(job.id);
   let idx = (saved != null && saved >= 0 && saved < steps.length && !done.has(steps[saved].stepKey)) ? saved : steps.findIndex(s => !done.has(s.stepKey));
   if (idx < 0) return { job, steps, idx: -1, step: null, doneCount: steps.length };
   return { job, steps, idx, step: steps[idx], doneCount: steps.filter(s => done.has(s.stepKey)).length };
@@ -16087,7 +16087,7 @@ async function completeDeskStepFromHome(jobId) {
   if (job.completedSteps.includes(step.stepKey)) return false;
   // The place on the desk is kept outside the saved data, so undo puts it back too.
   store.nameUndo('Step done', () => {
-    __modules['src/state/smartQueue.js'].setDeskStepForJob(jobId, idx);
+    __modules['src/state/deskMemory.js'].setDeskStepForJob(jobId, idx);
     if (store.deskState.jobId === jobId) store.deskState.stepIdx = idx;
   });
   const left = remainingModels(job, step.stepKey);
@@ -16099,7 +16099,7 @@ async function completeDeskStepFromHome(jobId) {
   const done = new Set(job.completedSteps);
   let next = steps.findIndex((s, i) => i > idx && !done.has(s.stepKey));
   if (next < 0) next = steps.findIndex(s => !done.has(s.stepKey));
-  __modules['src/state/smartQueue.js'].setDeskStepForJob(job.id, next < 0 ? idx : next);
+  __modules['src/state/deskMemory.js'].setDeskStepForJob(job.id, next < 0 ? idx : next);
   if (store.deskState.jobId === job.id && next >= 0) store.deskState.stepIdx = next;
   job.updatedAt = Date.now();
   await store.persist();
@@ -16580,7 +16580,7 @@ async function renderDeskOverlay() {
     renderDeskOverlay();
   });
 
-  const sq = __modules['src/state/smartQueue.js'];
+  const sq = __modules['src/state/deskMemory.js'];
   const redraw = async () => { await store.persist(); store.notify(); renderDeskOverlay(); };
   // Move to a step and time it from now: picking it means "I'm starting this".
   const goTo = async idx => {
@@ -17093,7 +17093,7 @@ function groupRow({ id, name, sub, colors, lead = '', inner }) {
 }
 
 // Tick the tasks to paint, then start them together. A task whose steps are all
-// done has nothing to queue, so it keeps a play button of its own.
+// done has nothing to line up, so it keeps a play button of its own.
 function taskListHtml(rows) {
   const byPaint = new Map(colorGroups(rows).map(g => [g.key, g]));
   const unfinished = Runs.unfinished();
@@ -23294,7 +23294,7 @@ __modules['src/views/bulkJobs.js'] = (function () {
 // work exactly as they do for jobs added one at a time.
 // ==========================================================================
 const { uid, lookupJobStatus } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusLabel, jobStatusClass, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
+const { store, byPaintOrder, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusLabel, jobStatusClass, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
 
 const MASS_ADD_PREFS_KEY = 'squadbench_mass_add_prefs_v1';
 
@@ -23737,7 +23737,7 @@ function jobToCsvRecord(job) {
 }
 
 function jobsToCsv(jobs) {
-  const list = [...(jobs || store.state.jobs)].sort(store_byPaintOrder);
+  const list = [...(jobs || store.state.jobs)].sort(byPaintOrder);
   const lines = [CSV_COLUMNS.map(c => csvCell(c.header)).join(',')];
   for (const j of list) {
     const rec = jobToCsvRecord(j);
@@ -23808,7 +23808,7 @@ function unguard(v) {
 
 function yesNo(v) {
   const k = String(v || '').trim().toLowerCase();
-  if (['yes', 'y', 'true', '1', 'x', '✓', 'queued'].includes(k)) return true;
+  if (['yes', 'y', 'true', '1', 'x', '✓'].includes(k)) return true;
   if (['no', 'n', 'false', '0', ''].includes(k)) return false;
   return null;
 }
@@ -24059,7 +24059,7 @@ function openCsvModal() {
     <div class="csv">
       <section>
         <h3 class="section-title">Export</h3>
-        <p class="bulk-muted">All ${n} task${n === 1 ? '' : 's'} with every field: id, name, status, models, points, folder, tags, queue, dates and notes, plus read-only totals (minutes, paints, recipes, photos). Opens in Numbers, Excel or Google Sheets.</p>
+        <p class="bulk-muted">All ${n} task${n === 1 ? '' : 's'} with every field: id, name, status, models, points, folder, tags, dates and notes, plus read-only totals (minutes, paints, recipes, photos). Opens in Numbers, Excel or Google Sheets.</p>
         <div class="bulk-row-wrap">
           <button type="button" id="csv-export" class="btn btn-secondary">${icon('download')}Export CSV</button>
           <button type="button" id="csv-template" class="btn btn-ghost">Blank template</button>
@@ -24159,7 +24159,7 @@ const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas, analyzePhotoValues, sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, notice, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, icon, jobColors, tileHtml, jobRibbonHtml, folderParts, folderColor, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, dragRow } = __modules['src/state/store.js'];
+const { store, byPaintOrder, lastPaintedAt, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, notice, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, icon, jobColors, tileHtml, jobRibbonHtml, folderParts, folderColor, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, dragRow } = __modules['src/state/store.js'];
 const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
 const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
@@ -26355,7 +26355,7 @@ const ACHIEVEMENTS = [
   { id: 'army_full',         cat: 'army', tier: 'gold',     icon: '🥇', name: 'Fully Painted',   desc: 'Finish every model in a collection of 5 or more.',               target: 1,    value: c => c.fullyPainted },
   { id: 'army_backlog_zero', cat: 'army', tier: 'gold',     icon: '🧹', name: 'Grey No More',    desc: 'Have 10+ painted models with zero models left in your backlog.', target: 1,    value: c => c.backlogZero, secret: true },
 
-  // Phase 1-5: Step Profiles, Session Tools, Varnish, Smart Queueing & Color Tools (24 new)
+  // Phase 1-5: Step Profiles, Session Tools, Varnish & Color Tools (24 new)
   { id: 'step_first',    cat: 'time',    tier: 'bronze', icon: '⏱️', name: 'First Timing',         desc: 'Record your first measured step time sample.',                         target: 1,   value: c => c.stepSampleCount },
   { id: 'step_25',       cat: 'time',    tier: 'silver', icon: '📊', name: 'Data-Driven Painter',  desc: 'Record 25 measured step time samples.',                                target: 25,  value: c => c.stepSampleCount },
   { id: 'step_100',      cat: 'time',    tier: 'gold',   icon: '⌛', name: 'Time Lord',            desc: 'Record 100 measured step time samples.',                               target: 100, value: c => c.stepSampleCount },
@@ -26561,7 +26561,7 @@ function buildContext(state) {
   }
   c.backlogZero = c.modelsDone >= 10 && jobs.length > 0 && jobs.every(j => j.status === 'done') ? 1 : 0;
 
-  // Phase 1-5 metrics: step samples, mini-sessions, varnish, smart queueing, palettes & crops
+  // Phase 1-5 metrics: step samples, mini-sessions, varnish, palettes & crops
   const allSamples = jobs.flatMap(j => (j.stepSamples || []).filter(s => s && !s.excluded));
   c.stepSampleCount = allSamples.length;
   c.sampledTechniques = new Set(allSamples.map(s => s.technique).filter(Boolean)).size;

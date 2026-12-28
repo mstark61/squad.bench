@@ -1,5 +1,5 @@
-// Unit tests for Phase 4: Smart Queueing engine (src/state/smartQueue.js)
-// Run: cd tests && node --test smart-queue.test.mjs
+// Unit tests for desk memory (src/state/deskMemory.js)
+// Run: cd tests && node --test desk-memory.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,11 +25,11 @@ function loadModules(names) {
 
 const mods = loadModules([
   'src/state/stepProfile.js',
-  'src/state/smartQueue.js'
+  'src/state/deskMemory.js'
 ]);
 const {
   findColorRunSteps
-} = mods['src/state/smartQueue.js'];
+} = mods['src/state/deskMemory.js'];
 
 function makeSmartState() {
   return {
@@ -81,7 +81,7 @@ function makeSmartState() {
   };
 }
 
-test('color-run detection respects recipe step order and prioritizes loaded jobs before queued jobs', () => {
+test('color-run detection respects recipe step order and prioritizes loaded jobs before other jobs', () => {
   const state = makeSmartState();
   // On job_1, s3 (p_ochre) is blocked behind s1 and s2, and s5 (p_ochre) is blocked behind s4 -> job_1 must NOT match!
   // On job_2 (loaded) and job_3 (queued), s1 and s2 are done so s3 (p_ochre) IS next in recipe order!
@@ -90,7 +90,7 @@ test('color-run detection respects recipe step order and prioritizes loaded jobs
   assert.equal(run.paintId, 'p_ochre');
   assert.equal(run.loadedMatches.length, 1);
   assert.equal(run.loadedMatches[0].jobId, 'job_2');
-  assert.equal(run.queuedMatches.length, 1);
-  assert.equal(run.queuedMatches[0].jobId, 'job_3');
+  assert.equal(run.otherMatches.length, 1);
+  assert.equal(run.otherMatches[0].jobId, 'job_3');
   assert.ok(!run.allMatches.some(m => m.jobId === 'job_1'), 'does not skip ahead in recipe order on job_1');
 });

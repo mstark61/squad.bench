@@ -58,8 +58,7 @@ test('Design A1 Desktop: Sidekick Queue, Session tab, At the Desk, and 3-button 
   // The Session tab lists colors; play starts the run.
   await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
   await page.locator('[data-ss-play]').first().waitFor();
-  await page.click('#ss-limit-toggle');
-  assert.deepEqual(await page.locator('[data-ss-limit]').evaluateAll(els => els.map(e => e.dataset.ssLimit)), ['open', '30', '60', '90'], 'optional time limit');
+  assert.deepEqual(await page.locator('[data-ss-limit]').evaluateAll(els => els.map(e => e.dataset.ssLimit)), ['open', '30', '60', '90'], 'optional alarm');
   await page.locator('[data-ss-limit="60"]').click();
   await page.locator('[data-ss-play]').first().click();
   await page.locator('#desk-rec-box').waitFor();

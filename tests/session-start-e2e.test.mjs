@@ -73,7 +73,6 @@ test('a long queue is all listed with a way in to each, and a task without a rec
 test('time up: timer pauses and a prompt offers more time or wrapping up', async () => {
   const { context, page, errors } = await open();
   await sessionTab(page);
-  await page.click('#ss-limit-toggle');
   await page.locator('[data-ss-limit="30"]').click();
   await page.locator('[data-ss-view="task"]').click();
   await page.locator('[data-ss-start]').first().click();
@@ -111,6 +110,55 @@ test('with every task finished the Session tab says what to do next', async () =
   assert.match(await page.locator('#view-plan .empty-state').innerText(), /Nothing to paint yet/);
   await page.locator('#ss-home').click();
   await page.waitForFunction(() => window.__modules['src/state/store.js'].store.activeTab === 'catalog');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the alarm bar says when it rings, and changes a running alarm', async () => {
+  const { context, page, errors } = await open();
+  await sessionTab(page);
+  const readout = page.locator('#ss-alarm-readout');
+  const tools = () => page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState());
+
+  await page.locator('[data-ss-limit="30"]').click();
+  assert.equal(await readout.innerText(), 'Rings 30 min after you start');
+  // Typing updates the bar without rebuilding it.
+  await page.evaluate(() => { document.getElementById('ss-custom-min').dataset.same = '1'; });
+  await page.locator('#ss-custom-min').pressSequentially('45');
+  assert.equal(await readout.innerText(), 'Rings 45 min after you start');
+  assert.equal(await page.locator('#ss-custom-min').getAttribute('data-same'), '1');
+  // The bar stays put while looking at a run.
+  await page.locator('[data-ss-open]').first().click();
+  await page.locator('[data-ss-limit="open"]').click();
+  assert.equal(await readout.innerText(), '');
+
+  // Start with no alarm, then arm one while painting: it counts from now.
+  await page.locator('#ss-back').click();
+  await page.locator('[data-ss-view="task"]').click();
+  await page.locator('[data-ss-start]').first().click();
+  await page.locator('#desk-rec-box').waitFor();
+  await page.evaluate(() => window.__modules['src/views/deskMode.js'].closeDeskMode());
+  await page.evaluate(() => window.__modules['src/views/sessionStart.js'].openSessionStart());
+  await page.locator('[data-ss-limit="60"]').click();
+  assert.match(await readout.innerText(), /^Rings at /);
+  let st = await tools();
+  assert.equal(st.activePlan.targetMinutes, 60);
+  assert.ok(st.countdown.endsAt - Date.now() > 59 * 60000);
+
+  await page.locator('[data-ss-limit="open"]').click();
+  st = await tools();
+  assert.equal(st.countdown, null);
+  assert.equal(st.activePlan.openEnded, true);
+  assert.equal(await readout.innerText(), '');
+
+  // An alarm armed mid-session ends in the same time-up prompt.
+  await page.locator('#ss-custom-min').fill('20');
+  await page.evaluate(async () => {
+    const t = window.__modules['src/state/timer.js'];
+    t.getSessionToolsState().countdown.endsAt = Date.now() - 1000;
+    await t.checkSessionTimers(Date.now());
+  });
+  await page.locator('#timeup-prompt').waitFor();
   assert.deepEqual(errors, []);
   await context.close();
 });

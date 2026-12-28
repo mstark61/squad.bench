@@ -883,7 +883,6 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-row .btn, .ss-running .btn { flex: none; }
 .ss-reason { display: block; font-size: 13px; font-weight: 650; color: var(--accent-text); }
 .ss-top { display: flex; flex-direction: column; gap: 12px; }
-.ss-clock { flex: none; min-width: 48px; }
 .ss-views { display: flex; }
 .ss-views > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
 .ss-top + #ss-list { margin-top: -16px; }
@@ -898,12 +897,30 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-go { position: sticky; bottom: calc(12px + var(--ss-dock, 0px)); border-radius: var(--radius-lg); background: var(--bg-canvas); }
 .ss-go .btn { width: 100%; }
 @media (max-width: 899px) { .ss-go { --ss-dock: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); } }
-.ss-custom { display: flex; align-items: center; gap: 8px; }
-.ss-custom .input { width: 88px; min-height: 44px; }
-.ss-limit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.ss-limit .switch { display: flex; flex: 1 1 260px; }
-.ss-limit .switch > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; font-variant-numeric: tabular-nums; }
-.ss-limit .switch > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
+.ss-alarm { display: flex; flex-direction: column; gap: 8px; }
+.ss-alarm-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.ss-alarm-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; }
+.ss-alarm-label .ico { width: 18px; height: 18px; align-self: center; color: var(--text-muted); }
+.ss-alarm.is-set .ss-alarm-label .ico, .ss-alarm-readout { color: var(--accent-text); }
+.ss-alarm-readout { font-size: 14px; font-weight: 650; }
+.ss-alarm .switch { display: flex; }
+.ss-alarm-presets { display: flex; flex: 4 1 0; gap: 3px; }
+.ss-alarm .switch button, .ss-custom { flex: 1 1 0; min-width: 0; min-height: 44px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+.ss-alarm .switch button { display: inline-flex; align-items: center; justify-content: center; padding: 0 2px; font-size: 14.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.ss-custom { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 14.5px; font-weight: 600; color: var(--text-muted); cursor: text; }
+.ss-custom input { width: 100%; min-width: 0; height: 44px; padding: 0 2px; border: 0; background: none; border-radius: 10px; color: inherit; font: inherit; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+/* The whole cell takes the focus ring, not just the narrow number. */
+.ss-custom:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ss-custom input:focus, .ss-custom input:focus-visible { outline: none; box-shadow: none; }
+.ss-custom input::placeholder { color: var(--text-muted); font-size: 14.5px; }
+.ss-custom input::-webkit-outer-spin-button, .ss-custom input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ss-custom span { display: none; }
+.ss-custom.on input { width: 3.6ch; padding: 0; }
+.ss-custom.on span { display: inline; }
+.ss-alarm .switch button.on, .ss-custom.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
+@media (hover: none) and (pointer: coarse) { .ss-custom input { font-size: 16px; } }
+/* On the narrowest phones the number alone fits. */
+@media (max-width: 359px) { .ss-custom.on span { display: none; } }
 .ss-running { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--bg-surface); }
 .ss-more { padding: 12px 0; }
 .ss-steps { margin: 0 0 8px 20px; border-top: 1px solid var(--line); }
@@ -12330,17 +12347,20 @@ async function discardTimer() {
 
 // --- Fixed-Window Countdown API ---
 
-function startFixedCountdown(minutes, label = '') {
+function newCountdown(minutes, label) {
   const mins = Math.max(1, Math.min(480, Math.round(Number(minutes) || 20)));
-  const now = Date.now();
-  sessionTools.countdown = {
+  return {
     active: true,
     totalMin: mins,
-    endsAt: now + mins * 60000,
+    endsAt: Date.now() + mins * 60000,
     warned5Min: false,
     chimedEnd: false,
-    label: label || `${mins} min session`
+    label: label || `${mins}-min alarm`
   };
+}
+
+function startFixedCountdown(minutes, label = '') {
+  sessionTools.countdown = newCountdown(minutes, label);
   saveSessionTools();
   syncTimerLoop();
   store.notify();
@@ -12353,6 +12373,29 @@ function cancelFixedCountdown(opts = {}) {
   syncTimerLoop();
   store.notify();
   if (!opts.silent) toast('Countdown cleared');
+}
+
+// Change the alarm of the session being painted: `minutes` from now, or 'open'
+// for none. Nothing is redrawn, so someone typing a number keeps the keyboard.
+function setAlarm(minutes) {
+  const active = store.state.activeTimer;
+  const job = active && store.state.jobs.find(j => j.id === active.jobId);
+  let plan = sessionTools.activePlan?.kind === 'quick' ? sessionTools.activePlan : null;
+  if (minutes === 'open') {
+    sessionTools.countdown = null;
+    if (plan) sessionTools.activePlan = { ...plan, openEnded: true, targetMinutes: 0 };
+  } else {
+    sessionTools.countdown = newCountdown(minutes);
+    // A task started with no alarm has no plan yet; the time-up prompt needs one.
+    if (job && !plan?.items.some(it => it.jobId === job.id)) {
+      const open = __modules['src/state/runs.js'].openSteps(job);
+      const items = (open.length ? open : [{ stepKey: '' }]).map(s => ({ jobId: job.id, stepKey: s.stepKey }));
+      plan = { kind: 'quick', startedAt: active.startedAt, startedDone: [], items, currentIdx: 0 };
+    }
+    if (plan) sessionTools.activePlan = { ...plan, openEnded: false, targetMinutes: sessionTools.countdown.totalMin };
+  }
+  saveSessionTools();
+  syncTimerLoop();
 }
 
 function setActivePlan(plan) {
@@ -12426,7 +12469,7 @@ function showTimeUpPrompt() {
   const html = `
     <div class="timeup" id="timeup-prompt">
       <p class="timeup-big num">${stepsDone} step${stepsDone === 1 ? '' : 's'} done</p>
-      <p class="sub">Your ${plan.targetMinutes ? `${plan.targetMinutes}-minute ` : ''}session is up and the timer is paused. What would you like to do?</p>
+      <p class="sub">Your alarm went off and the timer is paused. What would you like to do?</p>
       <div class="timeup-actions">
         <button type="button" class="btn btn-secondary btn-lg" data-timeup-extend="5">+5 min</button>
         <button type="button" class="btn btn-secondary btn-lg" data-timeup-extend="15">+15 min</button>
@@ -12477,6 +12520,7 @@ async function discardQuickSession() {
     getSessionToolsState,
     startFixedCountdown,
     cancelFixedCountdown,
+    setAlarm,
     getCountdownRemainingMs,
     setActivePlan,
     finishQuickSession,
@@ -16608,7 +16652,6 @@ const VIEWS = [['color', 'Color'], ['part', 'Part'], ['task', 'Task']];
 
 let expanded = '';     // part or task whose colors are listed
 let query = '';
-let limitOpen = false;
 let draft = null;      // the run being looked at: { key, part, first, picked: Map }
 
 function savedLimit() {
@@ -16630,7 +16673,6 @@ function openSessionStart() {
   draft = null;
   query = '';
   expanded = '';
-  limitOpen = false;
   if (store.activeTab !== 'plan') {
     store.navigate?.('plan');
     window.scrollTo(0, 0);
@@ -16654,7 +16696,7 @@ function startClock(plan, limit) {
     timer.setActivePlan(plan ? { ...plan, openEnded: true, targetMinutes: 0 } : null);
   } else {
     timer.setActivePlan({ ...plan, openEnded: false, targetMinutes: limit });
-    timer.startFixedCountdown(limit, `${limit}-min session`);
+    timer.startFixedCountdown(limit);
   }
 }
 
@@ -16667,7 +16709,7 @@ async function startTask(jobId) {
   const items = (open.length ? open : [{ stepKey: '' }]).map(s => ({ jobId: job.id, stepKey: s.stepKey }));
   startClock(limit === 'open' ? null : { kind: 'quick', startedAt: Date.now(), startedDone: [], items }, limit);
   await paint(job.id);
-  toast(limit === 'open' ? 'Timer started' : `Timer started: ${limit} min`, 'success');
+  toast(limit === 'open' ? 'Timer started' : `Alarm set for ${ringTime(Date.now() + limit * 60000)}`, 'success');
 }
 
 // Start a run, or move a running session on to its next one.
@@ -16678,7 +16720,9 @@ async function startRun(rows, startRow) {
   // Named only when every task in the run shares it.
   const shared = field => (ordered.every(r => r[field] === startRow[field]) ? startRow[field] : '');
   const run = { recipeId: startRow.recipeId, stepKey: startRow.stepKey, paintKey: startRow.paintKey, label: startRow.label, technique: shared('technique'), partName: shared('partName'), hex: startRow.hex };
-  const current = timer.isQuickSessionRunning() ? timer.getSessionToolsState().activePlan : null;
+  // A session whose timer was logged from elsewhere is over, so it gets a fresh alarm.
+  const live = store.state.activeTimer || timer.getSessionToolsState().countdown?.active;
+  const current = live && timer.isQuickSessionRunning() ? timer.getSessionToolsState().activePlan : null;
   if (current) {
     // Keep what this session already got done, so its totals still add up.
     const finished = current.items.filter(it => store.state.jobs.find(j => j.id === it.jobId)?.completedSteps?.includes(it.stepKey));
@@ -16838,10 +16882,55 @@ function listHtml(view) {
   return `<p class="sub ss-none">${query ? 'Nothing matches that search.' : 'No steps to pick yet. Add a recipe to a task, or start a task from the Task list.'}</p>`;
 }
 
-const limitLabel = limit => (limit === 'open' ? 'Time limit: none' : `Time limit: ${limit} minutes`);
+const ringTime = at => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+// What the alarm bar shows: the running alarm if there is one, else the choice
+// that the next start will use.
+function alarmState() {
+  const cd = timer.getSessionToolsState().countdown;
+  if (cd?.active) return { value: cd.totalMin, text: `Rings at ${ringTime(cd.endsAt)}` };
+  if (store.state.activeTimer && timer.isQuickSessionRunning()) return { value: 'open', text: '' };
+  const value = savedLimit();
+  if (value === 'open') return { value, text: '' };
+  // A timer started elsewhere has no alarm until one is tapped here.
+  return { value, text: store.state.activeTimer ? 'Not set for this timer' : `Rings ${value} min after you start` };
+}
+
+function alarmHtml() {
+  const { value, text } = alarmState();
+  const custom = !LIMITS.includes(value);
+  return `
+    <section class="ss-alarm${value === 'open' ? '' : ' is-set'}" aria-label="Alarm">
+      <div class="ss-alarm-head">
+        <span class="ss-alarm-label" id="ss-alarm-label">${icon('clock')}Alarm</span>
+        <span class="ss-alarm-readout num" id="ss-alarm-readout" role="status">${esc(text)}</span>
+      </div>
+      <div class="switch">
+        <div class="ss-alarm-presets" role="radiogroup" aria-labelledby="ss-alarm-label">
+          ${LIMITS.map(m => `<button type="button" role="radio" aria-checked="${value === m}" data-ss-limit="${m}" class="${value === m ? 'on' : ''}">${m === 'open' ? 'Off' : `${m} min`}</button>`).join('')}
+        </div>
+        <label class="ss-custom${custom ? ' on' : ''}"><input id="ss-custom-min" type="number" min="1" max="480" inputmode="numeric" class="num" value="${custom ? esc(value) : ''}" placeholder="Other" aria-label="Other number of minutes" /><span aria-hidden="true">min</span></label>
+      </div>
+    </section>`;
+}
+
+// Save the choice, move a running alarm with it, and update the bar in place:
+// a redraw would drop the keyboard and could swallow the next tap.
+function chooseAlarm(host, value) {
+  saveLimit(value);
+  if (store.state.activeTimer || timer.getSessionToolsState().countdown?.active) timer.setAlarm(value);
+  const now = alarmState();
+  host.querySelector('.ss-alarm').classList.toggle('is-set', now.value !== 'open');
+  host.querySelectorAll('[data-ss-limit]').forEach(b => {
+    const on = b.dataset.ssLimit === String(now.value);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  host.querySelector('.ss-custom').classList.toggle('on', !LIMITS.includes(now.value));
+  host.querySelector('#ss-alarm-readout').textContent = now.text;
+}
 
 function pickerHtml() {
-  const limit = savedLimit();
   const view = savedView();
   return `
     <section class="ss-top">
@@ -16849,18 +16938,7 @@ function pickerHtml() {
       <div class="switch ss-views" role="radiogroup" aria-label="Pick by">
         ${VIEWS.map(([id, label]) => `<button type="button" role="radio" aria-checked="${view === id}" data-ss-view="${id}" class="${view === id ? 'on' : ''}">${label}</button>`).join('')}
       </div>
-      <div class="search-row">
-        <div class="search-wrap">${UI_ICONS.search}<input id="ss-search" type="search" class="input" value="${esc(query)}" placeholder="Color, part or task" aria-label="Search color, part or task" autocomplete="off" /></div>
-        <button type="button" class="btn btn-secondary ss-clock" id="ss-limit-toggle" aria-expanded="${limitOpen}" aria-label="${limitLabel(limit)}" title="Time limit">${icon('clock')}<span class="num">${limit === 'open' ? '' : `${limit} min`}</span></button>
-      </div>
-      ${limitOpen ? `<div class="ss-limit">
-        <span class="sub" id="ss-limit-label">Time limit</span>
-        <div class="switch" role="radiogroup" aria-labelledby="ss-limit-label">
-          ${LIMITS.map(m => `<button type="button" role="radio" aria-checked="${limit === m}" data-ss-limit="${m}" class="${limit === m ? 'on' : ''}">${m === 'open' ? 'None' : `${m} min`}</button>`).join('')}
-        </div>
-        <label class="ss-custom"><span class="sub">Custom</span><input id="ss-custom-min" type="number" min="1" max="480" inputmode="numeric" class="input num" value="${LIMITS.includes(limit) ? '' : limit}" placeholder="min" aria-label="Custom minutes" /></label>
-        <button type="button" class="btn" id="ss-test-alarm">Test alarm</button>
-      </div>` : ''}
+      <div class="search-wrap">${UI_ICONS.search}<input id="ss-search" type="search" class="input" value="${esc(query)}" placeholder="Color, part or task" aria-label="Search color, part or task" autocomplete="off" /></div>
     </section>
     <section id="ss-list">${listHtml(view)}</section>`;
 }
@@ -16950,9 +17028,10 @@ function renderPlanView() {
 
   host.innerHTML = `<div class="ss-page">${running && !rows ? `
     <section class="ss-running">
-      <span class="task-text"><span class="ss-reason">Timer running</span><span class="task-name">${esc(running.title)}</span></span>
+      <span class="task-text"><span class="ss-reason">${store.state.activeTimer.pausedAt ? 'Paused' : 'Painting now'}</span><span class="task-name">${esc(running.title)}</span></span>
       <button type="button" class="btn btn-primary" id="ss-resume">${icon('play')}Back to painting</button>
     </section>` : ''}
+    ${jobs.length || running ? alarmHtml() : ''}
     ${rows ? draftHtml(rows) : jobs.length ? pickerHtml() : `
     <div class="empty-state">
       <h2 class="ss-h">Nothing to paint yet.</h2>
@@ -16989,28 +17068,15 @@ function renderPlanView() {
     list.innerHTML = listHtml(savedView());
     wireList(list);
   });
-  host.querySelector('#ss-limit-toggle')?.addEventListener('click', () => { limitOpen = !limitOpen; redraw('#ss-limit-toggle'); });
   host.querySelectorAll('[data-ss-limit]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.ssLimit;
-    saveLimit(v === 'open' ? 'open' : Number(v));
-    limitOpen = false;
-    redraw('#ss-limit-toggle');
+    host.querySelector('#ss-custom-min').value = '';
+    chooseAlarm(host, v === 'open' ? 'open' : Number(v));
   }));
-  // Saved as typed, with no redraw, so a tap on a color right after still lands.
   host.querySelector('#ss-custom-min')?.addEventListener('input', e => {
     const typed = Math.round(Number(e.target.value) || 0);
-    const value = typed > 0 ? Math.min(480, typed) : 'open';
-    saveLimit(value);
-    host.querySelectorAll('[data-ss-limit]').forEach(b => {
-      const on = b.dataset.ssLimit === String(value);
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-checked', String(on));
-    });
-    const toggle = host.querySelector('#ss-limit-toggle');
-    toggle.setAttribute('aria-label', limitLabel(value));
-    toggle.querySelector('span').textContent = value === 'open' ? '' : `${value} min`;
+    chooseAlarm(host, typed > 0 ? Math.min(480, typed) : 'open');
   });
-  host.querySelector('#ss-test-alarm')?.addEventListener('click', () => __modules['src/state/timer.js'].playSessionChime('cozy'));
   host.querySelector('#ss-resume')?.addEventListener('click', () => {
     const d = __modules['src/views/deskMode.js'];
     if (!d.resumeQuickSession()) d.openDeskMode(store.state.activeTimer?.jobId);
@@ -27231,7 +27297,7 @@ const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe on the Tools tab to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Home lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a color, part or task. Tap play and every model ready for that color joins one run. A time limit is optional.' },
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a color, part or task. Tap play and every model ready for that color joins one run. An alarm is optional.' },
   { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Up next card opens At the Desk: one model and paint at a time with a live timer and Done · Next to move through your run.' }
 ];
 

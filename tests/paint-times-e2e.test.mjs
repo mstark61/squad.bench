@@ -67,7 +67,6 @@ test('a custom number of minutes sets the session alarm and is remembered', asyn
   await page.goto(APP_URL);
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
-  await page.click('#ss-limit-toggle');
   await page.fill('#ss-custom-min', '45');
   assert.equal(await page.locator('[data-ss-limit].on').count(), 0);
   await page.locator('[data-ss-view="task"]').click();
@@ -110,20 +109,17 @@ test('the session alarm plays through audio opened by a tap, and rings on silent
   await page.goto(APP_URL);
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
-  await page.click('#ss-limit-toggle');
-  await page.click('#ss-test-alarm');
-  assert.deepEqual(await page.evaluate(() => window.__audio), { made: 1, tones: 9, types: ['playback'] });
-  await page.clock.runFor(10000);
+  assert.equal(await page.locator('#ss-test-alarm').count(), 0);
   await page.fill('#ss-custom-min', '1');
   await page.locator('[data-ss-view="task"]').click();
   await page.locator('[data-ss-play]').first().click();
   await page.locator('.desk-run-line').waitFor();
   await page.clock.runFor(65000);
-  await page.waitForFunction(() => window.__audio.tones === 18);
+  await page.waitForFunction(() => window.__audio.tones === 9);
   await page.clock.runFor(10000);
   const audio = await page.evaluate(() => window.__audio);
   assert.equal(audio.made, 1, 'the alarm reuses the audio opened by the tap');
-  assert.deepEqual(audio.types, ['playback', 'auto', 'playback', 'auto']);
+  assert.deepEqual(audio.types, ['playback', 'auto']);
   await context.close();
 });
 

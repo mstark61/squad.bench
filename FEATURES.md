@@ -336,10 +336,10 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 **Top bar**
 - **⌄** leaves the desk; the timer keeps running.
 - A live timer with a pulsing dot.
-- With a time limit it also shows the session length and the time left.
+- With an alarm set it also shows the time left.
 - **Pause / Resume** (or **Start** if none is running) and **End**.
 - **End** opens a three-button dialog: **End & Log Time**, **End & Discard Time** or **Keep Painting**. It shows the total tracked, the steps done and how the time will be split across tasks.
-- When a timed session runs out, Focus plays the alarm and asks what to do next (see §9).
+- When the alarm goes off, Focus plays the alarm and asks what to do next (see §9).
 
 **The paint**
 - **Steps** is a checklist of every step for the task. Tap a step to paint it, or tick it when it's done, in any order.
@@ -403,7 +403,7 @@ Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. Yo
 - The task you tapped goes first, then the biggest tasks. Your queue order breaks ties.
 - While painting, checking off a step moves you to the next task in the run. **This run** lists each task and the models to go.
 - **Run done** offers the same paint again, the next step on what you just painted, and the biggest run going.
-- **Time limit** (optional, the clock button beside the search box): a gentle alarm after None, 30, 60, 90 or your own number of minutes (1 to 480). Your choice is remembered. It doesn't change what is in a run. **Test alarm** plays it. It sounds on an iPhone set to silent, and may pause music or a podcast. It can't sound while the phone is locked or another app is open, so stay on the painting screen, which keeps the display awake.
+- **Alarm** (optional, at the top of Session): a gentle bell after 30, 60, 90 or your own number of minutes (1 to 480), or Off. Your choice is remembered. It doesn't change what is in a run. Once painting has started the bar shows when it rings, and picking another time counts from now. It sounds on an iPhone set to silent, and may pause music or a podcast. It can't sound while the phone is locked or another app is open, so stay on the painting screen, which keeps the display awake.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged.
 - While a timer is running, **Back to painting** returns to it.
 

@@ -106,7 +106,6 @@ test('checking models off moves along the run, then offers the next one', async 
 
 test('the biggest task goes first, whatever the time limit', async () => {
   const { context, page, errors } = await open();
-  await page.click('#ss-limit-toggle');
   await page.locator('[data-ss-limit="30"]').click();
   await openMix(page);
   await page.locator('.ss-row', { hasText: 'Captain in Terminator' }).locator('input').check();

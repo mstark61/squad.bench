@@ -1,4 +1,4 @@
-// Playwright E2E: runs. Pick a color, part or task, every model that needs it
+// Playwright E2E: runs. Pick a color or task, every model that needs it
 // joins, check them off task by task, then take the next run.
 // Run: cd tests && node --test runs-e2e.test.mjs
 import { test, before, after } from 'node:test';
@@ -139,18 +139,19 @@ test('colors can be found by part or by search, and the choice of list is rememb
   assert.match(await page.locator('#ss-list').innerText(), /Nothing matches/);
   await page.fill('#ss-search', '');
 
-  await page.locator('[data-ss-view="part"]').click();
-  assert.equal((await names()).length, 0, 'parts start closed');
-  await page.locator('[data-ss-group="part:power armor"]').click();
-  assert.ok((await names()).includes('Calgar Blue + Bold Titanium White'));
-  await page.locator('[data-ss-open][data-part="power armor"]').first().click();
-  await page.locator('#ss-run').waitFor();
-  await page.locator('#ss-back').click();
+  assert.equal(await page.locator('[data-ss-view="part"]').count(), 0, 'no picking by part');
+  await page.locator('[data-ss-view="task"]').click();
 
   await page.reload();
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await page.locator('#btn-open-desk-mobile').click();
-  assert.equal(await page.locator('[data-ss-view="part"]').getAttribute('aria-checked'), 'true');
+  assert.equal(await page.locator('[data-ss-view="task"]').getAttribute('aria-checked'), 'true');
+  // Someone who last picked by part opens on Color.
+  await page.evaluate(() => localStorage.setItem('squadbench_session_view', 'part'));
+  await page.reload();
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.locator('#btn-open-desk-mobile').click();
+  assert.equal(await page.locator('[data-ss-view="color"]').getAttribute('aria-checked'), 'true');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   await context.close();

@@ -67,7 +67,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
   - **Explore the sample army** (keeps the sample data)
   - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder, opens Paints, and offers Undo.
 - The sample data's achievements are recorded but not announced over the welcome.
-- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Tasks → Session → Focus. The Session step spotlights the **Session** tab: pick a color, part or task, tap play, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to the Tasks tab. Replay it from Tools › Help.
+- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Tasks → Session → Focus. The Session step spotlights the **Session** tab: pick a color or a task, tap play, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to the Tasks tab. Replay it from Tools › Help.
 - Automated browsers skip the welcome unless the URL has `?welcome=auto` (normal first-visit rule) or `?welcome=1` (always); `?welcome=0` never shows it.
 
 **Main views**
@@ -392,14 +392,13 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
   - Samples can be edited or excluded in the Task Detail Studio log list (with Undo).
 ### The Session tab
 
-Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` / `T`. You pick a color, part or task, and the run builds itself around it.
+Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` / `T`. You pick a color or a task, and the run builds itself around it.
 
 - **Color** (first choice): every color your unfinished tasks still need, with the parts and model count. The one you can put on the most models is first. Colors that wait on an earlier step are listed under **After an earlier step**.
-- **Part**: the same colors grouped by part (e.g. Eye Lenses), across all tasks. Tap a part to open it.
 - **Task**: every unfinished task, queue first. Tap one to see its colors. A task with no recipe can be started on its own. The folder strip from the Tasks tab sits above the list; tap a folder to see only its tasks. Only folders with something left to paint are shown.
-- **Search** filters any of the three by color, part, task or technique.
+- **Search** filters either list by color, part, task or technique.
 - **Play** starts the timer and opens Focus on every task that is ready for that color. In the Task list, a task's play button starts its next step.
-- **Tap the color's name** instead to choose which tasks join. A task with an earlier step of that part still open is marked (e.g. "recess shade not done") and left out unless you tick it. From a part, the same color on other parts is listed as an add-on. **Unselect all** clears every tick, and then reads **Select all** to tick them all, add-ons and marked tasks included.
+- **Tap the color's name** instead to choose which tasks join. A task with an earlier step of that part still open is marked (e.g. "recess shade not done") and left out unless you tick it. **Unselect all** clears every tick, and then reads **Select all** to tick them all, marked tasks included.
 - The task you tapped goes first, then the biggest tasks. Your queue order breaks ties.
 - While painting, checking off a step moves you to the next task in the run. **This run** lists each task and the models to go.
 - **Run done** offers the same paint again, the next step on what you just painted, and the biggest run going.

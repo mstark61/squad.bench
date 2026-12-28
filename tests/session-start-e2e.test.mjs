@@ -162,3 +162,26 @@ test('the alarm bar says when it rings, and changes a running alarm', async () =
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('a color\'s tasks can all be unticked and ticked again', async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } });
+  await seedQueue(page); // 87 more tasks on one recipe
+  await sessionTab(page);
+  await page.locator('[data-ss-view="color"]').click();
+  await page.locator('[data-ss-open]').first().click();
+  const ticks = () => page.locator('[data-run-row]').evaluateAll(els => [els.filter(e => e.checked).length, els.length]);
+  const [, total] = await ticks();
+  assert.equal(await page.locator('#ss-all').textContent(), 'Unselect all');
+  await page.locator('#ss-all').click();
+  assert.deepEqual(await ticks(), [0, total]);
+  assert.ok(await page.locator('#ss-run').isDisabled(), 'nothing to start');
+  assert.equal(await page.locator('#ss-all').textContent(), 'Select all');
+  await page.locator('[data-run-row]').first().check();
+  assert.equal(await page.locator('#ss-all').textContent(), 'Unselect all');
+  await page.locator('#ss-all').click();
+  await page.locator('#ss-all').click();
+  assert.deepEqual(await ticks(), [total, total]);
+  assert.ok(await page.locator('#ss-run').isEnabled());
+  assert.deepEqual(errors, []);
+  await context.close();
+});

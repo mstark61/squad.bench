@@ -891,6 +891,7 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-views { display: flex; }
 .ss-views > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
 .ss-top + #ss-list { margin-top: -16px; }
+.ss-pick-all { display: flex; justify-content: flex-end; }
 .ss-page .army-strip { padding: 2px 0 8px; }
 .ss-color { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .ss-color .ss-open { flex: 1; min-width: 0; width: 100%; text-align: left; }
@@ -16990,6 +16991,7 @@ function draftHtml(rows) {
       </div>
     </section>
     <section>
+      ${rows.all.length > 1 ? `<div class="ss-pick-all"><button type="button" class="btn btn-ghost" id="ss-all">${chosen.length ? 'Unselect all' : 'Select all'}</button></div>` : ''}
       <ul class="row-list">${rows.same.map(row).join('')}</ul>
     </section>
     ${rows.other.length ? `<section>
@@ -17067,6 +17069,12 @@ function renderPlanView() {
     draft.picked.set(box.dataset.runRow, box.checked);
     redraw(`[data-run-row="${CSS.escape(box.dataset.runRow)}"]`);
   }));
+  host.querySelector('#ss-all')?.addEventListener('click', () => {
+    const boxes = [...host.querySelectorAll('[data-run-row]')];
+    const on = !boxes.some(b => b.checked);
+    boxes.forEach(b => draft.picked.set(b.dataset.runRow, on));
+    redraw('#ss-all');
+  });
   host.querySelector('#ss-back')?.addEventListener('click', () => {
     const y = draft.scroll || 0;
     draft = null;

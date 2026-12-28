@@ -18,7 +18,8 @@ const testHtml = join(dir, 'index.html');
 writeFileSync(testHtml, readFileSync(INDEX_HTML, 'utf8').replace(
   'const __modules = Object.create(null);',
   'const __modules = Object.create(null); window.__modules = __modules;'
-));
+// Without the other games' sample units, the long list stays under the 100-row cap.
+).replace('  addDemoGames({ folders, paints, recipes, jobs }, paintIdFor);\n', ''));
 const APP_URL = pathToFileURL(testHtml).href;
 
 let browser;

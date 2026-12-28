@@ -20,7 +20,8 @@ writeFileSync(testHtml, readFileSync(INDEX_HTML, 'utf8').replace(
   'const __modules = Object.create(null);',
   'const __modules = Object.create(null); window.__modules = __modules;'
 // Start without the sample data's finished units: these tests earn their own.
-).replace('  addFinishedUnits({ folders, recipes, jobs });\n', ''));
+).replace('  addFinishedUnits({ folders, recipes, jobs });\n', '')
+  .replace('  addDemoGames({ folders, paints, recipes, jobs }, paintIdFor);\n', ''));
 const APP_URL = pathToFileURL(testHtml).href;
 
 let browser;

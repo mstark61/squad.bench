@@ -11429,7 +11429,31 @@ const store = {
     return item.label;
   },
 
+  // A paint a recipe put in the rack as Out (`fromRecipe`) leaves again once
+  // nothing uses it. Changing its stock makes it the painter's own entry.
+  dropUnusedRecipePaints() {
+    const added = this.state.paints.filter(p => p.fromRecipe);
+    if (!added.length) return;
+    for (const p of added) if (p.stock !== 'out') delete p.fromRecipe;
+    const used = new Set();
+    const steps = list => (list || []).forEach(st => {
+      used.add(st.paintId);
+      (st.components || st.paints || []).forEach(c => used.add(c.paintId));
+    });
+    this.state.recipes.forEach(r => (r.sections || []).forEach(sec => steps(sec.steps)));
+    (this.state.journal || []).forEach(e => steps(e.steps));
+    (this.state.palettes || []).forEach(pal => (pal.colors || []).forEach(c => used.add(c.paintId)));
+    this.state.jobs.forEach(j => {
+      (j.paintIds || []).forEach(id => used.add(id));
+      (j.photos || []).forEach(ph => (ph.pins || []).forEach(pin => used.add(pin.paintId)));
+    });
+    if (this.state.paints.some(p => p.fromRecipe && !used.has(p.id))) {
+      this.state.paints = this.state.paints.filter(p => !p.fromRecipe || used.has(p.id));
+    }
+  },
+
   async persist(opts = {}) {
+    this.dropUnusedRecipePaints();
     const wasSaving = this.storageMode !== 'Session Memory';
     // Saving stamps the state before its first await, so record right after it starts.
     const saving = savePersistedState(this.state);
@@ -13130,7 +13154,8 @@ function resolveOrAddPaint(ref, missingStock, counter) {
     setName: master ? master.setName : (ref.setName || ''),
     paintType: master ? master.paintType : (ref.paintType || 'Layer'),
     hex: master ? master.hex : normalizeHex(ref.hex),
-    stock: missingStock
+    stock: missingStock,
+    ...(missingStock === 'out' ? { fromRecipe: true } : {})
   };
   store.state.paints.push(newP);
   if (counter) counter.added++;
@@ -13166,6 +13191,11 @@ function buildRecipeFromSpec(spec, { folderId, missingStock = 'out' } = {}) {
   };
   if (spec.source) recipe.source = spec.source;
   return { recipe, addedPaintsCount: counter.added };
+}
+
+function recipePaintIds(recipes) {
+  return new Set(recipes.flatMap(r => (r.sections || []).flatMap(sec => (sec.steps || [])
+    .flatMap(st => [st.paintId, ...(st.components || []).map(c => c.paintId)]))).filter(Boolean));
 }
 
 // --------------------------------------------------------------------------
@@ -13567,7 +13597,15 @@ function openConvertModal(source, opts = {}) {
     if (saveMode === 'replace' && isSaved) {
       const target = store.state.recipes.find(r => r.id === input.id);
       if (target) {
+        const tasks = store.state.jobs.filter(j => (j.appliedRecipeIds || []).includes(target.id));
+        const oldIds = tasks.length ? recipePaintIds([target]) : null;
         target.sections = recipe.sections;
+        for (const job of tasks) {
+          const attached = store.state.recipes.filter(r => job.appliedRecipeIds.includes(r.id));
+          const now = recipePaintIds(attached);
+          job.paintIds = [...new Set([...(job.paintIds || []).filter(id => !oldIds.has(id) || now.has(id)), ...recipePaintIds([target])])];
+          job.updatedAt = Date.now();
+        }
         target.source = { ...recipe.source, fromRecipeId: '' , replaced: true };
       }
     } else {
@@ -18610,6 +18648,8 @@ function neededByHtml(names) {
 function shopRowHtml(item) {
   const p = item.kind === 'rack' ? item.paint : item.extra;
   const badge = item.priority === 'out' ? ['stock-out', 'Out'] : item.priority === 'low' ? ['stock-low', 'Low'] : ['status-primed', 'Wishlist'];
+  // A paint no recipe uses can leave the list without claiming you bought it.
+  const unused = item.kind === 'rack' && item.priority === 'out' && !store.state.recipes.some(r => recipeStepsUsing(r, p.id).length);
   return `
     <li class="sh-row">
       <div class="pr-swatch" style="background-color:${esc(p.hex || '#64748b')};"></div>
@@ -18620,7 +18660,8 @@ function shopRowHtml(item) {
       </div>
       <div class="sh-acts">
         ${item.kind === 'rack'
-          ? `<button type="button" data-equiv-paint="${esc(p.id)}" class="btn btn-sm btn-ghost" title="Check if you already own an equivalent">${icon('swap')}Substitute</button>
+          ? `${unused ? `<button type="button" data-remove-unused="${esc(p.id)}" class="btn btn-sm btn-ghost icon-btn" aria-label="Remove ${esc(p.name)} from your rack and shopping list" title="Remove">${icon('x')}</button>` : ''}
+             <button type="button" data-equiv-paint="${esc(p.id)}" class="btn btn-sm btn-ghost" title="Check if you already own an equivalent">${icon('swap')}Substitute</button>
              <button type="button" data-mark-bought-rack="${esc(p.id)}" class="btn btn-sm btn-soft">${icon('check')}Bought</button>`
           : `<button type="button" data-remove-extra="${esc(p.id)}" class="btn btn-sm btn-ghost icon-btn" aria-label="Remove ${esc(p.name)} from shopping list" title="Remove">${icon('x')}</button>
              <button type="button" data-mark-bought-extra="${esc(p.id)}" class="btn btn-sm btn-soft" title="Add it to your rack">${icon('check')}Bought</button>`
@@ -18724,6 +18765,17 @@ function renderShoppingSubView(container, shop) {
         hex: normalizeHex(ex.hex),
         stock: 'in_stock'
       });
+      await store.persist();
+      store.notify();
+    });
+  });
+
+  container.querySelectorAll('[data-remove-unused]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const p = store.getPaint(btn.dataset.removeUnused);
+      if (!p) return;
+      store.nameUndo(`Removed paint ${p.name}`);
+      store.state.paints = store.state.paints.filter(x => x.id !== p.id);
       await store.persist();
       store.notify();
     });
@@ -19051,8 +19103,9 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
     : list.filter(m => m.similarity >= 100 - filters.distance)).slice(0, limit);
   const distanceLabel = () => (filters.distance >= EQ_ANY_DISTANCE ? 'Any' : `${100 - filters.distance}% match or better`);
 
-  // Only a paint in the rack can be in a recipe, so only that can be swapped.
-  const canSwap = Boolean(sourcePaint.id && store.getPaint(sourcePaint.id));
+  // Only a rack paint that a recipe uses has anything to swap.
+  const inRack = Boolean(sourcePaint.id && store.getPaint(sourcePaint.id));
+  const canSwap = inRack && store.state.recipes.some(r => recipeStepsUsing(r, sourcePaint.id).length);
   const ownedKeys = new Set(store.state.paints.map(paintKey));
 
   const pairHtml = other => `<div class="pair" aria-hidden="true"><i style="background:${esc(hex)}"></i><i style="background:${esc(other)}"></i></div>`;
@@ -19116,6 +19169,7 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
           <p class="pr-name">${esc(sourcePaint.name)}</p>
           <p class="pr-sub">${esc(sourcePaint.brand || 'Sampled color')} · <span class="mono">${esc(hex)}</span></p>
           <p class="pr-sub">Each pair shows this paint on the left and the match on the right.</p>
+          ${inRack && !canSwap ? `<p class="pr-sub">No recipe uses this paint, so there is nothing to swap.</p>` : ''}
         </div>
       </div>
 
@@ -19255,10 +19309,7 @@ function openSwapRecipesModal(source, newId, opts = {}) {
 
   showModal(`Use ${next.name}`, `
     <div class="stack-md">
-      <p class="sub">${recipes.length
-        ? `Pick the recipes where <strong>${esc(next.name)}</strong> replaces <strong>${esc(source.name)}</strong>.`
-        : `No recipe uses <strong>${esc(source.name)}</strong> yet, so there is nothing to swap.`}</p>
-      ${recipes.length ? `
+      <p class="sub">Pick the recipes where <strong>${esc(next.name)}</strong> replaces <strong>${esc(source.name)}</strong>.</p>
         <button type="button" id="eq-swap-every" class="link-btn">Select all</button>
         <div class="row-list" role="group" aria-label="Recipes that use ${esc(source.name)}">
           ${recipes.map(x => `
@@ -19269,10 +19320,10 @@ function openSwapRecipesModal(source, newId, opts = {}) {
                 <span class="sub">${x.n} step${x.n === 1 ? '' : 's'}</span>
               </span>
             </label>`).join('')}
-        </div>` : ''}
+        </div>
       <div class="modal-foot">
         <button type="button" id="eq-swap-back" class="btn btn-secondary">Back</button>
-        ${recipes.length ? `<button type="button" id="eq-swap-go" class="btn btn-primary" disabled>Substitute</button>` : ''}
+        <button type="button" id="eq-swap-go" class="btn btn-primary" disabled>Substitute</button>
       </div>
     </div>
   `);
@@ -19287,9 +19338,9 @@ function openSwapRecipesModal(source, newId, opts = {}) {
     go.textContent = n ? `Substitute in ${n} recipe${n === 1 ? '' : 's'}` : 'Substitute';
   };
   boxes.forEach(b => b.addEventListener('change', sync));
-  body.querySelector('#eq-swap-every')?.addEventListener('click', () => { boxes.forEach(b => { b.checked = true; }); sync(); });
+  body.querySelector('#eq-swap-every').addEventListener('click', () => { boxes.forEach(b => { b.checked = true; }); sync(); });
   body.querySelector('#eq-swap-back').addEventListener('click', () => openEquivalenceModal(source, opts));
-  go?.addEventListener('click', async () => {
+  go.addEventListener('click', async () => {
     const ids = picked();
     go.disabled = true;
     await swapPaintInRecipes(ids, source.id, newId);
@@ -20457,7 +20508,8 @@ async function checkIncomingSharedRecipe({ onImported } = {}) {
             setName: '',
             paintType: bp.paintType || 'Base',
             hex: normalizeHex(bp.hex),
-            stock: 'out'
+            stock: 'out',
+            fromRecipe: true
           });
           paintMap.set(bp.id, newId);
         }
@@ -22604,7 +22656,8 @@ function bindStudioEditorEvents(rec) {
         setName: m.setName || '',
         paintType: m.paintType || 'Base',
         hex: normalizeHex(m.hex),
-        stock: 'out'
+        stock: 'out',
+        fromRecipe: true
       };
       store.state.paints.push(newPaint);
       return newPaint.id;
@@ -23451,7 +23504,8 @@ function handleSingleRecipeImport(e, opts = {}) {
             setName: bp.setName || '',
             paintType: bp.paintType || 'Layer',
             hex: normalizeHex(bp.hex),
-            stock: 'out'
+            stock: 'out',
+            fromRecipe: true
           });
           paintMap.set(bp.id, newId);
         }
@@ -29165,6 +29219,11 @@ function bindGlobalEvents() {
         onConfirm: async () => {
           if (!store.state.recipes.some(r => r.id === rec.id)) return;
           store.nameUndo(`Deleted recipe ${rec.name}`);
+          for (const job of store.state.jobs) {
+            if (!(job.appliedRecipeIds || []).includes(rec.id)) continue;
+            detachRecipesFromJob(job, [rec.id]);
+            job.updatedAt = Date.now();
+          }
           store.state.recipes = store.state.recipes.filter(r => r.id !== rec.id);
           await store.persist();
           store.notify();

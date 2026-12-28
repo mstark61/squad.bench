@@ -38,15 +38,18 @@ const rename = (page, title, block) => page.evaluate(async ([title, block]) => {
   await store.persist();
 }, [title, block]);
 const firstTitle = page => page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs[0].title);
-const warnings = page => page.locator('.toast-error', { hasText: 'not being saved' });
+const warnings = page => page.locator('.notice-error', { hasText: 'not being saved' });
 
 test('a failed save warns once, and saving again clears the warning state', async () => {
   const page = await openApp();
   await rename(page, 'One', { idb: true, local: true });
   await warnings(page).waitFor();
   assert.match(await page.locator('#storage-badge').textContent(), /not saved/);
-  await rename(page, 'Two', { idb: true, local: true });
   assert.equal(await warnings(page).count(), 1);
+  // Dismissed, so a second warning would show up as a new one
+  await warnings(page).getByRole('button', { name: 'Dismiss' }).click();
+  await rename(page, 'Two', { idb: true, local: true });
+  assert.equal(await warnings(page).count(), 0);
   await rename(page, 'Three', {});
   assert.doesNotMatch(await page.locator('#storage-badge').textContent(), /not saved/);
   await page.reload();

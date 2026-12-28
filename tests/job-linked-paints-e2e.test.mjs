@@ -69,7 +69,7 @@ test('linked paints: pick, save, see in job, discard guard, unlink + undo, save 
   await page.locator(`[data-unlink-job-paint="${target}"]`).click();
   await page.waitForFunction(t => !document.querySelector(`[data-linked-paint="${t}"]`), target);
   assert.ok(!(await jobPaints()).includes(target));
-  await page.locator('.toast-undo-btn').last().click();
+  await page.locator('#modal-undo').click();
   await page.locator(`#jm-linked-paints [data-linked-paint="${target}"]`).waitFor();
 
   // Save as recipe, attached to the job

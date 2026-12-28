@@ -28,7 +28,7 @@ test('dragging a queued task up, then letting go off the handle, drops it cleanl
 
   const grip = page.locator('[data-queue-grip]').nth(3);
   await grip.scrollIntoViewIfNeeded();
-  await page.evaluate(() => { scrollBy(0, 150); document.querySelectorAll('.toast-item').forEach(t => t.remove()); });
+  await page.evaluate(() => { scrollBy(0, 150); });
   const from = await grip.boundingBox();
   const to = await page.locator('[data-queue-grip]').nth(1).boundingBox();
   const touch = await context.newCDPSession(page);

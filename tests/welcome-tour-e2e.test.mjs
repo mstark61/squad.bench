@@ -44,7 +44,7 @@ test('welcome shows on a first visit only, and the tour walks all five tabs', as
   await page.locator('#welcome-tour-btn').waitFor();
   assert.match(await page.locator('#modal-title').textContent(), /Welcome to Squad Bench/);
   assert.match(await page.locator('#modal-body').textContent(), /Thanks and enjoy painting\./);
-  assert.equal(await page.locator('.ach-toast, .toast-ach').count(), 0, 'no achievement toast over the welcome');
+  assert.equal(await page.locator('.notice').count(), 0, 'no message over the welcome');
 
   await page.locator('#welcome-tour-btn').click();
   const expected = [['paints', 'Paints'], ['recipes', 'Recipes'], ['catalog', 'Tasks'], ['catalog', 'Session'], [null, 'Focus']];
@@ -90,7 +90,7 @@ test('clean slate empties the sample data and Undo brings it back', async () => 
   const p2 = await ctx2.newPage();
   await boot(p2, '?welcome=auto');
   await p2.locator('#welcome-clean-btn').click();
-  await p2.locator('.toast-undo-btn').last().click();
+  await p2.locator('#btn-undo').click();
   await p2.waitForFunction(() => window.__modules['src/state/store.js'].store.state.paints.length > 0);
   assert.deepEqual(await counts(p2), before);
   await ctx2.close();

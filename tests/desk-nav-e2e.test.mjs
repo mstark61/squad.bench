@@ -61,14 +61,14 @@ test('At the Desk: step back and forward, undo Done, ignore Ctrl+C, Escape close
   await page.keyboard.press('Control+c');
   assert.equal(await doneCount(page), before, 'Ctrl+C does not mark a step done');
 
-  // Done counts every model at once, with no prompt. Undo from the toast.
+  // Done counts every model at once, with no prompt. Undo from the desk.
   await page.locator('#desk-check-step').click();
   assert.equal(await page.locator('[role="dialog"]:visible').count(), 0, 'no models prompt');
   await page.waitForFunction(n => {
     const s = window.__modules['src/state/store.js'].store;
     return s.state.jobs.some(j => (j.completedSteps || []).length > n);
   }, before);
-  await page.locator('.toast-undo-btn').last().click();
+  await page.locator('#desk-overlay-root [data-undo]').click();
   await page.waitForFunction(n => {
     const s = window.__modules['src/state/store.js'].store;
     return (s.state.jobs.find(j => j.id === s.deskState.jobId)?.completedSteps || []).length === n;

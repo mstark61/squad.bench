@@ -46,7 +46,7 @@
    Squad Bench design system
    One file, no external fonts or CDNs, works offline.
    Order: tokens, reset, app shell, controls, surfaces, data marks (swatch,
-   ribbon), menus, modal and drawer, toasts. Screens follow in their own blocks.
+   ribbon), menus, modal and drawer, notices. Screens follow in their own blocks.
    ========================================================================== */
 
 :root {
@@ -451,16 +451,17 @@ input[type="range"] { accent-color: var(--accent); }
   .modal-backdrop.is-drawer .modal-panel { max-width: 760px; border-radius: 22px 0 0 22px; border-width: 0 0 0 1px; animation-name: drawerIn; }
 }
 
-/* ---------- Toasts ---------- */
-.toast-container { position: fixed; z-index: 120; left: 16px; right: 16px; bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
-/* Taps go through to whatever is underneath, except on the parts made for tapping. */
-.toast-item { pointer-events: none; max-width: 480px; min-height: 48px; padding: 8px 10px 8px 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; font-size: 14.5px; font-weight: 550; background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-primary); box-shadow: var(--shadow-lg); transition: opacity 0.25s ease, transform 0.25s ease; }
-.toast-item > span { flex: 1; padding-right: 6px; }
-.toast-success { border-left: 3px solid var(--ok-t); }
-.toast-error { border-left: 3px solid var(--bad-t); }
-.toast-info { border-left: 3px solid var(--info-t); }
-.toast-undo-btn { pointer-events: auto; flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; font-weight: 700; }
-@media (min-width: 900px) { .toast-container { left: auto; right: 24px; bottom: 24px; align-items: flex-end; } }
+/* ---------- Notices and undo ---------- */
+.notice-host:empty { display: none; }
+.notice { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 16px; font-size: 14.5px; line-height: 1.4; background: var(--bg-elevated); border-top: 1px solid var(--line); border-left: 3px solid var(--info-t); color: var(--text-primary); }
+.notice > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.notice > .btn { flex: none; }
+.notice-success { border-left-color: var(--ok-t); }
+.notice-error { border-left-color: var(--bad-t); }
+.undo-btn:disabled { opacity: 0.4; cursor: default; }
+.undo-count { font-size: 12px; font-weight: 700; color: var(--accent-text); min-width: 1ch; }
+.undo-count:empty { display: none; }
+.undo-btn[hidden] { display: none; }
 
 @page { size: letter; margin: 0.4in; }
 
@@ -950,7 +951,6 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 /* Messages go under the top bar so they never cover the dock */
-body:has(#desk-overlay-root:not(.hidden) .desk-overlay) .toast-container { bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 
 .desk-top { flex: none; border-bottom: 1px solid var(--line); }
 .desk-rec-box { display: flex; align-items: center; gap: 8px; height: 60px; max-width: 1280px; margin: 0 auto; padding: 0 12px; }
@@ -1321,7 +1321,7 @@ button.rec-row:hover { background: var(--bg-elevated); }
 .rcard-print .rcard-foot { padding: 6px 16px; }
 @media print {
   body { background: #ffffff !important; color: #1c1a16 !important; }
-  header, main, nav, #modal-root, #desk-overlay-root, #toast-root { display: none !important; }
+  header, main, nav, #modal-root, #desk-overlay-root { display: none !important; }
   #print-recipe-sheet { display: block !important; width: 7.7in; margin: 0 auto; }
   #print-recipe-sheet .rcard { border-radius: 0; }
 }
@@ -1946,15 +1946,6 @@ body.ra-open { overflow: hidden; }
 .ach-card-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--text-muted); }
 .ach-tier-tag { display: inline-flex; align-items: center; gap: 6px; }
 .ach-earned { color: var(--ok-t); font-weight: 600; }
-button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-align: left; padding: 8px 14px 8px 10px; border: 1px solid var(--border-default); font: inherit; animation: ach-in 0.25s ease-out; }
-.ach-toast .ach-medal { width: 38px; height: 38px; font-size: 18px; }
-.toast-item > .ach-medal { flex: none; }
-.toast-item > .ach-toast-text { display: flex; flex-direction: column; min-width: 0; padding: 0; }
-.ach-toast strong { font-size: 14.5px; font-weight: 650; }
-.ach-toast strong, .ach-toast-body { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ach-toast-body { font-size: 13px; font-weight: 450; color: var(--text-muted); }
-@keyframes ach-in { from { transform: translateY(8px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { button.ach-toast { animation: none; } }
 
 /* ---------- Goals ---------- */
 .goals-wrap { max-width: 720px; }
@@ -2106,8 +2097,6 @@ button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-alig
 .merge-list li { padding: 7px 0; }
 .merge-kind { color: var(--text-muted); font-size: 13px; margin-right: 4px; }
 .merge-fields { color: var(--text-muted); }
-.app-banner { line-height: 1.4; }
-.app-banner .icon-btn { flex: none; }
 
 .modal-body :is(.goal-form, .goal-detail) .modal-foot { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom, 0px)); margin: 0 -20px calc(-24px - env(safe-area-inset-bottom, 0px)); padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg-surface); border-top: 1px solid var(--line); }
   </style>
@@ -2150,12 +2139,14 @@ button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-alig
       </div>
 
       <div class="header-actions">
+        <button id="btn-undo" data-undo type="button" class="header-link undo-btn" title="Nothing to undo" aria-label="Nothing to undo" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span><b class="undo-count num" aria-hidden="true"></b></button>
         <button id="btn-goals" type="button" class="header-link hide-xs" title="Goals timeline"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/></svg><span>Goals</span></button>
-        <button id="btn-achievements" type="button" class="header-link" title="Stats &amp; achievements" aria-label="Stats and achievements"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-7M12 20V5M18 20v-10"/></svg><span>Stats</span></button>
         <button id="btn-open-data" type="button" class="header-link" title="Sync and backup" aria-label="Sync and backup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><span>Sync</span></button>
         <div id="view-actions" class="view-actions"></div>
       </div>
     </div>
+    <div id="app-notice" class="notice-host"></div>
+    <div id="app-banners" class="notice-host"></div>
   </header>
 
   <!-- Main Workspace -->
@@ -2184,17 +2175,16 @@ button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-alig
     <div id="modal-panel" class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-header">
         <h3 id="modal-title" class="modal-title truncate">Modal</h3>
+        <button id="modal-undo" data-undo type="button" class="btn btn-ghost icon-btn undo-btn" aria-label="Nothing to undo" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
         <button id="modal-close" type="button" class="btn btn-ghost icon-btn" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
+      <div id="modal-notice" class="notice-host"></div>
       <div id="modal-body" class="modal-body"></div>
     </div>
   </div>
 
   <!-- Full-Screen "At the Desk" Focus Mode Overlay -->
   <div id="desk-overlay-root" class="hidden"></div>
-
-  <!-- Toast Container -->
-  <div id="toast-root" class="toast-container"></div>
 
   <!-- Printable Desk Reference Sheet (visible only in @media print) -->
   <div id="print-recipe-sheet" class="print-recipe-sheet" aria-hidden="true"></div>
@@ -11258,6 +11248,7 @@ const store = {
     } else {
       this.storageMode = await savePersistedState(this.state);
     }
+    this._saved = JSON.stringify(this.state);
     const handle = await getLinkedFileHandle();
     if (handle && handle.name) {
       this.linkedFileName = handle.name;
@@ -11270,30 +11261,69 @@ const store = {
     this.notify();
   },
 
-  pushUndo(label) {
-    this.undoStack.unshift({
-      label,
-      snapshot: JSON.parse(JSON.stringify(this.state)),
-      at: Date.now()
-    });
-    if (this.undoStack.length > 8) this.undoStack.pop();
+  // Undo keeps the last UNDO_LIMIT actions that changed saved data. Every save
+  // is compared with the one before it, so a new feature is covered without
+  // doing anything. Call nameUndo() first when the automatic name would be vague.
+  _saved: null,
+  _gesture: 0,
+  _pending: null,
+
+  nameUndo(label, after) {
+    this._pending = { label, after, gesture: this._gesture };
   },
 
+  // mode false: a background save, not something the painter did.
+  // mode 'reset': data came from elsewhere (a merge), so older steps no longer apply.
+  recordUndo(mode) {
+    const before = this._saved;
+    const after = JSON.stringify(this.state);
+    this._saved = after;
+    const pending = this._pending?.gesture === this._gesture ? this._pending : null;
+    if (mode === false) return;
+    this._pending = null;
+    if (mode === 'reset') {
+      this.undoStack = [];
+    } else if (before !== null && isUndoable(JSON.parse(before), JSON.parse(after))) {
+      const top = this.undoStack[0];
+      // One tap can save more than once: that is still one action.
+      if (top && top.gesture === this._gesture) {
+        top.after = after;
+        if (pending) Object.assign(top, { label: pending.label, restore: pending.after });
+      } else {
+        this.undoStack.unshift({
+          before, after, gesture: this._gesture,
+          label: pending?.label || describeChange(JSON.parse(before), JSON.parse(after)),
+          restore: pending?.after
+        });
+        this.undoStack.length = Math.min(this.undoStack.length, UNDO_LIMIT);
+      }
+    }
+    updateUndoButtons();
+  },
+
+  // Puts back only what the action changed, so anything saved since then
+  // (a running timer, a new achievement) stays.
   async popUndo() {
     const item = this.undoStack.shift();
     if (!item) return null;
-    this.state = migrateStateToV2(item.snapshot);
-    await this.persist();
+    const current = JSON.parse(JSON.stringify(this.state));
+    this.state = migrateStateToV2(revertChange(current, JSON.parse(item.before), JSON.parse(item.after)));
+    item.restore?.();
+    await this.persist({ undo: false });
+    updateUndoButtons();
     this.notify();
     return item.label;
   },
 
-  async persist() {
+  async persist(opts = {}) {
     const wasSaving = this.storageMode !== 'Session Memory';
-    this.storageMode = await savePersistedState(this.state);
+    // Saving stamps the state before its first await, so record right after it starts.
+    const saving = savePersistedState(this.state);
+    this.recordUndo(opts.undo);
+    this.storageMode = await saving;
     // Warn once when saving stops working, not on every edit after that.
     if (this.storageMode === 'Session Memory' && wasSaving) {
-      toast('Your changes are not being saved: this device may be out of space. Open Sync and save a sync file before closing.', 'error', { duration: 15000 });
+      notice('Your changes are not being saved: this device may be out of space. Open Sync and save a sync file before closing.', 'error', { page: true });
     }
     // The header says "not saved" only while that is true.
     if (wasSaving !== (this.storageMode !== 'Session Memory')) this.notify();
@@ -11323,7 +11353,7 @@ const store = {
           if (!this.linkedFileBehind) {
             this.linkedFileBehind = true;
             this.notify();
-            toast(`${handle.name} has ${changes.length} change${changes.length === 1 ? '' : 's'} from another device. Open Sync to review before saving.`, 'info');
+            notice(`${handle.name} has ${changes.length} change${changes.length === 1 ? '' : 's'} from another device. Open Sync to review before saving.`, 'info');
           }
           return;
         }
@@ -11581,42 +11611,168 @@ const store = {
 };
 
 // ==========================================================================
-// UI Toast & Modal Helpers
+// UI Notice, Undo & Modal Helpers
 // ==========================================================================
 
-function toast(msg, type = 'info', opts = {}) {
-  const root = document.getElementById('toast-root');
-  if (!root) return;
-
-  const el = document.createElement('div');
-  const toneClass =
-    type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : 'toast-info';
-  el.className = `toast-item ${toneClass}`;
-
-  const span = document.createElement('span');
-  span.textContent = msg;
-  el.appendChild(span);
-
-  if (opts.onUndo) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'toast-undo-btn';
-    btn.textContent = 'Undo';
-    btn.addEventListener('click', () => {
-      opts.onUndo();
-      el.remove();
-    });
-    el.appendChild(btn);
+// There are no pop-up messages. A notice is a line inside the screen, used only
+// for errors and for results that nothing else on screen shows.
+function noticeHost(opts) {
+  if (!opts.page) {
+    if (!document.getElementById('modal-root').classList.contains('hidden')) return document.getElementById('modal-notice');
+    if (store.deskState.open) return document.getElementById('desk-notice');
   }
-
-  root.appendChild(el);
-  const ttl = opts.duration || (opts.onUndo ? 5200 : 2800);
-  setTimeout(() => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(-6px)';
-    setTimeout(() => el.remove(), 260);
-  }, ttl);
+  return document.getElementById('app-notice');
 }
+
+function notice(msg, type = 'info', opts = {}) {
+  const show = () => {
+    const host = noticeHost(opts);
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = `notice notice-${type === 'error' || type === 'success' ? type : 'info'}`;
+    el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    const span = document.createElement('span');
+    span.textContent = msg;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn btn-sm btn-ghost icon-btn';
+    close.setAttribute('aria-label', 'Dismiss');
+    close.innerHTML = icon('x');
+    close.addEventListener('click', () => el.remove());
+    el.append(span, close);
+    // A new line replaces the last one, but never hides an error nobody dismissed.
+    for (const old of [...host.children]) {
+      if (!old.classList.contains('notice-error') || old.textContent === el.textContent) old.remove();
+    }
+    host.append(el);
+    // Errors stay until dismissed or the screen changes.
+    if (type !== 'error') setTimeout(() => el.remove(), 7000);
+  };
+  // The painting screen redraws itself, so wait for it before adding to it.
+  if (store.deskState.open) setTimeout(show, 0);
+  else show();
+}
+
+function clearNotices(includePage = false) {
+  for (const id of ['modal-notice', 'desk-notice', ...(includePage ? ['app-notice'] : [])]) {
+    document.getElementById(id)?.replaceChildren();
+  }
+}
+
+// --- Undo: the header button, its twin on the painting screen and in a task ---
+const UNDO_LIMIT = 3;
+// Saved alongside the painter's own changes but not one of them
+const UNDO_IGNORE = new Set(['updatedAt', 'syncMeta', 'achievements', 'activeTimer']);
+
+function sameData(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(k => sameData(a[k], b[k]));
+}
+
+function stripBookkeeping(v) {
+  if (!v || typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(stripBookkeeping);
+  return Object.fromEntries(Object.entries(v).filter(([k]) => !UNDO_IGNORE.has(k)).map(([k, x]) => [k, stripBookkeeping(x)]));
+}
+
+// Starting or pausing the timer on its own is not worth one of the three steps.
+function isUndoable(before, after) {
+  return !sameData(stripBookkeeping(before), stripBookkeeping(after));
+}
+
+const isIdList = v => Array.isArray(v) && v.every(x => x && typeof x === 'object' && x.id != null);
+
+// Three-way: take `before` wherever the action changed something, `current` elsewhere.
+function revertChange(current, before, after) {
+  if (sameData(before, after)) return current;
+  if (sameData(current, after)) return before;
+  if (isIdList(current) && isIdList(before) && isIdList(after)) {
+    const byId = list => new Map(list.map(x => [x.id, x]));
+    const cur = byId(current), was = byId(before), now = byId(after);
+    const restored = new Map();
+    for (const [id, old] of was) {
+      const item = !now.has(id) ? old : cur.has(id) ? revertChange(cur.get(id), old, now.get(id)) : sameData(old, now.get(id)) ? undefined : old;
+      if (item !== undefined) restored.set(id, item);
+    }
+    const added = current.filter(x => !was.has(x.id) && !now.has(x.id));
+    const ids = list => list.map(x => x.id).join();
+    // Same members in the same order: the action didn't reorder, so keep today's order.
+    if (ids(before) === ids(after)) return current.filter(x => restored.has(x.id) || added.includes(x)).map(x => restored.get(x.id) || x);
+    return [...restored.values(), ...added];
+  }
+  const isRecord = v => v && typeof v === 'object' && !Array.isArray(v);
+  if (isRecord(current) && isRecord(before) && isRecord(after)) {
+    const out = {};
+    for (const k of new Set([...Object.keys(current), ...Object.keys(before), ...Object.keys(after)])) {
+      const v = revertChange(current[k], before[k], after[k]);
+      if (v !== undefined) out[k] = v;
+    }
+    return out;
+  }
+  return before;
+}
+
+// A short name for what an action did, for the button's label.
+function describeChange(before, after) {
+  const kinds = { jobs: 'task', recipes: 'recipe', paints: 'paint', folders: 'folder', palettes: 'palette', goals: 'goal', shoppingExtras: 'shopping item', journal: 'journal entry' };
+  for (const [key, noun] of Object.entries(kinds)) {
+    const was = new Map((before[key] || []).map(x => [x.id, x]));
+    const now = new Map((after[key] || []).map(x => [x.id, x]));
+    const removed = [...was.values()].filter(x => !now.has(x.id));
+    const added = [...now.values()].filter(x => !was.has(x.id));
+    const changed = [...now.values()].filter(x => was.has(x.id) && !sameData(stripBookkeeping(was.get(x.id)), stripBookkeeping(x)));
+    for (const [verb, list] of [['Deleted', removed], ['Added', added], ['Changed', changed]]) {
+      if (!list.length) continue;
+      const name = list[0].title || list[0].name;
+      if (list.length > 1) return `${verb} ${list.length} ${noun === 'journal entry' ? 'journal entries' : `${noun}s`}`;
+      return name ? `${verb} ${noun} “${name}”` : `${verb} ${noun}`;
+    }
+  }
+  return 'Last change';
+}
+
+function updateUndoButtons() {
+  const next = store.undoStack[0];
+  const n = store.undoStack.length;
+  document.querySelectorAll('[data-undo]').forEach(btn => {
+    btn.disabled = !n;
+    const text = next ? `Undo: ${next.label}` : 'Nothing to undo';
+    btn.title = text;
+    btn.setAttribute('aria-label', text);
+    const count = btn.querySelector('.undo-count');
+    if (count) count.textContent = n || '';
+  });
+}
+
+let undoing = false;
+async function runUndo() {
+  if (undoing) return;
+  undoing = true;
+  try {
+    // A task open in its panel is redrawn from the restored data.
+    const taskOpen = store.activeJobId && document.querySelector('#modal-body .jm');
+    clearNotices();
+    if (!(await store.popUndo())) return;
+    __modules['src/state/timer.js'].syncTimerLoop();
+    if (store.deskState.open) __modules['src/views/deskMode.js'].renderDeskOverlay();
+    if (taskOpen) {
+      if (store.state.jobs.some(j => j.id === store.activeJobId)) __modules['src/views/catalogView.js'].openJobModal(store.activeJobId);
+      else closeModal();
+    }
+  } finally {
+    undoing = false;
+  }
+}
+
+// Separates one action from the next
+for (const type of ['pointerup', 'keydown', 'change']) {
+  document.addEventListener(type, () => { store._gesture++; }, true);
+}
+document.addEventListener('click', e => {
+  if (e.target.closest?.('[data-undo]')) runUndo();
+});
 
 // Document-level listeners that belong to one modal (paste a photo, keyboard
 // shortcuts). Each is tied to the id of an element inside that modal and is
@@ -11645,12 +11801,18 @@ function showModal(title, html, opts = {}) {
   modalReturn = opts.onClose || null;
   const root = document.getElementById('modal-root');
   const panel = document.getElementById('modal-panel');
+  // A window redrawing itself keeps its notice; a different window starts clean.
+  const sameWindow = !root.classList.contains('hidden') && document.getElementById('modal-title').textContent === title;
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-body').innerHTML = html;
   panel.classList.toggle('modal-xl', Boolean(opts.xl));
   root.classList.toggle('is-drawer', Boolean(opts.drawer));
   root.classList.remove('hidden');
   removeModalListeners(l => !document.getElementById(l.rootId));
+  if (!sameWindow) clearNotices();
+  // Only the task panel redraws itself after an undo, so only it offers one.
+  document.getElementById('modal-undo').hidden = !document.querySelector('#modal-body .jm');
+  updateUndoButtons();
 }
 
 function closeModal() {
@@ -11661,6 +11823,7 @@ function closeModal() {
   document.getElementById('modal-body').innerHTML = '';
   store.activeJobId = null;
   removeModalListeners(() => true);
+  clearNotices();
 }
 
 function confirmDialog({ title, message, confirmLabel = 'Confirm', danger = true, onConfirm }) {
@@ -11955,7 +12118,7 @@ function bindMenuEvents() {
   });
 }
 
-  return { dragRow, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, advanceJobPartIfFinished, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, icon, recipeColors, jobColors, tileHtml, inkOn, ribbonHtml, jobRibbonHtml, folderParts, folderColor, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
+  return { dragRow, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, advanceJobPartIfFinished, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, notice, clearNotices, runUndo, updateUndoButtons, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, icon, recipeColors, jobColors, tileHtml, inkOn, ribbonHtml, jobRibbonHtml, folderParts, folderColor, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
 })();
 // --- Module: src/state/timer.js ---
 __modules['src/state/timer.js'] = (function () {
@@ -11963,7 +12126,7 @@ __modules['src/state/timer.js'] = (function () {
 // Persistent Live Session Timer Controller
 // ==========================================================================
 const { uid } = __modules['src/db/storage.js'];
-const { store, formatMinutes, formatHMS, toast } = __modules['src/state/store.js'];
+const { store, formatMinutes, formatHMS, notice } = __modules['src/state/store.js'];
 const { activeElapsedMs, attachTimeLogToSessionSamples } = __modules['src/state/stepProfile.js'];
 const SESSION_TOOLS_LS_KEY = 'squadbench_session_tools_v1';
 let timerInterval = null;
@@ -12091,8 +12254,8 @@ function playSessionChime(kind = 'countdown') {
   } catch { /* audio blocked until the user interacts */ }
 }
 
-function notifyOrToast(title, body, toastType = 'info') {
-  toast(`${title}: ${body}`, toastType);
+function announceTimer(title, body, toastType = 'info') {
+  notice(`${title}: ${body}`, toastType);
   try {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(title, { body });
@@ -12145,7 +12308,7 @@ function updateLiveTimerClocks() {
     const job = store.state.jobs.find(j => j.id === active.jobId);
     if (!job) {
       store.state.activeTimer = null;
-      store.persist();
+      store.persist({ undo: false });
       if (pill) pill.classList.add('hidden');
     } else {
       const hms = formatHMS(getActiveTimerElapsedMs(active));
@@ -12227,7 +12390,7 @@ async function checkSessionTimers(now = Date.now()) {
         cd.warned5Min = true;
         saveSessionTools();
         playSessionChime('warning');
-        notifyOrToast('5 minutes left', 'Finish this step and rinse your brush.', 'info');
+        announceTimer('5 minutes left', 'Finish this step and rinse your brush.', 'info');
         changed = true;
       } else if (remMs <= 0 && !cd.chimedEnd) {
         cd.chimedEnd = true;
@@ -12244,7 +12407,7 @@ async function checkSessionTimers(now = Date.now()) {
           }
         } else {
           playSessionChime('countdown');
-          notifyOrToast('Session window complete', 'Time is up. Wrap up and rinse your brush.', 'success');
+          announceTimer('Session window complete', 'Time is up. Wrap up and rinse your brush.', 'success');
         }
         changed = true;
       }
@@ -12270,7 +12433,6 @@ async function startTimerForJob(jobId, opts = {}) {
   await store.persist();
   syncTimerLoop();
   store.notify();
-  if (!opts.silent) toast('Session timer started!', 'success');
 }
 
 async function pauseTimer(opts = {}) {
@@ -12280,7 +12442,6 @@ async function pauseTimer(opts = {}) {
   await store.persist();
   syncTimerLoop();
   store.notify();
-  if (!opts.silent) toast('Session timer paused');
   return true;
 }
 
@@ -12296,7 +12457,6 @@ async function resumeTimer(opts = {}) {
   await store.persist();
   syncTimerLoop();
   store.notify();
-  if (!opts.silent) toast('Session timer resumed', 'success');
   return true;
 }
 
@@ -12338,9 +12498,6 @@ async function stopAndLogTimer(opts = {}) {
   syncTimerLoop();
   store.notify();
 
-  if (!silent) {
-    toast(`Logged ${formatMinutes(elapsedMin)} to ${job ? job.title : 'task'}`, 'success');
-  }
   return jobId;
 }
 
@@ -12349,7 +12506,6 @@ async function discardTimer() {
   await store.persist();
   syncTimerLoop();
   store.notify();
-  toast('Timer discarded');
 }
 
 // --- Fixed-Window Countdown API ---
@@ -12379,7 +12535,6 @@ function cancelFixedCountdown(opts = {}) {
   saveSessionTools();
   syncTimerLoop();
   store.notify();
-  if (!opts.silent) toast('Countdown cleared');
 }
 
 // Change the alarm of the session being painted: `minutes` from now, or 'open'
@@ -12453,8 +12608,7 @@ async function finishQuickSession(reason = 'manual', endedAt = Date.now()) {
   store.notify();
   const title = reason === 'timeup' ? 'Time\u2019s up' : 'Session ended';
   const body = `Logged ${formatMinutes(minutes)} on ${where}. ${stepsDone} step${stepsDone === 1 ? '' : 's'} done.`;
-  if (reason === 'timeup') notifyOrToast(title, body, 'success');
-  else toast(`${title}. ${body}`, 'success');
+  if (reason === 'timeup') announceTimer(title, body, 'success');
   return { minutes, stepsDone, jobIds };
 }
 
@@ -12498,7 +12652,6 @@ function showTimeUpPrompt() {
     if (mins) startFixedCountdown(mins, `+${mins} min`);
     else cancelFixedCountdown({ silent: true });
     await resumeTimer({ silent: true });
-    toast(mins ? `Added ${mins} minutes` : 'Keep going: no countdown', 'success');
     if (store.deskState?.open) __modules['src/views/deskMode.js']?.renderDeskOverlay?.();
   };
   root?.querySelectorAll('[data-timeup-extend]').forEach(b => b.addEventListener('click', () => keepGoing(Number(b.dataset.timeupExtend))));
@@ -12519,7 +12672,6 @@ async function discardQuickSession() {
   if (store.deskState?.open) await __modules['src/views/deskMode.js']?.closeDeskMode?.();
   store.navigate?.('catalog');
   store.notify();
-  toast('Session discarded (no time logged)', 'info');
 }
 
   return {
@@ -12638,7 +12790,7 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { hexToLab, deltaE2000, matchQuality, mixPaintsHex, normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
+const { store, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
 
 // --------------------------------------------------------------------------
 // Device-only matching preferences (kept out of the synced state)
@@ -13095,7 +13247,6 @@ async function addToShoppingList(p) {
     hex: normalizeHex(p.hex)
   });
   await store.persist();
-  toast(`Added ${p.name} to your shopping list`, 'success');
   return true;
 }
 
@@ -13315,7 +13466,7 @@ function openConvertModal(source, opts = {}) {
     if (opts.onSaved) opts.onSaved(saveMode === 'replace' ? input.id : recipe.id);
     closeModal();
     store.notify();
-    toast(saveMode === 'replace'
+    notice(saveMode === 'replace'
       ? `Converted "${input.name}" to your paints`
       : `Saved "${recipe.name}"${addedPaintsCount ? ` (${addedPaintsCount} paint(s) marked Out / Need)` : ''}`, 'success');
   }
@@ -13850,7 +14001,7 @@ const PV = __modules['src/views/photoViewport.js'];
 const RT = __modules['src/state/recipeTools.js'];
 const { deltaE2000, hexToLab, matchQuality } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal, addModalListener, icon, ribbonHtml } = __modules['src/state/store.js'];
+const { store, esc, notice, showModal, closeModal, addModalListener, icon, ribbonHtml } = __modules['src/state/store.js'];
 
 const PART_NAME_IDEAS = ['Armor', 'Trim', 'Cloth', 'Cloak', 'Skin', 'Leather', 'Metal', 'Gold', 'Silver', 'Weapon', 'Lenses', 'Hair', 'Base', 'Gems', 'Bone'];
 
@@ -13965,7 +14116,7 @@ async function openPhotoRecipeWizard(opts = {}) {
     const sd = traceTap(ax, ay);
     const part = { id: uid('pp'), name: `Part ${s.parts.length + 1}`, seeds: [sd], erases: [], size: 0, fixedMask: null };
     refreshPart(part);
-    if (!part.tones) { toast('That spot is too small. Try the middle of a part, or Add area to grow it.', 'error'); return; }
+    if (!part.tones) { notice('That spot is too small. Try the middle of a part, or Add area to grow it.', 'error'); return; }
     part.metallic = part.tones.metallicHint;
     s.parts.push(part);
     s.activeId = part.id;
@@ -13982,7 +14133,7 @@ async function openPhotoRecipeWizard(opts = {}) {
 
   function tapErase(ax, ay) {
     const part = activePart();
-    if (!part) return toast('Pick a part first, then tap the bit to remove', 'error');
+    if (!part) return notice('Pick a part first, then tap the bit to remove', 'error');
     const sd = traceTap(ax, ay);
     // An erase never removes more than the part has: cap it to a tight region
     sd.T = Math.min(sd.T, part.seeds.length ? Math.min(...part.seeds.filter(x => x.T).map(x => x.T)) : sd.T);
@@ -14012,7 +14163,7 @@ async function openPhotoRecipeWizard(opts = {}) {
       const job = store.state.jobs.find(j => j.id === s.jobId);
       const ph = (job?.photos || []).find(p => p.id === s.photoId);
       if (ph) {
-        store.pushUndo('Crop task photo');
+        store.nameUndo('Crop task photo');
         ph.lastCrop = nextCrop ? { ...nextCrop } : null;
         await store.persist();
       }
@@ -14024,7 +14175,6 @@ async function openPhotoRecipeWizard(opts = {}) {
     if (!last) return;
     if (last.type === 'crop') {
       await applyUserCrop(last.prevCrop, { recordHistory: false });
-      toast('Crop undone', 'info');
       return;
     }
     const part = s.parts.find(p => p.id === last.partId);
@@ -14056,7 +14206,7 @@ async function openPhotoRecipeWizard(opts = {}) {
       s.vpView = { zoom: 1, panX: 0, panY: 0 };
       rebuildAnalysis();
     } catch (err) {
-      toast('Could not read that image. Try a JPEG or PNG.', 'error');
+      notice('Could not read that image. Try a JPEG or PNG.', 'error');
       s.dataUrl = null; s.img = null; s.origImg = null;
     }
     s.busy = false;
@@ -14074,7 +14224,7 @@ async function openPhotoRecipeWizard(opts = {}) {
   function addPart(mask, nameHint) {
     const part = { id: uid('pp'), name: nameHint || `Part ${s.parts.length + 1}`, seeds: [], erases: [], size: 0, fixedMask: mask };
     refreshPart(part);
-    if (!part.tones) { toast('That area is too small. Try tapping the middle of a part.', 'error'); return; }
+    if (!part.tones) { notice('That area is too small. Try tapping the middle of a part.', 'error'); return; }
     part.metallic = part.tones.metallicHint;
     s.parts.push(part);
     s.activeId = part.id;
@@ -14374,7 +14524,7 @@ async function openPhotoRecipeWizard(opts = {}) {
     body.querySelectorAll('[data-pw-tool]').forEach(b => b.addEventListener('click', () => { s.tool = b.dataset.pwTool; render(); }));
     body.querySelector('#pw-wb-auto')?.addEventListener('click', () => {
       const g = PP.whiteBalanceGrayWorld(s.rgba, s.w, s.h);
-      if (!g) return toast('Could not estimate a color fix for this photo', 'error');
+      if (!g) return notice('Could not estimate a color fix for this photo', 'error');
       s.gains = g; s.wbMode = 'auto'; rebuildAnalysis(); render();
     });
     body.querySelector('#pw-wb-reset')?.addEventListener('click', () => {
@@ -14413,7 +14563,6 @@ async function openPhotoRecipeWizard(opts = {}) {
         onTransform: ({ zoom, panX, panY }) => { s.vpView = { zoom, panX, panY }; },
         onCropApply: async ({ crop, rememberCrop }) => {
           await applyUserCrop(crop, { recordHistory: true, rememberCrop });
-          toast('Crop applied before analysis', 'success');
           render();
         },
         onTap: ({ nx, ny, inside }) => {
@@ -14422,10 +14571,9 @@ async function openPhotoRecipeWizard(opts = {}) {
           const ay = Math.min(s.h - 1, Math.max(0, Math.floor(ny * s.h)));
           if (s.tool === 'wb') {
             const g = PP.whiteBalanceFromPatch(s.rgba, s.w, s.h, ax, ay, 3);
-            if (!g) return toast('Tap a spot inside the photo', 'error');
+            if (!g) return notice('Tap a spot inside the photo', 'error');
             s.gains = g; s.wbMode = 'tap'; s.tool = 'part';
             rebuildAnalysis();
-            toast('Colors corrected. Now tap the parts.', 'success');
             render();
             return;
           }
@@ -14497,7 +14645,7 @@ async function openPhotoRecipeWizard(opts = {}) {
   }
 
   async function save() {
-    if (!s.parts.length) return toast('Add at least one part first', 'error');
+    if (!s.parts.length) return notice('Add at least one part first', 'error');
     // Used to pre-fill a task's steps: hand back owned paints only, and leave
     // the rest blank for the painter to pick, so nothing is added to the rack.
     if (opts.onApply) {
@@ -14553,7 +14701,7 @@ async function openPhotoRecipeWizard(opts = {}) {
     if (opts.onSaved) opts.onSaved(recipe.id);
     closeModal();
     store.notify();
-    toast(`Saved "${recipe.name}"${addedPaintsCount ? ` (${addedPaintsCount} paint(s) marked Out / Need)` : ''}`, 'success');
+    notice(`Saved "${recipe.name}"${addedPaintsCount ? ` (${addedPaintsCount} paint(s) marked Out / Need)` : ''}`, 'success');
   }
 
   // Paste a screenshot while the wizard is open
@@ -14586,7 +14734,7 @@ __modules['src/views/schemeTools.js'] = (function () {
 const { normalizeHex, hexToLab, labToHex, deltaE2000, mixPaintsHex } = __modules['src/utils/color.js'];
 const { hexToLch, lchToHex, labHueToArtist, artistToLabHue } = __modules['src/utils/paletteEngine.js'];
 const RT = __modules['src/state/recipeTools.js'];
-const { store, esc, toast, showModal, closeModal, icon, inkOn } = __modules['src/state/store.js'];
+const { store, esc, notice, showModal, closeModal, icon, inkOn } = __modules['src/state/store.js'];
 
 const picker = () => __modules['src/views/recipesView.js']?.openInventoryPaintPicker;
 
@@ -14786,7 +14934,7 @@ function openBlendLadder(opts = {}) {
       const idx = Number(b.dataset.blSuggest);
       const from = paintById(s.ids[idx === 2 ? 0 : 2]);
       const pick = from && suggestPartner(from, idx === 2 ? 1 : -1);
-      if (!pick) return toast(`None of your paints is a good ${idx === 2 ? 'highlight' : 'shadow'} for ${from?.name || 'that'}. Pick one yourself.`, 'info');
+      if (!pick) return notice(`None of your paints is a good ${idx === 2 ? 'highlight' : 'shadow'} for ${from?.name || 'that'}. Pick one yourself.`, 'info');
       s.ids[idx] = pick.id;
       render();
     }));
@@ -14826,7 +14974,7 @@ function openBlendLadder(opts = {}) {
     let savedId = recipe.id;
     if (s.dest === 'add') {
       const target = store.state.recipes.find(r => r.id === s.targetRecipeId);
-      if (!target) return toast('Pick a recipe to add the ladder to', 'error');
+      if (!target) return notice('Pick a recipe to add the ladder to', 'error');
       target.sections = [...(target.sections || []), ...recipe.sections];
       savedId = target.id;
     } else {
@@ -14836,7 +14984,7 @@ function openBlendLadder(opts = {}) {
     if (opts.onSaved) opts.onSaved(savedId);
     closeModal();
     store.notify();
-    toast(s.dest === 'add' ? `Added the ladder to "${store.state.recipes.find(r => r.id === savedId)?.name}"` : `Saved "${recipe.name}"`, 'success');
+    notice(s.dest === 'add' ? `Added the ladder to "${store.state.recipes.find(r => r.id === savedId)?.name}"` : `Saved "${recipe.name}"`, 'success');
   }
 
   showModal('Blend ladder', '<div></div>', { xl: true });
@@ -14858,7 +15006,7 @@ const { findMixRecipes } = __modules['src/utils/pigmentMix.js'];
 const { sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const RT = __modules['src/state/recipeTools.js'];
-const { store, esc, toast, showModal, closeModal, icon, inkOn } = __modules['src/state/store.js'];
+const { store, esc, notice, showModal, closeModal, icon, inkOn } = __modules['src/state/store.js'];
 
 const PREFS_KEY = 'squadbench_mix_finder_v1';
 const NEW_PART = '__new';
@@ -15345,7 +15493,7 @@ function openMixFinder(opts = {}) {
     let addedTo = '';
     if (s.dest === 'add') {
       const target = store.state.recipes.find(r => r.id === s.targetRecipeId);
-      if (!target) return toast('Pick a recipe to add the mix to', 'error');
+      if (!target) return notice('Pick a recipe to add the mix to', 'error');
       const part = s.partId !== NEW_PART ? (target.sections || []).find(x => x.id === s.partId) : null;
       if (part) {
         // Append to the chosen Part (right after the step "Find a mix" started from, when it came from there).
@@ -15365,7 +15513,7 @@ function openMixFinder(opts = {}) {
     if (opts.onSaved) opts.onSaved(savedId);
     closeModal();
     store.notify();
-    toast(s.dest === 'add' ? `Added the mix to "${store.state.recipes.find(r => r.id === savedId)?.name}"${addedTo ? ` › ${addedTo}` : ''}` : `Saved "${recipe.name}"`, 'success');
+    notice(s.dest === 'add' ? `Added the mix to "${store.state.recipes.find(r => r.id === savedId)?.name}"${addedTo ? ` › ${addedTo}` : ''}` : `Saved "${recipe.name}"`, 'success');
   }
 
   showModal('Mix finder', '<div></div>', { xl: true });
@@ -15383,7 +15531,7 @@ __modules['src/views/sessionPrep.js'] = (function () {
 // one-tap swap to an owned in-stock equivalent for Low / Out paints.
 // ==========================================================================
 const { findClosestPaints } = __modules['src/utils/color.js'];
-const { store, STOCK_LABELS, esc, toast, showModal, icon } = __modules['src/state/store.js'];
+const { store, STOCK_LABELS, esc, notice, showModal, icon } = __modules['src/state/store.js'];
 
 // Per-job set of paintIds pulled onto the desk (persisted on this device)
 const PULLED_PAINTS_LS_KEY = 'squadbench_pulled_paints_v1';
@@ -15467,7 +15615,7 @@ function collectJobPrepPaints(job, opts = {}) {
 
 async function swapPaintInJob(job, oldPaintId, newPaintId) {
   if (!job || !oldPaintId || !newPaintId || oldPaintId === newPaintId) return 0;
-  store.pushUndo();
+  store.nameUndo();
   let replacements = 0;
 
   // Replace in direct job.paintIds
@@ -15637,7 +15785,6 @@ function openSessionPrepModal(jobId, opts = {}) {
         const newP = store.getPaint(newId);
         const count = await swapPaintInJob(freshJob, oldId, newId);
         if (count > 0) {
-          toast(`Swapped ${oldP?.name || 'paint'} for ${newP?.name || 'substitute'}`, 'success', { undoable: true });
           if (opts.onAfterSwap) opts.onAfterSwap();
           render();
         }
@@ -15650,7 +15797,6 @@ function openSessionPrepModal(jobId, opts = {}) {
         p.stock = 'out';
         await store.persist();
         store.notify();
-        toast(`Added "${p.name}" to the shopping list`, 'info');
         render();
       });
     });
@@ -15672,7 +15818,8 @@ __modules['src/views/deskMode.js'] = (function () {
 const { findClosestPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJobPartIfFinished, formatHMS, formatMinutes, esc, toast, icon, inkOn, TECHNIQUES, closeModal, dragRow } = __modules['src/state/store.js'];
+const { updateUndoButtons } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJobPartIfFinished, formatHMS, formatMinutes, esc, notice, icon, inkOn, TECHNIQUES, closeModal, dragRow } = __modules['src/state/store.js'];
 const {
   getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer,
   discardTimer, getSessionToolsState, formatCountdownMMSS,
@@ -15685,7 +15832,7 @@ let showEndSessionModal = false;
 
 async function acquireWakeLock() {
   if (!('wakeLock' in navigator)) {
-    toast('Screen Wake Lock not supported by this browser', 'info');
+    notice('Screen Wake Lock not supported by this browser', 'info');
     return false;
   }
   try {
@@ -15857,7 +16004,7 @@ async function openDeskMode(jobId = null, opts = {}) {
   const job = getDeskJob();
   if (job && opts.stepKey) sq.setDeskStepForJob(job.id, store.getFlattenedJobSteps(job).findIndex(s => s.stepKey === opts.stepKey));
   if (!job) {
-    toast('Create a paint task first to launch Focus', 'info');
+    notice('Create a paint task first to launch Focus', 'info');
     return;
   }
 
@@ -15974,7 +16121,11 @@ async function completeDeskStepFromHome(jobId) {
   job.completedSteps = job.completedSteps || [];
   job.batchMatrix = job.batchMatrix || {};
   if (job.completedSteps.includes(step.stepKey)) return false;
-  store.pushUndo('Mark step done');
+  // The place on the desk is kept outside the saved data, so undo puts it back too.
+  store.nameUndo('Step done', () => {
+    __modules['src/state/smartQueue.js'].setDeskStepForJob(jobId, idx);
+    if (store.deskState.jobId === jobId) store.deskState.stepIdx = idx;
+  });
   const left = remainingModels(job, step.stepKey);
   job.completedSteps.push(step.stepKey);
   job.batchMatrix[step.stepKey] = Array.from({ length: Math.max(1, job.modelCount || 1) }, (_, i) => i);
@@ -16296,9 +16447,11 @@ async function renderDeskOverlay() {
           ${activeTimer
             ? (isPaused ? timerBtn('desk-timer-resume', 'play', 'Resume timer') : timerBtn('desk-timer-pause', 'pause', 'Pause timer'))
             : timerBtn('desk-timer-start', 'play', 'Start timer')}
+          <button type="button" data-undo class="btn btn-ghost icon-btn undo-btn" aria-label="Nothing to undo" disabled>${icon('undo')}</button>
           <button id="desk-end-btn" type="button" class="btn btn-secondary">End</button>
         </div>
       </header>
+      <div id="desk-notice" class="notice-host"></div>
 
       <div class="desk-a1-shell">
       <div class="desk-a1-grid${run || queueHtml ? '' : ' solo'}">
@@ -16396,6 +16549,7 @@ async function renderDeskOverlay() {
 
   // Bind Design A1 At the Desk events
   document.getElementById('desk-leave')?.addEventListener('click', () => closeDeskMode());
+  updateUndoButtons();
   document.getElementById('desk-end-btn')?.addEventListener('click', () => {
     showEndSessionModal = true;
     renderDeskOverlay();
@@ -16445,15 +16599,13 @@ async function renderDeskOverlay() {
     await store.persist();
     store.notify();
     renderDeskOverlay();
-    toast(`${job.title} → ${STATUS_LABELS.done}`, 'success');
   });
 
   document.getElementById('desk-check-step')?.addEventListener('click', async () => {
     if (!current) return;
     const wasDone = (job.completedSteps || []).includes(current.stepKey);
-    store.pushUndo(wasDone ? 'Marked step not done' : 'Step done');
+    store.nameUndo(wasDone ? 'Marked step not done' : 'Step done');
     await toggleDeskStepComplete(job, current.stepKey);
-    toast(wasDone ? 'Step marked not done' : 'Step done', wasDone ? 'info' : 'success', { onUndo: async () => { await store.popUndo(); renderDeskOverlay(); } });
   });
   document.getElementById('desk-prev-step')?.addEventListener('click', () => {
     ds.stepIdx = Math.max(0, ds.stepIdx - 1);
@@ -16466,7 +16618,6 @@ async function renderDeskOverlay() {
 
   const sq = __modules['src/state/smartQueue.js'];
   const redraw = async () => { await store.persist(); store.notify(); renderDeskOverlay(); };
-  const undo = async () => { await store.popUndo(); renderDeskOverlay(); };
   // Move to a step and time it from now: picking it means "I'm starting this".
   const goTo = async idx => {
     const active = store.state.activeTimer;
@@ -16481,14 +16632,13 @@ async function renderDeskOverlay() {
   root.querySelectorAll('[data-desk-tick]').forEach(btn => btn.addEventListener('click', async () => {
     const step = steps[Number(btn.dataset.deskTick)];
     const wasDone = (job.completedSteps || []).includes(step.stepKey);
-    store.pushUndo(wasDone ? 'Marked step not done' : 'Step done');
+    store.nameUndo(wasDone ? 'Marked step not done' : 'Step done');
     await toggleDeskStepComplete(job, step.stepKey);
-    toast(wasDone ? 'Step marked not done' : 'Step done', wasDone ? 'info' : 'success', { onUndo: undo });
   }));
 
   const saveOrder = async keys => {
     if (keys.join() === steps.map(s => s.stepKey).join()) return;
-    store.pushUndo('Reordered steps');
+    store.nameUndo('Reordered steps');
     job.stepOrder = keys;
     job.updatedAt = Date.now();
     ds.stepIdx = Math.max(0, keys.indexOf(current.stepKey));
@@ -16528,7 +16678,6 @@ async function renderDeskOverlay() {
     const made = Steps.recipeFromOrder(job);
     if (!made) return;
     await redraw();
-    toast(`Saved "${made.name}" to Recipes`, 'success');
   });
 
   const afterAdd = async id => {
@@ -16559,7 +16708,7 @@ async function renderDeskOverlay() {
         store.notify();
         back();
         const missed = found.length - added;
-        toast(`${added} step${added === 1 ? '' : 's'} added${missed ? `, ${missed} skipped with no paint in your rack` : ''}`, added ? 'success' : 'info');
+        notice(`${added} step${added === 1 ? '' : 's'} added${missed ? `, ${missed} skipped with no paint in your rack` : ''}`, added ? 'success' : 'info');
       }
     });
   });
@@ -16588,10 +16737,9 @@ async function renderDeskOverlay() {
     await redraw();
   });
   document.getElementById('desk-own-remove')?.addEventListener('click', async () => {
-    store.pushUndo('Removed step');
+    store.nameUndo('Removed step');
     Steps.removeTaskStep(job, current.stepKey);
     await redraw();
-    toast('Step removed', 'info', { onUndo: undo });
   });
 
   document.getElementById('desk-photo')?.addEventListener('change', async e => {
@@ -16602,7 +16750,7 @@ async function renderDeskOverlay() {
       job.photos = job.photos || [];
       job.photos.push({ id: uid('ph'), label: 'wip', dataUrl, createdAt: Date.now(), pins: [] });
     } catch {
-      toast('Could not read that image. Try a JPEG or PNG.', 'error');
+      notice('Could not read that image. Try a JPEG or PNG.', 'error');
       return;
     }
     job.updatedAt = Date.now();
@@ -16769,7 +16917,7 @@ __modules['src/views/sessionStart.js'] = (function () {
 // Session tab: pick a color or a task, and start painting it on every
 // model that needs it.
 // ==========================================================================
-const { store, esc, toast, icon, UI_ICONS, tileHtml, jobColors } = __modules['src/state/store.js'];
+const { store, esc, notice, icon, UI_ICONS, tileHtml, jobColors } = __modules['src/state/store.js'];
 const Runs = __modules['src/state/runs.js'];
 const timer = __modules['src/state/timer.js'];
 
@@ -16843,7 +16991,6 @@ async function startTask(jobId) {
   const items = (open.length ? open : [{ stepKey: '' }]).map(s => ({ jobId: job.id, stepKey: s.stepKey }));
   startClock(limit === 'open' ? null : { kind: 'quick', startedAt: Date.now(), startedDone: [], items }, limit);
   await paint(job.id);
-  toast(limit === 'open' ? 'Timer started' : `Alarm set for ${ringTime(Date.now() + limit * 60000)}`, 'success');
 }
 
 // Start the ticked tasks: the painting screen goes through them one at a time,
@@ -17254,7 +17401,7 @@ __modules['src/views/rackAudit.js'] = (function () {
 // In stock / Low / Out. Progress is device-only (localStorage).
 // ==========================================================================
 const { PAINT_TYPES } = __modules['src/data/masterPaints.js'];
-const { store, STOCK_LABELS, esc, toast, icon, inkOn } = __modules['src/state/store.js'];
+const { store, STOCK_LABELS, esc, notice, icon, inkOn } = __modules['src/state/store.js'];
 
 const LS_KEY = 'squadbench_rack_audit_v1';
 const PERSIST_DELAY = 700;
@@ -17424,7 +17571,6 @@ async function undoAll() {
   summary.newlyOut = 0;
   summary.undone = n;
   render();
-  toast(`Restored ${n} paint${n === 1 ? '' : 's'}`, 'info');
 }
 
 // ---------- rendering ----------
@@ -17628,7 +17774,7 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { hexToRgb, rgbToHex, hexToLab, deltaE2000, normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STOCK_LABELS, esc, toast, showModal, icon } = __modules['src/state/store.js'];
+const { store, STOCK_LABELS, esc, notice, showModal, icon } = __modules['src/state/store.js'];
 
 const HUE_COLS = [
   { key: 'red', label: 'Red', deg: 0, sample: '#c83232' },
@@ -18037,7 +18183,6 @@ function openRackMapModal() {
           });
           await store.persist();
           store.notify();
-          toast(`Added "${mp.name}" to your shopping list`, 'success');
           render();
         });
       });
@@ -18059,7 +18204,7 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 const { MASTER_PAINTS, PAINT_TYPES } = __modules['src/data/masterPaints.js'];
 const { normalizeHex, findClosestPaints } = __modules['src/utils/color.js'];
 const { uid, inferPaintType } = __modules['src/db/storage.js'];
-const { store, STOCK_LABELS, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon } = __modules['src/state/store.js'];
+const { store, STOCK_LABELS, esc, notice, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon } = __modules['src/state/store.js'];
 
 // Header button for the Paints tab. CSV import and export, Rack Map and Rack
 // Audit live on the Tools tab.
@@ -18438,10 +18583,10 @@ function renderShoppingSubView(container, shop) {
     }
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
-      toast('Shopping list copied to clipboard', 'success');
+      notice('Shopping list copied to clipboard', 'success');
     } catch {
       downloadFile('hobby_shopping_list.txt', lines.join('\n'), 'text/plain');
-      toast('Downloaded shopping list', 'success');
+      notice('Downloaded shopping list', 'success');
     }
   });
 
@@ -18452,7 +18597,6 @@ function renderShoppingSubView(container, shop) {
       p.stock = 'in_stock';
       await store.persist();
       store.notify();
-      toast(`${p.name} marked in stock`, 'success');
     });
   });
 
@@ -18474,7 +18618,6 @@ function renderShoppingSubView(container, shop) {
       });
       await store.persist();
       store.notify();
-      toast(`Added ${ex.name} to your rack`, 'success');
     });
   });
 
@@ -18732,7 +18875,6 @@ function renderMasterCatalogSubView(container) {
       // store.notify() patches the cards in place (refreshPaintsView), so
       // the page never moves under the user's finger.
       store.notify();
-      toast(`Added ${mp.name} to your rack`, 'success');
     } else if (addMasterShop) {
       const mp = MASTER_PAINTS.find(x => x.catalogId === addMasterShop);
       if (!mp || btn.disabled) return;
@@ -18750,7 +18892,6 @@ function renderMasterCatalogSubView(container) {
       });
       await store.persist();
       store.notify();
-      toast(`Added ${mp.name} to your shopping list`, 'success');
     } else if (equivMaster) {
       const mp = MASTER_PAINTS.find(x => x.catalogId === equivMaster);
       if (mp) openEquivalenceModal(mp);
@@ -18864,7 +19005,6 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
       });
       await store.persist();
       store.notify();
-      toast(`Added ${mp.name} to your rack`, 'success');
       openEquivalenceModal(sourcePaint, opts);
     });
   });
@@ -18885,7 +19025,6 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
       });
       await store.persist();
       store.notify();
-      toast(`Added ${mp.name} to your shopping list`, 'success');
     });
   });
 }
@@ -18899,7 +19038,7 @@ function recipeStepsUsing(rec, paintId) {
 // Replace one paint with another in the chosen recipes, and in the paint lists
 // of the tasks that use them.
 async function swapPaintInRecipes(recipeIds, oldId, newId) {
-  store.pushUndo(`Swap ${store.getPaint(oldId)?.name} for ${store.getPaint(newId)?.name}`);
+  store.nameUndo(`Swap ${store.getPaint(oldId)?.name} for ${store.getPaint(newId)?.name}`);
   const chosen = new Set(recipeIds);
   for (const rec of store.state.recipes.filter(r => chosen.has(r.id))) {
     for (const st of recipeStepsUsing(rec, oldId)) {
@@ -18981,7 +19120,6 @@ function openSwapRecipesModal(source, newId, opts = {}) {
     go.disabled = true;
     await swapPaintInRecipes(ids, source.id, newId);
     if (opts.onBack) opts.onBack(); else closeModal();
-    toast(`Swapped ${source.name} for ${next.name} in ${ids.length} recipe${ids.length === 1 ? '' : 's'}`, 'success', { onUndo: () => store.popUndo() });
   });
 }
 
@@ -19136,7 +19274,6 @@ function openPaintModal(paintId = null) {
     await store.persist();
     closeModal();
     store.notify();
-    toast('Paint saved', 'success');
   });
 }
 
@@ -19201,7 +19338,6 @@ function exportPaintsCsv() {
     )
     .join('\n');
   downloadFile('paint_inventory_v2.csv', header + rows, 'text/csv');
-  toast('Exported rack CSV', 'success');
 }
 
 function openCsvImportModal() {
@@ -19280,7 +19416,7 @@ function openCsvImportModal() {
   document.getElementById('csv-confirm').addEventListener('click', async () => {
     const idx = {};
     document.querySelectorAll('[data-csv-map]').forEach(sel => { idx[sel.dataset.csvMap] = Number(sel.value); });
-    if (idx.name < 0) return toast('Choose which column has the paint name', 'error');
+    if (idx.name < 0) return notice('Choose which column has the paint name', 'error');
     let added = 0;
     parsedRows.forEach(r => {
       const name = (r[idx.name] || '').trim();
@@ -19300,7 +19436,7 @@ function openCsvImportModal() {
     await store.persist();
     closeModal();
     store.notify();
-    toast(`Imported ${added} paint(s)`, 'success');
+    notice(`Imported ${added} paint(s)`, 'success');
   });
 }
 
@@ -19316,7 +19452,7 @@ const { paintKey, sharesItsName } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 const { normalizeHex, mixPaintsHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
+const { store, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
 
 // --- Minimal Standard QR Code Encoder (Byte Mode, Error Correction Level L, Versions 1..20) ---
 const QR_VER_L = [
@@ -20050,23 +20186,22 @@ async function openShareRecipeModal(recipeId, { onDownloadJson } = {}) {
     document.getElementById(id)?.addEventListener('click', async () => {
       try {
         const res = await shareRecipeCard(rec, kind);
-        if (res === 'downloaded') toast(`Card ${label} saved`, 'success');
-        else if (res === 'shared') toast(`Card ${label} shared`, 'success');
-        else if (res === 'failed') toast(`Could not make the card ${label}`, 'error');
+        if (res === 'downloaded') notice(`Card ${label} saved`, 'success');
+        else if (res === 'failed') notice(`Could not make the card ${label}`, 'error');
       } catch (err) {
         console.error('Recipe card export failed', err);
-        toast(`Could not make the card ${label}`, 'error');
+        notice(`Could not make the card ${label}`, 'error');
       }
     });
   }
   document.getElementById('share-copy-url')?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast('Share link copied', 'success');
+      notice('Share link copied', 'success');
     } catch {
       const inp = document.getElementById('share-recipe-url');
       inp?.select();
-      toast('Link selected. Press Ctrl or Cmd + C to copy.', 'info');
+      notice('Link selected. Press Ctrl or Cmd + C to copy.', 'info');
     }
   });
   document.getElementById('share-print-card')?.addEventListener('click', () => printRecipeCard(rec.id));
@@ -20186,12 +20321,11 @@ async function checkIncomingSharedRecipe({ onImported } = {}) {
       store.notify();
       clearHash();
       closeModal();
-      toast(`Imported shared recipe "${imported.name}"`, 'success');
       if (onImported) onImported(imported.id);
     });
     return true;
   } catch {
-    toast('Could not read shared recipe link', 'error');
+    notice('Could not read shared recipe link', 'error');
     try { history.replaceState(null, '', location.pathname + location.search); } catch { /* ignore */ }
     return false;
   }
@@ -20283,9 +20417,9 @@ async function openSharePaletteModal(palette) {
     const inp = body.querySelector('#pal-share-url');
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast('Palette link copied', 'success');
+      notice('Palette link copied', 'success');
     } catch {
-      if (inp) { inp.select(); document.execCommand('copy'); toast('Palette link copied', 'success'); }
+      if (inp) { inp.select(); document.execCommand('copy'); notice('Palette link copied', 'success'); }
     }
   });
 }
@@ -20327,12 +20461,11 @@ async function checkIncomingSharedPalette({ onImported } = {}) {
       store.notify();
       clearHash();
       closeModal();
-      toast(`Saved shared palette "${imported.name}"`, 'success');
       if (onImported) onImported(imported.id);
     });
     return true;
   } catch {
-    toast('Could not read shared palette link', 'error');
+    notice('Could not read shared palette link', 'error');
     try { history.replaceState(null, '', location.pathname + location.search); } catch { /* ignore */ }
     return false;
   }
@@ -20686,7 +20819,7 @@ const PV = __modules['src/views/photoViewport.js'];
 const RT = __modules['src/state/recipeTools.js'];
 const { normalizeHex, hexToLab, labToHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, toast, showModal, closeModal, addModalListener, icon, inkOn } = __modules['src/state/store.js'];
+const { store, esc, notice, showModal, closeModal, addModalListener, icon, inkOn } = __modules['src/state/store.js'];
 
 const ROLE_LABELS = { primary: '60% Primary', secondary: '30% Secondary', accent: '10% Accent', neutral: 'Neutral' };
 
@@ -20743,7 +20876,7 @@ function swatchInfoHtml(match) {
 
 async function savePaletteToStore(palObj, existingId = null) {
   if (!Array.isArray(store.state.palettes)) store.state.palettes = [];
-  store.pushUndo(existingId ? 'Update palette' : 'Save palette');
+  store.nameUndo(existingId ? 'Update palette' : 'Save palette');
   const now = Date.now();
   const idx = existingId ? store.state.palettes.findIndex(p => p.id === existingId) : -1;
   const record = {
@@ -20769,13 +20902,13 @@ async function savePaletteToStore(palObj, existingId = null) {
   else store.state.palettes.unshift(record);
   await store.persist();
   store.notify();
-  toast(`Saved palette "${record.name}"`, 'success');
+  notice(`Saved palette "${record.name}"`, 'success');
   return record;
 }
 
 async function makeRecipeFromPalette(palObj, prefs) {
   const colors = palObj.colors || [];
-  if (!colors.length) return toast('No colors in palette', 'error');
+  if (!colors.length) return notice('No colors in palette', 'error');
   const name = `${String(palObj.name || 'Palette').trim()} Recipe`;
   const spec = {
     name,
@@ -20809,11 +20942,11 @@ async function makeRecipeFromPalette(palObj, prefs) {
     folderId: store.state.folders[0]?.id || '',
     missingStock: 'out'
   });
-  store.pushUndo('Create recipe from palette');
+  store.nameUndo('Create recipe from palette');
   store.state.recipes.push(recipe);
   await store.persist();
   store.notify();
-  toast(`Created recipe "${recipe.name}"${addedPaintsCount ? ` (${addedPaintsCount} paint(s) added as Out)` : ''}`, 'success');
+  notice(`Created recipe "${recipe.name}"${addedPaintsCount ? ` (${addedPaintsCount} paint(s) added as Out)` : ''}`, 'success');
   return recipe;
 }
 
@@ -20826,8 +20959,8 @@ async function addMissingPalettePaintsToShopping(colors, prefs) {
       if (ok) added++;
     }
   }
-  if (added) toast(`Added ${added} missing paint(s) to Shopping List`, 'success');
-  else toast('All palette colors are already matched by owned paints or mixes!', 'info');
+  if (added) notice(`Added ${added} missing paint(s) to Shopping List`, 'success');
+  else notice('All palette colors are already matched by owned paints or mixes!', 'info');
   return added;
 }
 
@@ -20890,7 +21023,7 @@ async function openPaletteFromPhotoModal(opts = {}) {
       const job = store.state.jobs.find(j => j.id === s.jobId);
       const ph = (job?.photos || []).find(p => p.id === s.photoId);
       if (ph) {
-        store.pushUndo('Crop task photo');
+        store.nameUndo('Crop task photo');
         ph.lastCrop = nextCrop ? { ...nextCrop } : null;
         await store.persist();
       }
@@ -20906,7 +21039,7 @@ async function openPaletteFromPhotoModal(opts = {}) {
       s.gains = null; s.wbMode = 'none'; s.wbTap = false;
       extractPalette();
     } catch {
-      toast('Could not read that image. Try a JPEG or PNG.', 'error');
+      notice('Could not read that image. Try a JPEG or PNG.', 'error');
       s.img = null; s.origImg = null;
     }
     s.busy = false;
@@ -21023,7 +21156,6 @@ async function openPaletteFromPhotoModal(opts = {}) {
         },
         onCropApply: async ({ crop, rememberCrop }) => {
           await applyCrop(crop, rememberCrop);
-          toast('Crop applied & palette refreshed', 'success');
           render();
         },
         onTap: ({ nx, ny, inside }) => {
@@ -21031,10 +21163,9 @@ async function openPaletteFromPhotoModal(opts = {}) {
           const ax = Math.min(s.w - 1, Math.max(0, Math.floor(nx * s.w)));
           const ay = Math.min(s.h - 1, Math.max(0, Math.floor(ny * s.h)));
           const g = PP.whiteBalanceFromPatch(s.rgba, s.w, s.h, ax, ay, 3);
-          if (!g) return toast('Tap a neutral spot inside the photo', 'error');
+          if (!g) return notice('Tap a neutral spot inside the photo', 'error');
           s.gains = g; s.wbMode = 'tap'; s.wbTap = false;
           extractPalette();
-          toast('White balance applied', 'success');
           render();
         }
       });
@@ -21050,7 +21181,7 @@ async function openPaletteFromPhotoModal(opts = {}) {
     body.querySelector('#pfp-wb-tap')?.addEventListener('click', () => { s.wbTap = !s.wbTap; render(); });
     body.querySelector('#pfp-wb-auto')?.addEventListener('click', () => {
       const g = PP.whiteBalanceGrayWorld(s.rgba, s.w, s.h);
-      if (!g) return toast('Could not auto-balance this photo', 'error');
+      if (!g) return notice('Could not auto-balance this photo', 'error');
       s.gains = g; s.wbMode = 'auto'; s.wbTap = false;
       extractPalette(); render();
     });
@@ -21197,7 +21328,7 @@ function openPaletteGeneratorModal(opts = {}) {
         }
         if (hexes.length >= 6) break;
       }
-      if (hexes.length < 3) return toast('Recipe has fewer than 3 distinct paint colors', 'error');
+      if (hexes.length < 3) return notice('Recipe has fewer than 3 distinct paint colors', 'error');
       s.name = `${rec.name} Palette`;
       s.count = hexes.length;
       s.colors = PE.assign603010Roles(hexes.map(hex => ({ id: uid('pcol'), hex, locked: false })));
@@ -21332,7 +21463,6 @@ function openPaletteGeneratorModal(opts = {}) {
         s.colors[0].locked = true;
         s.name = s.name || `${paint.name} Palette`;
         render();
-        toast(`Seeded from ${paint.name}`, 'success');
       });
     }
     body.querySelectorAll('[data-pg-var]').forEach(btn => {
@@ -21436,7 +21566,7 @@ const { PAINT_TYPES, MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { PRESET_RECIPES } = __modules['src/data/presetRecipes.js'];
 const { normalizeHex, findClosestPaints, mixPaintsHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, toast, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon, ribbonHtml, tileHtml, jobColors } = __modules['src/state/store.js'];
+const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, notice, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon, ribbonHtml, tileHtml, jobColors } = __modules['src/state/store.js'];
 const { buildRecipeFromSpec, openConvertModal } = __modules['src/state/recipeTools.js'];
 const { openPhotoRecipeWizard } = __modules['src/views/photoRecipe.js'];
 const { SAMPLE_TEXT_RECIPE, inferTechniqueFromPaint, parsePlainTextRecipe } = __modules['src/utils/recipeParser.js'];
@@ -21780,7 +21910,6 @@ function renderRecipesView() {
     pendingFocusRecName = true;
     await store.persist();
     store.notify();
-    toast('Created a new recipe. Type a paint name below to add steps.', 'success');
   };
   document.getElementById('btn-new-recipe')?.addEventListener('click', createBlankRecipe);
 
@@ -21858,11 +21987,10 @@ function bindListBody() {
     const id = btn.dataset.palDel;
     const pal = (store.state.palettes || []).find(p => p.id === id);
     if (!pal) return;
-    store.pushUndo(`Delete palette "${pal.name}"`);
+    store.nameUndo(`Delete palette "${pal.name}"`);
     store.state.palettes = (store.state.palettes || []).filter(p => p.id !== id);
     await store.persist();
     store.notify();
-    toast(`Deleted palette "${pal.name}"`, 'info');
   }));
 }
 
@@ -22170,7 +22298,7 @@ function bindStudioEditorEvents(rec) {
   });
   document.getElementById('studio-rec-name').addEventListener('change', async e => {
     const val = e.target.value.trim();
-    if (!val) return toast('Recipe name cannot be empty', 'error');
+    if (!val) return notice('Recipe name cannot be empty', 'error');
     rec.name = val;
     // Beside the list, rename its entry in place: a rebuild here would swallow
     // the tap that moved focus out of the name.
@@ -22295,7 +22423,6 @@ function bindStudioEditorEvents(rec) {
         stock: 'out'
       };
       store.state.paints.push(newPaint);
-      toast(`Added "${m.name}" to your rack as Out`, 'info');
       return newPaint.id;
     }
 
@@ -22641,7 +22768,7 @@ function openRecipeSwapModal(rec, sIdx, stIdx, cIdx) {
   async function applySwap(newId, all) {
     const target = store.getPaint(newId);
     if (!target) return;
-    store.pushUndo(`Swap ${src.name} for ${target.name}`);
+    store.nameUndo(`Swap ${src.name} for ${target.name}`);
     const spots = [[sIdx, stIdx, cIdx], ...(all ? others : [])];
     for (const [a, b, d] of spots) {
       const step = rec.sections[a].steps[b];
@@ -22650,9 +22777,6 @@ function openRecipeSwapModal(rec, sIdx, stIdx, cIdx) {
     }
     await store.persist();
     renderRecipesView();
-    toast(`Swapped ${src.name} for ${target.name}${spots.length > 1 ? ` in ${spots.length} steps` : ''}`, 'success', {
-      onUndo: () => store.popUndo()
-    });
   }
 }
 
@@ -22702,7 +22826,7 @@ function openCopyPartModal(targetRec) {
         btn.innerHTML = `${icon('check')}Copied`;
         btn.classList.remove('btn-soft');
         btn.classList.add('btn-emerald');
-        toast(`Copied "${cloned.partName}" into "${targetRec.name}"`, 'success');
+        notice(`Copied "${cloned.partName}" into "${targetRec.name}"`, 'success');
       });
     });
   }
@@ -22929,7 +23053,7 @@ function openPasteTextRecipeModal(targetRecId = null, opts = {}) {
       store.notify();
       closeModal();
       opts.onSaved?.(targetRec.id);
-      toast(`Added ${plural(builtSections.length, 'part')} to "${targetRec.name}"${addedPaints ? `, ${plural(addedPaints, 'paint')} added to your rack` : ''}`, 'success');
+      notice(`Added ${plural(builtSections.length, 'part')} to "${targetRec.name}"${addedPaints ? `, ${plural(addedPaints, 'paint')} added to your rack` : ''}`, 'success');
     } else {
       const nameVal = document.getElementById('pt-name').value.trim() || `${builtSections[0].partName} Scheme`;
       const folderId = document.getElementById('pt-folder').value;
@@ -22948,7 +23072,7 @@ function openPasteTextRecipeModal(targetRecId = null, opts = {}) {
       store.notify();
       closeModal();
       opts.onSaved?.(newRec.id);
-      toast(`Created "${newRec.name}" (${plural(lastParsed.stats.totalSteps, 'step')})${addedPaints ? `, ${plural(addedPaints, 'paint')} added to your rack` : ''}`, 'success');
+      notice(`Created "${newRec.name}" (${plural(lastParsed.stats.totalSteps, 'step')})${addedPaints ? `, ${plural(addedPaints, 'paint')} added to your rack` : ''}`, 'success');
     }
   });
 }
@@ -22974,7 +23098,6 @@ async function applyRecipeToJob(recipeId, jobId) {
   job.updatedAt = Date.now();
   await store.persist();
   store.notify();
-  toast(`Applied "${rec.name}" to ${job.title}`, 'success');
 }
 
 function openApplyRecipeModal(recipeId) {
@@ -23073,12 +23196,6 @@ function openPresetRecipesModal(opts = {}) {
       closeModal();
       store.notify();
       opts.onSaved?.(newRec.id);
-      toast(
-        addedPaintsCount > 0
-          ? `Loaded "${pr.name}", ${plural(addedPaintsCount, 'paint')} added to your rack`
-          : `Loaded "${pr.name}" using paints you own`,
-        'success'
-      );
     });
   });
 
@@ -23120,7 +23237,6 @@ function exportSingleRecipeJson(recipeId) {
 
   const slug = rec.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'recipe';
   downloadFile(`${slug}.recipe.json`, JSON.stringify(payload, null, 2), 'application/json');
-  toast(`Exported "${rec.name}" as JSON`, 'success');
 }
 
 function handleSingleRecipeImport(e, opts = {}) {
@@ -23188,9 +23304,8 @@ function handleSingleRecipeImport(e, opts = {}) {
       await store.persist();
       store.notify();
       opts.onSaved?.(imported.id);
-      toast(`Imported recipe "${imported.name}"`, 'success');
     } catch {
-      toast('Could not read recipe JSON file', 'error');
+      notice('Could not read recipe JSON file', 'error');
     }
   };
   reader.readAsText(file);
@@ -23213,7 +23328,7 @@ __modules['src/views/queueView.js'] = (function () {
 // Up Next queue helpers (the queue itself lives on Home; the old Painting
 // Queue screen was removed).
 // ==========================================================================
-const { store, toast } = __modules['src/state/store.js'];
+const { store, notice } = __modules['src/state/store.js'];
 
 function isJobInQueue(job) {
   return Boolean(job) && job.inQueue !== false;
@@ -23222,7 +23337,7 @@ function isJobInQueue(job) {
 async function setJobInQueue(jobId, inQueue) {
   const job = store.state.jobs.find(j => j.id === jobId);
   if (!job) return;
-  store.pushUndo();
+  store.nameUndo();
   job.inQueue = Boolean(inQueue);
   if (job.inQueue) {
     const maxOrder = store.state.jobs.reduce((m, j) => Math.max(m, Number(j.queueOrder) || 0), 0);
@@ -23231,11 +23346,6 @@ async function setJobInQueue(jobId, inQueue) {
   job.updatedAt = Date.now();
   await store.persist();
   store.notify();
-  toast(
-    job.inQueue ? `Added "${job.title}" to Queue` : `Removed "${job.title}" from Queue`,
-    job.inQueue ? 'success' : 'info',
-    { undoable: true }
-  );
 }
 
 async function toggleJobInQueue(jobId) {
@@ -23266,7 +23376,6 @@ async function moveJobToTopInQueue(jobId) {
   sorted.forEach((j, i) => { j.queueOrder = i + 1; });
   await store.persist();
   store.notify();
-  toast(`Moved "${moved.title}" to top of queue`, 'success');
 }
 
   return { moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue };
@@ -23280,7 +23389,7 @@ __modules['src/views/bulkJobs.js'] = (function () {
 // work exactly as they do for jobs added one at a time.
 // ==========================================================================
 const { uid, lookupJobStatus } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusLabel, jobStatusClass, esc, toast, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusLabel, jobStatusClass, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
 
 const MASS_ADD_PREFS_KEY = 'squadbench_mass_add_prefs_v1';
 
@@ -23407,7 +23516,7 @@ function existingTitleSet() {
 
 async function commitNewJobs(jobs, { newFolderName = '', label = 'Mass Add' } = {}) {
   if (!jobs.length) return 0;
-  store.pushUndo(label);
+  store.nameUndo(label);
   if (newFolderName) {
     let folder = findFolderByName(newFolderName);
     if (!folder) {
@@ -23645,7 +23754,6 @@ function openMassAddModal() {
     const n = await commitNewJobs(jobs, { newFolderName: opts.newFolderName, label: `Mass Add (${jobs.length})` });
     closeModal();
     const withRecipe = opts.recipeIds.length ? ` with ${opts.recipeIds.length === 1 ? (store.state.recipes.find(r => r.id === opts.recipeIds[0])?.name || 'recipe') : opts.recipeIds.length + ' recipes'}` : '';
-    toast(`Added ${n} task${n === 1 ? '' : 's'} as ${STATUS_LABELS[opts.status]}${withRecipe}`, 'success', { onUndo: () => store.popUndo() });
   });
 
   renderPreview();
@@ -23950,7 +24058,7 @@ function planCsvImport(text, { matchByName = true } = {}) {
 async function applyCsvImport(plan) {
   const todo = plan.rows.filter(r => r.kind === 'new' || r.kind === 'update');
   if (!todo.length) return { added: 0, updated: 0 };
-  store.pushUndo(`CSV import (${todo.length})`);
+  store.nameUndo(`CSV import (${todo.length})`);
   plan.newFolders.forEach(f => { if (!store.state.folders.some(x => x.id === f.id)) store.state.folders.push({ ...f }); });
   const today = new Date().toISOString().slice(0, 10);
   let added = 0, updated = 0;
@@ -24034,8 +24142,6 @@ async function exportJobsCsv() {
   // BOM so Excel reads names with accents correctly
   const csv = '﻿' + jobsToCsv();
   const how = await shareOrDownload(csvFileName(), csv, 'text/csv');
-  if (how === 'shared') toast(`Shared ${store.state.jobs.length} tasks as CSV`, 'success');
-  else if (how === 'downloaded') toast(`Saved ${csvFileName()} (${store.state.jobs.length} tasks)`, 'success');
   return how;
 }
 
@@ -24155,7 +24261,7 @@ function openCsvModal() {
     const parts = [];
     if (added) parts.push(`${added} added`);
     if (updated) parts.push(`${updated} updated`);
-    toast(`CSV imported: ${parts.join(', ') || 'no changes'}`, 'success', { onUndo: () => store.popUndo() });
+    notice(`CSV imported: ${parts.join(', ') || 'no changes'}`, 'success');
   });
 }
 
@@ -24175,7 +24281,7 @@ const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas, analyzePhotoValues, sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, toast, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, icon, jobColors, tileHtml, jobRibbonHtml, folderParts, folderColor, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, dragRow } = __modules['src/state/store.js'];
+const { store, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, notice, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, icon, jobColors, tileHtml, jobRibbonHtml, folderParts, folderColor, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, dragRow } = __modules['src/state/store.js'];
 const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
 const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
@@ -24586,12 +24692,11 @@ function renderCatalogView() {
   root.querySelectorAll('[data-hq-rem]').forEach(btn => btn.addEventListener('click', async () => {
     const j = store.state.jobs.find(x => x.id === btn.dataset.hqRem);
     if (!j) return;
-    store.pushUndo(`Removed ${j.title} from queue`);
+    store.nameUndo(`Removed ${j.title} from queue`);
     j.inQueue = false;
     j.updatedAt = Date.now();
     await store.persist();
     store.notify();
-    toast(`Removed "${j.title}" from Queue`, 'info', { onUndo: () => store.popUndo() });
   }));
   root.querySelectorAll('[data-clear-filter]').forEach(btn => btn.addEventListener('click', () => {
     store.catalogFilters[btn.dataset.clearFilter] = 'all';
@@ -24648,16 +24753,15 @@ function renderCatalogView() {
       }).filter(([, key]) => key);
       const skipped = targets.length - plan.length;
       if (!plan.length) {
-        toast(`None of the selected tasks has a "${targetLabel}" step`, 'info');
+        notice(`None of the selected tasks has a "${targetLabel}" step`, 'info');
         return;
       }
-      store.pushUndo(`Bulk set status to ${targetLabel}`);
+      store.nameUndo(`Bulk set status to ${targetLabel}`);
       // Ready on a task with a recipe displays as its first unfinished Part
       // (resolved by getJobStatusKey).
       for (const [j, key] of plan) setJobStatus(j, key);
       await store.persist();
       store.notify();
-      toast(`Updated ${plan.length} task(s) → ${targetLabel}${skipped ? ` · ${skipped} skipped (no such step)` : ''}`, 'success', { onUndo: () => store.popUndo() });
     });
 
     document.getElementById('bulk-status-sel')?.addEventListener('change', e => { bulkStatusChoice = e.target.value; });
@@ -24675,10 +24779,10 @@ function renderCatalogView() {
       if (rid === BULK_NO_RECIPE) {
         const withRecipes = targets.filter(j => (j.appliedRecipeIds || []).length > 0);
         if (!withRecipes.length) {
-          toast('Selected task(s) have no attached recipes', 'info');
+          notice('Selected task(s) have no attached recipes', 'info');
           return;
         }
-        store.pushUndo('Bulk remove recipes');
+        store.nameUndo('Bulk remove recipes');
         const now = Date.now();
         for (const j of withRecipes) {
           detachRecipesFromJob(j, j.appliedRecipeIds);
@@ -24686,23 +24790,21 @@ function renderCatalogView() {
         }
         await store.persist();
         store.notify();
-        toast(`Removed recipes from ${withRecipes.length} task(s)`, 'info', { onUndo: () => store.popUndo() });
         return;
       }
       const rec = store.state.recipes.find(r => r.id === rid);
       if (!rec) return;
-      store.pushUndo(`Bulk attach recipe ${rec.name}`);
+      store.nameUndo(`Bulk attach recipe ${rec.name}`);
       for (const j of targets) {
         await applyRecipeToJob(rid, j.id);
       }
-      toast(`Attached "${rec.name}" to ${targets.length} task(s)`, 'success', { onUndo: () => store.popUndo() });
     });
 
     document.getElementById('bulk-apply-folder')?.addEventListener('click', async () => {
       const fid = document.getElementById('bulk-folder-sel')?.value;
       const targets = getSelectedJobs();
       if (!fid || !targets.length) return;
-      store.pushUndo('Bulk move folder');
+      store.nameUndo('Bulk move folder');
       const now = Date.now();
       for (const j of targets) {
         j.folderId = fid;
@@ -24710,13 +24812,12 @@ function renderCatalogView() {
       }
       await store.persist();
       store.notify();
-      toast(`Moved ${targets.length} task(s) to ${store.getFolderName(fid)}`, 'success', { onUndo: () => store.popUndo() });
     });
 
     document.getElementById('bulk-queue-add')?.addEventListener('click', async () => {
       const targets = getSelectedJobs();
       if (!targets.length) return;
-      store.pushUndo('Bulk add to queue');
+      store.nameUndo('Bulk add to queue');
       let maxOrder = store.state.jobs.reduce((m, j) => Math.max(m, Number(j.queueOrder) || 0), 0);
       const now = Date.now();
       for (const j of targets) {
@@ -24728,13 +24829,12 @@ function renderCatalogView() {
       }
       await store.persist();
       store.notify();
-      toast(`Added ${targets.length} task(s) to Queue`, 'success', { onUndo: () => store.popUndo() });
     });
 
     document.getElementById('bulk-queue-rem')?.addEventListener('click', async () => {
       const targets = getSelectedJobs();
       if (!targets.length) return;
-      store.pushUndo('Bulk remove from queue');
+      store.nameUndo('Bulk remove from queue');
       const now = Date.now();
       for (const j of targets) {
         j.inQueue = false;
@@ -24742,7 +24842,6 @@ function renderCatalogView() {
       }
       await store.persist();
       store.notify();
-      toast(`Removed ${targets.length} task(s) from Queue`, 'info', { onUndo: () => store.popUndo() });
     });
 
     root.querySelectorAll('[data-bulk-toggle]').forEach(el => {
@@ -24769,7 +24868,7 @@ function renderCatalogView() {
 // Save a new queue order: ids in the order they should be painted.
 async function saveQueueOrder(ids, label) {
   const now = Date.now();
-  store.pushUndo(label);
+  store.nameUndo(label);
   ids.forEach((id, i) => {
     const j = store.state.jobs.find(x => x.id === id);
     if (j && j.queueOrder !== i + 1) { j.queueOrder = i + 1; j.updatedAt = now; }
@@ -24804,21 +24903,12 @@ function bindHomeEvents(root) {
     const btn = e.currentTarget;
     btn.disabled = true;
     const jobId = btn.dataset.homeStepDone;
-    const stepIdx = __modules['src/views/deskMode.js'].getDeskStepInfo(jobId)?.idx ?? 0;
-    if (await completeDeskStepFromHome(jobId)) {
-      // The place on the desk is kept outside the saved data, so undo puts it back too.
-      toast('Step done', 'success', { onUndo: () => {
-        __modules['src/state/smartQueue.js'].setDeskStepForJob(jobId, stepIdx);
-        if (store.deskState.jobId === jobId) store.deskState.stepIdx = stepIdx;
-        return store.popUndo();
-      } });
-    }
+    await completeDeskStepFromHome(jobId);
   });
   root.querySelector('[data-paint-later]')?.addEventListener('click', async e => {
     const id = e.currentTarget.dataset.paintLater;
     const ids = queuedJobsInOrder().map(j => j.id).filter(x => x !== id);
     await saveQueueOrder([...ids, id], 'Moved to the end of the queue');
-    toast(`"${store.state.jobs.find(j => j.id === id)?.title}" moved to the end of your queue`, 'info', { onUndo: () => store.popUndo() });
   });
   bindQueueReorder(root);
 }
@@ -25069,7 +25159,6 @@ function openNewJobModal(opts) {
       store.notify();
     }
     openJobModal(job.id);
-    toast('Task created', 'success');
   });
 }
 
@@ -25461,7 +25550,6 @@ function bindJobModalEvents(job) {
     await store.persist();
     store.notify();
     openJobModal(job.id);
-    toast(`${job.title} is now ${getJobStatusLabel(job, store.state, next)}`, 'success');
   });
 
   document.getElementById('jm-plan-session')?.addEventListener('click', () => {
@@ -25568,18 +25656,15 @@ function bindJobModalEvents(job) {
       const sid = btn.dataset.sampleSaveBtn;
       const inp = body.querySelector(`[data-sample-edit-input="${CSS.escape(sid)}"]`);
       const val = Number(inp?.value);
-      if (!Number.isFinite(val) || val <= 0) return toast('Enter minutes > 0', 'error');
+      if (!Number.isFinite(val) || val <= 0) return notice('Enter minutes > 0', 'error');
       const target = (job.stepSamples || []).find(s => s.id === sid);
       if (!target) return;
-      store.pushUndo('Edit step time sample');
+      store.nameUndo('Edit step time sample');
       target.editedMin = Math.round(val * 100) / 100;
       job.updatedAt = Date.now();
       await store.persist();
       store.notify();
       openJobModal(job.id);
-      toast('Updated step sample', 'success', {
-        onUndo: async () => { await store.popUndo(); openJobModal(job.id); }
-      });
     });
   });
 
@@ -25589,15 +25674,12 @@ function bindJobModalEvents(job) {
       const target = (job.stepSamples || []).find(s => s.id === sid);
       if (!target) return;
       const nextExcl = !target.excluded;
-      store.pushUndo(nextExcl ? 'Exclude step sample' : 'Include step sample');
+      store.nameUndo(nextExcl ? 'Exclude step sample' : 'Include step sample');
       target.excluded = nextExcl;
       job.updatedAt = Date.now();
       await store.persist();
       store.notify();
       openJobModal(job.id);
-      toast(nextExcl ? 'Step time excluded' : 'Step time restored', 'info', {
-        onUndo: async () => { await store.popUndo(); openJobModal(job.id); }
-      });
     });
   });
 
@@ -25605,7 +25687,7 @@ function bindJobModalEvents(job) {
     e.preventDefault();
     const fd = new FormData(e.target);
     const mins = (Number(fd.get('hours')) || 0) * 60 + (Number(fd.get('minutes')) || 0);
-    if (mins <= 0) return toast('Enter hours or minutes > 0', 'error');
+    if (mins <= 0) return notice('Enter hours or minutes > 0', 'error');
     job.timeLogs = job.timeLogs || [];
     job.timeLogs.unshift({
       id: uid('tl'),
@@ -25618,7 +25700,6 @@ function bindJobModalEvents(job) {
     await store.persist();
     store.notify();
     openJobModal(job.id);
-    toast(`Logged ${formatMinutes(mins)}`, 'success');
   });
 
   body.querySelectorAll('[data-toggle-step-check]').forEach(chk => {
@@ -25691,9 +25772,8 @@ function bindJobModalEvents(job) {
       await store.persist();
       store.notify();
       openJobModal(job.id);
-      toast('Photo added', 'success');
     } catch {
-      toast('Could not process image file', 'error');
+      notice('Could not process image file', 'error');
     }
   };
   document.getElementById('jm-photo-input').addEventListener('change', handleJobPhotoUpload);
@@ -25726,7 +25806,6 @@ function bindJobModalEvents(job) {
     await store.persist();
     store.notify();
     openJobModal(cloned.id);
-    toast(`Duplicated as "${cloned.title}"`, 'success');
   });
 
   body.querySelectorAll('[data-open-studio-photo]').forEach(imgEl => {
@@ -25740,19 +25819,16 @@ function bindJobModalEvents(job) {
   document.getElementById('jm-delete-job').addEventListener('click', () => {
     confirmDialog({
       title: 'Delete task?',
-      message: `Remove "${job.title}" and its logged sessions? (You can also Undo immediately from the toast.)`,
+      message: `Remove "${job.title}" and its logged sessions? (You can undo this.)`,
       confirmLabel: 'Delete task',
       onConfirm: async () => {
-        store.pushUndo(`Deleted ${job.title}`);
+        store.nameUndo(`Deleted ${job.title}`);
         if (store.state.activeTimer && store.state.activeTimer.jobId === job.id) {
           store.state.activeTimer = null;
         }
         store.state.jobs = store.state.jobs.filter(j => j.id !== job.id);
         await store.persist();
         store.notify();
-        toast(`Deleted "${job.title}"`, 'info', {
-          onUndo: () => store.popUndo()
-        });
       }
     });
   });
@@ -25801,7 +25877,7 @@ function detachRecipesFromJob(job, recipeIdsToRemove) {
 // painter to set in the recipe editor; nothing is guessed from the paint.
 async function saveJobPaintsAsRecipe(job, paintIds, name, { attach = false } = {}) {
   const ids = (paintIds || []).filter(pid => store.getPaint(pid));
-  if (!ids.length) { toast('Pick at least one paint first', 'error'); return null; }
+  if (!ids.length) { notice('Pick at least one paint first', 'error'); return null; }
   const recipeName = String(name || '').trim() || `${job.title} Palette`;
   const recipe = {
     id: uid('rec'),
@@ -25822,7 +25898,7 @@ async function saveJobPaintsAsRecipe(job, paintIds, name, { attach = false } = {
       }))
     }]
   };
-  store.pushUndo(`Saved palette as recipe "${recipeName}"`);
+  store.nameUndo(`Saved palette as recipe "${recipeName}"`);
   store.state.recipes.push(recipe);
   if (attach) {
     job.appliedRecipeIds = job.appliedRecipeIds || [];
@@ -25962,7 +26038,6 @@ function openPaintPickerForJob(jobId) {
     const n = selected.size;
     await saveLinks();
     openJobModal(jobId);
-    toast(`Saved ${n} linked paint${n === 1 ? '' : 's'} on ${job.title}`, 'success');
   });
 
   const form = document.getElementById('picker-recipe-form');
@@ -25986,12 +26061,7 @@ function openPaintPickerForJob(jobId) {
     const recipe = await saveJobPaintsAsRecipe(job, ordered, name, { attach });
     if (!recipe) return;
     openJobModal(jobId);
-    toast(`Created recipe "${recipe.name}" with ${ordered.length} paint${ordered.length === 1 ? '' : 's'}${attach ? ' and attached it' : ''}`, 'success', {
-      onUndo: async () => {
-        await store.popUndo();
-        if (store.activeJobId) openJobModal(store.activeJobId);
-      }
-    });
+    notice(`Created recipe "${recipe.name}" with ${ordered.length} paint${ordered.length === 1 ? '' : 's'}${attach ? ' and attached it' : ''}`, 'success');
   });
 }
 
@@ -26242,7 +26312,6 @@ async function openPhotoStudioModal(jobId, photoId) {
       });
       await store.persist();
       store.notify();
-      toast('Linked the three paints to this task', 'success');
     });
 
     body.querySelectorAll('[data-pin-lbl]').forEach(inp => {
@@ -26400,7 +26469,6 @@ function openFoldersModal(opts) {
     await store.persist();
     store.notify();
     renderList();
-    toast('Folder created', 'success');
   });
 
   const fmList = document.getElementById('fm-list');
@@ -26417,7 +26485,7 @@ function openFoldersModal(opts) {
   fmList.addEventListener('click', async e => {
     const btn = e.target.closest('[data-del-folder]');
     if (!btn) return;
-    if (store.state.folders.length <= 1) return toast('Keep at least one folder', 'error');
+    if (store.state.folders.length <= 1) return notice('Keep at least one folder', 'error');
     const id = btn.dataset.delFolder;
     store.state.folders = store.state.folders.filter(f => f.id !== id);
     const fallback = store.state.folders[0].id;
@@ -26442,7 +26510,7 @@ __modules['src/views/achievementsView.js'] = (function () {
 // they stay earned even if the data changes later, and they merge across
 // devices like any other synced collection (earliest unlock time wins).
 // ==========================================================================
-const { store, esc, icon: uiIcon, showModal, toast, TECHNIQUES } = __modules['src/state/store.js'];
+const { store, esc, icon: uiIcon, showModal, notice, TECHNIQUES } = __modules['src/state/store.js'];
 
 const TIERS = {
   bronze:   { label: 'Bronze',   points: 10,  color: '#d08b4f' },
@@ -26883,9 +26951,6 @@ function computeAchievements(state = store.state) {
   return { list, unlockedCount: unlocked.length, total: ACHIEVEMENTS.length, score, maxScore, ctx };
 }
 
-function hasSeenAchievements() {
-  try { return localStorage.getItem(DEVICE_FLAG_KEY) === '1'; } catch { return true; }
-}
 function markSeenAchievements() {
   try { localStorage.setItem(DEVICE_FLAG_KEY, '1'); } catch { /* private mode */ }
 }
@@ -26905,7 +26970,6 @@ function recordNewUnlocks({ retro = false } = {}) {
   return fresh;
 }
 
-const toastedThisSession = new Set();
 let evalTimer = null;
 let evaluating = false;
 
@@ -26914,12 +26978,7 @@ async function evaluateAndCelebrate() {
   evaluating = true;
   try {
     const fresh = recordNewUnlocks();
-    if (fresh.length) {
-      await store.persist();
-      const show = fresh.filter(d => !toastedThisSession.has(d.id));
-      show.forEach(d => toastedThisSession.add(d.id));
-      celebrate(show);
-    }
+    if (fresh.length) await store.persist({ undo: false });
     refreshAchievementBadges();
   } finally {
     evaluating = false;
@@ -26932,101 +26991,13 @@ function scheduleEvaluation() {
 }
 
 // Called once after the store has loaded. Anything already earned from past
-// work is recorded quietly with one summary toast, then live unlocks toast.
+// work is recorded, then new unlocks as they happen.
 async function initAchievements() {
-  watchWindows();
-  const firstTime = !hasSeenAchievements();
   const fresh = recordNewUnlocks({ retro: true });
-  fresh.forEach(d => toastedThisSession.add(d.id));
-  if (fresh.length) await store.persist();
+  if (fresh.length) await store.persist({ undo: false });
   markSeenAchievements();
   refreshAchievementBadges();
-  // On a first visit the welcome sheet takes the stage; the sample army's
-  // achievements are still recorded, just not announced over it.
-  const welcomeShowing = __modules['src/views/welcomeTour.js']?.shouldShowWelcome();
-  if (fresh.length && !welcomeShowing) {
-    if (fresh.length <= 2 && !firstTime) celebrate(fresh);
-    else achievementToast({
-      icon: '🏆',
-      tier: 'gold',
-      title: `${fresh.length} achievement${fresh.length === 1 ? '' : 's'} unlocked`,
-      body: firstTime ? 'Earned from the painting you have already logged. Tap to see them.' : 'Earned from your latest data. Tap to see them.'
-    });
-  }
   store.subscribe(scheduleEvaluation);
-}
-
-// --------------------------------------------------------------------------
-// Toasts
-// --------------------------------------------------------------------------
-
-// Only one achievement toast is ever on screen: new unlocks join the one showing,
-// so a burst of them never covers the page.
-let toastDefs = [];
-let toastTimer = null;
-let shownToast = null; // what the toast on screen says
-let heldToast = null;  // one waiting for an open window to close
-
-const isWindowOpen = () => !document.getElementById('modal-root').classList.contains('hidden');
-
-// A window's buttons sit where the toast appears, so it waits until the window
-// closes. One already showing steps aside and comes back afterwards.
-function watchWindows() {
-  new MutationObserver(() => {
-    if (isWindowOpen()) {
-      const el = document.querySelector('[data-ach-toast]');
-      if (!el) return;
-      clearTimeout(toastTimer);
-      el.remove();
-      heldToast = shownToast;
-    } else if (heldToast) {
-      // Windows often lead straight to another one: make sure this one stays closed.
-      setTimeout(() => {
-        if (!heldToast || isWindowOpen()) return;
-        const next = heldToast;
-        heldToast = null;
-        achievementToast(next);
-      }, 400);
-    }
-  }).observe(document.getElementById('modal-root'), { attributes: true, attributeFilter: ['class'] });
-}
-
-function achievementToast({ icon, tier, title, body }) {
-  const root = document.getElementById('toast-root');
-  if (!root) return;
-  shownToast = { icon, tier, title, body };
-  if (isWindowOpen()) { heldToast = shownToast; return; }
-  root.querySelectorAll('[data-ach-toast]').forEach(e => e.remove());
-  clearTimeout(toastTimer);
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.className = `toast-item ach-toast ach-tier-${tier}`;
-  el.setAttribute('data-ach-toast', '');
-  el.innerHTML = `
-    <span class="ach-medal ach-tier-${tier}">${esc(icon)}</span>
-    <span class="ach-toast-text">
-      <strong>${esc(title)}</strong>
-      <span class="ach-toast-body">${esc(body)}</span>
-    </span>`;
-  el.addEventListener('click', () => { el.remove(); toastDefs = []; openAchievementsModal(); });
-  root.appendChild(el);
-  toastTimer = setTimeout(() => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(6px)';
-    setTimeout(() => { el.remove(); toastDefs = []; }, 260);
-  }, 5200);
-}
-
-function celebrate(defs) {
-  if (!defs.length) return;
-  if (!document.querySelector('[data-ach-toast]') && !heldToast) toastDefs = [];
-  toastDefs = [...toastDefs, ...defs];
-  const [d] = toastDefs;
-  if (toastDefs.length === 1) {
-    achievementToast({ icon: d.icon, tier: d.tier, title: `${d.name} unlocked`, body: `${TIERS[d.tier].label} +${TIERS[d.tier].points} · ${d.desc}` });
-  } else {
-    achievementToast({ icon: d.icon, tier: d.tier, title: `${toastDefs.length} achievements unlocked`, body: toastDefs.map(x => x.name).join(', ') });
-  }
 }
 
 // --------------------------------------------------------------------------
@@ -27143,9 +27114,6 @@ function bindModal() {
 
 function openAchievementsModal() {
   modalFilter = 'all';
-  // They are about to see what the toast would have said.
-  heldToast = null;
-  document.querySelector('[data-ach-toast]')?.remove();
   showModal('Achievements', renderModalBody(), { xl: true });
   bindModal();
 }
@@ -27479,7 +27447,7 @@ __modules['src/views/welcomeTour.js'] = (function () {
 // anyone with a saved paint inventory never sees it. The tour can be replayed
 // from Tools › Settings.
 // ==========================================================================
-const { store, icon, toast, showModal, closeModal, createBlankState } = __modules['src/state/store.js'];
+const { store, icon, notice, showModal, closeModal, createBlankState } = __modules['src/state/store.js'];
 
 const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
@@ -27542,12 +27510,11 @@ function openWelcome() {
 
 async function startClean() {
   closeModal();
-  store.pushUndo('Cleared the sample data');
+  store.nameUndo('Cleared the sample data');
   store.state = createBlankState();
   await store.persist();
   store.notify();
   store.navigate?.('paints');
-  toast('Clean slate ready. Start by adding the paints you own.', 'success', { onUndo: () => store.popUndo() });
 }
 
 // ---------------------------------------------------------------- Tour
@@ -27682,8 +27649,6 @@ function endTour(navigateHome = true, reason = null) {
   const returnFocus = tour.returnFocus;
   tour = null;
   if (navigateHome) store.navigate?.('catalog');
-  if (reason === 'finish') toast('You’re all set. Replay the tour any time from Tools › Settings.', 'success');
-  else if (reason === 'skip') toast('Tour skipped. You can replay it from Tools › Settings.', 'info');
   if (returnFocus && document.contains(returnFocus)) returnFocus.focus?.();
 }
 
@@ -27699,7 +27664,7 @@ __modules['src/views/readMe.js'] = (function () {
 // nested bullet / numbered lists, tables, rules, **bold**, *italic*, `code`
 // and links. A search box narrows the sheet to the sections that match.
 // ==========================================================================
-const { esc, showModal, toast } = __modules['src/state/store.js'];
+const { esc, showModal, notice } = __modules['src/state/store.js'];
 
 const README_LS_KEY = 'squadbench_readme_cache_v1';
 const SOURCES = ['./FEATURES.md', 'https://raw.githubusercontent.com/mstark61/squad.bench/main/FEATURES.md'];
@@ -27913,7 +27878,7 @@ async function openReadMe() {
     if (input.value) { input.value = ''; applySearch(doc, '', count); }
     const target = doc.querySelector(`[id="${CSS.escape(decodeURIComponent(a.getAttribute('href').slice(1)))}"]`);
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    else toast('That section is not in this copy', 'info');
+    else notice('That section is not in this copy', 'info');
   });
 }
 
@@ -27926,7 +27891,7 @@ __modules['src/views/goalsView.js'] = (function () {
 // open-ended), pace forecasts, a gentle "running behind" nudge, and
 // achievement markers. Goals live in state.goals (see src/state/goals.js).
 // ==========================================================================
-const { store, esc, icon, showModal, closeModal, confirmDialog, toast } = __modules['src/state/store.js'];
+const { store, esc, icon, showModal, closeModal, confirmDialog, notice } = __modules['src/state/store.js'];
 const { uid } = __modules['src/db/storage.js'];
 const { GOAL_TYPES, dayIndex, isoOf, todayDay, goalForecast, goalLabel } = __modules['src/state/goals.js'];
 
@@ -27965,10 +27930,9 @@ function markCompletions() {
     const f = goalForecast(g, store.state);
     if (f.state === 'done') {
       g.completedAt = isoOf(todayDay()); g.updatedAt = Date.now(); changed = true;
-      toast(`Goal reached: ${g.name}`, 'success');
     }
   }
-  if (changed) store.persist();
+  if (changed) store.persist({ undo: false });
 }
 
 // Numbers for the Tools card
@@ -28059,7 +28023,6 @@ function renderGoalsScreen(root) {
   h += `<div class="goal-line">${timelineHtml(filtered, today)}</div>`;
   root.innerHTML = `<div class="goals-wrap">${h}</div>`;
   bind(root);
-  maybeNudge(behind);
 }
 
 function bind(root) {
@@ -28073,17 +28036,6 @@ function bind(root) {
   root.querySelector('[data-goal-nudge]')?.addEventListener('click', e => openNudge(e.currentTarget.dataset.goalNudge));
 }
 
-function maybeNudge(behind) {
-  if (session.nudged || !behind.length) return;
-  session.nudged = true;
-  const snoozed = loadNudges();
-  const pick = behind.find(i => (snoozed[i.g.id] || 0) <= todayDay());
-  if (!pick) return;
-  setTimeout(() => {
-    const modalOpen = !document.getElementById('modal-root')?.classList.contains('hidden');
-    if (store.activeTab === 'catalog' && store.homeSub === 'goals' && !modalOpen) openNudge(pick.g.id);
-  }, 900);
-}
 
 function openNudge(id) {
   const g = goals().find(x => x.id === id); if (!g) return;
@@ -28228,7 +28180,7 @@ function openGoalSheet(id, startType = 'task') {
     root.querySelector('[data-gcancel]').addEventListener('click', () => (editing ? openGoalDetail(id) : closeModal()));
     root.querySelector('[data-gdelete]')?.addEventListener('click', () => confirmDialog({
       title: 'Delete goal?', message: `“${editing.name}” will be removed. Your tasks are not affected.`, confirmLabel: 'Delete',
-      onConfirm: async () => { store.state.goals = goals().filter(x => x.id !== id); await store.persist(); closeModal(); store.notify(); toast('Goal deleted', 'success'); }
+      onConfirm: async () => { store.state.goals = goals().filter(x => x.id !== id); await store.persist(); closeModal(); store.notify(); }
     }));
     root.querySelector('[data-gsave]').addEventListener('click', save);
   }
@@ -28236,9 +28188,9 @@ function openGoalSheet(id, startType = 'task') {
     readInto();
     const name = st.name.trim() || (typeOf(st).label + ' goal');
     const pickTasks = st.type === 'task' || st.type === 'set';
-    if (pickTasks && !st.taskIds.length) return toast('Pick at least one task', 'error');
-    if (st.type === 'recipe' && !st.recipeIds.length && !st.paintIds.length) return toast('Pick a recipe or a color', 'error');
-    if (!pickTasks && !(Number(st.target) > 0)) return toast('Enter a target above zero', 'error');
+    if (pickTasks && !st.taskIds.length) return notice('Pick at least one task', 'error');
+    if (st.type === 'recipe' && !st.recipeIds.length && !st.paintIds.length) return notice('Pick a recipe or a color', 'error');
+    if (!pickTasks && !(Number(st.target) > 0)) return notice('Enter a target above zero', 'error');
     const rec = {
       id: editing ? editing.id : uid('goal'), name, type: st.type, color: st.color, start: st.start,
       due: dated && /^\d{4}-\d{2}-\d{2}$/.test(st.due) ? st.due : '',
@@ -28256,7 +28208,6 @@ function openGoalSheet(id, startType = 'task') {
     closeModal();
     store.homeSub = 'goals';
     store.notify();
-    toast(editing ? 'Goal saved' : `Goal added: ${name}`, 'success');
   }
   draw();
 }
@@ -28342,6 +28293,7 @@ const TOOL_SECTIONS = [
     { id: 'tool-theme', name: 'Theme', desc: 'Pick a dark or light color scheme.', icon: 'palette' }
   ] },
   { label: 'Your painting', tools: [
+    { id: 'tool-stats', name: 'Stats & achievements', desc: 'Your streak, painting history and unlocked medals.', icon: 'stats' },
     { id: 'tool-paint-times', name: 'Time per model', desc: 'Your logged painting time by model size and Part.', icon: 'session' }
   ] },
   { label: 'Add tasks', tools: [
@@ -28479,6 +28431,7 @@ function renderToolsView() {
   const recipes = () => __modules['src/views/recipesView.js'];
   const paints = () => __modules['src/views/paintsView.js'];
   const bulk = () => __modules['src/views/bulkJobs.js'];
+  on('tool-stats', () => store.navigate?.('stats'));
   on('tool-paint-times', () => __modules['src/views/paintTimesView.js'].openPaintTimes());
   on('tool-mass-add', () => bulk().openMassAddModal());
   on('tool-jobs-csv', () => bulk().openCsvModal());
@@ -28511,7 +28464,7 @@ __modules['src/app.js'] = (function () {
 // Enhanced Local Backup / Smart Merge / Linked File Sync & PWA Registration
 // ==========================================================================
 const { uid, migrateStateToV2, mergeStates, adoptSyncedState, saveSnapshot, listSnapshots, supportsFileSystemSync, getLinkedFileHandle, linkNewSyncFile, linkExistingSyncFile, unlinkSyncFile, writeStateToHandle, readStateFromHandle, readSyncStatus, markSynced, hasUnsyncedChanges } = __modules['src/db/storage.js'];
-const { store, createSeedState, STATUS_FLOW, STATUS_LABELS, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, setJobStatus, esc, toast, showModal, closeModal, confirmDialog, downloadFile, bindMenuEvents, closeAllMenus } = __modules['src/state/store.js'];
+const { store, createSeedState, STATUS_FLOW, STATUS_LABELS, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, setJobStatus, esc, notice, showModal, closeModal, confirmDialog, downloadFile, bindMenuEvents, closeAllMenus } = __modules['src/state/store.js'];
 const { renderToolsView } = __modules['src/views/toolsView.js'];
 const { startTimerForJob, stopAndLogTimer, syncTimerLoop, cancelFixedCountdown, checkSessionTimers, updateLiveTimerClocks } = __modules['src/state/timer.js'];
 const { renderCatalogView, openNewJobModal, openJobModal, detachRecipesFromJob } = __modules['src/views/catalogView.js'];
@@ -28538,13 +28491,11 @@ function switchTab(tab) {
   });
 
   document.querySelectorAll('[data-nav-tab]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.navTab === tab);
+    btn.classList.toggle('active', btn.dataset.navTab === (tab === 'stats' ? 'tools' : tab));
   });
   // Plan Session is a tab too; its buttons open it instead of switching to it.
   document.getElementById('btn-open-desk-mobile')?.classList.toggle('active', tab === 'plan' || Boolean(store.deskState?.open));
   document.getElementById('btn-open-desk-tab')?.classList.toggle('active', tab === 'plan' || Boolean(store.deskState?.open));
-
-  document.getElementById('btn-achievements')?.classList.toggle('active', tab === 'stats');
 
   renderActiveView();
 }
@@ -28632,7 +28583,7 @@ async function applyMergedState(merged, snapshotLabel) {
   // Merged-in edits keep their original times instead of looking brand new
   adoptSyncedState(store.state);
   store.linkedFileBehind = false;
-  await store.persist();
+  await store.persist({ undo: 'reset' });
   syncTimerLoop();
   store.notify();
 }
@@ -28647,7 +28598,7 @@ function previewAndApplyMerge(incoming, opts = {}) {
 
   if (!changes.length) {
     if (opts.onNoChanges) return opts.onNoChanges(merged);
-    toast(`Already up to date with ${sourceName}`, 'success');
+    notice(`Already up to date with ${sourceName}`, 'success');
     return;
   }
 
@@ -28684,10 +28635,10 @@ function previewAndApplyMerge(incoming, opts = {}) {
       if (opts.onApplied) await opts.onApplied(merged);
       else {
         closeModal();
-        toast(`Smart Merge complete: ${changes.length} change${changes.length === 1 ? '' : 's'} applied`, 'success');
+        notice(`Smart Merge complete: ${changes.length} change${changes.length === 1 ? '' : 's'} applied`, 'success');
       }
     } catch (err) {
-      toast(err.message || 'Merge failed', 'error');
+      notice(err.message || 'Merge failed', 'error');
     }
   });
 }
@@ -28700,7 +28651,7 @@ async function syncWithLinkedFile(handle) {
     remote = await readStateFromHandle(handle);
   } catch (err) {
     if (err && (err.name === 'NotAllowedError' || /permission/i.test(err.message || ''))) {
-      toast(err.message || 'Permission denied for sync file', 'error');
+      notice(err.message || 'Permission denied for sync file', 'error');
       return;
     }
     remote = null; // empty or new file
@@ -28713,10 +28664,10 @@ async function syncWithLinkedFile(handle) {
       store.linkedFileBehind = false;
       store.linkedFileNeedsPermission = false;
       store.notify();
-      openBackupSyncModal();
-      toast(msg, 'success');
+      await openBackupSyncModal();
+      notice(msg, 'success');
     } catch (err) {
-      toast(err.message || 'Write failed', 'error');
+      notice(err.message || 'Write failed', 'error');
     }
   };
 
@@ -28786,7 +28737,7 @@ async function saveSyncFile() {
       await navigator.share({ files: [file] });
       markSynced(store.state, 'share');
       store.notify();
-      toast('Sync file shared. Save it to iCloud Drive and replace the old copy.', 'success');
+      notice('Sync file shared. Save it to iCloud Drive and replace the old copy.', 'success');
       return true;
     } catch (err) {
       if (err && err.name === 'AbortError') return false;
@@ -28796,7 +28747,7 @@ async function saveSyncFile() {
   downloadFile(SYNC_FILE_NAME, json, 'application/json');
   markSynced(store.state, 'download');
   store.notify();
-  toast(`Saved ${SYNC_FILE_NAME}!`, 'success');
+  notice(`Saved ${SYNC_FILE_NAME}!`, 'success');
   return true;
 }
 
@@ -28822,10 +28773,10 @@ async function mergeSyncFiles(fileList) {
     }
   }
   if (!parsed.length) {
-    toast('Could not parse backup JSON file', 'error');
+    notice('Could not parse backup JSON file', 'error');
     return;
   }
-  if (skipped.length) toast(`Skipped ${skipped.join(', ')}: not a Squad Bench sync file`, 'error');
+  if (skipped.length) notice(`Skipped ${skipped.join(', ')}: not a Squad Bench sync file`, 'error');
 
   let combined = parsed[0];
   for (let i = 1; i < parsed.length; i++) {
@@ -28839,12 +28790,12 @@ async function mergeSyncFiles(fileList) {
     snapshotLabel: 'Before Smart Merge',
     onCancel: openBackupSyncModal,
     onNoChanges: () => {
-      toast(`Already up to date with ${sourceName}`, 'success');
+      notice(`Already up to date with ${sourceName}`, 'success');
       if (hasUnsyncedChanges(store.state)) offerSaveBack();
     },
     onApplied: () => {
       closeModal();
-      toast(`Smart Merge complete: ${changeCount} change${changeCount === 1 ? '' : 's'} applied`, 'success');
+      notice(`Smart Merge complete: ${changeCount} change${changeCount === 1 ? '' : 's'} applied`, 'success');
       offerSaveBack();
     }
   });
@@ -29037,10 +28988,10 @@ async function openBackupSyncModal() {
       const h = await linkNewSyncFile(store.state);
       store.linkedFileName = h.name;
       store.notify();
-      openBackupSyncModal();
-      toast(`Linked & saved to ${h.name}!`, 'success');
+      await openBackupSyncModal();
+      notice(`Linked & saved to ${h.name}!`, 'success');
     } catch (err) {
-      if (err.name !== 'AbortError') toast(err.message || 'Could not link file', 'error');
+      if (err.name !== 'AbortError') notice(err.message || 'Could not link file', 'error');
     }
   });
 
@@ -29051,7 +29002,7 @@ async function openBackupSyncModal() {
       store.notify();
       await syncWithLinkedFile(h);
     } catch (err) {
-      if (err.name !== 'AbortError') toast(err.message || 'Could not read sync file', 'error');
+      if (err.name !== 'AbortError') notice(err.message || 'Could not read sync file', 'error');
     }
   });
 
@@ -29060,7 +29011,6 @@ async function openBackupSyncModal() {
   document.getElementById('fs-autosync-chk')?.addEventListener('change', e => {
     store.autoSyncLinkedFile = e.target.checked;
     try { localStorage.setItem('squadbench_linked_autosave_v1', store.autoSyncLinkedFile ? '1' : '0'); } catch { /* storage blocked (private mode) */ }
-    toast(store.autoSyncLinkedFile ? 'Auto-save to linked file enabled' : 'Auto-save disabled');
   });
 
   document.getElementById('fs-unlink-btn')?.addEventListener('click', async () => {
@@ -29072,7 +29022,6 @@ async function openBackupSyncModal() {
     try { localStorage.setItem('squadbench_linked_autosave_v1', '0'); } catch { /* storage blocked (private mode) */ }
     store.notify();
     openBackupSyncModal();
-    toast('Sync file unlinked');
   });
 
   // JSON Export / Merge / Replace
@@ -29100,9 +29049,9 @@ async function openBackupSyncModal() {
         syncTimerLoop();
         closeModal();
         store.notify();
-        toast('Backup restored (v1/v2 data migrated automatically)!', 'success');
+        notice('Backup restored (v1/v2 data migrated automatically)!', 'success');
       } catch {
-        toast('Could not read backup file', 'error');
+        notice('Could not read backup file', 'error');
       }
     };
     reader.readAsText(file);
@@ -29111,7 +29060,7 @@ async function openBackupSyncModal() {
   document.getElementById('bk-create-snap').addEventListener('click', async () => {
     await saveSnapshot('Manual Restore Point', store.state);
     openBackupSyncModal();
-    toast('Snapshot saved!', 'success');
+    notice('Snapshot saved!', 'success');
   });
 
   document.getElementById('modal-body').querySelectorAll('[data-restore-snap]').forEach(btn => {
@@ -29123,7 +29072,7 @@ async function openBackupSyncModal() {
       syncTimerLoop();
       closeModal();
       store.notify();
-      toast(`Restored "${sn.label}"!`, 'success');
+      notice(`Restored "${sn.label}"!`, 'success');
     });
   });
 
@@ -29138,7 +29087,7 @@ async function openBackupSyncModal() {
         await store.persist();
         syncTimerLoop();
         store.notify();
-        toast('Sample v3 workspace loaded!', 'success');
+        notice('Sample v3 workspace loaded!', 'success');
       }
     });
   });
@@ -29160,7 +29109,6 @@ function bindGlobalEvents() {
 
   document.getElementById('btn-open-data')?.addEventListener('click', openBackupSyncModal);
   // Stats left the bottom nav to make room for Tools: the trophy opens it.
-  document.getElementById('btn-achievements')?.addEventListener('click', () => switchTab('stats'));
   document.getElementById('btn-open-desk-tab')?.addEventListener('click', () => __modules['src/views/sessionStart.js'].openSessionStart());
   document.getElementById('btn-open-desk-mobile')?.addEventListener('click', () => __modules['src/views/sessionStart.js'].openSessionStart());
 
@@ -29174,7 +29122,6 @@ function bindGlobalEvents() {
   });
   document.getElementById('global-countdown-stop')?.addEventListener('click', () => {
     cancelFixedCountdown({ silent: true });
-    toast('Session countdown cleared');
   });
 
   document.getElementById('modal-close')?.addEventListener('click', closeModal);
@@ -29251,11 +29198,10 @@ function bindGlobalEvents() {
     const job = store.state.jobs.find(j => j.id === sel.dataset.setJobStatus);
     const next = sel.value;
     if (!job || !getJobStatusOptions(job, store.state).some(o => o.key === next) || getJobStatusKey(job, store.state) === next) return;
-    store.pushUndo(`Changed ${job.title} status`);
+    store.nameUndo(`Changed ${job.title} status`);
     setJobStatus(job, next);
     await store.persist();
     store.notify();
-    toast(`${job.title} → ${getJobStatusLabel(job, store.state, next)}`, 'success', { onUndo: () => store.popUndo() });
   });
 
   // Delegated actions inside views & modals
@@ -29297,7 +29243,6 @@ function bindGlobalEvents() {
         setJobStatus(job, next);
         await store.persist();
         store.notify();
-        toast(`${job.title} → ${getJobStatusLabel(job, store.state, next)}`, 'success');
       }
       return;
     }
@@ -29316,7 +29261,6 @@ function bindGlobalEvents() {
         store.state.recipes.push(copy);
         await store.persist();
         store.notify();
-        toast(`Duplicated "${orig.name}"`, 'success');
       }
       return;
     }
@@ -29332,13 +29276,10 @@ function bindGlobalEvents() {
         confirmLabel: 'Delete recipe',
         onConfirm: async () => {
           if (!store.state.recipes.some(r => r.id === rec.id)) return;
-          store.pushUndo(`Deleted recipe ${rec.name}`);
+          store.nameUndo(`Deleted recipe ${rec.name}`);
           store.state.recipes = store.state.recipes.filter(r => r.id !== rec.id);
           await store.persist();
           store.notify();
-          toast(`Recipe "${rec.name}" deleted`, 'info', {
-            onUndo: () => store.popUndo()
-          });
         }
       });
       return;
@@ -29385,13 +29326,11 @@ function bindGlobalEvents() {
     if (delPnt) {
       const p = store.getPaint(delPnt.dataset.deletePaint);
       if (!p) return;
-      store.pushUndo(`Removed paint ${p.name}`);
+      store.nameUndo(`Removed paint ${p.name}`);
       store.state.paints = store.state.paints.filter(x => x.id !== p.id);
       await store.persist();
       store.notify();
-      return toast(`Removed "${p.name}"`, 'info', {
-        onUndo: () => store.popUndo()
-      });
+      return;
     }
 
     // Job detail modal internal deletes
@@ -29413,7 +29352,7 @@ function bindGlobalEvents() {
       if (job) {
         const rid = remJr.dataset.removeJobRecipe;
         const rec = store.state.recipes.find(r => r.id === rid);
-        store.pushUndo(`Removed recipe ${rec ? rec.name : ''}`.trim());
+        store.nameUndo(`Removed recipe ${rec ? rec.name : ''}`.trim());
         detachRecipesFromJob(job, [rid]);
         job.updatedAt = Date.now();
         await store.persist();
@@ -29429,18 +29368,12 @@ function bindGlobalEvents() {
       if (job) {
         const pid = unlinkP.dataset.unlinkJobPaint;
         const paint = store.getPaint(pid);
-        store.pushUndo(`Unlinked ${paint ? paint.name : 'paint'}`);
+        store.nameUndo(`Unlinked ${paint ? paint.name : 'paint'}`);
         job.paintIds = (job.paintIds || []).filter(id => id !== pid);
         job.updatedAt = Date.now();
         await store.persist();
         store.notify();
         openJobModal(store.activeJobId);
-        toast(`Unlinked "${paint ? paint.name : 'paint'}" from ${job.title}`, 'info', {
-          onUndo: async () => {
-            await store.popUndo();
-            if (store.activeJobId) openJobModal(store.activeJobId);
-          }
-        });
       }
       return;
     }
@@ -29450,17 +29383,11 @@ function bindGlobalEvents() {
       e.stopPropagation();
       const job = store.state.jobs.find(j => j.id === store.activeJobId);
       if (job) {
-        store.pushUndo('Deleted photo');
+        store.nameUndo('Deleted photo');
         job.photos = job.photos.filter(ph => ph.id !== delPh.dataset.delPhoto);
         await store.persist();
         store.notify();
         openJobModal(store.activeJobId);
-        toast('Photo removed', 'info', {
-          onUndo: async () => {
-            await store.popUndo();
-            if (store.activeJobId) openJobModal(store.activeJobId);
-          }
-        });
       }
     }
   });
@@ -29477,24 +29404,20 @@ function isHostedOverHttp() {
 
 
 function showPwaBanner(message, actionLabel, onAction, opts = {}) {
-  const root = document.getElementById('toast-root');
+  const root = document.getElementById('app-banners');
   if (!root) return null;
   if (opts.id && document.getElementById(opts.id)) return null;
   const el = document.createElement('div');
-  el.className = 'toast-item toast-info app-banner';
+  el.className = 'notice notice-info app-banner';
   if (opts.id) el.id = opts.id;
   const span = document.createElement('span');
   span.textContent = message;
   el.appendChild(span);
-  const dismiss = () => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(-6px)';
-    setTimeout(() => el.remove(), 260);
-  };
+  const dismiss = () => el.remove();
   if (actionLabel) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'toast-undo-btn';
+    btn.className = 'btn btn-sm btn-soft';
     btn.textContent = actionLabel;
     btn.addEventListener('click', () => { dismiss(); onAction && onAction(); });
     el.appendChild(btn);

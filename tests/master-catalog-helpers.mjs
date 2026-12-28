@@ -16,7 +16,7 @@ export async function close() { await browser?.close(); }
 
 export async function openCatalog(viewport) {
   const context = await browser.newContext({ viewport, hasTouch: true, isMobile: viewport.width < 600 });
-  // A fake clock that still ticks normally, so tests can skip ahead past toasts
+  // A fake clock that still ticks normally, so tests can skip ahead in time
   await context.clock.install();
   const page = await context.newPage();
   const errors = [];

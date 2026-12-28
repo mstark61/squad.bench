@@ -8,12 +8,6 @@ import { launch, close, openCatalog, midScreenRackButton, cardOf, startWatching 
 before(launch);
 after(close);
 
-// Skip ahead on the page's clock until every toast has faded and been removed
-async function toastsGone(page) {
-  await page.clock.fastForward(3400);
-  await page.waitForFunction(() => !document.querySelector('.toast-item'));
-}
-
 // The full list on a phone is the hardest case; the first page on a desktop covers the rest.
 for (const [label, viewport, showAll] of [['iPhone', { width: 390, height: 844 }, true], ['desktop', { width: 1280, height: 900 }, false]]) {
   test(`+ Rack keeps the page still (${label}, ${showAll ? 'Show all' : 'first page'})`, async () => {
@@ -32,8 +26,7 @@ for (const [label, viewport, showAll] of [['iPhone', { width: 390, height: 844 }
     const rackBefore = await page.evaluate(() => document.querySelector('[data-paint-subtab="rack"]').dataset.count).then(Number);
     await startWatching(page);
 
-    // First add with no toast on screen, then a second while it shows,
-    // then a third once it has gone away.
+    // Three adds in a row, each on a different card
     for (let i = 0; i < 3; i++) {
       const btn = await midScreenRackButton(page);
       const card = await cardOf(btn);
@@ -42,9 +35,7 @@ for (const [label, viewport, showAll] of [['iPhone', { width: 390, height: 844 }
       await page.waitForTimeout(150);
       assert.match(await card.textContent(), /In rack/);
       assert.equal(await card.evaluate(el => el.offsetHeight), h0, 'card keeps its height');
-      if (i === 1) await toastsGone(page); // let the toasts disappear
     }
-    await toastsGone(page);
 
     assert.deepEqual(await page.evaluate(() => window.__jumps), [], 'page never moved');
     assert.ok(await page.evaluate(() => window.__grid === document.getElementById('master-grid')), 'list was not rebuilt');

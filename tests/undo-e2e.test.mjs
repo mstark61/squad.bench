@@ -132,14 +132,25 @@ test('undo takes back a step done from Tasks and from the painting screen', asyn
   await page.waitForFunction(t => document.querySelector('.resume').textContent === t, upNext);
   assert.deepEqual(await doneSteps(page), before);
 
-  await page.click('[data-start-painting]');
+  // With no timer running, the painting screen has its own Undo.
+  await page.keyboard.press('d');
   await page.click('#desk-check-step');
-  const deskUndo = page.locator('#desk-overlay-root [data-undo]');
   await page.waitForFunction(() => document.querySelector('#desk-overlay-root [data-undo]')?.disabled === false);
   assert.notDeepEqual(await doneSteps(page), before);
-  await deskUndo.click();
+  await page.locator('#desk-overlay-root [data-undo]').click();
   await page.waitForFunction(() => document.querySelector('#desk-overlay-root [data-undo]')?.disabled === true);
   assert.deepEqual(await doneSteps(page), before);
+
+  // While the timer runs or is paused, Pause and End sit together.
+  await page.click('#desk-timer-start');
+  await page.locator('#desk-timer-pause').waitFor();
+  const afterTimer = () => page.evaluate(() => document.querySelector('#desk-rec-box [id^="desk-timer-"]').nextElementSibling.id);
+  assert.equal(await page.locator('#desk-overlay-root [data-undo]').count(), 0);
+  assert.equal(await afterTimer(), 'desk-end-btn');
+  await page.click('#desk-timer-pause');
+  await page.locator('#desk-timer-resume').waitFor();
+  assert.equal(await page.locator('#desk-overlay-root [data-undo]').count(), 0);
+  assert.equal(await afterTimer(), 'desk-end-btn');
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -184,12 +184,15 @@ summary { cursor: pointer; }
 .nav-tab.active::after { content: ''; position: absolute; left: 13px; right: 13px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
 
 .header-spacer { flex: 1; }
-.header-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .view-actions { display: flex; align-items: center; gap: 8px; order: 9; margin-left: 8px; }
 .view-actions:empty { display: none; }
 .header-link { position: relative; min-height: 42px; min-width: 42px; padding: 0 11px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 550; white-space: nowrap; }
 .header-link:hover { background: var(--bg-elevated); color: var(--text-primary); }
 .header-link.active { color: var(--accent-text); }
+/* Undo and Sync read as buttons: grey, never accent-filled */
+.header-link.header-btn { min-height: 44px; min-width: 44px; background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-primary); }
+.header-link.header-btn:hover:not(:disabled) { border-color: var(--text-muted); }
 .header-link.sync-behind::after { content: ''; position: absolute; top: 9px; left: 24px; width: 9px; height: 9px; border-radius: 50%; background: var(--info-t); box-shadow: 0 0 0 2px var(--bg-canvas); }
 
 .timer-pill { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 340px; min-height: 42px; padding: 3px 4px 3px 14px; border-radius: 13px; background: var(--accent-soft); color: var(--accent-text); font-size: 13.5px; font-weight: 600; }
@@ -221,6 +224,10 @@ summary { cursor: pointer; }
   .header-link span { display: none; }
   .brand-title { display: none; }
 }
+/* A running timer needs the room, or it covers the Tools tab: icons only until there is some */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .header-inner:has(> .timer-pill:not(.hidden)) .header-link span { display: none; }
+}
 @media (max-width: 899px) {
   /* Phones: the screen's name leads, and a running timer gets its own row. */
   :root { --topbar-h: 60px; }
@@ -230,7 +237,8 @@ summary { cursor: pointer; }
   #view-title { display: inline; }
   .brand-name, .brand-logo, .brand-sub, .header-spacer, .header-link span { display: none; }
   .header-link { padding: 0; color: var(--text-secondary); }
-  .header-link.sync-behind::after { left: 25px; }
+  .header-link.header-btn { padding: 0 10px; gap: 5px; color: var(--text-primary); }
+  .header-link.sync-behind::after { left: 24px; }
   .header-inner > .timer-pill:not(.hidden) { order: 3; flex: 1 1 100%; max-width: none; margin-bottom: 10px; }
   .timer-pill > .truncate { flex: 1; }
 }
@@ -2100,9 +2108,9 @@ body.ra-open { overflow: hidden; }
       </div>
 
       <div class="header-actions">
-        <button id="btn-undo" data-undo type="button" class="header-link undo-btn" title="Nothing to undo" aria-label="Nothing to undo" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span><b class="undo-count num" aria-hidden="true"></b></button>
+        <button id="btn-undo" data-undo type="button" class="header-link header-btn undo-btn" title="Nothing to undo" aria-label="Nothing to undo" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span><b class="undo-count num" aria-hidden="true"></b></button>
         <button id="btn-goals" type="button" class="header-link hide-xs" title="Goals timeline"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/></svg><span>Goals</span></button>
-        <button id="btn-open-data" type="button" class="header-link" title="Sync and backup" aria-label="Sync and backup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><span>Sync</span></button>
+        <button id="btn-open-data" type="button" class="header-link header-btn" title="Sync and backup" aria-label="Sync and backup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><span>Sync</span></button>
         <div id="view-actions" class="view-actions"></div>
       </div>
     </div>
@@ -16408,10 +16416,10 @@ async function renderDeskOverlay() {
             <span id="desk-live-clock" class="num">${formatHMS(elapsedMs)}</span>
             <span class="desk-clock-sub"><span class="desk-rec-dot${activeTimer && !isPaused ? ' live' : ''}" aria-hidden="true"></span>${clockSub}</span>
           </div>
+          ${activeTimer ? '' : `<button type="button" data-undo class="btn btn-secondary icon-btn undo-btn" aria-label="Nothing to undo" disabled>${icon('undo')}</button>`}
           ${activeTimer
             ? (isPaused ? timerBtn('desk-timer-resume', 'play', 'Resume timer') : timerBtn('desk-timer-pause', 'pause', 'Pause timer'))
             : timerBtn('desk-timer-start', 'play', 'Start timer')}
-          <button type="button" data-undo class="btn btn-ghost icon-btn undo-btn" aria-label="Nothing to undo" disabled>${icon('undo')}</button>
           <button id="desk-end-btn" type="button" class="btn btn-secondary">End</button>
         </div>
       </header>

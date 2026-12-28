@@ -105,7 +105,7 @@ These are ignored while you are typing in a field, except Esc.
 | `L` / `Space` (Random Palette Generator) | Lock or unlock a swatch / reroll the unlocked swatches |
 
 **Undo**
-- **Undo** in the header reverses your last change. The painting screen and the task panel have their own Undo button.
+- **Undo** in the header reverses your last change. The task panel has its own Undo button, and so does the painting screen when no timer is running. While a timer runs or is paused, that screen keeps Pause and End together, without Undo.
 - The last three changes are kept, and the number beside the button says how many. They last until you close the app.
 - Anything that changes saved data counts: tasks, steps, recipes, paints, goals, imports. Starting or pausing the timer on its own does not.
 - Undo puts back only what that change touched, so a running timer and new achievements stay.
@@ -346,7 +346,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - Done marks the step for every model on the task. The time since your last Done comes from the timer and is split across the models.
 - Marking a step done records when it happened and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
 - **Auto-advance** is on: after Done, Focus moves to the next unfinished step.
-- **Undo**, beside **End**, reverses a Done.
+- To reverse a Done while the timer runs, go back with **‹** and mark the step not done, or use **Undo** after leaving the screen.
 
 **Keys**: `←` / `→` previous or next step, `C` done or not done, `S` / `T` back to the session or the Session tab, `Esc` closes an open sheet, then leaves Focus.
 

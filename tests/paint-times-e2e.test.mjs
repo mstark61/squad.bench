@@ -134,6 +134,7 @@ test('new task: -1, +1 and +5 change the model count between 0 and 60, and 0 is 
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await page.click('#btn-new-job');
   assert.equal(await page.locator('label[for="nj-status"]').innerText(), 'Ready to Paint?');
+  assert.deepEqual(await page.locator('#nj-status option').allInnerTexts(), ['Not Ready', 'Ready']);
   const count = () => page.inputValue('#nj-model-count');
   const tap = n => page.click(`[data-nj-step="${n}"]`);
   await tap(5); await tap(1);

@@ -24525,7 +24525,7 @@ function openNewJobModal(opts) {
         <div>
           <label class="field-label" for="nj-status">Ready to Paint?</label>
           <select id="nj-status" name="status" class="select">
-            ${STATUS_FLOW.map(s => `<option value="${s}">${STATUS_LABELS[s]}</option>`).join('')}
+            ${STATUS_FLOW.filter(s => s !== 'done').map(s => `<option value="${s}">${STATUS_LABELS[s]}</option>`).join('')}
           </select>
         </div>
       </div>

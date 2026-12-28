@@ -168,7 +168,7 @@ Home answers "what do I paint next?" first, then lists everything.
   - **Model size**: Small, Medium (the default), Large or Extra Large
   - Models (0 to 60), typed or changed with **−1**, **+1** and **+5**. A task with 0 models is left out of runs and Time per model.
   - Army points
-  - Ready to Paint? (Not Ready, Ready or Complete)
+  - Ready to Paint? (Not Ready or Ready)
   - Tags
   - Notes
 - **Add to queue** is on by default.

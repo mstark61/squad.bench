@@ -958,8 +958,6 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-alarm .switch > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
 .ss-custom { display: inline-flex; align-items: center; gap: 6px; }
 .ss-custom .input { width: 68px; min-height: 40px; padding: 0 10px; text-align: center; }
-.ss-test-btn { order: 3; min-height: 40px; padding: 0 10px; gap: 5px; }
-.ss-test-btn .ico { width: 16px; height: 16px; }
 
 /* Main workbench layout */
 .ss-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -1024,8 +1022,7 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 @media (max-width: 899px) {
   .ss-page { gap: 16px; }
   .ss-alarm { padding: 10px 12px; gap: 8px; }
-  .ss-test-btn { order: 2; margin-left: auto; min-height: 34px; }
-  .ss-alarm-controls { order: 3; width: 100%; margin-left: 0; }
+  .ss-alarm-controls { order: 2; width: 100%; margin-left: 0; }
   .ss-alarm .switch { flex: 1 1 190px; }
   .ss-alarm .switch > button { flex: 1 1 0; min-width: 0; padding: 0 6px; }
   .ss-launch { position: fixed; z-index: 26; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); padding: 10px 16px; background: color-mix(in srgb, var(--bg-canvas) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
@@ -16896,7 +16893,6 @@ function alarmBarHtml(limit) {
           <input id="ss-custom-min" type="number" min="1" max="480" inputmode="numeric" class="input num" value="${LIMITS.includes(limit) ? '' : limit}" placeholder="min" aria-label="Custom minutes" />
         </label>
       </div>
-      <button type="button" class="btn btn-ghost btn-sm ss-test-btn" id="ss-test-alarm" title="Preview the alarm sound">${icon('volume')}<span>Test</span></button>
     </section>`;
 }
 
@@ -17181,7 +17177,6 @@ function renderPlanView() {
     const ro = host.querySelector('#ss-alarm-readout');
     if (ro) ro.textContent = alarmReadoutText(value);
   });
-  host.querySelector('#ss-test-alarm')?.addEventListener('click', () => timer.playSessionChime('cozy'));
   host.querySelector('#ss-resume')?.addEventListener('click', () => {
     const d = __modules['src/views/deskMode.js'];
     if (!d.resumeQuickSession()) d.openDeskMode(store.state.activeTimer?.jobId);

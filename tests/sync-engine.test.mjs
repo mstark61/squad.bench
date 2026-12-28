@@ -29,7 +29,7 @@ function baseState() {
     jobs: [
       {
         id: 'job_1', title: 'Intercessors', jobType: 'unit', modelCount: 5, points: 80, folderId: 'fld_1',
-        tags: ['infantry'], status: 'wip', queueOrder: 1, paintIds: ['pnt_1', 'pnt_2'], appliedRecipeIds: ['rec_1'],
+        tags: ['infantry'], status: 'wip', paintIds: ['pnt_1', 'pnt_2'], appliedRecipeIds: ['rec_1'],
         completedSteps: ['st_1'], batchMatrix: { st_1: [0, 1, 2, 3, 4] },
         stepDoneAt: { st_1: 1000 }, batchDoneAt: { 'st_1:0': 900, 'st_1:1': 950 }, stepSamples: [],
         subAssemblies: [],
@@ -38,7 +38,7 @@ function baseState() {
       },
       {
         id: 'job_2', title: 'Captain', jobType: 'single', modelCount: 1, points: 95, folderId: 'fld_1',
-        tags: [], status: 'primed', queueOrder: 2, paintIds: [], appliedRecipeIds: [],
+        tags: [], status: 'primed', paintIds: [], appliedRecipeIds: [],
         completedSteps: [], batchMatrix: {}, stepDoneAt: {}, batchDoneAt: {}, stepSamples: [],
         subAssemblies: [], timeLogs: [], photos: [],
         notes: '', createdAt: 1, updatedAt: 1
@@ -96,7 +96,6 @@ function canonical(state) {
   }
   for (const j of s.jobs) {
     delete j.updatedAt;
-    delete j.queueOrder;
     for (const k of ['tags', 'paintIds', 'appliedRecipeIds', 'completedSteps']) j[k] = [...j[k]].map(String).sort();
     for (const k of ['timeLogs', 'photos', 'subAssemblies', 'stepSamples']) j[k] = [...(j[k] || [])].sort((x, y) => x.id.localeCompare(y.id));
     for (const k of Object.keys(j.batchMatrix)) j.batchMatrix[k] = [...j.batchMatrix[k]].sort();
@@ -215,12 +214,10 @@ test('different fields edited on the same job are both kept', () => {
 
 test('new items on both devices all arrive', () => {
   const { a, b } = pair();
-  a.edit(s => { s.jobs.push({ ...structuredClone(s.jobs[1]), id: 'job_a', title: 'Dreadnought', queueOrder: 3 }); });
-  b.edit(s => { s.jobs.push({ ...structuredClone(s.jobs[1]), id: 'job_b', title: 'Lieutenant', queueOrder: 3 }); });
+  a.edit(s => { s.jobs.push({ ...structuredClone(s.jobs[1]), id: 'job_a', title: 'Dreadnought' }); });
+  b.edit(s => { s.jobs.push({ ...structuredClone(s.jobs[1]), id: 'job_b', title: 'Lieutenant' }); });
   a.pull(b);
   assert.ok(a.job('job_a') && a.job('job_b'));
-  const orders = a.state.jobs.map(j => j.queueOrder);
-  assert.equal(new Set(orders).size, orders.length, 'queue positions stay unique');
 });
 
 // ---------------------------------------------------------------------------
@@ -394,7 +391,7 @@ function randomEdit(d, r, n) {
     s => { const j = pick(s.jobs); if (j) j.timeLogs.push({ id: `tl_${d.name}_${n}`, minutes: 5, date: '2026-12-05', source: 'timer', note: '' }); },
     s => { const j = pick(s.jobs); if (j && j.timeLogs.length) j.timeLogs.splice(Math.floor(r() * j.timeLogs.length), 1); },
     s => { const p = pick(s.paints); if (p) p.stock = pick(['in_stock', 'low', 'out']); },
-    s => { s.jobs.push({ ...structuredClone(baseState().jobs[1]), id: `job_${d.name}_${n}`, title: `New ${n}`, queueOrder: 100 + n }); },
+    s => { s.jobs.push({ ...structuredClone(baseState().jobs[1]), id: `job_${d.name}_${n}`, title: `New ${n}` }); },
     s => { if (s.jobs.length > 1) s.jobs.splice(Math.floor(r() * s.jobs.length), 1); },
     s => { const p = pick(s.paints); if (p) p.hex = '#' + Math.floor(r() * 0xffffff).toString(16).padStart(6, '0'); },
     s => { s.palettes = s.palettes || []; s.palettes.push({ id: `pal_${d.name}_${n}`, name: `Pal ${n}`, source: 'generator', harmony: pick(['complementary', 'triadic', 'analogous']), notes: '', colors: [{ id: `c_${n}`, hex: '#2563EB', role: 'primary', share: 60, locked: false, paintId: '', matchStatus: 'Owned' }], sourceMeta: {}, createdAt: n, updatedAt: n }); },

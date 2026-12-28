@@ -53,7 +53,7 @@ test('each folder pill counts finished tasks, filters the list and keeps focus',
   await page.context().close();
 });
 
-test('on a phone the strip scrolls, stays where it was, and hides on the Queue tab', async () => {
+test('on a phone the strip scrolls, stays where it was, and hides on the Goals tab', async () => {
   const { page, errors } = await openApp({ width: 390, height: 844 });
   assert.ok(await page.$eval('.army-strip', el => el.scrollWidth > el.clientWidth));
   assert.equal(await overflow(page), 0);
@@ -61,7 +61,7 @@ test('on a phone the strip scrolls, stays where it was, and hides on the Queue t
   await last.click();
   const scrolled = await page.$eval('.army-strip', el => el.scrollLeft);
   assert.ok(scrolled > 0);
-  await page.click('[data-home-sub="queue"]');
+  await page.click('[data-home-sub="goals"]');
   assert.equal(await page.locator('.army-strip').isVisible(), false);
   await page.click('[data-home-sub="jobs"]');
   assert.equal(await page.$eval('.army-strip', el => el.scrollLeft), scrolled);

@@ -102,7 +102,6 @@ test('Manage folders from a new task keeps the form and picks the new folder; fr
   await page.fill('#nj-title', 'Half filled');
   await page.fill('#nj-model-count', '7');
   await page.fill('#nj-notes', 'keep me');
-  await page.uncheck('[name="inQueue"]');
   await page.click('#nj-manage-folders');
   await page.fill('#fm-name', 'Brand New Folder');
   await page.click('#fm-add-form [type="submit"]');
@@ -110,7 +109,6 @@ test('Manage folders from a new task keeps the form and picks the new folder; fr
   assert.equal(await page.inputValue('#nj-title'), 'Half filled');
   assert.equal(await page.inputValue('#nj-model-count'), '7');
   assert.equal(await page.inputValue('#nj-notes'), 'keep me');
-  assert.equal(await page.isChecked('[name="inQueue"]'), false);
   assert.equal(await page.locator('#nj-folder option:checked').innerText(), 'Brand New Folder');
 
   // Closing Folders with the X goes back too, and closing the task then really closes.

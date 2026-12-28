@@ -77,9 +77,9 @@ test('Tools › Read me: renders the feature list, searches, jumps from Contents
   await page.waitForFunction(() => !document.querySelector('#readme-doc .rm-section[hidden]'));
 
   // A Contents link scrolls its heading into view inside the sheet.
-  await page.locator('#readme-doc a[href="#7-goals-timeline"]').click();
+  await page.locator('#readme-doc a[href="#6-goals-timeline"]').click();
   await page.waitForFunction(() => {
-    const h = document.getElementById('7-goals-timeline');
+    const h = document.getElementById('6-goals-timeline');
     const r = h.getBoundingClientRect();
     return r.top >= 0 && r.top < window.innerHeight;
   });

@@ -26,7 +26,7 @@ before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
 
-// A second squad on the sample recipe, off the queue, ready for the same step.
+// A second squad on the sample recipe, never painted, ready for the same step.
 async function open() {
   const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
   const page = await context.newPage();
@@ -37,8 +37,8 @@ async function open() {
   await page.evaluate(async () => {
     const s = window.__modules['src/state/store.js'].store;
     const a = s.state.jobs.find(j => j.id === 'job_1');
-    s.state.jobs.push({ ...structuredClone(a), id: 'job_beta', title: 'Squad Beta', modelCount: 10, inQueue: false,
-      completedSteps: ['st_u1', 'st_u2', 'st_u3'], batchMatrix: { st_u4: [0, 1] }, timeLogs: [], queueOrder: 40 });
+    s.state.jobs.push({ ...structuredClone(a), id: 'job_beta', title: 'Squad Beta', modelCount: 10,
+      completedSteps: ['st_u1', 'st_u2', 'st_u3'], batchMatrix: { st_u4: [0, 1] }, timeLogs: [] });
     await s.persist();
     s.notify();
   });
@@ -60,7 +60,7 @@ async function finishStep(page) {
   await page.locator('#desk-check-step').click();
 }
 
-test('a run gathers every unfinished task needing the step, queued or not', async () => {
+test('a run gathers every unfinished task needing the step', async () => {
   const { context, page, errors } = await open();
   await openMix(page);
   assert.deepEqual(await checked(page), ['job_1', 'job_beta']);

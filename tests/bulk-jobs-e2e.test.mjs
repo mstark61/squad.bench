@@ -96,7 +96,7 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
     const saved = await loadPersistedState();
     return {
       count: store.state.jobs.length,
-      jobs: jobs.map(j => ({ title: j.title, status: j.status, modelCount: j.modelCount, points: j.points, tags: j.tags, folder: j.folderId === folder?.id, completedAt: Boolean(j.completedAt), hasType: 'jobType' in j, inQueue: j.inQueue })),
+      jobs: jobs.map(j => ({ title: j.title, status: j.status, modelCount: j.modelCount, points: j.points, tags: j.tags, folder: j.folderId === folder?.id, completedAt: Boolean(j.completedAt), hasType: 'jobType' in j })),
       savedCount: saved.state.jobs.length,
       stamped: jobs.every(j => store.state.syncMeta && JSON.stringify(store.state.syncMeta).includes(j.id))
     };
@@ -107,7 +107,7 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
   assert.deepEqual(res.jobs.map(j => j.title), ['Intercessors', 'Captain', 'Redemptor Dreadnought']);
   assert.deepEqual(res.jobs.map(j => j.status), ['ready', 'ready', 'done']);
   assert.deepEqual(res.jobs.map(j => j.modelCount), [10, 1, 1]);
-  assert.ok(res.jobs.every(j => j.folder && !j.hasType && j.inQueue === true));
+  assert.ok(res.jobs.every(j => j.folder && !j.hasType));
   assert.deepEqual(res.jobs[0].tags, ['crusade', '2027']);
   assert.equal(res.jobs[2].completedAt, true);
 
@@ -164,7 +164,8 @@ test('CSV export round-trips quotes and commas, and import previews new vs. upda
     };
   });
   assert.ok(!out.header.includes('Type'), 'no Type column');
-  for (const h of ['id', 'Name', 'Status', 'Models', 'Points', 'Folder', 'Tags', 'In Queue', 'Notes', 'Minutes Logged']) assert.ok(out.header.includes(h), h);
+  assert.ok(!out.header.some(h => /queue/i.test(h)), 'no queue columns');
+  for (const h of ['id', 'Name', 'Status', 'Models', 'Points', 'Folder', 'Tags', 'Notes', 'Minutes Logged']) assert.ok(out.header.includes(h), h);
   assert.equal(out.row0Title, "'=Sneaky formula");
   assert.ok(out.csvHasGuard);
   assert.equal(out.row0Notes, 'Gold trim, "red" cloak\nsecond line');
@@ -189,11 +190,12 @@ test('CSV modal: paste from a spreadsheet (tabs), preview, import, undo', async 
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
   await page.click('#tool-jobs-csv');
   await page.locator('#csv-paste-toggle').click();
-  await page.locator('#csv-paste').fill('Name\tStatus\tModels\tType\nKnight Errant\tShading\t1\tSingle Model\nBoyz\tbox\t20\tUnit');
+  await page.locator('#csv-paste').fill('Name\tStatus\tModels\tType\tIn Queue\nKnight Errant\tShading\t1\tSingle Model\tYes\nBoyz\tbox\t20\tUnit\tNo');
   await page.waitForSelector('#csv-preview .bulk-count.is-new');
   const preview = await page.locator('#csv-preview').textContent();
   assert.match(preview, /2\s+new/);
   assert.match(preview, /Type/); // listed as ignored
+  assert.match(preview, /In Queue/); // from a file exported by an older version
   assert.equal((await page.locator('#csv-apply').textContent()).trim(), 'Import 2 changes');
   await page.locator('#csv-apply').click();
   await page.waitForSelector('.notice:has-text("CSV imported: 2 added")');
@@ -247,13 +249,15 @@ test('job type is gone: old saves load without it, details show only Models, ach
   const out = await page.evaluate(() => {
     const { migrateStateToV2 } = window.__modules['src/db/storage.js'];
     const { store } = window.__modules['src/state/store.js'];
-    const m = migrateStateToV2({ jobs: [{ id: 'a', title: 'A', jobType: 'batch', modelCount: 20 }, { id: 'b', title: 'B', jobType: 'single' }] });
+    const m = migrateStateToV2({ jobs: [{ id: 'a', title: 'A', jobType: 'batch', modelCount: 20 }, { id: 'b', title: 'B', jobType: 'single', inQueue: false, queueOrder: 2 }] });
+    window.__oldQueueLeft = m.jobs.some(j => 'inQueue' in j || 'queueOrder' in j);
     return {
       migrated: m.jobs.map(j => ['jobType' in j, j.modelCount]),
       seedHasType: store.state.jobs.some(j => 'jobType' in j),
       typeFilter: Boolean(document.getElementById('cat-type-sel'))
     };
   });
+  assert.equal(await page.evaluate(() => window.__oldQueueLeft), false, 'saved queue order is dropped');
   assert.deepEqual(out.migrated, [[false, 20], [false, 1]]);
   assert.equal(out.seedHasType, false);
   assert.equal(out.typeFilter, false);

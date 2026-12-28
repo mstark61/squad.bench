@@ -41,7 +41,7 @@ const planState = page => page.evaluate(() => {
   };
 });
 
-test('Design A1 Desktop: Sidekick Queue, Session tab, At the Desk, and 3-button End modal', async () => {
+test('Design A1 Desktop: Continue painting, Session tab, At the Desk, and 3-button End modal', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const errors = [];
@@ -50,10 +50,9 @@ test('Design A1 Desktop: Sidekick Queue, Session tab, At the Desk, and 3-button 
   await page.goto(APP_URL + '?welcome=0');
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
 
-  // Desktop shows Sidekick Up Next Queue beside Jobs; no duplicate #btn-start-session
-  await page.locator('#home-queue-sidekick').waitFor();
+  // Desktop shows the Continue painting card beside the tasks; no duplicate #btn-start-session
+  await page.locator('.home-bench .resume').waitFor();
   assert.equal(await page.locator('#btn-start-session').count(), 0, 'no duplicate Start Session banner');
-  assert.ok(await page.locator('#home-queue-sidekick .hq-item').count() >= 2, 'queued jobs shown in Sidekick');
 
   // The Session tab lists colors; play starts the run.
   await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
@@ -121,7 +120,7 @@ test('Design A1 Desktop: Sidekick Queue, Session tab, At the Desk, and 3-button 
   await context.close();
 });
 
-test('Design A1 Phone: Tasks | Queue toggle and End & Discard Time from End modal', async () => {
+test('Design A1 Phone: End & Discard Time from End modal', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const errors = [];
@@ -129,11 +128,6 @@ test('Design A1 Phone: Tasks | Queue toggle and End & Discard Time from End moda
 
   await page.goto(APP_URL + '?welcome=0');
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
-
-  // Phone segmented switch toggles between Jobs and Up Next
-  await page.locator('[data-home-sub="queue"]').click();
-  assert.ok(await page.locator('#home-queue-sidekick').isVisible(), 'Queue visible on phone when toggled');
-  await page.locator('[data-home-sub="jobs"]').click();
 
   // Open Session from the phone bottom nav, start, then End & Discard Time
   await page.locator('#btn-open-desk-mobile').click();

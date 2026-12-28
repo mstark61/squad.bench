@@ -733,7 +733,7 @@ Open it from **Tools › Your painting › Stats & achievements**.
 
 ## 16. Achievements
 
-- **120 achievements in 9 categories**:
+- **119 achievements in 9 categories**:
 
 | Category | Count |
 |---|---|
@@ -756,7 +756,7 @@ Open it from **Tools › Your painting › Stats & achievements**.
 | Gold | 50 | 26 |
 | Platinum | 100 | 13 |
 
-- The **Hobby Score** is the total of your unlocked points, out of a maximum of 3,995.
+- The **Hobby Score** is the total of your unlocked points, out of a maximum of 3,985.
 - Example achievements:
   - Fresh Paint up to Apocalypse (1 to 250 minis painted).
   - By the Book (every recipe step checked on a finished task).

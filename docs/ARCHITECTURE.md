@@ -16,7 +16,7 @@ The file has four parts, in this order:
 
 1. **Theme script** in `<head>`: applies the saved theme before anything is drawn.
 2. **Styles**: the design system first, then a block for each screen.
-3. **Page shell**: header, one `<section id="view-...">` per tab, bottom tabs, and empty containers for the modal, painting screen and toasts.
+3. **Page shell**: header, one `<section id="view-...">` per tab, bottom tabs, and empty containers for the modal, painting screen and notices.
 4. **Modules**: the app itself.
 
 ## How modules work
@@ -68,7 +68,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/state/stepProfile.js` | Records how long steps take |
 | `src/state/smartQueue.js` | Paint runs and recently used paints |
 | `src/state/goals.js` | Goal progress and forecasts |
-| `src/state/store.js` | **The center of the app:** the `store`, plus `esc`, `toast`, `showModal` and icons |
+| `src/state/store.js` | **The center of the app:** the `store`, plus `esc`, `notice`, undo, `showModal` and icons |
 | `src/state/timer.js` | The live session timer |
 | `src/state/taskSteps.js` | Steps written while painting (a task's own recipe), and saving a task's step order as a recipe |
 | `src/state/recipeTools.js` | Matches recipes to paints the painter owns |
@@ -110,6 +110,8 @@ Lower layers never depend on higher ones at the top of their code.
 1. A tap changes `store.state`.
 2. `await store.persist()` stamps what changed for Smart Merge and saves it.
 3. `store.notify()` redraws the active tab, and the painting screen if it's open.
+
+Every `persist()` is compared with the one before it and kept for **Undo** (the last three). Call `store.nameUndo(label)` first if the automatic label would be vague, `persist({ undo: false })` for a background save, and `persist({ undo: 'reset' })` after a merge.
 
 **A redraw replaces the HTML.** Anything half-typed, focused or scrolled is lost unless the screen puts it back. Don't call `notify()` while someone is typing, and attach event handlers again after each redraw.
 

@@ -26,7 +26,8 @@ const OLD = {
     copy('Vallejo', 'Umber', '70.903', '#4A3828'),
     copy('Vallejo', 'Transparent Green', '70.938', '#2E8C54'),
     copy('Vallejo', 'Transparent Yellow', '70.936', '#E6C229'),
-    copy('AK Interactive', 'Dark Prussian Blue', 'AK11112', '#08085A')
+    copy('AK Interactive', 'Dark Prussian Blue', 'AK11112', '#08085A'),
+    copy('Pro Acryl', 'Golden Brown', 'MPA-017', '#9A6B2F')
   ],
   shoppingExtras: [copy('Vallejo', 'Umber', '70.903', '#4A3828')]
 };
@@ -36,7 +37,8 @@ const EXPECTED = [
   ['Intermediate Blue', '70.903', '#575C5C'],
   ['Transparent Blue', '70.938', '#202F59'],
   ['Transparent Green', '70.936', '#2FA641'],
-  ['Dark Prussian Blue', 'AK11189', '#0A0E15']
+  ['Dark Prussian Blue', 'AK11189', '#0A0E15'],
+  ['Golden Brown', 'MPA-017', '#D2A958']
 ];
 
 test('a saved rack and shopping list are corrected on open, and only once', async () => {

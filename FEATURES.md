@@ -141,7 +141,7 @@ Tasks answers "what do I paint next?" first, then lists everything.
 - **Search** covers title, notes, tags, folder, recipe names and paints. Press `/` to focus it.
 - **Status tabs** with counts on computers: All, In progress (any recipe Part), Ready, Not ready, Complete, and **Missing paint** when any unfinished task needs an out-of-stock paint.
 - **Filter** opens a sheet with Folder, Status, Paint stock (Any, All paints on hand, or Missing paint) and Sort. Active filters show as removable chips.
-- **Select** is the tick-box button beside Search (beside the tabs on phones). Mass Add and Task CSV are on the **Tools** tab.
+- **Select** is the tick-box button beside Search (beside the tabs on phones). Paste / write list of tasks and Task CSV are on the **Tools** tab.
 
 **Bulk select mode**
 - Tap rows to select them. On phones the actions sit in a bar above the tab bar once something is selected. "Select All (N visible)" and "Clear Visible" are available.
@@ -164,9 +164,9 @@ Tasks answers "what do I paint next?" first, then lists everything.
   - Notes
 - After you create a task, it opens.
 
-**⚡ Mass Add**
+**⚡ Paste / write list of tasks**
 
-Mass Add creates one task per pasted line.
+It creates one task per pasted line. A line without a model count gets one model.
 - Separators: commas, tabs, `|` or `;`. Leading bullets and numbering are removed.
 - What a line can contain, in any order after the name:
 
@@ -181,7 +181,6 @@ Mass Add creates one task per pasted line.
 
 - Group options:
   - Stage
-  - Default models per task
   - Folder, with "+ New folder…"
   - Tags for every task
   - **Recipes for every task**: a searchable multi-select with color-dot previews
@@ -213,7 +212,7 @@ A task opens in a panel: from the right on computers, full height from the botto
 **Top of the panel**
 - Cover photo (the "finished" photo if there is one, otherwise the first) or the color tile, folder, models, points, time logged, and which paints are out.
 - **Status** menu (the task's Parts for a task with a recipe) and **›** to move to the next status.
-- The model size can be changed on the Details tab. Mass Add and CSV tasks, and tasks from before sizes, count as Medium.
+- The model size can be changed on the Details tab. Tasks from a pasted list or CSV, and tasks from before sizes, count as Medium.
 - The paint strip for the whole recipe.
 - **Start painting**, **Start painting** (starts the timer on this task), **Pull paints**, **Compare photos** (with two or more photos).
 
@@ -463,7 +462,7 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 | Group | Cards |
 |---|---|
 | Appearance | Theme |
-| Add tasks | Mass Add, Task CSV |
+| Add tasks | Paste / write list of tasks, Task CSV |
 | Add recipes | Paste / write recipe, Recipe from a photo, Preset schemes, Import scheme file |
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |

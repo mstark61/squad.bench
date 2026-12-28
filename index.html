@@ -23566,7 +23566,7 @@ function existingTitleSet() {
   return new Set(store.state.jobs.map(j => j.title.trim().toLowerCase()));
 }
 
-async function commitNewJobs(jobs, { newFolderName = '', label = 'Mass Add' } = {}) {
+async function commitNewJobs(jobs, { newFolderName = '', label = 'Task list' } = {}) {
   if (!jobs.length) return 0;
   store.nameUndo(label);
   if (newFolderName) {
@@ -23596,13 +23596,13 @@ function openMassAddModal() {
   const prefFolder = folders.some(f => f.id === prefs.folderId) ? prefs.folderId : (folders[0]?.id || '');
   const prefStatus = STATUS_FLOW.includes(prefs.status) ? prefs.status : 'not_ready';
 
-  showModal('Mass add', `
+  showModal('Paste / write list of tasks', `
     <form id="mass-add-form" class="bulk">
       <div>
         <label class="field-label" for="ma-lines">One task per line</label>
         <textarea id="ma-lines" name="lines" rows="8" class="textarea bulk-textarea" autocapitalize="sentences" spellcheck="false"
           placeholder="Intercessors x10, 90pts&#10;Captain in Gravis Armour, 80pts&#10;5x Hellblasters, #plasma&#10;Redemptor Dreadnought, Primed"></textarea>
-        <p class="bulk-muted">After a comma you can add a number or <span class="mono">x10</span> for models, <span class="mono">90pts</span>, <span class="mono">#tag</span>, or a stage name to override the group stage for that line.</p>
+        <p class="bulk-muted">After a comma you can add a number or <span class="mono">x10</span> for models, <span class="mono">90pts</span>, <span class="mono">#tag</span>, or a stage name to override the group stage for that line. Default model count will be one unless specified.</p>
       </div>
 
       <div class="bulk-grid">
@@ -23611,10 +23611,6 @@ function openMassAddModal() {
           <select id="ma-status" name="status" class="select">
             ${STATUS_FLOW.map(s => `<option value="${s}" ${s === prefStatus ? 'selected' : ''}>${STATUS_LABELS[s]}</option>`).join('')}
           </select>
-        </div>
-        <div>
-          <label class="field-label" for="ma-count">Models per task</label>
-          <input id="ma-count" name="modelCount" type="number" min="1" inputmode="numeric" value="${Math.max(1, Number(prefs.modelCount) || 1)}" class="input num" />
         </div>
         <div>
           <label class="field-label" for="ma-folder">Folder</label>
@@ -23670,7 +23666,6 @@ function openMassAddModal() {
     const fd = new FormData(form);
     return {
       status: fd.get('status'),
-      modelCount: Math.max(1, Number(fd.get('modelCount')) || 1),
       folderId: fd.get('folderId') === '__new__' ? '' : fd.get('folderId'),
       newFolderName: fd.get('folderId') === '__new__' ? String(fd.get('newFolder') || '').trim() : '',
       tags: String(fd.get('tags') || '').split(',').map(s => s.trim()).filter(Boolean),
@@ -23797,8 +23792,8 @@ function openMassAddModal() {
     e.preventDefault();
     const { opts, jobs } = plan();
     if (!jobs.length) return;
-    writeMassAddPrefs({ status: opts.status, modelCount: opts.modelCount, folderId: opts.folderId, skipDupes: opts.skipDupes });
-    const n = await commitNewJobs(jobs, { newFolderName: opts.newFolderName, label: `Mass Add (${jobs.length})` });
+    writeMassAddPrefs({ status: opts.status, folderId: opts.folderId, skipDupes: opts.skipDupes });
+    const n = await commitNewJobs(jobs, { newFolderName: opts.newFolderName, label: `Task list (${jobs.length})` });
     closeModal();
     const withRecipe = opts.recipeIds.length ? ` with ${opts.recipeIds.length === 1 ? (store.state.recipes.find(r => r.id === opts.recipeIds[0])?.name || 'recipe') : opts.recipeIds.length + ' recipes'}` : '';
   });
@@ -24434,7 +24429,7 @@ function taskListHtml(jobs) {
     return `
       <div class="empty-state">
         <p class="section-title" style="justify-content:center;">${filtered ? 'No tasks match' : 'No tasks yet'}</p>
-        <p class="sub">${filtered ? 'Try another word, folder or filter.' : 'Add one unit at a time, or paste a whole army list with Mass Add on the Tools tab.'}</p>
+        <p class="sub">${filtered ? 'Try another word, folder or filter.' : 'Add one unit at a time, or paste a whole army list with Paste / write list of tasks on the Tools tab.'}</p>
         ${filtered ? '<button type="button" class="btn btn-secondary" data-clear-all-filters>Clear filters</button>' : '<button type="button" class="btn btn-primary" data-new-task>New task</button>'}
       </div>`;
   }
@@ -28148,7 +28143,7 @@ const TOOL_SECTIONS = [
     { id: 'tool-paint-times', name: 'Time per model', desc: 'Your logged painting time by model size and Part.', icon: 'session' }
   ] },
   { label: 'Add tasks', tools: [
-    { id: 'tool-mass-add', name: 'Mass Add', desc: 'Several tasks at once from a list.', icon: 'list' },
+    { id: 'tool-mass-add', name: 'Paste / write list of tasks', desc: 'Several tasks at once from a list.', icon: 'list' },
     { id: 'tool-jobs-csv', name: 'Task CSV', desc: 'Import or export all tasks as a spreadsheet.', icon: 'download' }
   ] },
   { label: 'Add recipes', tools: [

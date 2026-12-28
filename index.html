@@ -465,44 +465,32 @@ input[type="range"] { accent-color: var(--accent); }
 @page { size: letter; margin: 0.4in; }
 
 /* ==========================================================================
-   Tasks: up next, the queue, and every task
-   Wide screens: bench (up next + queue) | folders above tasks. Phones: one column.
+   Tasks: continue painting, and every task
+   Wide screens: bench (continue painting) | folders above tasks. Phones: one column.
    ========================================================================== */
 .home { padding-top: 6px; }
 .home-bench { padding: 0 16px; }
 .home-goals { display: none; }
 .home[data-home-view="goals"] .home-goals { display: block; }
 
-.upnext { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border-radius: 20px; padding: 13px 18px 12px; }
-.upnext-title { display: block; margin-top: 3px; font-size: 22px; line-height: 1.16; font-weight: 740; letter-spacing: -0.022em; text-align: left; text-wrap: balance; }
-button.upnext-title:hover { color: var(--accent-text); }
-.upnext > .sub { margin-top: 1px; }
-.upnext .ribbon { margin: 10px 0 0; height: 32px; }
-.upnext-step { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 10px; }
-.upnext-step-text { min-width: 0; }
-.upnext-paint { font-size: 16px; font-weight: 660; line-height: 1.3; }
-.upnext-meta { flex: none; text-align: right; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
-.upnext-warn { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 550; color: var(--bad-t); }
-.upnext-note { margin-top: 16px; font-size: 14.5px; color: var(--text-secondary); }
-.upnext-cta { display: flex; gap: 10px; margin-top: 11px; }
-.upnext-cta .btn-lg { min-height: 44px; height: 44px; }
-.upnext-cta .btn-primary { flex: 1; }
-.upnext-cta .btn-secondary { background: transparent; border-color: var(--border-subtle); padding: 0 17px; }
-.upnext-cta .icon-btn { width: 44px; padding: 0; }
-.upnext-cta .icon-btn .ico { width: 21px; height: 21px; }
-.upnext-picks { margin-top: 14px; }
-
-.home-queue .section-head { padding: 0 2px 8px 6px; }
-.home-queue-empty { padding: 4px 6px; max-width: 38ch; }
-.hq-list { list-style: none; margin: 0; padding: 0; }
-.hq-item { position: relative; display: flex; align-items: center; border-radius: 13px; }
-.hq-item.dragging { z-index: 3; background: var(--bg-elevated); box-shadow: var(--shadow-lg); cursor: grabbing; }
-.hq-grip { flex: none; width: 34px; height: 58px; display: grid; place-items: center; color: var(--border-strong); cursor: grab; touch-action: none; border-radius: 10px; }
-.hq-grip:hover, .hq-grip:focus-visible { color: var(--text-secondary); }
-.hq-main { flex: 1; min-width: 0; min-height: 62px; display: flex; align-items: center; gap: 12px; }
-.hq-num { width: 20px; flex: none; font-size: 14.5px; font-weight: 650; color: var(--accent-text); text-align: center; }
-.hq-x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-muted); border-radius: 11px; }
-.hq-x:hover { background: var(--bg-elevated); color: var(--text-primary); }
+.resume { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border-radius: 20px; padding: 13px 18px 12px; }
+.resume-title { display: block; margin-top: 3px; font-size: 22px; line-height: 1.16; font-weight: 740; letter-spacing: -0.022em; text-align: left; text-wrap: balance; }
+button.resume-title:hover { color: var(--accent-text); }
+.resume > .sub { margin-top: 1px; }
+.resume .ribbon { margin: 10px 0 0; height: 32px; }
+.resume-step { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 10px; }
+.resume-step-text { min-width: 0; }
+.resume-paint { font-size: 16px; font-weight: 660; line-height: 1.3; }
+.resume-meta { flex: none; text-align: right; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
+.resume-warn { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 550; color: var(--bad-t); }
+.resume-note { margin-top: 16px; font-size: 14.5px; color: var(--text-secondary); }
+.resume-cta { display: flex; gap: 10px; margin-top: 11px; }
+.resume-cta .btn-lg { min-height: 44px; height: 44px; }
+.resume-cta .btn-primary { flex: 1; }
+.resume-cta .btn-secondary { background: transparent; border-color: var(--border-subtle); padding: 0 17px; }
+.resume-cta .icon-btn { width: 44px; padding: 0; }
+.resume-cta .icon-btn .ico { width: 21px; height: 21px; }
+.resume-picks { margin-top: 14px; }
 
 /* A task, wherever one is listed */
 .task-text { min-width: 0; flex: 1; display: block; text-align: left; }
@@ -518,11 +506,6 @@ button.upnext-title:hover { color: var(--accent-text); }
 .task-row.selecting { cursor: pointer; gap: 14px; }
 .task-row.selecting input { pointer-events: none; }
 .task-row.selected { background: var(--accent-soft); }
-.task-state { flex: none; font-size: 13.5px; color: var(--accent-text); }
-.queue-toggle { flex: none; width: 46px; height: 46px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--bg-surface); color: var(--text-secondary); font-size: 14px; font-weight: 620; transition: background-color 0.15s, color 0.15s; }
-.queue-toggle > span { display: none; }
-.queue-toggle:hover { background: var(--bg-elevated); color: var(--text-primary); }
-.queue-toggle.on { background: var(--accent-soft); color: var(--accent-text); }
 .task-grid { list-style: none; margin: 0; padding: 0; }
 .task-group + .task-group { margin-top: 24px; }
 
@@ -564,15 +547,7 @@ button.upnext-title:hover { color: var(--accent-text); }
   .home:has(.bulk-select-bar) { padding-bottom: 240px; }
   .home-jobs-col { padding: 10px 16px 0; }
   .task-row + .task-row { border-top: 1px solid var(--line); }
-  .home-queue { display: none; }
   .home-goals { padding: 8px 16px 0; }
-  /* The list tabs swap what sits under Up next. */
-  .home { display: flex; flex-direction: column; }
-  .home[data-home-view="queue"] .home-bench, .home[data-home-view="queue"] .home-list { display: contents; }
-  .home[data-home-view="queue"] .upnext { order: 0; margin: 0 16px; }
-  .home[data-home-view="queue"] .home-bar { order: 1; }
-  .home[data-home-view="queue"] .home-queue { order: 2; display: block; padding: 8px 10px 0; }
-  .home[data-home-view="queue"] .home-queue .section-title { display: none; }
   .home:not([data-home-view="jobs"]) .home-tools { display: none; }
   .home:not([data-home-view="jobs"]) .army-strip, .home:not([data-home-view="jobs"]) .home-active, .home:not([data-home-view="jobs"]) .home-jobs-col { display: none; }
 }
@@ -580,19 +555,13 @@ button.upnext-title:hover { color: var(--accent-text); }
 @media (min-width: 900px) {
   .home { --home-stick: calc(var(--topbar-h) + 1px); padding: 0; display: grid; grid-template-columns: clamp(320px, 27vw, 400px) minmax(0, 1fr); align-items: start; }
   .home-bench { position: sticky; top: var(--home-stick); height: calc(100vh - var(--home-stick)); height: calc(100dvh - var(--home-stick)); padding: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; overflow-y: auto; }
-  .upnext { --ribbon-bg: var(--bg-canvas); flex: none; background: none; border-radius: 0; padding: 20px 28px 18px; border-bottom: 1px solid var(--line); }
-  .upnext-title { font-size: 24px; text-wrap: wrap; }
-  .home-queue { padding: 20px 14px 20px 12px; }
-  .home-queue .section-head { padding: 0 8px 8px 16px; }
-  .hq-item:hover { background: var(--bg-surface); }
-  .hq-x { opacity: 0; }
-  .hq-item:hover .hq-x, .hq-x:focus-visible { opacity: 1; }
+  .resume { --ribbon-bg: var(--bg-canvas); flex: none; background: none; border-radius: 0; padding: 20px 28px 18px; border-bottom: 1px solid var(--line); }
+  .resume-title { font-size: 24px; text-wrap: wrap; }
 
   .home-list { min-width: 0; }
   .home-bar { display: flex; align-items: center; gap: 24px; padding: 24px 32px 12px; }
   .home-seg-wrap { flex: none; }
   .home-seg-wrap .seg-btn { font-size: 20px; }
-  .home-seg-wrap [data-home-sub="queue"] { display: none; } /* the queue is beside the list */
   .home-tools { flex: 1; justify-content: flex-end; }
   .home-tools .search-wrap { max-width: 440px; }
   .home-status { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 32px 14px 26px; border-bottom: 1px solid var(--line); }
@@ -607,10 +576,6 @@ button.upnext-title:hover { color: var(--accent-text); }
   .task-group .group-head { padding-bottom: 6px; }
   .task-row { padding: 0 8px; margin: 0 -8px; border-radius: 13px; min-height: 66px; }
   .task-row:hover { background: var(--bg-surface); }
-  .queue-toggle { width: auto; min-width: 104px; height: 42px; padding: 0 14px 0 11px; background: transparent; }
-  .queue-toggle > span { display: inline; }
-  .queue-toggle .ico { width: 16px; height: 16px; }
-  .task-row:hover .queue-toggle:not(.on) { background: var(--bg-elevated); }
   .task-done { width: 104px; }
 
   .home[data-home-view="goals"] { grid-template-rows: auto 1fr; }
@@ -619,12 +584,6 @@ button.upnext-title:hover { color: var(--accent-text); }
   .home[data-home-view="goals"] .home-bar { grid-column: 2; }
   .home[data-home-view="goals"] .home-goals { grid-column: 2; padding: 8px 32px 0; }
   .home[data-home-view="goals"] :is(.home-tools, .home-status, .army-strip, .home-active, .home-jobs-col) { display: none; }
-}
-/* The bench is too narrow here for all three buttons in one row. */
-@media (min-width: 900px) and (max-width: 1399px) {
-  .upnext-cta:has([data-paint-later]) { flex-wrap: wrap; }
-  .upnext-cta:has([data-paint-later]) .btn-primary { flex: 1 0 100%; }
-  .upnext-cta [data-paint-later] { flex: 1; }
 }
 .filter-chip .ico { width: 14px; height: 14px; }
 /* ==========================================================================
@@ -658,8 +617,7 @@ button.upnext-title:hover { color: var(--accent-text); }
 .jm-est-main { font-size: 15.5px; font-weight: 680; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .jm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .jm-actions #jm-open-desk { flex: 1 1 220px; }
-.jm-actions #jm-toggle-queue { flex: 0 1 200px; }
-@media (max-width: 899px) { .jm-actions { flex-wrap: nowrap; } .jm-actions .btn { padding-inline: 14px; } .jm-actions #jm-open-desk { flex: 1 1 auto; } .jm-actions #jm-toggle-queue { flex: 0 0 auto; } }
+@media (max-width: 899px) { .jm-actions { flex-wrap: nowrap; } .jm-actions .btn { padding-inline: 14px; } .jm-actions #jm-open-desk { flex: 1 1 auto; } }
 .jm-quiet { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: -10px 0 0 -13px; }
 .jm-quiet .btn { min-height: 44px; }
 @media (max-width: 899px) { .jm-quiet { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -20px; } .jm-quiet .btn { flex: none; padding-inline: 11px; } }
@@ -8732,9 +8690,9 @@ const FIELD_LABELS = {
   completedSteps: 'steps', batchMatrix: 'batch progress', timeLogs: 'time logs',
   stepDoneAt: 'step timestamps', batchDoneAt: 'batch timestamps', stepSamples: 'step time samples',
   subAssemblies: 'sub-assemblies', paintIds: 'paints', appliedRecipeIds: 'recipes',
-  queueOrder: 'queue position', modelCount: 'model count', targetPoints: 'points goal',
+  modelCount: 'model count', targetPoints: 'points goal',
   productNumber: 'product number', setName: 'range', paintType: 'type', jobType: 'task type',
-  folderId: 'folder', sections: 'steps', completedAt: 'completion date', inQueue: 'queue status',
+  folderId: 'folder', sections: 'steps', completedAt: 'completion date',
   colors: 'colors', harmony: 'harmony', sourceMeta: 'source'
 };
 
@@ -9256,10 +9214,6 @@ function mergeSyncStates(baseRaw, incomingRaw, opts = {}) {
       if (delAt && delAt >= lastRemote) continue; // we deleted it after their last edit
       adoptEntityTimes(tOut, it, `${coll}/${id}`);
       const added = clone(i);
-      if (coll === 'jobs') {
-        const maxQ = result.reduce((m, j) => Math.max(m, Number(j.queueOrder) || 0), 0);
-        if (result.some(j => Number(j.queueOrder) === Number(added.queueOrder))) added.queueOrder = maxQ + 1;
-      }
       result.push(added);
       const statKey = { folders: 'foldersAdded', paints: 'paintsAdded', recipes: 'recipesAdded', jobs: 'jobsAdded', shoppingExtras: 'extrasAdded', palettes: 'palettesAdded', goals: 'goalsAdded', journal: 'journalAdded', achievements: 'achievementsAdded' }[coll];
       stats[statKey]++;
@@ -9560,8 +9514,8 @@ function migrateStateToV2(raw) {
   }));
 
   const jobs = (Array.isArray(raw.jobs) ? raw.jobs : []).map((j, idx) => {
-    // Retired fields: task types, and the time estimate inputs tried on the preview.
-    const { jobType: _retiredJobType, estimatePerModel: _e, modelType: _m, baseType: _b, effort: _f, batchTask: _t, subassembly: _s, ...jobRest } = j;
+    // Retired fields: task types, the queue, and the time estimate inputs tried on the preview.
+    const { jobType: _retiredJobType, inQueue: _q, queueOrder: _o, estimatePerModel: _e, modelType: _m, baseType: _b, effort: _f, batchTask: _t, subassembly: _s, ...jobRest } = j;
     return {
     ...jobRest,
     id: j.id || uid('job'),
@@ -9571,9 +9525,7 @@ function migrateStateToV2(raw) {
     folderId: j.folderId || folders[0]?.id || '',
     tags: Array.isArray(j.tags) ? j.tags : [],
     status: normalizeJobStatus(j.status),
-    ...(j.inQueue === false ? { inQueue: false } : {}),
     ...(j.completedAt ? { completedAt: j.completedAt } : {}),
-    queueOrder: Number(j.queueOrder) || idx + 1,
     paintIds: Array.isArray(j.paintIds) ? j.paintIds : [],
     appliedRecipeIds: Array.isArray(j.appliedRecipeIds) ? j.appliedRecipeIds : [],
     completedSteps: Array.isArray(j.completedSteps) ? j.completedSteps : [],
@@ -10392,7 +10344,6 @@ function collectNextAvailableSteps(state, jobIds, opts = {}) {
           items.push({
             jobId: job.id,
             jobTitle: job.title,
-            queueOrder: Number(job.queueOrder) || 999,
             recipeId: rec.id,
             sectionId: sec.id,
             partName: sec.partName || 'Part',
@@ -10418,12 +10369,11 @@ function findColorRunSteps(state, paintIds, loadedJobIds = [], now = Date.now())
   const targetPaints = new Set((paintIds || []).filter(Boolean));
   if (!targetPaints.size) return null;
   const loadedSet = new Set(loadedJobIds || []);
-  const queuedIds = (state?.jobs || [])
-    .filter(j => j.status !== 'done' && j.inQueue !== false && !loadedSet.has(j.id))
-    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999))
+  const otherIds = (state?.jobs || [])
+    .filter(j => j.status !== 'done' && !loadedSet.has(j.id))
     .map(j => j.id);
 
-  const orderedJobIds = [...loadedSet, ...queuedIds];
+  const orderedJobIds = [...loadedSet, ...otherIds];
   const candidates = collectNextAvailableSteps(state, orderedJobIds, { now })
     .filter(it => it.paintIds.some(pid => targetPaints.has(pid)));
 
@@ -10444,7 +10394,7 @@ function findColorRunSteps(state, paintIds, loadedJobIds = [], now = Date.now())
   const paint = (state?.paints || []).find(p => p.id === bestPaintId);
   const matching = candidates.filter(it => it.paintIds.includes(bestPaintId));
   const loadedMatches = matching.filter(it => loadedSet.has(it.jobId));
-  const queuedMatches = matching.filter(it => !loadedSet.has(it.jobId));
+  const otherMatches = matching.filter(it => !loadedSet.has(it.jobId));
   const uniqueOtherJobs = new Set(matching.map(it => it.jobId));
 
   return {
@@ -10452,8 +10402,8 @@ function findColorRunSteps(state, paintIds, loadedJobIds = [], now = Date.now())
     paintName: paint ? paint.name : 'Paint',
     paintHex: paint ? paint.hex : '#888888',
     loadedMatches,
-    queuedMatches,
-    allMatches: [...loadedMatches, ...queuedMatches],
+    otherMatches,
+    allMatches: [...loadedMatches, ...otherMatches],
     otherJobCount: uniqueOtherJobs.size
   };
 }
@@ -10793,6 +10743,25 @@ const TECHNIQUES = [
   'Weathering / Enamel'
 ];
 
+// When a task was last painted: a logged session, a ticked step, or the timer
+// running on it now. 0 if it never was.
+function lastPaintedAt(job) {
+  const running = store.state.activeTimer;
+  return [
+    running?.jobId === job.id ? running.startedAt : 0,
+    ...(job.timeLogs || []).map(l => l.endedAt || l.startedAt || Date.parse(l.date)),
+    ...Object.values(job.stepDoneAt || {}),
+    ...Object.values(job.batchDoneAt || {})
+  ].reduce((mx, t) => Math.max(mx, Number(t) || 0), 0);
+}
+
+// The order tasks are listed in: last painted first, then newest, finished last.
+function byPaintOrder(a, b) {
+  return (a.status === 'done') - (b.status === 'done')
+    || lastPaintedAt(b) - lastPaintedAt(a)
+    || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+}
+
 // Drag a list row by its handle (mouse, pen or finger). The dragged row never
 // moves in the DOM, its neighbors move around it: a browser drops the pointer
 // when the element holding it is re-inserted, which left rows stuck lifted.
@@ -10941,7 +10910,6 @@ function addFinishedUnits({ folders, recipes, jobs }) {
       folderId: 'fld_ba',
       tags: ['blood-angels'],
       status: 'done',
-      queueOrder: 20 + i,
       paintIds: [...new Set(steps.flatMap(st => st.components.map(c => c.paintId)))],
       appliedRecipeIds: [recipe.id],
       completedSteps: steps.map(st => st.id),
@@ -10996,7 +10964,6 @@ function addDemoArmy({ folders, paints, recipes, jobs }) {
       folderId: demo.folderId,
       tags: [...demo.tags],
       status: done.length === steps.length ? 'done' : 'ready',
-      queueOrder: 5 + i,
       paintIds: [...new Set(steps.flatMap(st => st.components.map(c => c.paintId)))],
       appliedRecipeIds: [recipeId],
       completedSteps: done.map(st => st.id),
@@ -11085,7 +11052,6 @@ function createSeedState() {
       folderId: 'fld_sm',
       tags: ['infantry', 'ultramarines', 'battleline'],
       status: 'ready',
-      queueOrder: 1,
       paintIds: ['pnt_1', 'pnt_6', 'pnt_7', 'pnt_9', 'pnt_12', 'pnt_8'],
       appliedRecipeIds: ['rec_ultra'],
       completedSteps: ['st_u1', 'st_u2', 'st_u3', 'st_u5'],
@@ -11112,7 +11078,6 @@ function createSeedState() {
       folderId: 'fld_sm',
       tags: ['character', 'hq', 'ultramarines'],
       status: 'ready',
-      queueOrder: 2,
       paintIds: ['pnt_1', 'pnt_6', 'pnt_8', 'pnt_2'],
       appliedRecipeIds: ['rec_ultra'],
       completedSteps: [],
@@ -11137,7 +11102,6 @@ function createSeedState() {
       folderId: 'fld_tyr',
       tags: ['swarm', 'contrast', 'batch'],
       status: 'not_ready',
-      queueOrder: 3,
       paintIds: [],
       appliedRecipeIds: [],
       completedSteps: [],
@@ -11157,7 +11121,6 @@ function createSeedState() {
       folderId: 'fld_sm',
       tags: ['vehicle', 'ultramarines', 'walker'],
       status: 'done',
-      queueOrder: 4,
       paintIds: ['pnt_1', 'pnt_4', 'pnt_6', 'pnt_7', 'pnt_2'],
       appliedRecipeIds: ['rec_ultra'],
       completedSteps: ['st_u1', 'st_u2', 'st_u3', 'st_u4', 'st_u5', 'st_u6', 'st_u7', 'st_u8', 'st_u9'],
@@ -11219,7 +11182,7 @@ const store = {
   _fileQueue: Promise.resolve(),
 
   activeTab: 'catalog',
-  homeSub: 'jobs', // Home list: 'jobs' | 'queue' | 'goals' (wide screens show the queue beside the tasks)
+  homeSub: 'jobs', // Home list: 'jobs' | 'goals'
   activeJobId: null,
 
   catalogFilters: { search: '', folder: 'all', status: 'all', readiness: 'all' },
@@ -11511,7 +11474,7 @@ const store = {
       lowItems,
       extraItems,
       totalCount: outItems.length + lowItems.length + extraItems.length,
-      urgentQueueCount: outItems.filter(i => i.neededBy.length > 0).length
+      urgentCount: outItems.filter(i => i.neededBy.length > 0).length
     };
   },
 
@@ -11955,7 +11918,7 @@ function bindMenuEvents() {
   });
 }
 
-  return { dragRow, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, advanceJobPartIfFinished, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, icon, recipeColors, jobColors, tileHtml, inkOn, ribbonHtml, jobRibbonHtml, folderParts, folderColor, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
+  return { byPaintOrder, lastPaintedAt, dragRow, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, advanceJobPartIfFinished, STOCK_LABELS, TECHNIQUES, store, esc, formatMinutes, formatHMS, createSeedState, createBlankState, toast, showModal, closeModal, addModalListener, confirmDialog, downloadFile, downloadDataUrl, UI_ICONS, icon, recipeColors, jobColors, tileHtml, inkOn, ribbonHtml, jobRibbonHtml, folderParts, folderColor, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, closeAllMenus, bindMenuEvents };
 })();
 // --- Module: src/state/timer.js ---
 __modules['src/state/timer.js'] = (function () {
@@ -15672,7 +15635,7 @@ __modules['src/views/deskMode.js'] = (function () {
 const { findClosestPaints } = __modules['src/utils/color.js'];
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJobPartIfFinished, formatHMS, formatMinutes, esc, toast, icon, inkOn, TECHNIQUES, closeModal, dragRow } = __modules['src/state/store.js'];
+const { store, byPaintOrder, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJobPartIfFinished, formatHMS, formatMinutes, esc, toast, icon, inkOn, TECHNIQUES, closeModal, dragRow } = __modules['src/state/store.js'];
 const {
   getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer,
   discardTimer, getSessionToolsState, formatCountdownMMSS,
@@ -15723,11 +15686,9 @@ function getDeskJob() {
       return timed;
     }
   }
-  const queued = store.state.jobs
-    .filter(j => j.status !== 'done')
-    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999))[0] || store.state.jobs[0] || null;
-  if (queued) ds.jobId = queued.id;
-  return queued;
+  const recent = [...store.state.jobs].sort(byPaintOrder)[0] || null;
+  if (recent) ds.jobId = recent.id;
+  return recent;
 }
 
 let activeColorRun = null;
@@ -15952,7 +15913,7 @@ function remainingModels(job, stepKey) {
 }
 
 // The step a job is on at the desk: the saved Focus step if it is still open,
-// else the first open step. Used by Home's "On the desk" card.
+// else the first open step. Used by the Continue painting card.
 function getDeskStepInfo(jobId) {
   const job = store.state.jobs.find(j => j.id === jobId);
   if (!job) return null;
@@ -16673,12 +16634,11 @@ __modules['src/state/runs.js'] = (function () {
 // Runs: one step (or paint) on every model that still needs it, across all
 // unfinished tasks. Nothing here changes data; the painting screen does.
 // ==========================================================================
-const { store } = __modules['src/state/store.js'];
+const { byPaintOrder, store } = __modules['src/state/store.js'];
 const { stepPaintIds } = __modules['src/state/stepProfile.js'];
 
-const queueRank = job => (job.inQueue === false ? 100000 : 0) + (Number(job.queueOrder) || 9999);
 // A task with no models has nothing to put in a run.
-const unfinished = () => store.state.jobs.filter(j => j.status !== 'done' && j.modelCount !== 0).sort((a, b) => queueRank(a) - queueRank(b));
+const unfinished = () => store.state.jobs.filter(j => j.status !== 'done' && j.modelCount !== 0).sort(byPaintOrder);
 const modelsOf = job => Math.max(1, Number(job.modelCount) || 1);
 const isDone = (job, key) => (job.completedSteps || []).includes(key);
 const paintKeyOf = step => [...new Set(stepPaintIds(step))].sort().join('+');
@@ -16695,7 +16655,7 @@ function modelsLeft(job, key) {
 
 // One task's share of a run. `blocked` is only a hint: an earlier step of the
 // same part is still open, so these models may not be ready for this one.
-function rowFor(job, steps, idx) {
+function rowFor(job, steps, idx, rank) {
   const s = steps[idx];
   const earlier = steps.slice(0, idx).reverse().find(x => x.recipeId === s.recipeId && x.sectionId === s.sectionId && !isDone(job, x.stepKey));
   const models = modelsLeft(job, s.stepKey);
@@ -16704,15 +16664,15 @@ function rowFor(job, steps, idx) {
     title: job.title, partName: s.partName, technique: s.step.technique || 'Layer', label: s.info.label, hex: s.info.swatchHex,
     paintKey: paintKeyOf(s.step), models,
     blocked: earlier ? `${(earlier.step.technique || 'earlier step').toLowerCase()} not done` : '',
-    rank: queueRank(job), index: idx
+    rank, index: idx
   };
 }
 
 // Every open step on every unfinished task.
 function allRows() {
-  return unfinished().flatMap(job => {
+  return unfinished().flatMap((job, rank) => {
     const steps = store.getFlattenedJobSteps(job);
-    return steps.map((s, i) => (isDone(job, s.stepKey) ? null : rowFor(job, steps, i))).filter(Boolean);
+    return steps.map((s, i) => (isDone(job, s.stepKey) ? null : rowFor(job, steps, i, rank))).filter(Boolean);
   });
 }
 
@@ -18391,12 +18351,12 @@ function renderShoppingSubView(container, shop) {
     byBrand.get(brand).push(item);
   }
 
-  const urgent = shop.urgentQueueCount;
+  const urgent = shop.urgentCount;
   container.innerHTML = `
     <div class="sh">
       <div class="sh-head">
         <p class="sh-summary num">${allRows.length
-          ? `${allRows.length} paint${allRows.length === 1 ? '' : 's'}${urgent ? `, <span class="sh-urgent">${urgent} needed by your queue</span>` : ''}`
+          ? `${allRows.length} paint${allRows.length === 1 ? '' : 's'}${urgent ? `, <span class="sh-urgent">${urgent} needed by unfinished tasks</span>` : ''}`
           : 'Nothing to buy'}</p>
         <div class="sh-head-acts">
           <button id="btn-copy-shop-list" type="button" class="btn btn-secondary" ${!allRows.length ? 'disabled' : ''}>${icon('copy')}Copy list</button>
@@ -23207,70 +23167,6 @@ function handleSingleRecipeImport(e, opts = {}) {
   return { renderRecipesView, applyRecipeToJob, openApplyRecipeModal, openInventoryPaintPicker, selectRecipe,
     openPasteRecipe, openPhotoRecipe, openPresetRecipesModal, importRecipeFile: handleSingleRecipeImport };
 })();
-// --- Module: src/views/queueView.js ---
-__modules['src/views/queueView.js'] = (function () {
-// ==========================================================================
-// Up Next queue helpers (the queue itself lives on Home; the old Painting
-// Queue screen was removed).
-// ==========================================================================
-const { store, toast } = __modules['src/state/store.js'];
-
-function isJobInQueue(job) {
-  return Boolean(job) && job.inQueue !== false;
-}
-
-async function setJobInQueue(jobId, inQueue) {
-  const job = store.state.jobs.find(j => j.id === jobId);
-  if (!job) return;
-  store.pushUndo();
-  job.inQueue = Boolean(inQueue);
-  if (job.inQueue) {
-    const maxOrder = store.state.jobs.reduce((m, j) => Math.max(m, Number(j.queueOrder) || 0), 0);
-    job.queueOrder = maxOrder + 1;
-  }
-  job.updatedAt = Date.now();
-  await store.persist();
-  store.notify();
-  toast(
-    job.inQueue ? `Added "${job.title}" to Queue` : `Removed "${job.title}" from Queue`,
-    job.inQueue ? 'success' : 'info',
-    { undoable: true }
-  );
-}
-
-async function toggleJobInQueue(jobId) {
-  const job = store.state.jobs.find(j => j.id === jobId);
-  if (!job) return;
-  await setJobInQueue(jobId, !isJobInQueue(job));
-}
-
-async function moveJobInQueue(jobId, dir) {
-  const sorted = store.state.jobs.filter(j => isJobInQueue(j) && j.status !== 'done').sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
-  const idx = sorted.findIndex(j => j.id === jobId);
-  const targetIdx = idx + dir;
-  if (idx < 0 || targetIdx < 0 || targetIdx >= sorted.length) return;
-  const temp = sorted[idx];
-  sorted[idx] = sorted[targetIdx];
-  sorted[targetIdx] = temp;
-  sorted.forEach((j, i) => { j.queueOrder = i + 1; });
-  await store.persist();
-  store.notify();
-}
-
-async function moveJobToTopInQueue(jobId) {
-  const sorted = store.state.jobs.filter(j => isJobInQueue(j) && j.status !== 'done').sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999));
-  const idx = sorted.findIndex(j => j.id === jobId);
-  if (idx <= 0) return;
-  const [moved] = sorted.splice(idx, 1);
-  sorted.unshift(moved);
-  sorted.forEach((j, i) => { j.queueOrder = i + 1; });
-  await store.persist();
-  store.notify();
-  toast(`Moved "${moved.title}" to top of queue`, 'success');
-}
-
-  return { moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue };
-})();
 // --- Module: src/views/bulkJobs.js ---
 __modules['src/views/bulkJobs.js'] = (function () {
 // ==========================================================================
@@ -23368,7 +23264,6 @@ function buildMassAddJobs(rows, opts = {}) {
   const recipePaints = [...new Set(recipes.flatMap(recipePaintIds))];
   const status = opts.status && STATUS_FLOW.includes(opts.status) ? opts.status : 'not_ready';
   const sharedTags = Array.isArray(opts.tags) ? opts.tags : [];
-  let order = store.state.jobs.reduce((mx, j) => Math.max(mx, j.queueOrder || 0), 0);
   const now = Date.now();
   const today = new Date().toISOString().slice(0, 10);
   return rows.map((r, i) => {
@@ -23383,8 +23278,6 @@ function buildMassAddJobs(rows, opts = {}) {
       folderId: opts.folderId || store.state.folders[0]?.id || '',
       tags,
       status: st,
-      inQueue: opts.inQueue !== false,
-      queueOrder: ++order,
       paintIds: [...recipePaints],
       appliedRecipeIds: [...recipeIds],
       completedSteps: [],
@@ -23483,10 +23376,6 @@ function openMassAddModal() {
 
       <div class="bulk-checks">
         <label class="tk-check">
-          <input type="checkbox" name="inQueue" ${prefs.inQueue === false ? '' : 'checked'} />
-          <span>Add to queue</span>
-        </label>
-        <label class="tk-check">
           <input type="checkbox" name="skipDupes" ${prefs.skipDupes === false ? '' : 'checked'} />
           <span>Skip names already in your tasks</span>
         </label>
@@ -23517,7 +23406,6 @@ function openMassAddModal() {
       folderId: fd.get('folderId') === '__new__' ? '' : fd.get('folderId'),
       newFolderName: fd.get('folderId') === '__new__' ? String(fd.get('newFolder') || '').trim() : '',
       tags: String(fd.get('tags') || '').split(',').map(s => s.trim()).filter(Boolean),
-      inQueue: fd.get('inQueue') === 'on',
       skipDupes: fd.get('skipDupes') === 'on',
       recipeIds: [...chosenRecipes]
     };
@@ -23641,7 +23529,7 @@ function openMassAddModal() {
     e.preventDefault();
     const { opts, jobs } = plan();
     if (!jobs.length) return;
-    writeMassAddPrefs({ status: opts.status, modelCount: opts.modelCount, folderId: opts.folderId, inQueue: opts.inQueue, skipDupes: opts.skipDupes });
+    writeMassAddPrefs({ status: opts.status, modelCount: opts.modelCount, folderId: opts.folderId, skipDupes: opts.skipDupes });
     const n = await commitNewJobs(jobs, { newFolderName: opts.newFolderName, label: `Mass Add (${jobs.length})` });
     closeModal();
     const withRecipe = opts.recipeIds.length ? ` with ${opts.recipeIds.length === 1 ? (store.state.recipes.find(r => r.id === opts.recipeIds[0])?.name || 'recipe') : opts.recipeIds.length + ' recipes'}` : '';
@@ -23668,8 +23556,6 @@ const CSV_COLUMNS = [
   { key: 'points', header: 'Points' },
   { key: 'folder', header: 'Folder' },
   { key: 'tags', header: 'Tags' },
-  { key: 'inQueue', header: 'In Queue' },
-  { key: 'queueOrder', header: 'Queue Order' },
   { key: 'completedAt', header: 'Completed' },
   { key: 'notes', header: 'Notes' },
   { key: 'createdAt', header: 'Created', readOnly: true },
@@ -23688,8 +23574,6 @@ const HEADER_ALIASES = {
   points: 'points', pts: 'points',
   folder: 'folder', collection: 'folder', army: 'folder', faction: 'folder',
   tags: 'tags', keywords: 'tags',
-  inqueue: 'inQueue', in_queue: 'inQueue', queue: 'inQueue',
-  queueorder: 'queueOrder', queue_order: 'queueOrder', order: 'queueOrder',
   completed: 'completedAt', completedat: 'completedAt', completed_at: 'completedAt', finished: 'completedAt',
   notes: 'notes', note: 'notes'
 };
@@ -23724,8 +23608,6 @@ function jobToCsvRecord(job) {
     points: job.points || 0,
     folder: store.state.folders.some(f => f.id === job.folderId) ? store.getFolderName(job.folderId) : '',
     tags: (job.tags || []).join('; '),
-    inQueue: job.inQueue === false ? 'No' : 'Yes',
-    queueOrder: job.queueOrder || '',
     completedAt: job.completedAt || '',
     notes: job.notes || '',
     createdAt: job.createdAt ? new Date(job.createdAt).toISOString().slice(0, 10) : '',
@@ -23738,7 +23620,7 @@ function jobToCsvRecord(job) {
 }
 
 function jobsToCsv(jobs) {
-  const list = [...(jobs || store.state.jobs)].sort((a, b) => (a.queueOrder || 0) - (b.queueOrder || 0));
+  const list = [...(jobs || store.state.jobs)].sort(store_byPaintOrder);
   const lines = [CSV_COLUMNS.map(c => csvCell(c.header)).join(',')];
   for (const j of list) {
     const rec = jobToCsvRecord(j);
@@ -23748,7 +23630,7 @@ function jobsToCsv(jobs) {
 }
 
 function csvTemplate() {
-  const head = CSV_COLUMNS.filter(c => !c.readOnly && c.key !== 'id' && c.key !== 'queueOrder' && c.key !== 'completedAt').map(c => c.header);
+  const head = CSV_COLUMNS.filter(c => !c.readOnly && c.key !== 'id' && c.key !== 'completedAt').map(c => c.header);
   return [head.join(','),
     'Intercessors,Not Ready,10,160,Space Marines,infantry; troops,Yes,',
     'Captain in Gravis Armour,Ready,1,80,Space Marines,hq,Yes,"Gold trim, red cloak"'
@@ -23901,14 +23783,6 @@ function planCsvImport(text, { matchByName = true } = {}) {
       }
     }
     if (has('tags')) patch.tags = rec.tags.split(/\s*[;|]\s*|\s*,\s*/).map(t => t.replace(/^#/, '').trim()).filter(Boolean);
-    if (has('inQueue') && rec.inQueue !== '') {
-      const q = yesNo(rec.inQueue);
-      if (q !== null) patch.inQueue = q; else warnings.push(`In Queue "${rec.inQueue}" should be Yes or No`);
-    }
-    if (has('queueOrder') && rec.queueOrder !== '') {
-      const n = Number(rec.queueOrder);
-      if (Number.isFinite(n)) patch.queueOrder = n;
-    }
     if (has('completedAt')) {
       const d = normDate(rec.completedAt);
       if (d === null) warnings.push(`Completed date "${rec.completedAt}" not understood`);
@@ -23921,10 +23795,9 @@ function planCsvImport(text, { matchByName = true } = {}) {
       const changes = [];
       const label = (k, v) => k === 'status' ? (STATUS_LABELS[v] || getJobStatusLabel(existing, store.state, v))
         : k === 'folderId' ? (store.state.folders.find(f => f.id === v)?.name || [...newFolders.values()].find(f => f.id === v)?.name || '')
-        : k === 'tags' ? (v || []).join(', ') : k === 'inQueue' ? (v === false ? 'No' : 'Yes') : (v ?? '');
+        : k === 'tags' ? (v || []).join(', ') : (v ?? '');
       for (const [k, v] of Object.entries(patch)) {
         let cur = existing[k];
-        if (k === 'inQueue') cur = existing.inQueue !== false;
         if (k === 'status') cur = getJobStatusKey(existing, store.state);
         if (k === 'completedAt') cur = existing.completedAt || '';
         if (k === 'notes') cur = existing.notes || '';
@@ -23955,7 +23828,6 @@ async function applyCsvImport(plan) {
   const today = new Date().toISOString().slice(0, 10);
   let added = 0, updated = 0;
   const now = Date.now();
-  let order = store.state.jobs.reduce((mx, j) => Math.max(mx, j.queueOrder || 0), 0);
 
   for (const r of todo) {
     if (r.kind === 'update') {
@@ -23963,7 +23835,6 @@ async function applyCsvImport(plan) {
       if (!job) continue;
       for (const c of r.changes) {
         const v = r.patch[c.field];
-        if (c.field === 'inQueue') { if (v) delete job.inQueue; else job.inQueue = false; continue; }
         if (c.field === 'completedAt') { if (v) job.completedAt = v; else delete job.completedAt; continue; }
         job[c.field] = Array.isArray(v) ? [...v] : v;
       }
@@ -23982,7 +23853,6 @@ async function applyCsvImport(plan) {
         folderId: p.folderId || store.state.folders[0]?.id || '',
         tags: p.tags || [],
         status: p.status || 'not_ready',
-        queueOrder: p.queueOrder != null ? p.queueOrder : ++order,
         paintIds: [],
         appliedRecipeIds: [],
         completedSteps: [],
@@ -23994,7 +23864,6 @@ async function applyCsvImport(plan) {
         createdAt: now + added,
         updatedAt: now
       };
-      if (p.inQueue === false) job.inQueue = false;
       if (job.status === 'done') job.completedAt = p.completedAt || today;
       store.state.jobs.push(job);
       added++;
@@ -24066,7 +23935,7 @@ function renderPlanHtml(plan) {
 }
 
 function fieldName(k) {
-  return { title: 'Name', status: 'Status', modelCount: 'Models', points: 'Points', folderId: 'Folder', tags: 'Tags', inQueue: 'In queue', queueOrder: 'Queue order', completedAt: 'Completed', notes: 'Notes' }[k] || k;
+  return { title: 'Name', status: 'Status', modelCount: 'Models', points: 'Points', folderId: 'Folder', tags: 'Tags', completedAt: 'Completed', notes: 'Notes' }[k] || k;
 }
 
 function openCsvModal() {
@@ -24192,13 +24061,10 @@ let lastUsedRecipeId = '';
 // Sort is a per-device choice. Folder is the default because it breaks a long
 // list into sections you can scan.
 const SORT_KEY = 'squadbench_home_sort_v1';
-const SORTS = [['folder', 'Folder'], ['queue', 'Queue order'], ['recent', 'Recently changed'], ['name', 'Name']];
-let homeSort = 'folder';
+const SORTS = [['painted', 'Last painted'], ['folder', 'Folder'], ['recent', 'Recently changed'], ['name', 'Name']];
+let homeSort = 'painted';
 try { const v = localStorage.getItem(SORT_KEY); if (SORTS.some(([k]) => k === v)) homeSort = v; } catch { /* storage blocked */ }
 
-const byQueueOrder = (a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999);
-const isQueued = j => j.status !== 'done' && j.inQueue !== false;
-const queuedJobsInOrder = () => store.state.jobs.filter(isQueued).sort(byQueueOrder);
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // Folder order: grouped by game ("40K / ..."), in the order the folders were made.
@@ -24215,107 +24081,68 @@ function orderedFolders() {
 function sortJobs(jobs) {
   if (homeSort === 'recent') return jobs.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
   if (homeSort === 'name') return jobs.sort((a, b) => a.title.localeCompare(b.title));
-  return jobs.sort(byQueueOrder);
+  return jobs.sort(byPaintOrder);
 }
 
 // ==========================================================================
-// Home: what to paint next, the queue, and every task
+// Home: continue painting, and every task
 // ==========================================================================
 
-// The task the big card is about: the one being timed, else first in the queue.
-function upNextJob(queued) {
+// The task the big card is about: the one being timed, else the last painted.
+function resumeJob() {
   const timed = store.state.activeTimer && store.state.jobs.find(j => j.id === store.state.activeTimer.jobId && j.status !== 'done');
-  return timed || queued[0] || null;
+  return timed || store.state.jobs.filter(j => j.status !== 'done').sort(byPaintOrder)[0] || null;
 }
 
-function upNextHtml(queued) {
-  const job = upNextJob(queued);
-  if (!job) return upNextEmptyHtml();
+function resumeHtml() {
+  const job = resumeJob();
+  if (!job) return resumeEmptyHtml();
   const timing = Boolean(store.state.activeTimer && store.state.activeTimer.jobId === job.id);
   const paused = timing && Boolean(store.state.activeTimer.pausedAt);
+  const eyebrow = timing ? (paused ? 'Paused' : 'Painting now') : lastPaintedAt(job) ? 'Continue painting' : 'Start painting';
   const info = __modules['src/views/deskMode.js'].getDeskStepInfo(job.id);
   const step = info?.step;
   const out = step ? step.info.outPaints || [] : [];
-  const others = queued.filter(j => j.id !== job.id);
   const n = job.modelCount ?? 1;
   return `
-    <section class="upnext" aria-label="Up next" data-upnext="${esc(job.id)}">
-      <p class="eyebrow">${timing ? `<span class="pulse-dot"></span>${paused ? 'Paused' : 'Painting now'}` : 'Up next'}</p>
-      <button type="button" class="upnext-title" data-open-job="${esc(job.id)}">${esc(job.title)}</button>
+    <section class="resume" aria-label="Continue painting" data-resume="${esc(job.id)}">
+      <p class="eyebrow">${timing ? '<span class="pulse-dot"></span>' : ''}${eyebrow}</p>
+      <button type="button" class="resume-title" data-open-job="${esc(job.id)}">${esc(job.title)}</button>
       <p class="sub">${esc(store.getFolderName(job.folderId))} · ${plural(n, 'model')}</p>
       ${info ? jobRibbonHtml(job, { nowIdx: info.idx }) : ''}
       ${step ? `
-        <div class="upnext-step">
-          <div class="upnext-step-text">
-            <p class="upnext-paint">${esc(step.info.label)}</p>
+        <div class="resume-step">
+          <div class="resume-step-text">
+            <p class="resume-paint">${esc(step.info.label)}</p>
             <p class="sub">${esc([step.step.technique, step.partName].filter(Boolean).join(', '))}</p>
           </div>
-          <p class="upnext-meta num">Step ${info.idx + 1} of ${info.steps.length}</p>
+          <p class="resume-meta num">Step ${info.idx + 1} of ${info.steps.length}</p>
         </div>
-        ${out.length ? `<p class="upnext-warn">${icon('alert')}${esc(out[0].name)} is out of stock</p>` : ''}`
-      : info ? '<p class="upnext-note">Every step is checked off. Open the task to mark it complete.</p>'
-      : '<p class="upnext-note">No recipe yet. Open the task to attach one and get a step-by-step list.</p>'}
-      <div class="upnext-cta">
+        ${out.length ? `<p class="resume-warn">${icon('alert')}${esc(out[0].name)} is out of stock</p>` : ''}`
+      : info ? '<p class="resume-note">Every step is checked off. Open the task to mark it complete.</p>'
+      : '<p class="resume-note">No recipe yet. Open the task to attach one and get a step-by-step list.</p>'}
+      <div class="resume-cta">
         <button type="button" class="btn btn-primary btn-lg" data-start-painting="${esc(job.id)}">${icon('play')}${timing ? 'Back to the desk' : 'Start painting'}</button>
         ${step ? `<button type="button" class="btn btn-secondary btn-lg icon-btn" data-home-step-done="${esc(job.id)}" aria-label="Mark ${esc(step.info.label)} done" title="Mark this step done">${icon('check')}</button>` : ''}
-        ${!timing && others.length ? `<button type="button" class="btn btn-secondary btn-lg" data-paint-later="${esc(job.id)}" title="Move to the end of the queue">Later</button>` : ''}
       </div>
     </section>`;
 }
 
-// Nothing queued: offer the tasks already under way, then anything unfinished.
-function upNextEmptyHtml() {
-  const open = store.state.jobs.filter(j => j.status !== 'done');
-  const started = j => (j.completedSteps || []).length > 0;
-  const picks = open.sort((a, b) => started(b) - started(a) || (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0)).slice(0, 3);
+// Nothing unfinished.
+function resumeEmptyHtml() {
   return `
-    <section class="upnext" aria-label="Up next">
-      <p class="eyebrow">Up next</p>
-      <h2 class="upnext-title">${picks.length ? 'What are you painting next?' : 'Your bench is clear'}</h2>
-      <p class="sub">${picks.length ? 'Your queue is empty. Add a task here, or from the list.' : 'Add a task to get started.'}</p>
-      ${picks.length ? `<ul class="row-list upnext-picks">${picks.map(j => taskRowHtml(j)).join('')}</ul>`
-        : `<div class="upnext-cta"><button type="button" class="btn btn-primary btn-lg" data-new-task>${icon('plus')}New task</button></div>`}
+    <section class="resume" aria-label="Continue painting">
+      <p class="eyebrow">Continue painting</p>
+      <h2 class="resume-title">Your bench is clear</h2>
+      <p class="sub">Add a task to get started.</p>
+      <div class="resume-cta"><button type="button" class="btn btn-primary btn-lg" data-new-task>${icon('plus')}New task</button></div>
     </section>`;
 }
 
-function queueRowHtml(job, idx) {
-  const missing = store.getJobReadiness(job);
-  const steps = store.getFlattenedJobSteps(job);
-  const warn = !missing.ready ? `${missing.outPaints[0].name} is out${missing.outPaints.length > 1 ? ` (+${missing.outPaints.length - 1})` : ''}` : '';
-  return `
-    <li class="hq-item" data-queue-id="${esc(job.id)}">
-      <button type="button" class="hq-grip" data-queue-grip="${esc(job.id)}" aria-label="Reorder ${esc(job.title)}, number ${idx + 1} in the queue. Use the up and down arrow keys." title="Drag to reorder">${icon('grip')}</button>
-      <button type="button" class="hq-main" data-open-job="${esc(job.id)}">
-        <span class="hq-num num">${idx + 1}</span>
-        ${tileHtml(jobColors(job))}
-        <span class="task-text">
-          <span class="task-name">${esc(job.title)}</span>
-          <span class="task-sub${warn ? ' warn' : ''}">${warn ? esc(warn) : esc(steps.length ? store.getFolderName(job.folderId) : 'No recipe yet')}</span>
-        </span>
-      </button>
-      <button type="button" class="hq-x" data-hq-rem="${esc(job.id)}" aria-label="Remove ${esc(job.title)} from queue" title="Remove from queue">${icon('x')}</button>
-    </li>`;
-}
-
-function queuePanelHtml(queued) {
-  return `
-    <aside id="home-queue-sidekick" class="home-queue" aria-label="Queue">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Queue <span class="count">${queued.length}</span></h2>
-        </div>
-        ${queued.length ? `<button type="button" class="link-btn" data-plan-session>Pick what to paint${icon('chevR')}</button>` : ''}
-      </div>
-      ${queued.length ? `<ol class="hq-list">${queued.map(queueRowHtml).join('')}</ol>`
-        : '<p class="sub home-queue-empty">Tasks you add to the queue line up here, in the order you want to paint them.</p>'}
-    </aside>`;
-}
-
-// One task: scheme, name, folder, and whether it is queued. The rest is a tap away.
+// One task: scheme, name and folder. The rest is a tap away.
 function taskRowHtml(job) {
   const selected = bulkSelectedIds.has(job.id);
   const done = job.status === 'done';
-  const queued = isQueued(job);
   const body = `
       ${tileHtml(jobColors(job))}
       <span class="task-text">
@@ -24327,14 +24154,12 @@ function taskRowHtml(job) {
     <li class="task-row selecting${selected ? ' selected' : ''}${done ? ' done' : ''}" data-bulk-toggle="${esc(job.id)}">
       <input type="checkbox" class="card-select-chk" ${selected ? 'checked' : ''} aria-label="Select ${esc(job.title)}" />
       <span class="task-main">${body}</span>
-      <span class="task-state">${done ? '' : queued ? 'In queue' : ''}</span>
     </li>`;
   }
   return `
     <li class="task-row${done ? ' done' : ''}" data-task-row="${esc(job.id)}">
       <button type="button" class="task-main" data-open-job="${esc(job.id)}">${body}</button>
-      ${done ? `<span class="task-done" title="Complete">${icon('check')}</span>`
-        : `<button type="button" class="queue-toggle${queued ? ' on' : ''}" data-toggle-queue="${esc(job.id)}" aria-pressed="${queued}" aria-label="${queued ? 'Remove' : 'Add'} ${esc(job.title)} ${queued ? 'from' : 'to'} queue">${icon(queued ? 'check' : 'plus')}<span>${queued ? 'Queued' : 'Queue'}</span></button>`}
+      ${done ? `<span class="task-done" title="Complete">${icon('check')}</span>` : ''}
     </li>`;
 }
 
@@ -24424,8 +24249,7 @@ function renderCatalogView() {
       if (cf.folder !== 'all' && j.folderId !== cf.folder) return false;
       if (cf.status !== 'all') {
         const key = getJobStatusKey(j, store.state);
-        if (cf.status === 'queued') { if (!isQueued(j)) return false; }
-        else if (cf.status === 'in_progress' ? !key.startsWith('part:') : key !== cf.status) return false;
+        if (cf.status === 'in_progress' ? !key.startsWith('part:') : key !== cf.status) return false;
       }
       if (cf.readiness !== 'all') {
         const ready = store.getJobReadiness(j).ready;
@@ -24471,7 +24295,6 @@ function renderCatalogView() {
   const missingCount = tally((k, j) => j.status !== 'done' && !store.getJobReadiness(j).ready);
   const statusTabs = [
     ['all', 'All', inFolder.length],
-    ['queued', 'In queue', tally((k, j) => isQueued(j))],
     ['in_progress', 'In progress', tally(k => k.startsWith('part:'))],
     ['ready', 'Ready', tally(k => k === 'ready')],
     ['not_ready', 'Not ready', tally(k => k === 'not_ready')],
@@ -24481,18 +24304,16 @@ function renderCatalogView() {
   const filterChips = [];
   if (cf.status !== 'all') filterChips.push({ key: 'status', label: statusLabel[cf.status] || cf.status });
   if (cf.readiness !== 'all') filterChips.push({ key: 'readiness', label: cf.readiness === 'ready' ? 'All paints on hand' : 'Missing paint' });
-  const queuedJobs = queuedJobsInOrder();
 
   root.innerHTML = `
     <div class="home" data-home-view="${store.homeSub}">
       <div class="home-bench">
-        ${upNextHtml(queuedJobs)}
-        ${queuePanelHtml(queuedJobs)}
+        ${resumeHtml()}
       </div>
 
       <div class="home-list">
         <div class="home-bar">
-          <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: 'Tasks', count: store.state.jobs.length }, { value: 'queue', label: 'Queue', count: queuedJobs.length }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Task lists', { showCounts: true })}</div>
+          <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: 'Tasks', count: store.state.jobs.length }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Task lists', { showCounts: true })}</div>
           <div class="search-row home-tools">
             <div class="search-wrap">
               ${UI_ICONS.search}
@@ -24549,9 +24370,6 @@ function renderCatalogView() {
                 ${store.state.folders.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}
               </select>
               <button id="bulk-apply-folder" type="button" class="btn btn-sm btn-secondary" ${!selectedCount ? 'disabled' : ''}>Move</button>
-
-              <button id="bulk-queue-add" type="button" class="btn btn-sm btn-secondary" ${!selectedCount ? 'disabled' : ''}>Add to queue</button>
-              <button id="bulk-queue-rem" type="button" class="btn btn-sm btn-secondary" ${!selectedCount ? 'disabled' : ''}>Remove from queue</button>
             </div>
           </div>
             ` : ''}
@@ -24574,7 +24392,7 @@ function renderCatalogView() {
   document.getElementById('btn-new-job')?.addEventListener('click', openNewJobModal);
   document.getElementById('cat-filter-btn').addEventListener('click', openCatalogFilterSheet);
   root.querySelectorAll('[data-home-sub]').forEach(btn => btn.addEventListener('click', () => {
-    store.homeSub = ['queue', 'goals'].includes(btn.dataset.homeSub) ? btn.dataset.homeSub : 'jobs';
+    store.homeSub = btn.dataset.homeSub === 'goals' ? 'goals' : 'jobs';
     store.notify();
   }));
   if (store.homeSub === 'goals') {
@@ -24583,16 +24401,6 @@ function renderCatalogView() {
   }
   bindHomeEvents(root);
   restoreArmyStrip(root, store.catalogFilters.folder, homeStrip);
-  root.querySelectorAll('[data-hq-rem]').forEach(btn => btn.addEventListener('click', async () => {
-    const j = store.state.jobs.find(x => x.id === btn.dataset.hqRem);
-    if (!j) return;
-    store.pushUndo(`Removed ${j.title} from queue`);
-    j.inQueue = false;
-    j.updatedAt = Date.now();
-    await store.persist();
-    store.notify();
-    toast(`Removed "${j.title}" from Queue`, 'info', { onUndo: () => store.popUndo() });
-  }));
   root.querySelectorAll('[data-clear-filter]').forEach(btn => btn.addEventListener('click', () => {
     store.catalogFilters[btn.dataset.clearFilter] = 'all';
     renderCatalogView();
@@ -24713,38 +24521,6 @@ function renderCatalogView() {
       toast(`Moved ${targets.length} task(s) to ${store.getFolderName(fid)}`, 'success', { onUndo: () => store.popUndo() });
     });
 
-    document.getElementById('bulk-queue-add')?.addEventListener('click', async () => {
-      const targets = getSelectedJobs();
-      if (!targets.length) return;
-      store.pushUndo('Bulk add to queue');
-      let maxOrder = store.state.jobs.reduce((m, j) => Math.max(m, Number(j.queueOrder) || 0), 0);
-      const now = Date.now();
-      for (const j of targets) {
-        if (j.inQueue === false) {
-          j.inQueue = true;
-          j.queueOrder = ++maxOrder;
-          j.updatedAt = now;
-        }
-      }
-      await store.persist();
-      store.notify();
-      toast(`Added ${targets.length} task(s) to Queue`, 'success', { onUndo: () => store.popUndo() });
-    });
-
-    document.getElementById('bulk-queue-rem')?.addEventListener('click', async () => {
-      const targets = getSelectedJobs();
-      if (!targets.length) return;
-      store.pushUndo('Bulk remove from queue');
-      const now = Date.now();
-      for (const j of targets) {
-        j.inQueue = false;
-        j.updatedAt = now;
-      }
-      await store.persist();
-      store.notify();
-      toast(`Removed ${targets.length} task(s) from Queue`, 'info', { onUndo: () => store.popUndo() });
-    });
-
     root.querySelectorAll('[data-bulk-toggle]').forEach(el => {
       el.addEventListener('click', e => {
         if (e.target.closest('button, select')) return;
@@ -24766,18 +24542,6 @@ function renderCatalogView() {
   });
 }
 
-// Save a new queue order: ids in the order they should be painted.
-async function saveQueueOrder(ids, label) {
-  const now = Date.now();
-  store.pushUndo(label);
-  ids.forEach((id, i) => {
-    const j = store.state.jobs.find(x => x.id === id);
-    if (j && j.queueOrder !== i + 1) { j.queueOrder = i + 1; j.updatedAt = now; }
-  });
-  await store.persist();
-  store.notify();
-}
-
 function bindHomeEvents(root) {
   root.querySelectorAll('[data-home-folder]').forEach(btn => btn.addEventListener('click', () => {
     const id = btn.dataset.homeFolder;
@@ -24792,7 +24556,6 @@ function bindHomeEvents(root) {
     renderCatalogView();
   });
   document.getElementById('home-sort-sel').addEventListener('change', e => setHomeSort(e.target.value));
-  root.querySelectorAll('[data-plan-session]').forEach(btn => btn.addEventListener('click', () => __modules['src/views/sessionStart.js'].openSessionStart()));
   root.querySelector('[data-start-painting]')?.addEventListener('click', async e => {
     const id = e.currentTarget.dataset.startPainting;
     const desk = __modules['src/views/deskMode.js'];
@@ -24814,56 +24577,10 @@ function bindHomeEvents(root) {
       } });
     }
   });
-  root.querySelector('[data-paint-later]')?.addEventListener('click', async e => {
-    const id = e.currentTarget.dataset.paintLater;
-    const ids = queuedJobsInOrder().map(j => j.id).filter(x => x !== id);
-    await saveQueueOrder([...ids, id], 'Moved to the end of the queue');
-    toast(`"${store.state.jobs.find(j => j.id === id)?.title}" moved to the end of your queue`, 'info', { onUndo: () => store.popUndo() });
-  });
-  bindQueueReorder(root);
-}
-
-// Drag the grip (mouse, pen or finger), or focus it and use the arrow keys.
-function bindQueueReorder(root) {
-  const list = root.querySelector('.hq-list');
-  if (!list) return;
-  const idsNow = () => [...list.querySelectorAll('[data-queue-id]')].map(el => el.dataset.queueId);
-  list.querySelectorAll('[data-queue-grip]').forEach(grip => {
-    const id = grip.dataset.queueGrip;
-    grip.addEventListener('keydown', async e => {
-      const dir = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
-      if (!dir) return;
-      e.preventDefault();
-      const ids = idsNow();
-      const i = ids.indexOf(id);
-      if (i + dir < 0 || i + dir >= ids.length) return;
-      [ids[i], ids[i + dir]] = [ids[i + dir], ids[i]];
-      await saveQueueOrder(ids, 'Reordered queue');
-      document.querySelector(`[data-queue-grip="${CSS.escape(id)}"]`)?.focus();
-    });
-    grip.addEventListener('pointerdown', e => {
-      if (e.button) return;
-      e.preventDefault();
-      grip.focus({ preventScroll: true });
-      const before = idsNow().join();
-      dragRow(e, grip.closest('[data-queue-id]'), {
-        follow: true,
-        scroll: () => ({
-          box: list.scrollHeight > list.clientHeight + 2 ? list : document.scrollingElement,
-          top: 130,
-          bottom: window.innerHeight - 110
-        }),
-        onDrop: async () => {
-          const ids = idsNow();
-          if (ids.join() !== before) await saveQueueOrder(ids, 'Reordered queue');
-        }
-      });
-    });
-  });
 }
 
 function setHomeSort(value) {
-  homeSort = SORTS.some(([k]) => k === value) ? value : 'folder';
+  homeSort = SORTS.some(([k]) => k === value) ? value : 'painted';
   try { localStorage.setItem(SORT_KEY, homeSort); } catch { /* storage blocked */ }
   renderCatalogView();
 }
@@ -24884,7 +24601,7 @@ function openCatalogFilterSheet() {
       <div class="filter-sheet-group">
         <label class="filter-sheet-label" for="cat-status-sel">Status</label>
         <select id="cat-status-sel" class="select">
-          ${[['all', 'Any status'], ['queued', 'In queue'], ['in_progress', 'In progress'], ['ready', 'Ready'], ['not_ready', 'Not ready'], ['done', 'Complete']].map(([k, l]) => `<option value="${k}" ${cf.status === k ? 'selected' : ''}>${l}</option>`).join('')}
+          ${[['all', 'Any status'], ['in_progress', 'In progress'], ['ready', 'Ready'], ['not_ready', 'Not ready'], ['done', 'Complete']].map(([k, l]) => `<option value="${k}" ${cf.status === k ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
       </div>
       <div class="filter-sheet-group">
@@ -24991,11 +24708,6 @@ function openNewJobModal(opts) {
         <textarea id="nj-notes" name="notes" rows="2" placeholder="Primer color, sub-assemblies, basing plan" class="textarea"></textarea>
       </div>
 
-      <label class="nj-check">
-        <input type="checkbox" name="inQueue" checked />
-        <span>Add to queue</span>
-      </label>
-
       <div class="modal-foot tk-sticky">
         <button type="button" id="cancel-new-job" class="btn btn-ghost">Cancel</button>
         <button type="submit" class="btn btn-primary btn-lg">Create task</button>
@@ -25031,7 +24743,6 @@ function openNewJobModal(opts) {
   document.getElementById('new-job-form').addEventListener('submit', async e => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    const maxOrder = store.state.jobs.reduce((m, j) => Math.max(m, j.queueOrder || 0), 0);
     const recipeId = fd.get('recipeId') || '';
     const folderId = fd.get('folderId');
 
@@ -25047,8 +24758,6 @@ function openNewJobModal(opts) {
       folderId,
       tags: String(fd.get('tags') || '').split(',').map(s => s.trim()).filter(Boolean),
       status: fd.get('status'),
-      inQueue: fd.get('inQueue') === 'on',
-      queueOrder: maxOrder + 1,
       paintIds: [],
       appliedRecipeIds: [],
       completedSteps: [],
@@ -25109,11 +24818,6 @@ function openJobModal(jobId) {
   const photos = job.photos || [];
   const cover = [...photos].reverse().find(p => p.label === 'finished') || photos[photos.length - 1];
   const isDone = job.status === 'done';
-  const queued = !isDone && job.inQueue !== false;
-  const queueIds = store.state.jobs
-    .filter(j => j.status !== 'done' && j.inQueue !== false)
-    .sort((a, b) => (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999))
-    .map(j => j.id);
   const out = isDone ? [] : store.getJobReadiness(job).outPaints;
   const statusKey = getJobStatusKey(job, store.state);
   const next = getNextJobStatus(job, store.state);
@@ -25149,12 +24853,10 @@ function openJobModal(jobId) {
 
       <div class="jm-actions">
         <button id="jm-open-desk" type="button" class="btn btn-primary btn-lg">${icon('play')}${isDone ? 'Open the desk' : store.state.activeTimer?.jobId === job.id ? 'Back to the desk' : 'Start painting'}</button>
-        ${isDone ? '' : `<button id="jm-toggle-queue" type="button" class="btn btn-lg ${queued ? 'btn-soft' : 'btn-secondary'}" aria-pressed="${queued}">${icon(queued ? 'check' : 'plus')}${queued ? 'In queue' : 'Add to queue'}</button>`}
       </div>
       <div class="jm-quiet">
         ${isDone ? '' : `<button id="jm-plan-session" type="button" class="btn btn-ghost btn-sm">${icon('session')}Start painting</button>`}
         <button id="jm-pull-paints" type="button" class="btn btn-ghost btn-sm" title="Checklist of paints to pull for this session">${icon('box')}Pull paints</button>
-        ${queued && queueIds.indexOf(job.id) > 0 ? `<button id="jm-paint-next" type="button" class="btn btn-ghost btn-sm" title="Move to the top of the queue">${icon('up')}Paint next</button>` : ''}
         ${photos.length >= 2 ? `<button id="jm-compare-photos" type="button" class="btn btn-ghost btn-sm">${icon('swap')}Compare photos</button>` : ''}
       </div>
 
@@ -25470,11 +25172,6 @@ function bindJobModalEvents(job) {
     __modules['src/views/sessionStart.js'].startTask(job.id);
   });
 
-  document.getElementById('jm-paint-next')?.addEventListener('click', async () => {
-    await __modules['src/views/queueView.js'].moveJobToTopInQueue(job.id);
-    openJobModal(job.id);
-  });
-
   body.querySelector('[data-jm-cover]')?.addEventListener('click', e => openPhotoStudioModal(job.id, e.currentTarget.dataset.jmCover));
 
   document.getElementById('jm-open-desk')?.addEventListener('click', async () => {
@@ -25485,11 +25182,6 @@ function bindJobModalEvents(job) {
 
   document.getElementById('jm-pull-paints')?.addEventListener('click', () => {
     __modules['src/views/sessionPrep.js'].openSessionPrepModal(job.id);
-  });
-
-  document.getElementById('jm-toggle-queue')?.addEventListener('click', async () => {
-    await __modules['src/views/queueView.js'].toggleJobInQueue(job.id);
-    openJobModal(job.id);
   });
 
   document.getElementById('jm-compare-photos')?.addEventListener('click', () => openPhotoCompareModal(job));
@@ -25700,7 +25392,6 @@ function bindJobModalEvents(job) {
   document.getElementById('jm-camera-input')?.addEventListener('change', handleJobPhotoUpload);
 
   document.getElementById('jm-duplicate-job')?.addEventListener('click', async () => {
-    const maxOrder = store.state.jobs.reduce((m, j) => Math.max(m, j.queueOrder || 0), 0);
     const cloned = {
       id: uid('job'),
       title: `${job.title} (Copy)`,
@@ -25710,7 +25401,6 @@ function bindJobModalEvents(job) {
       folderId: job.folderId,
       tags: [...(job.tags || [])],
       status: 'not_ready',
-      queueOrder: maxOrder + 1,
       paintIds: [...(job.paintIds || [])],
       appliedRecipeIds: [...(job.appliedRecipeIds || [])],
       completedSteps: [],
@@ -26596,7 +26286,6 @@ const ACHIEVEMENTS = [
   { id: 'varnish_10',    cat: 'jobs',    tier: 'silver', icon: '✨', name: 'Matte Coat Veteran',   desc: 'Finish a varnish step on 10 paint tasks.',                        target: 10,  value: c => c.varnishedJobs },
   { id: 'juggler_2',     cat: 'jobs',    tier: 'bronze', icon: '🤹', name: 'Juggler',              desc: 'Log painting time on 2 or more different tasks in one day.',            target: 2,   value: c => c.maxJobsInOneDay },
   { id: 'juggler_4',     cat: 'jobs',    tier: 'gold',   icon: '🎪', name: 'Master Juggler',       desc: 'Log painting time on 4 or more different tasks in one day.',            target: 4,   value: c => c.maxJobsInOneDay, secret: true },
-  { id: 'queue_5',       cat: 'jobs',    tier: 'bronze', icon: '📋', name: 'Queue Planner',        desc: 'Line up 5 or more active tasks in your Queue.',                target: 5,   value: c => c.queuedActive },
   { id: 'color_runner',  cat: 'color',   tier: 'silver', icon: '🎨', name: 'Color Runner',         desc: 'Use the same paint across 5 or more different tasks.',                  target: 5,   value: c => c.maxJobsPerPaint },
   { id: 'photo_crop',    cat: 'photos',  tier: 'bronze', icon: '✂️', name: 'Close-Up Specialist',  desc: 'Crop a photo before analysis in Recipe or Palette from Photo.',        target: 1,   value: c => c.croppedSources },
   { id: 'pal_first',     cat: 'color',   tier: 'bronze', icon: '🎨', name: 'Palette Collector',    desc: 'Save your first color palette.',                                       target: 1,   value: c => c.paletteCount },
@@ -26827,7 +26516,6 @@ function buildContext(state) {
     }
     return has && (finished || j.status === 'done');
   }).length;
-  c.queuedActive = jobs.filter(j => j.inQueue !== false && j.status !== 'done').length;
 
   const paintJobCounts = new Map();
   for (const j of jobs) {
@@ -27297,7 +26985,7 @@ function renderStatsView() {
   const doneJobs = jobs.filter(j => j.status === 'done');
   const modelsDone = doneJobs.reduce((s, j) => s + (Number(j.modelCount ?? 1) || 0), 0);
   const modelsTotal = jobs.reduce((s, j) => s + (Number(j.modelCount ?? 1) || 0), 0);
-  const modelsQueued = modelsTotal - modelsDone;
+  const modelsLeftover = modelsTotal - modelsDone;
   const unbuiltModels = jobs.filter(j => getJobStatusKey(j, store.state) === 'not_ready').reduce((s, j) => s + (Number(j.modelCount ?? 1) || 0), 0);
 
   const totalMinutes = jobs.reduce((s, j) => s + store.jobTotalMinutes(j), 0);
@@ -27345,7 +27033,7 @@ function renderStatsView() {
     <div class="stats-page">
       <div class="st-figures">
         ${figure(`${modelsDone} ${unit('/ ' + modelsTotal)}`, 'Models painted', `${doneJobs.length} completed task${doneJobs.length === 1 ? '' : 's'}`)}
-        ${figure(modelsQueued, 'Pile of Potential', `${unbuiltModels} not ready yet · ${modelsQueued - unbuiltModels} in progress`)}
+        ${figure(modelsLeftover, 'Pile of Potential', `${unbuiltModels} not ready yet · ${modelsLeftover - unbuiltModels} in progress`)}
         ${figure(formatMinutes(totalMinutes), 'Paint time', 'Logged on all tasks')}
         ${figure(`${pointsDone} ${unit('pts')}`, 'Points painted', `${pointsTotal} pts across all rosters`)}
       </div>
@@ -27520,7 +27208,7 @@ function openWelcome() {
     <div class="welcome-sheet">
       <p class="welcome-lead">Your hobby desk, organised. Track every model from box to done, and keep your recipes and paints in one place.</p>
       <ul class="row-list welcome-points">
-        ${point('list', 'Tasks', 'Your tasks, your queue, and an Up next card to start painting in one tap.')}
+        ${point('list', 'Tasks', 'Your tasks, with a Continue painting card to pick up where you left off.')}
         ${point('recipe', 'Recipes', 'Save step-by-step schemes, even from a forum post or photo.')}
         ${point('drop', 'Paint rack', 'Know what you own. Missing paints land on your shopping list.')}
         ${point('session', 'Focus mode', 'One step at a time, with a timer.')}
@@ -28515,7 +28203,6 @@ const { store, createSeedState, STATUS_FLOW, STATUS_LABELS, getJobStatusKey, get
 const { renderToolsView } = __modules['src/views/toolsView.js'];
 const { startTimerForJob, stopAndLogTimer, syncTimerLoop, cancelFixedCountdown, checkSessionTimers, updateLiveTimerClocks } = __modules['src/state/timer.js'];
 const { renderCatalogView, openNewJobModal, openJobModal, detachRecipesFromJob } = __modules['src/views/catalogView.js'];
-const { moveJobInQueue, moveJobToTopInQueue, toggleJobInQueue } = __modules['src/views/queueView.js'];
 const { renderRecipesView, openApplyRecipeModal } = __modules['src/views/recipesView.js'];
 const { refreshPaintsView, notePaintsViewHidden, openPaintModal, openEquivalenceModal } = __modules['src/views/paintsView.js'];
 const { renderStatsView } = __modules['src/views/statsView.js'];
@@ -28584,10 +28271,6 @@ function updateHeaderAndNavBadges() {
   const goalsBtn = document.getElementById('btn-goals');
   if (goalsBtn) goalsBtn.classList.toggle('active', store.activeTab === 'catalog' && store.homeSub === 'goals');
 
-  const activeQueueCount = store.state.jobs.filter(j => j.status !== 'done' && j.inQueue !== false).length;
-  document.querySelectorAll('[data-badge-queue]').forEach(el => {
-    el.textContent = String(activeQueueCount);
-  });
 }
 
 function renderActiveView() {
@@ -29244,7 +28927,7 @@ function bindGlobalEvents() {
     }
   });
 
-  // Delegated inline status changes (Home cards & Queue rows)
+  // Delegated inline status changes (Home cards)
   document.body.addEventListener('change', async e => {
     const sel = e.target.closest('[data-set-job-status]');
     if (!sel) return;
@@ -29278,15 +28961,6 @@ function bindGlobalEvents() {
 
     const stopT = e.target.closest('[data-stop-timer]');
     if (stopT) return stopAndLogTimer();
-
-    const moveTop = e.target.closest('[data-move-job-top]');
-    if (moveTop) return moveJobToTopInQueue(moveTop.dataset.moveJobTop);
-
-    const moveJ = e.target.closest('[data-move-job]');
-    if (moveJ) return moveJobInQueue(moveJ.dataset.moveJob, Number(moveJ.dataset.dir));
-
-    const toggleQ = e.target.closest('[data-toggle-queue]');
-    if (toggleQ) return toggleJobInQueue(toggleQ.dataset.toggleQueue);
 
     const advJ = e.target.closest('[data-advance-job]');
     if (advJ) {

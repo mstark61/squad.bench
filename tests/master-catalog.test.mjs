@@ -58,3 +58,11 @@ test('same-name paints are matched by SKU, then range, then color', () => {
 test('paints with a name of their own are still matched by brand and name alone', () => {
   assert.equal(paintKey({ brand: 'Citadel / Warhammer', name: 'Macragge Blue', setName: 'My shelf', productNumber: '?' }), 'citadel / warhammer::macragge blue');
 });
+
+test('AK 3rd Gen colors match AK\'s equivalence chart', () => {
+  const chart = { AK11030: '#DAB23B', AK11056: '#EA9A30', AK11362: '#DB9932', AK11216: '#2FA641', AK11382: '#F37D52' };
+  for (const [sku, hex] of Object.entries(chart)) {
+    const p = MASTER_PAINTS.find(m => m.brand === 'AK Interactive' && m.productNumber === sku);
+    assert.equal(p.hex, hex, describe(p));
+  }
+});

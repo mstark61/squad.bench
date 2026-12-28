@@ -9741,17 +9741,26 @@ function stampLocalChanges(state) {
   return syncTracker.stamp(state);
 }
 
+// Saves can overlap, so number them: an earlier one that finishes late must not
+// delete the fallback copy a later one has just written.
+let saveCount = 0;
+let fallbackSave = 0;
+
 // Returns where the state was saved. 'Session Memory' means it was not saved at all.
 async function savePersistedState(state) {
+  const save = ++saveCount;
   state.updatedAt = Date.now();
   stampLocalChanges(state);
   try {
     await idbPut('main', state);
-    try { localStorage.removeItem(LS_KEY); } catch { /* nothing to clean up */ }
+    if (fallbackSave < save) {
+      try { localStorage.removeItem(LS_KEY); } catch { /* nothing to clean up */ }
+    }
     return 'Device IndexedDB';
   } catch {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(state));
+      fallbackSave = Math.max(fallbackSave, save);
       return 'Browser LocalStorage';
     } catch {
       return 'Session Memory';

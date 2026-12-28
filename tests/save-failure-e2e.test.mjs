@@ -67,3 +67,29 @@ test('work saved to the fallback copy is there after a reload', async () => {
   assert.equal(await firstTitle(page), 'Fallback title');
   await page.context().close();
 });
+
+test('a save that finishes late does not delete the fallback copy of a newer one', async () => {
+  const page = await openApp();
+  await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    const put = IDBObjectStore.prototype.put;
+    // The first save reaches the database; every one after it fails
+    const started = new Promise(resolve => {
+      IDBObjectStore.prototype.put = function (...args) {
+        const request = put.apply(this, args);
+        IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); };
+        resolve();
+        return request;
+      };
+    });
+    store.state.jobs[0].title = 'First';
+    const first = store.persist();
+    await started;
+    store.state.jobs[0].title = 'Second';
+    await Promise.all([first, store.persist()]);
+  });
+  await page.reload();
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  assert.equal(await firstTitle(page), 'Second');
+  await page.context().close();
+});

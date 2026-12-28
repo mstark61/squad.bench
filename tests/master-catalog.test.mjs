@@ -66,3 +66,11 @@ test('AK 3rd Gen colors match AK\'s equivalence chart', () => {
     assert.equal(p.hex, hex, describe(p));
   }
 });
+
+test('Pro Acryl colors match the maker\'s swatch list', () => {
+  const chart = { 'MPA-017': '#D2A958', 'MPA-045': '#DCDAD9', 'MPA-070': '#843E8F' };
+  for (const [sku, hex] of Object.entries(chart)) {
+    const p = MASTER_PAINTS.find(m => m.brand === 'Pro Acryl' && m.productNumber === sku);
+    assert.equal(p.hex, hex, describe(p));
+  }
+});

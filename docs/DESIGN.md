@@ -8,8 +8,8 @@ It should feel like **a well-made workshop tool: calm, fast and polished.** The 
 
 These apply to any app of Matthew's.
 
-1. **The content is the color.** Backgrounds, borders and controls stay quiet so the painter's own work stands out. One accent color, used only for the main action, the current item and focus.
-2. **One main action per screen.** It is the only solid accent button. Everything else is outlined, plain, or in a menu.
+1. **The content is the color.** Backgrounds, borders and controls stay quiet so the painter's own work stands out. One accent color, used only for the header's + button, the current item and focus.
+2. **One main action per screen.** It is `.btn-primary`, a neutral filled button. Only the header's + button is filled with the accent color. Everything else is outlined, plain, or in a menu.
 3. **Structure from spacing and type, not boxes.** Use hairlines and headings between rows. Don't put cards inside cards.
 4. **Few taps.** The next likely step is already on screen. Prefer undo to "Are you sure?", and confirm only what can't be undone. Success shows as the change itself; `notice()` is for errors and for results nothing on screen shows.
 5. **Every state is designed.** Empty, loading, long text, error and offline get the same care as the main view. An empty screen says what to do next.

@@ -258,8 +258,11 @@ summary { cursor: pointer; }
 .btn-sm .ico { width: 16px; height: 16px; }
 .btn-lg { min-height: 52px; padding: 0 22px; border-radius: 14px; font-size: 16px; font-weight: 700; }
 .btn-block { width: 100%; }
-.btn-primary { background: var(--accent); color: var(--on-accent); font-weight: 700; }
-.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-primary { background: var(--bg-elevated); border-color: var(--border-strong); color: var(--text-primary); font-weight: 700; }
+.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--text-primary) 8%, var(--bg-elevated)); }
+/* The header's + button is the only one filled with the accent color. */
+.btn-primary.btn-add { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+.btn-primary.btn-add:hover:not(:disabled) { background: var(--accent-hover); }
 .btn-secondary { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary); }
 .btn-secondary:hover:not(:disabled) { background: var(--bg-elevated); border-color: var(--border-strong); }
 .btn-soft { background: var(--accent-soft); color: var(--accent-text); }
@@ -512,6 +515,7 @@ button.resume-title:hover { color: var(--accent-text); }
 
 .home-status { display: none; }
 /* Folders: one strip of pills with each army's progress. Scrolls on phones, wraps on wide screens. */
+#btn-bulk-select[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
 .army-strip { display: flex; align-items: stretch; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 16px; }
 .army-pill { position: relative; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 96px; max-width: 220px; min-height: 48px; padding: 7px 14px 10px; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--line); text-align: left; overflow: hidden; transition: background-color 0.15s, border-color 0.15s; }
 .army-pill:hover { background: var(--bg-elevated); }
@@ -540,7 +544,6 @@ button.resume-title:hover { color: var(--accent-text); }
   .home-seg-wrap { margin-bottom: 10px; padding-right: 54px; }
   .home-bar { position: sticky; }
   .home-bar #btn-bulk-select { position: absolute; top: 13px; right: 16px; border-color: transparent; background: transparent; }
-  .home-bar #btn-bulk-select.btn-primary { background: var(--accent); }
   .bulk-select-bar { position: fixed; z-index: 28; top: auto; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); margin: 0; padding: 12px 16px; border-radius: 18px 18px 0 0; }
   .bulk-select-bar.is-empty .bulk-fields { display: none; }
   .bulk-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

@@ -92,6 +92,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/paletteTools.js` | Palette from Photo and Palette Generator |
 | `src/views/recipesView.js` | Recipes tab |
 | `src/views/bulkJobs.js` | Mass Add and task CSV |
+| `src/views/benchCards.js` | The Continue painting and goal cards that slide by on Tasks |
 | `src/views/catalogView.js` | Tasks tab, the task panel and Photo Studio |
 | `src/views/achievementsView.js` | Achievements |
 | `src/views/statsView.js` | Stats |

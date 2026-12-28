@@ -132,6 +132,7 @@ Status depends on whether the task has a recipe:
 Tasks answers "what do I paint next?" first, then lists everything.
 
 - **Continue painting**: the task you painted most recently (or the one being timed), with its next step, a strip of every paint in its recipe (done steps are faded, the current one is large) and the step number. If you haven't painted anything yet, it shows your newest task.
+- **Goal cards**: when you have unfinished goals, each gets a card after Continue painting. The cards slide by every few seconds and loop around. Swipe or tap a dot to pick one, and use the pause button to hold still. They wait while you touch or point at them, and don't move on their own if your device asks for reduced motion. **View goal** opens the goal.
   - **Start painting** starts the timer and opens the desk on that step. While a timer runs it reads **Back to the desk**.
   - **✓** marks the step done from the Tasks tab. It can be undone.
 - **Tasks**: every task as a row with its color tile, name and folder. Tap a row to open the task.
@@ -819,7 +820,7 @@ Open it from **Tools › Your painting › Stats & achievements**.
   - The 5 most recent snapshots are kept (2 when using localStorage).
   - One is saved automatically before every merge, sync, replace or reset. **Save one now** saves one by hand.
 - **Reset to Sample Data**:
-  - The demo data has 22 tasks across six 40K armies and Star Wars Legion / terrain folders: the original 4 (with the "Ultramarines Parade Armor" recipe) plus Necrons, Orks, Blood Angels, Death Guard, T'au and Tyranids, each with a preset scheme. Twelve of them are finished Blood Angels units with logged time, three of each size, to show Time per model.
+  - The demo data has tasks across six 40K armies and Star Wars Legion / terrain folders: the original 4 (with the "Ultramarines Parade Armor" recipe) plus Necrons, Orks, Blood Angels, Death Guard, T'au and Tyranids, each with a preset scheme. Seven of them are finished Blood Angels units with logged time, to show Time per model for every size. There are also three example goals.
   - A snapshot is saved before the reset.
 
 ## 19. Color science engine

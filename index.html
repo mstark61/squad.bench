@@ -485,24 +485,42 @@ input[type="range"] { accent-color: var(--accent); }
 .home-goals { display: none; }
 .home[data-home-view="goals"] .home-goals { display: block; }
 
-.resume { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border-radius: 20px; padding: 13px 18px 12px; }
-.resume-title { display: block; margin-top: 3px; font-size: 22px; line-height: 1.16; font-weight: 740; letter-spacing: -0.022em; text-align: left; text-wrap: balance; }
+.resume { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border-radius: 18px; padding: 10px 14px; }
+.resume-title { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 22px; font-weight: 740; letter-spacing: -0.02em; text-align: left; }
 button.resume-title:hover { color: var(--accent-text); }
-.resume > .sub { margin-top: 1px; }
-.resume .ribbon { margin: 10px 0 0; height: 32px; }
-.resume-step { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 10px; }
-.resume-step-text { min-width: 0; }
-.resume-paint { font-size: 16px; font-weight: 660; line-height: 1.3; }
-.resume-meta { flex: none; text-align: right; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
-.resume-warn { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 550; color: var(--bad-t); }
-.resume-note { margin-top: 16px; font-size: 14.5px; color: var(--text-secondary); }
-.resume-cta { display: flex; gap: 10px; margin-top: 11px; }
+.resume > .sub, .resume-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px; }
+.resume .ribbon { margin: 6px 0 0; height: 16px; }
+.resume-line { margin-top: 5px; font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.resume-line b { font-weight: 660; color: var(--text-primary); }
+.resume-line.warn { display: flex; align-items: center; gap: 6px; font-weight: 550; color: var(--bad-t); }
+.resume-cta { display: flex; gap: 10px; margin-top: 6px; }
 .resume-cta .btn-lg { min-height: 44px; height: 44px; }
 .resume-cta .btn-primary { flex: 1; }
 .resume-cta .btn-secondary { background: transparent; border-color: var(--border-subtle); padding: 0 17px; }
 .resume-cta .icon-btn { width: 44px; padding: 0; }
 .resume-cta .icon-btn .ico { width: 21px; height: 21px; }
 .resume-picks { margin-top: 14px; }
+
+/* Continue painting and the goals, taking turns. Every card shares one cell, so
+   the tallest sets the height and nothing below jumps when they change. */
+.bench-cards { flex: none; }
+.bench-view { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 20px; touch-action: pan-y pinch-zoom; }
+.bench-slide { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; visibility: hidden; }
+.bench-slide > .resume { flex: 1; display: flex; flex-direction: column; }
+.bench-slide .resume-title { align-self: flex-start; }
+.bench-slide > .resume > .resume-cta { margin-top: auto; padding-top: 6px; }
+.bench-slide.is-on, .bench-slide.is-moving { visibility: visible; }
+.bench-slide.is-moving { transition: transform 0.55s cubic-bezier(0.45, 0, 0.2, 1); }
+.bench-nav { display: flex; align-items: center; justify-content: center; }
+.bench-dot { width: 32px; height: 28px; display: grid; place-items: center; }
+.bench-dot span { width: 7px; height: 7px; border-radius: 99px; background: var(--text-muted); opacity: 0.55; transition: width 0.25s ease, opacity 0.25s ease; }
+.bench-dot[aria-current="true"] span { width: 18px; opacity: 1; background: var(--text-primary); }
+.bench-pause { width: 32px; height: 28px; margin-left: 4px; display: grid; place-items: center; color: var(--text-muted); }
+.bench-pause .ico { width: 16px; height: 16px; }
+.goal-slide .progress-track { margin-top: 10px; }
+.goal-slide .progress-fill { background: var(--c, var(--accent)); box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.goal-slide .resume-line { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .bench-slide.is-moving, .bench-dot span { transition: none; } .bench-pause { display: none; } }
 
 /* A task, wherever one is listed */
 .task-text { min-width: 0; flex: 1; display: block; text-align: left; }
@@ -567,8 +585,11 @@ button.resume-title:hover { color: var(--accent-text); }
 @media (min-width: 900px) {
   .home { --home-stick: calc(var(--topbar-h) + 1px); padding: 0; display: grid; grid-template-columns: clamp(320px, 27vw, 400px) minmax(0, 1fr); align-items: start; }
   .home-bench { position: sticky; top: var(--home-stick); height: calc(100vh - var(--home-stick)); height: calc(100dvh - var(--home-stick)); padding: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; overflow-y: auto; }
-  .resume { --ribbon-bg: var(--bg-canvas); flex: none; background: none; border-radius: 0; padding: 20px 28px 18px; border-bottom: 1px solid var(--line); }
-  .resume-title { font-size: 24px; text-wrap: wrap; }
+  .resume { --ribbon-bg: var(--bg-canvas); flex: none; background: none; border-radius: 0; padding: 14px 28px 12px; border-bottom: 1px solid var(--line); }
+  .bench-nav { padding-bottom: 4px; }
+  .bench-view { border-radius: 0; }
+  .bench-cards { border-bottom: 1px solid var(--line); }
+  .bench-cards .resume { border-bottom: 0; }
 
   .home-list { min-width: 0; }
   .home-bar { display: flex; align-items: center; gap: 24px; padding: 24px 32px 12px; }
@@ -10891,16 +10912,11 @@ const DEMO_ARMY = [
 // every size: [key, title, size, models, minutes a model, days since finished].
 const DEMO_FINISHED = [
   ['scouts', 'Scout Squad', 'small', 5, 142, 330],
-  ['infiltrators', 'Infiltrator Squad', 'small', 5, 126, 215],
   ['incursors', 'Incursor Squad', 'small', 5, 131, 120],
   ['intercessors', 'Intercessor Squad', 'medium', 5, 305, 300],
-  ['deathco', 'Death Company', 'medium', 5, 262, 185],
-  ['sanguinary', 'Sanguinary Guard', 'medium', 3, 248, 75],
   ['terminators', 'Terminator Squad', 'large', 5, 540, 270],
-  ['outriders', 'Outrider Squad', 'large', 3, 455, 150],
   ['aggressors', 'Aggressor Squad', 'large', 3, 470, 45],
   ['landraider', 'Land Raider Redeemer', 'xlarge', 1, 990, 240],
-  ['stormraven', 'Stormraven Gunship', 'xlarge', 1, 915, 130],
   ['predator', 'Baal Predator', 'xlarge', 1, 850, 20]
 ];
 
@@ -11282,11 +11298,21 @@ function createSeedState() {
 
   addDemoArmy({ folders, paints, recipes, jobs });
 
+  // Example goals: one squad by a date, points by a date, and hours with no date.
+  const goal = (id, type, name, color, extra) => ({ id, type, name, color, start: isoDaysAgo(30), due: '', target: 0,
+    taskIds: [], recipeIds: [], paintIds: [], folderId: '', createdAt: Date.now() - 86400000 * 30, updatedAt: Date.now(), ...extra });
+  const goals = [
+    goal('goal_demo_squad', 'task', 'Finish the Intercessors', '#38bdf8', { taskIds: ['job_1'], due: isoDaysAgo(-30) }),
+    goal('goal_demo_points', 'points', '500 points painted', '#f59e0b', { target: 500, due: isoDaysAgo(-90) }),
+    goal('goal_demo_hours', 'time', '40 hours at the bench', '#10b981', { target: 40 })
+  ];
+
   return migrateStateToV2({
     folders,
     paints,
     recipes,
     jobs,
+    goals,
     shoppingExtras: [],
     activeTimer: null
   });
@@ -24427,12 +24453,175 @@ return {
   parseCsv, jobsToCsv, planCsvImport, applyCsvImport, openCsvModal
 };
 })();
+// --- Module: src/views/benchCards.js ---
+__modules['src/views/benchCards.js'] = (function () {
+// ==========================================================================
+// Tasks: Continue painting, then a card for each unfinished goal. They slide
+// by on their own, loop without rewinding, and can be swiped or picked.
+// ==========================================================================
+const { esc, icon } = __modules['src/state/store.js'];
+
+const REST_MS = 6000;
+const GAP = 16;
+const TICK = 250;
+
+// Kept between redraws: which card is up, how long it has rested, and Pause.
+const memo = { key: 'resume', rested: 0, paused: false };
+let interval = null;
+
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function goalSlideHtml(g) {
+  return `
+    <section class="resume goal-slide" aria-label="Goal: ${esc(g.name)}" style="--c:${esc(g.color)}">
+      <button type="button" class="resume-title" data-bench-goal="${esc(g.id)}">${esc(g.name)}</button>
+      <p class="sub"><span class="goal-state ${g.st}">${g.status}</span> · ${esc(g.line)}</p>
+      <div class="progress-track"><div class="progress-fill" style="width:${g.pct}%"></div></div>
+      <p class="resume-line num">Goal · <b>${esc(g.count)}</b></p>
+      <div class="resume-cta"><button type="button" class="btn btn-secondary btn-lg" data-bench-goal="${esc(g.id)}">View goal</button></div>
+    </section>`;
+}
+
+// With no unfinished goal, this is only the Continue painting card.
+function benchHtml(resume, goals) {
+  if (!goals.length) return resume;
+  const slides = [{ key: 'resume', name: 'Continue painting', html: resume },
+    ...goals.map(g => ({ key: g.id, name: `goal: ${g.name}`, html: goalSlideHtml(g) }))];
+  if (!slides.some(s => s.key === memo.key)) Object.assign(memo, { key: 'resume', rested: 0 });
+  return `
+    <div class="bench-cards" role="group" aria-roledescription="carousel" aria-label="Continue painting and goals">
+      <div class="bench-view">
+        ${slides.map(s => `<div class="bench-slide${s.key === memo.key ? ' is-on' : ''}" data-bench-key="${esc(s.key)}">${s.html}</div>`).join('')}
+      </div>
+      <div class="bench-nav">
+        ${slides.map(s => `<button type="button" class="bench-dot" data-bench-dot="${esc(s.key)}" aria-label="Show ${esc(s.name)}" aria-current="${s.key === memo.key}"><span></span></button>`).join('')}
+        <button type="button" class="bench-pause" data-bench-pause></button>
+      </div>
+    </div>`;
+}
+
+function bindBench(root) {
+  clearInterval(interval);
+  const box = root.querySelector('.bench-cards');
+  if (!box) return;
+  const view = box.querySelector('.bench-view');
+  const slides = [...box.querySelectorAll('.bench-slide')];
+  const dots = [...box.querySelectorAll('.bench-dot')];
+  const pauseBtn = box.querySelector('[data-bench-pause]');
+  let at = Math.max(0, slides.findIndex(s => s.dataset.benchKey === memo.key));
+  let held = false, hovered = false, drag = null, settle = null, swallowClick = false;
+
+  const span = () => view.clientWidth + GAP;
+  const wrap = i => (i + slides.length) % slides.length;
+  const place = (slide, x) => { slide.style.transform = x ? `translateX(${x}px)` : ''; };
+
+  function rest() {
+    clearTimeout(settle);
+    slides.forEach((s, i) => { s.classList.remove('is-moving'); s.classList.toggle('is-on', i === at); place(s, 0); });
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === at)));
+  }
+
+  // Slide `to` in from the right (dir 1) or left (dir -1), starting `offset`
+  // pixels into the move when a finger has already dragged part of the way.
+  function go(to, dir, offset = 0) {
+    memo.rested = 0;
+    if (to === at) return rest();
+    const from = slides[at], next = slides[to], w = span();
+    rest();
+    at = to;
+    memo.key = next.dataset.benchKey;
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === at)));
+    if (calm()) return rest();
+    from.classList.add('is-on');
+    place(from, offset);
+    next.classList.add('is-on');
+    place(next, dir * w + offset);
+    void view.offsetWidth; // start from here, then animate
+    from.classList.add('is-moving');
+    next.classList.add('is-moving');
+    place(from, -dir * w);
+    place(next, 0);
+    settle = setTimeout(rest, 600);
+  }
+
+  function labelPause() {
+    pauseBtn.innerHTML = icon(memo.paused ? 'play' : 'pause');
+    pauseBtn.setAttribute('aria-label', memo.paused ? 'Play the cards' : 'Pause the cards');
+    pauseBtn.title = memo.paused ? 'Play' : 'Pause';
+  }
+  labelPause();
+  pauseBtn.addEventListener('click', () => { memo.paused = !memo.paused; memo.rested = 0; labelPause(); });
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i, i > at ? 1 : -1)));
+  box.querySelectorAll('[data-bench-goal]').forEach(b => b.addEventListener('click',
+    () => __modules['src/views/goalsView.js'].openGoalDetail(b.dataset.benchGoal)));
+
+  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hovered = true; });
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hovered = false; memo.rested = 0; } });
+
+  view.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    held = true;
+    swallowClick = false;
+    memo.rested = 0;
+    if (e.pointerType !== 'mouse') drag = { x: e.clientX, y: e.clientY, dx: 0, on: false };
+  });
+  view.addEventListener('pointermove', e => {
+    if (!drag || !e.isPrimary) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.on) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+      drag.on = true;
+      rest();
+      view.setPointerCapture(e.pointerId);
+    }
+    drag.dx = dx;
+    const side = dx < 0 ? 1 : -1;
+    slides.forEach((s, i) => { s.classList.toggle('is-on', i === at || i === wrap(at + side)); place(s, 0); });
+    place(slides[at], dx);
+    place(slides[wrap(at + side)], side * span() + dx);
+  });
+  const release = e => {
+    held = false;
+    memo.rested = 0;
+    const d = drag;
+    drag = null;
+    if (!d?.on) return;
+    swallowClick = true; // a swipe that ends on a button is not a tap
+    const dir = d.dx < 0 ? 1 : -1;
+    if (e.type === 'pointerup' && Math.abs(d.dx) > 45) go(wrap(at + dir), dir, d.dx);
+    else rest();
+  };
+  view.addEventListener('pointerup', release);
+  view.addEventListener('pointercancel', release);
+  view.addEventListener('click', e => {
+    if (!swallowClick) return;
+    swallowClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  interval = setInterval(() => {
+    if (!box.isConnected) return clearInterval(interval);
+    // Wait while anyone is using the cards, or they can't be seen.
+    const busy = memo.paused || held || hovered || calm() || document.hidden || !box.offsetParent
+      || box.querySelector(':focus-visible')
+      || !document.getElementById('modal-root').classList.contains('hidden')
+      || !document.getElementById('desk-overlay-root').classList.contains('hidden');
+    if (busy) { memo.rested = 0; return; }
+    memo.rested += TICK;
+    if (memo.rested >= REST_MS) go(wrap(at + 1), 1);
+  }, TICK);
+}
+
+return { benchHtml, bindBench };
+})();
 // --- Module: src/views/catalogView.js ---
 __modules['src/views/catalogView.js'] = (function () {
 // ==========================================================================
 // Catalog View, Job Detail Studio, Batch Assembly-Line Matrix, Sub-Assemblies,
 // Photo Studio Lightbox (Value Filters, Pins, Eyedropper Triad, Wipe Slider),
 // ==========================================================================
+const benchCards = __modules['src/views/benchCards.js'];
 const { SIZES, DEFAULT_SIZE, sizeOf } = __modules['src/utils/paintTimes.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
@@ -24497,24 +24686,15 @@ function resumeHtml() {
   const info = __modules['src/views/deskMode.js'].getDeskStepInfo(job.id);
   const step = info?.step;
   const out = step ? step.info.outPaints || [] : [];
-  const n = job.modelCount ?? 1;
   return `
     <section class="resume" aria-label="Continue painting" data-resume="${esc(job.id)}">
-      <p class="eyebrow">${timing ? '<span class="pulse-dot"></span>' : ''}${eyebrow}</p>
       <button type="button" class="resume-title" data-open-job="${esc(job.id)}">${esc(job.title)}</button>
-      <p class="sub">${esc(store.getFolderName(job.folderId))} · ${plural(n, 'model')}</p>
+      <p class="sub">${timing ? '<span class="pulse-dot"></span> ' : ''}${eyebrow}${step ? ` · <span class="num">Step ${info.idx + 1} of ${info.steps.length}</span>` : ''}</p>
       ${info ? jobRibbonHtml(job, { nowIdx: info.idx }) : ''}
-      ${step ? `
-        <div class="resume-step">
-          <div class="resume-step-text">
-            <p class="resume-paint">${esc(step.info.label)}</p>
-            <p class="sub">${esc([step.step.technique, step.partName].filter(Boolean).join(', '))}</p>
-          </div>
-          <p class="resume-meta num">Step ${info.idx + 1} of ${info.steps.length}</p>
-        </div>
-        ${out.length ? `<p class="resume-warn">${icon('alert')}${esc(out[0].name)} is out of stock</p>` : ''}`
-      : info ? '<p class="resume-note">Every step is checked off. Open the task to mark it complete.</p>'
-      : '<p class="resume-note">No recipe yet. Open the task to attach one and get a step-by-step list.</p>'}
+      ${out.length ? `<p class="resume-line warn">${icon('alert')}<span class="truncate">${esc(out[0].name)} is out of stock</span></p>`
+      : step ? `<p class="resume-line"><b>${esc(step.info.label)}</b> ${esc([step.step.technique, step.partName].filter(Boolean).join(', '))}</p>`
+      : info ? '<p class="resume-line">All steps done. Open it to mark it complete.</p>'
+      : '<p class="resume-line">No recipe yet. Open the task to add one.</p>'}
       <div class="resume-cta">
         <button type="button" class="btn btn-primary btn-lg" data-start-painting="${esc(job.id)}">${icon('play')}${timing ? 'Back to the desk' : 'Start painting'}</button>
         ${step ? `<button type="button" class="btn btn-secondary btn-lg icon-btn" data-home-step-done="${esc(job.id)}" aria-label="Mark ${esc(step.info.label)} done" title="Mark this step done">${icon('check')}</button>` : ''}
@@ -24702,7 +24882,7 @@ function renderCatalogView() {
   root.innerHTML = `
     <div class="home" data-home-view="${store.homeSub}">
       <div class="home-bench">
-        ${resumeHtml()}
+        ${store.homeSub === 'jobs' ? benchCards.benchHtml(resumeHtml(), __modules['src/views/goalsView.js'].benchGoals()) : resumeHtml()}
       </div>
 
       <div class="home-list">
@@ -24794,6 +24974,7 @@ function renderCatalogView() {
     if (host) __modules['src/views/goalsView.js'].renderGoalsScreen(host);
   }
   bindHomeEvents(root);
+  benchCards.bindBench(root);
   restoreArmyStrip(root, store.catalogFilters.folder, homeStrip);
   root.querySelectorAll('[data-clear-filter]').forEach(btn => btn.addEventListener('click', () => {
     store.catalogFilters[btn.dataset.clearFilter] = 'all';
@@ -27923,15 +28104,33 @@ function summary() {
   return { active: infos.length, behind, nextDue: next ? next.f.dueDay : null };
 }
 
-function goalCard(i) {
-  const { g, f } = i, p = f.progress, pct = Math.round(p.fraction * 100);
+function goalSummaryLine(i, weekday = 'short') {
+  const { g, f } = i;
   const st = g.completedAt ? 'done' : f.state;
-  const due = () => fmtDay(f.dueDay, { weekday: 'short', month: 'short', day: 'numeric' });
+  const due = () => fmtDay(f.dueDay, { weekday, month: 'short', day: 'numeric' });
   let line;
   if (st === 'done') line = `Finished ${g.completedAt ? fmtDay(dayIndex(g.completedAt)) : ''}`;
   else if (st === 'risk') line = f.overdue ? `${days(f.lateDays)} past due (${due()})` : `Due ${due()}, projected ${fmtDay(f.projectedDay)}`;
   else if (f.dueDay !== null) line = `Due ${due()}` + (f.earlyDays > 0 ? `, ahead by ${days(f.earlyDays)}` : f.projectedDay === null ? ', no forecast yet' : '');
   else line = f.projectedDay !== null ? `Projected about ${fmtDay(f.projectedDay)}` : 'No forecast yet';
+  return { st, line };
+}
+
+// Unfinished goals for the cards beside Continue painting: soonest date first,
+// then the open-ended ones.
+function benchGoals() {
+  return goals().filter(g => !g.completedAt).map(g => infoFor(g)).filter(i => i.f.state !== 'done')
+    .sort((a, b) => (a.f.dueDay ?? Infinity) - (b.f.dueDay ?? Infinity))
+    .map(i => {
+      const { st, line } = goalSummaryLine(i, undefined);
+      return { id: i.g.id, name: i.g.name, color: i.g.color, st, status: STATUS_TEXT[st], line,
+        pct: Math.round(i.f.progress.fraction * 100), count: goalLabel(i.g, i.f.progress) };
+    });
+}
+
+function goalCard(i) {
+  const { g, f } = i, p = f.progress, pct = Math.round(p.fraction * 100);
+  const { st, line } = goalSummaryLine(i);
   return `<div class="card card-hover goal-card" data-goal-open="${esc(g.id)}" role="button" tabindex="0">
     <div class="goal-top"><span class="goal-icon">${typeIcon(g)}</span>
       <div class="goal-t"><b>${esc(g.name)}</b><p class="goal-status"><span class="goal-state ${st}">${STATUS_TEXT[st]}</span> · ${esc(line)}</p></div></div>
@@ -28192,7 +28391,7 @@ function openGoalSheet(id, startType = 'task') {
   draw();
 }
 
-return { renderGoalsScreen, summary, openGoalSheet };
+return { renderGoalsScreen, summary, openGoalSheet, openGoalDetail, benchGoals };
 })();
 // --- Module: src/views/paintTimesView.js ---
 __modules['src/views/paintTimesView.js'] = (function () {

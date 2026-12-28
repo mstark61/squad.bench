@@ -78,6 +78,6 @@ The most important screen. Before adding to it, ask whether the painter needs it
 Follow the `verify` skill, then look at the screenshots and ask:
 
 1. Is it obvious what to do first?
-2. Would it look right beside the Home and painting screens?
+2. Would it look right beside the Tasks and painting screens?
 3. Does it hold up in a light theme, with a very long name, and with nothing in it?
 4. Can anything be removed?

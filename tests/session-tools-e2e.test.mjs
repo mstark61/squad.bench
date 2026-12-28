@@ -58,8 +58,7 @@ test('Design A1 Desktop: Sidekick Queue, Session tab, At the Desk, and 3-button 
   // The Session tab lists colors; play starts the run.
   await page.locator(':is(#btn-open-desk-mobile, #btn-open-desk-tab):visible').click();
   await page.locator('[data-ss-play]').first().waitFor();
-  await page.click('#ss-limit-toggle');
-  assert.deepEqual(await page.locator('[data-ss-limit]').evaluateAll(els => els.map(e => e.dataset.ssLimit)), ['open', '30', '60', '90'], 'optional time limit');
+  assert.deepEqual(await page.locator('[data-ss-limit]').evaluateAll(els => els.map(e => e.dataset.ssLimit)), ['open', '30', '60'], 'optional alarm');
   await page.locator('[data-ss-limit="60"]').click();
   await page.locator('[data-ss-play]').first().click();
   await page.locator('#desk-rec-box').waitFor();
@@ -139,7 +138,8 @@ test('Design A1 Phone: Tasks | Queue toggle and End & Discard Time from End moda
   // Open Session from the phone bottom nav, start, then End & Discard Time
   await page.locator('#btn-open-desk-mobile').click();
   await page.locator('[data-ss-view="task"]').click();
-  await page.locator('[data-ss-start]').first().click();
+  await page.locator('.ss-color', { hasText: 'No recipe yet' }).first().locator('[data-ss-tick]').check();
+  await page.locator('#ss-start-ticked').click();
   await page.locator('#desk-rec-box').waitFor();
 
   const logsBefore = await page.evaluate(() =>

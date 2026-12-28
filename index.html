@@ -465,8 +465,8 @@ input[type="range"] { accent-color: var(--accent); }
 @page { size: letter; margin: 0.4in; }
 
 /* ==========================================================================
-   Home: up next, the queue, and every task
-   Wide screens: bench (up next + queue) | folders | tasks. Phones: one column.
+   Tasks: up next, the queue, and every task
+   Wide screens: bench (up next + queue) | folders above tasks. Phones: one column.
    ========================================================================== */
 .home { padding-top: 6px; }
 .home-bench { padding: 0 16px; }
@@ -527,7 +527,21 @@ button.upnext-title:hover { color: var(--accent-text); }
 .task-group + .task-group { margin-top: 24px; }
 
 .home-status { display: none; }
-.home-rail { display: none; }
+/* Folders: one strip of pills with each army's progress. Scrolls on phones, wraps on wide screens. */
+.army-strip { display: flex; align-items: stretch; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 16px; }
+.army-pill { position: relative; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 96px; max-width: 220px; min-height: 48px; padding: 7px 14px 10px; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--line); text-align: left; overflow: hidden; transition: background-color 0.15s, border-color 0.15s; }
+.army-pill:hover { background: var(--bg-elevated); }
+.army-pill.active { background: var(--accent-soft); border-color: var(--accent-border); }
+.army-pill.active .army-pill-meta { color: var(--accent-text); }
+.army-pill-top { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 14px; font-weight: 620; color: var(--text-primary); white-space: nowrap; }
+.army-pill-top .dot { width: 9px; height: 9px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.army-pill-meta { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.army-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: color-mix(in srgb, var(--border-subtle) 55%, transparent); }
+/* The top edge keeps a black or white army's bar visible. */
+.army-bar > i { display: block; height: 100%; background: var(--c, var(--accent)); box-shadow: inset 0 1px 0 var(--swatch-edge); }
+.army-manage { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: var(--radius-md); color: var(--text-muted); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.army-manage:hover { background: var(--bg-surface); color: var(--text-primary); }
+.army-manage .ico { width: 16px; height: 16px; }
 .home-active { padding: 10px 16px 2px; }
 
 /* Bulk edit */
@@ -548,7 +562,6 @@ button.upnext-title:hover { color: var(--accent-text); }
   .bulk-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .bulk-fields .select { max-width: none; min-width: 0; width: 100%; }
   .home:has(.bulk-select-bar) { padding-bottom: 240px; }
-  .home-folders { padding: 2px 16px 4px; }
   .home-jobs-col { padding: 10px 16px 0; }
   .task-row + .task-row { border-top: 1px solid var(--line); }
   .home-queue { display: none; }
@@ -561,7 +574,7 @@ button.upnext-title:hover { color: var(--accent-text); }
   .home[data-home-view="queue"] .home-queue { order: 2; display: block; padding: 8px 10px 0; }
   .home[data-home-view="queue"] .home-queue .section-title { display: none; }
   .home:not([data-home-view="jobs"]) .home-tools { display: none; }
-  .home:not([data-home-view="jobs"]) .home-folders, .home:not([data-home-view="jobs"]) .home-active, .home:not([data-home-view="jobs"]) .home-body { display: none; }
+  .home:not([data-home-view="jobs"]) .army-strip, .home:not([data-home-view="jobs"]) .home-active, .home:not([data-home-view="jobs"]) .home-jobs-col { display: none; }
 }
 
 @media (min-width: 900px) {
@@ -589,7 +602,7 @@ button.upnext-title:hover { color: var(--accent-text); }
   .home-sort select option { background: var(--bg-surface); }
   .home-active { padding: 14px 32px 0; }
   .home-jobs-col { min-width: 0; padding: 20px 32px 0; }
-  .home-folders { padding: 12px 26px 0; }
+  .army-strip { flex-wrap: wrap; overflow: visible; padding: 4px 32px 12px; }
   .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); column-gap: 28px; }
   .task-group .group-head { padding-bottom: 6px; }
   .task-row { padding: 0 8px; margin: 0 -8px; border-radius: 13px; min-height: 66px; }
@@ -605,21 +618,13 @@ button.upnext-title:hover { color: var(--accent-text); }
   .home[data-home-view="goals"] .home-bench { grid-row: 1 / span 2; }
   .home[data-home-view="goals"] .home-bar { grid-column: 2; }
   .home[data-home-view="goals"] .home-goals { grid-column: 2; padding: 8px 32px 0; }
-  .home[data-home-view="goals"] :is(.home-tools, .home-status, .home-folders, .home-active, .home-body) { display: none; }
+  .home[data-home-view="goals"] :is(.home-tools, .home-status, .army-strip, .home-active, .home-jobs-col) { display: none; }
 }
 /* The bench is too narrow here for all three buttons in one row. */
 @media (min-width: 900px) and (max-width: 1399px) {
   .upnext-cta:has([data-paint-later]) { flex-wrap: wrap; }
   .upnext-cta:has([data-paint-later]) .btn-primary { flex: 1 0 100%; }
   .upnext-cta [data-paint-later] { flex: 1; }
-}
-@media (min-width: 1280px) {
-  .home-folders { display: none; }
-  .home-body { display: grid; grid-template-columns: 226px minmax(0, 1fr); align-items: start; }
-  .home-rail { display: block; position: sticky; top: var(--home-stick); max-height: calc(100vh - var(--home-stick)); overflow-y: auto; padding: 16px 12px 24px 20px; }
-  .rail-manage { margin-top: 14px; color: var(--text-muted); }
-  .rail-manage .ico { width: 16px; height: 16px; }
-  .home-jobs-col { padding-left: 16px; }
 }
 .filter-chip .ico { width: 14px; height: 14px; }
 /* ==========================================================================
@@ -883,10 +888,12 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-row .btn, .ss-running .btn { flex: none; }
 .ss-reason { display: block; font-size: 13px; font-weight: 650; color: var(--accent-text); }
 .ss-top { display: flex; flex-direction: column; gap: 12px; }
-.ss-clock { flex: none; min-width: 48px; }
 .ss-views { display: flex; }
 .ss-views > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
 .ss-top + #ss-list { margin-top: -16px; }
+.ss-pick-all { display: flex; justify-content: flex-end; }
+.ss-tick { flex: none; align-self: stretch; display: flex; align-items: center; min-width: 36px; cursor: pointer; }
+.ss-page .army-strip { padding: 2px 0 8px; }
 .ss-color { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .ss-color .ss-open { flex: 1; min-width: 0; width: 100%; text-align: left; }
 .ss-open > .ico { flex: none; width: 18px; height: 18px; color: var(--text-muted); }
@@ -898,12 +905,30 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-go { position: sticky; bottom: calc(12px + var(--ss-dock, 0px)); border-radius: var(--radius-lg); background: var(--bg-canvas); }
 .ss-go .btn { width: 100%; }
 @media (max-width: 899px) { .ss-go { --ss-dock: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); } }
-.ss-custom { display: flex; align-items: center; gap: 8px; }
-.ss-custom .input { width: 88px; min-height: 44px; }
-.ss-limit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.ss-limit .switch { display: flex; flex: 1 1 260px; }
-.ss-limit .switch > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; font-variant-numeric: tabular-nums; }
-.ss-limit .switch > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
+.ss-alarm { display: flex; flex-direction: column; gap: 8px; }
+.ss-alarm-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.ss-alarm-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; }
+.ss-alarm-label .ico { width: 18px; height: 18px; align-self: center; color: var(--text-muted); }
+.ss-alarm.is-set .ss-alarm-label .ico, .ss-alarm-readout { color: var(--accent-text); }
+.ss-alarm-readout { font-size: 14px; font-weight: 650; }
+.ss-alarm .switch { display: flex; }
+.ss-alarm-presets { display: flex; flex: 3 1 0; gap: 3px; }
+.ss-alarm .switch button, .ss-custom { flex: 1 1 0; min-width: 0; min-height: 44px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+.ss-alarm .switch button { display: inline-flex; align-items: center; justify-content: center; padding: 0 2px; font-size: 14.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.ss-custom { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 14.5px; font-weight: 600; color: var(--text-muted); cursor: text; }
+.ss-custom input { width: 100%; min-width: 0; height: 44px; padding: 0 2px; border: 0; background: none; border-radius: 10px; color: inherit; font: inherit; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+/* The whole cell takes the focus ring, not just the narrow number. */
+.ss-custom:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ss-custom input:focus, .ss-custom input:focus-visible { outline: none; box-shadow: none; }
+.ss-custom input::placeholder { color: var(--text-muted); font-size: 14.5px; }
+.ss-custom input::-webkit-outer-spin-button, .ss-custom input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ss-custom span { display: none; }
+.ss-custom.on input { width: 3.6ch; padding: 0; }
+.ss-custom.on span { display: inline; }
+.ss-alarm .switch button.on, .ss-custom.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
+@media (hover: none) and (pointer: coarse) { .ss-custom input { font-size: 16px; } }
+/* On the narrowest phones the number alone fits. */
+@media (max-width: 359px) { .ss-custom.on span { display: none; } }
 .ss-running { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--bg-surface); }
 .ss-more { padding: 12px 0; }
 .ss-steps { margin: 0 0 8px 20px; border-top: 1px solid var(--line); }
@@ -2095,14 +2120,14 @@ button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-alig
       <div class="brand-mark">
         <div class="brand-logo" aria-hidden="true">SB</div>
         <div class="truncate">
-          <h1 class="brand-title truncate"><span class="brand-name">Squad Bench</span><span id="view-title">Home</span></h1>
+          <h1 class="brand-title truncate"><span class="brand-name">Squad Bench</span><span id="view-title">Tasks</span></h1>
           <p id="storage-badge" class="brand-sub truncate hide-xs"></p>
         </div>
       </div>
 
       <nav class="desktop-nav" aria-label="Main">
         <div class="nav-tabs-row">
-          <button type="button" data-nav-tab="catalog" class="nav-tab active">Home</button>
+          <button type="button" data-nav-tab="catalog" class="nav-tab active">Tasks</button>
           <button id="btn-open-desk-tab" type="button" class="nav-tab" title="Start painting (press S)">Session</button>
           <button type="button" data-nav-tab="recipes" class="nav-tab">Recipes</button>
           <button type="button" data-nav-tab="paints" class="nav-tab">Paints</button>
@@ -2146,7 +2171,7 @@ button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-alig
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Main">
     <div class="mobile-nav-grid">
-      <button type="button" data-nav-tab="catalog" class="mobile-nav-btn active"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+      <button type="button" data-nav-tab="catalog" class="mobile-nav-btn active"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>Tasks</span></button>
       <button type="button" id="btn-open-desk-mobile" class="mobile-nav-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span>Session</span></button>
       <button type="button" data-nav-tab="recipes" class="mobile-nav-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Recipes</span></button>
       <button type="button" data-nav-tab="paints" class="mobile-nav-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0c0-4.4 6.5-11 6.5-11z"/><path d="M12 18a3.5 3.5 0 0 1-3.5-3.5"/></svg><span>Paints</span></button>
@@ -11692,7 +11717,6 @@ const UI_ICONS = {
 
 // Line icons, all on a 24px grid. icon('play') returns the svg.
 const ICON_LINES = {
-  home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
   session: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/>',
   recipe: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   drop: '<path d="M12 3.5s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0c0-4.4 6.5-11 6.5-11z"/><path d="M12 18a3.5 3.5 0 0 1-3.5-3.5"/>',
@@ -12330,17 +12354,20 @@ async function discardTimer() {
 
 // --- Fixed-Window Countdown API ---
 
-function startFixedCountdown(minutes, label = '') {
+function newCountdown(minutes, label) {
   const mins = Math.max(1, Math.min(480, Math.round(Number(minutes) || 20)));
-  const now = Date.now();
-  sessionTools.countdown = {
+  return {
     active: true,
     totalMin: mins,
-    endsAt: now + mins * 60000,
+    endsAt: Date.now() + mins * 60000,
     warned5Min: false,
     chimedEnd: false,
-    label: label || `${mins} min session`
+    label: label || `${mins}-min alarm`
   };
+}
+
+function startFixedCountdown(minutes, label = '') {
+  sessionTools.countdown = newCountdown(minutes, label);
   saveSessionTools();
   syncTimerLoop();
   store.notify();
@@ -12355,10 +12382,40 @@ function cancelFixedCountdown(opts = {}) {
   if (!opts.silent) toast('Countdown cleared');
 }
 
+// Change the alarm of the session being painted: `minutes` from now, or 'open'
+// for none. Nothing is redrawn, so someone typing a number keeps the keyboard.
+function setAlarm(minutes) {
+  const active = store.state.activeTimer;
+  const job = active && store.state.jobs.find(j => j.id === active.jobId);
+  let plan = sessionTools.activePlan?.kind === 'quick' ? sessionTools.activePlan : null;
+  if (minutes === 'open') {
+    sessionTools.countdown = null;
+    if (plan) sessionTools.activePlan = { ...plan, openEnded: true, targetMinutes: 0 };
+  } else {
+    sessionTools.countdown = newCountdown(minutes);
+    // A task started with no alarm has no plan yet; the time-up prompt needs one.
+    if (job && !plan?.items.some(it => it.jobId === job.id)) {
+      const open = __modules['src/state/runs.js'].openSteps(job);
+      const items = (open.length ? open : [{ stepKey: '' }]).map(s => ({ jobId: job.id, stepKey: s.stepKey }));
+      plan = { kind: 'quick', startedAt: active.startedAt, startedDone: [], items, currentIdx: 0 };
+    }
+    if (plan) sessionTools.activePlan = { ...plan, openEnded: false, targetMinutes: sessionTools.countdown.totalMin };
+  }
+  saveSessionTools();
+  syncTimerLoop();
+}
+
 function setActivePlan(plan) {
   sessionTools.activePlan = plan ? { ...plan, currentIdx: 0 } : null;
   saveSessionTools();
   store.notify();
+}
+
+// Change what the running session remembers, without redrawing.
+function updateActivePlan(patch) {
+  if (!sessionTools.activePlan) return;
+  sessionTools.activePlan = { ...sessionTools.activePlan, ...patch };
+  saveSessionTools();
 }
 
 function isQuickSessionRunning() {
@@ -12426,7 +12483,7 @@ function showTimeUpPrompt() {
   const html = `
     <div class="timeup" id="timeup-prompt">
       <p class="timeup-big num">${stepsDone} step${stepsDone === 1 ? '' : 's'} done</p>
-      <p class="sub">Your ${plan.targetMinutes ? `${plan.targetMinutes}-minute ` : ''}session is up and the timer is paused. What would you like to do?</p>
+      <p class="sub">Your alarm went off and the timer is paused. What would you like to do?</p>
       <div class="timeup-actions">
         <button type="button" class="btn btn-secondary btn-lg" data-timeup-extend="5">+5 min</button>
         <button type="button" class="btn btn-secondary btn-lg" data-timeup-extend="15">+15 min</button>
@@ -12477,8 +12534,10 @@ async function discardQuickSession() {
     getSessionToolsState,
     startFixedCountdown,
     cancelFixedCountdown,
+    setAlarm,
     getCountdownRemainingMs,
     setActivePlan,
+    updateActivePlan,
     finishQuickSession,
     discardQuickSession,
     onSessionTimeUp,
@@ -15617,7 +15676,7 @@ const { store, STATUS_FLOW, STATUS_LABELS, STOCK_LABELS, setJobStatus, advanceJo
 const {
   getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer,
   discardTimer, getSessionToolsState, formatCountdownMMSS,
-  finishQuickSession, discardQuickSession, isQuickSessionRunning
+  finishQuickSession, discardQuickSession, isQuickSessionRunning, updateActivePlan
 } = __modules['src/state/timer.js'];
 const { recordStepCompletion, stepClockMs } = __modules['src/state/stepProfile.js'];
 const Steps = __modules['src/state/taskSteps.js'];
@@ -15716,6 +15775,59 @@ async function moveAlongRun(job, stepKey) {
   if (at < 0) return false;
   const next = run.items.find((it, i) => i > at && !runItemDone(it)) || run.items.find(it => !runItemDone(it));
   if (next) await goToRunItem(next);
+  return true;
+}
+
+// A session started from the Task list: the ticked tasks, one at a time.
+function activeQueue() {
+  const plan = getSessionToolsState().activePlan;
+  return plan?.queue && isQuickSessionRunning() ? plan : null;
+}
+const partId = s => `${s.recipeId}:${s.sectionId}`;
+const openOf = job => store.getFlattenedJobSteps(job).filter(s => !(job.completedSteps || []).includes(s.stepKey));
+// Still to do: an open step, or no recipe picked yet.
+const hasWork = job => job.status !== 'done' && (!store.getFlattenedJobSteps(job).length || openOf(job).length > 0);
+
+// The next ticked task with something to do, going round from this one.
+function nextQueued(plan, jobId) {
+  const at = plan.queue.indexOf(jobId);
+  return [...plan.queue.slice(at + 1), ...plan.queue.slice(0, Math.max(0, at))]
+    .map(id => store.state.jobs.find(j => j.id === id)).find(j => j && j.id !== jobId && hasWork(j)) || null;
+}
+
+// Where a task opens: the same part if it shares the recipe you were on, else
+// the part you picked for it before. Null means you still have to pick.
+function stepToOpen(plan, job, from) {
+  const open = openOf(job);
+  if (from && open.some(s => s.recipeId === from.recipeId)) {
+    return open.find(s => partId(s) === partId(from)) || open.find(s => s.recipeId === from.recipeId);
+  }
+  return open.find(s => partId(s) === plan.choice?.[job.id]) || null;
+}
+
+async function goToQueued(job, from) {
+  const plan = activeQueue();
+  if (!plan) return;
+  const step = stepToOpen(plan, job, from);
+  const choose = !step && openOf(job).length ? job.id : undefined;
+  updateActivePlan({ choose, choice: step ? { ...plan.choice, [job.id]: partId(step) } : plan.choice });
+  await goToRunItem({ jobId: job.id, stepKey: step?.stepKey });
+}
+
+// After a step is done: stay on the part until it is finished, then move to the
+// next ticked task. A task with every step done stays up so it can be completed.
+async function moveAlongQueue(job, done) {
+  const plan = activeQueue();
+  if (!plan || !plan.queue.includes(job.id)) return false;
+  const open = openOf(job);
+  const same = open.find(s => partId(s) === partId(done));
+  if (same) {
+    store.deskState.stepIdx = store.getFlattenedJobSteps(job).findIndex(s => s.stepKey === same.stepKey);
+    return true;
+  }
+  const next = open.length ? nextQueued(plan, job.id) : null;
+  if (!next) return false;
+  await goToQueued(next, done);
   return true;
 }
 
@@ -15824,7 +15936,8 @@ async function toggleDeskStepComplete(job, stepKey) {
     advanceJobPartIfFinished(job, store.state); // silent: the status pill updates on re-render
     onDeskStepCompleted(job, stepKey);
     __modules['src/state/smartQueue.js'].setDeskStepForJob(job.id, store.deskState.stepIdx);
-    if (ticksCurrent && !(await moveAlongRun(job, stepKey))) advanceDeskToNextIncomplete(job);
+    const done = store.getFlattenedJobSteps(job).find(s => s.stepKey === stepKey);
+    if (ticksCurrent && !(await moveAlongQueue(job, done)) && !(await moveAlongRun(job, stepKey))) advanceDeskToNextIncomplete(job);
   }
   __modules['src/state/smartQueue.js'].setDeskStepForJob(store.deskState.jobId, store.deskState.stepIdx);
   job.updatedAt = Date.now();
@@ -15897,7 +16010,9 @@ async function renderDeskOverlay() {
   const ds = store.deskState;
   const steps = store.getFlattenedJobSteps(job);
   if (ds.stepIdx >= steps.length) ds.stepIdx = Math.max(0, steps.length - 1);
-  const current = steps[ds.stepIdx] || null;
+  const queue = activeQueue();
+  const choosing = Boolean(queue && queue.choose === job.id && openOf(job).length);
+  const current = choosing ? null : steps[ds.stepIdx] || null;
   const isTiming = store.state.activeTimer && store.state.activeTimer.jobId === job.id;
   const modelCount = Math.max(1, job.modelCount || 1);
 
@@ -15995,6 +16110,39 @@ async function renderDeskOverlay() {
     }
   }
 
+  // A ticked-task session lists its tasks and offers the next one.
+  let queueHtml = '';
+  let upNextTask = null;
+  if (queue && queue.queue.includes(job.id)) {
+    const tasks = queue.queue.map(id => store.state.jobs.find(j => j.id === id)).filter(Boolean);
+    upNextTask = nextQueued(queue, job.id);
+    runLine = `Task ${queue.queue.indexOf(job.id) + 1} of ${queue.queue.length}`;
+    queueHtml = `<ul class="row-list">${tasks.map(j => {
+      const left = openOf(j).length;
+      return `<li><button type="button" data-desk-queued="${esc(j.id)}" class="desk-run-card${j.id === job.id ? ' active' : ''}"${j.id === job.id ? ' aria-current="true"' : ''}>
+        <span class="task-text"><span class="task-name">${esc(j.title)}</span><span class="task-sub num">${hasWork(j) ? (left ? `${many(left, 'step')} to go` : 'No recipe yet') : 'Done'}</span></span>
+        ${hasWork(j) ? '' : icon('check')}
+      </button></li>`;
+    }).join('')}</ul>`;
+    // On the last step of a part, the next thing is the next task.
+    if (current && upNextTask && !openOf(job).some(s => partId(s) === partId(current) && s.stepKey !== current.stepKey)) nextItem = null;
+  }
+  const nextTaskHtml = upNextTask ? `<button type="button" class="btn btn-secondary" id="desk-next-task">${icon('chevR')}<span class="truncate">Next task: ${esc(upNextTask.title)}</span></button>` : '';
+  const pickPartHtml = () => {
+    const parts = new Map();
+    for (const s of openOf(job)) if (!parts.has(partId(s))) parts.set(partId(s), s);
+    return `
+      <div class="desk-hero-card desk-pick card card-pad">
+        <h2 class="desk-hero-model-title">${esc(job.title)}</h2>
+        <p class="sub">A different recipe. Pick what to paint.</p>
+        <ul class="row-list">${[...parts.values()].map(s => `<li><button type="button" class="desk-run-card" data-desk-part="${esc(s.stepKey)}">
+          ${dot(s.info.swatchHex, 'swatch-box')}
+          <span class="task-text"><span class="task-name">${esc(s.partName)}</span><span class="task-sub">${esc([s.recipeName, s.info.label].filter(Boolean).join(' · '))}</span></span>
+          ${icon('chevR')}
+        </button></li>`).join('')}</ul>
+        ${nextTaskHtml}
+      </div>`;
+  };
   const curPaintId = current?.info?.detailed?.[0]?.paint?.id || null;
   const samePaintNext = Boolean(nextItem && curPaintId && (nextItem.paintId === curPaintId || (nextItem.it?.paintIds || []).includes(curPaintId)));
 
@@ -16153,7 +16301,7 @@ async function renderDeskOverlay() {
       </header>
 
       <div class="desk-a1-shell">
-      <div class="desk-a1-grid${run ? '' : ' solo'}">
+      <div class="desk-a1-grid${run || queueHtml ? '' : ' solo'}">
         <main class="desk-a1-main">
           ${runDoneHtml}
           ${allStepsDone && job.status !== 'done' ? `
@@ -16192,13 +16340,16 @@ async function renderDeskOverlay() {
                 </span>
               </div>` : ''}
 
+            ${nextTaskHtml}
+
             ${checklistHtml()}
             ${recordHtml()}
-          ` : `
+          ` : choosing ? pickPartHtml() : `
             <div class="desk-hero-card desk-no-recipe card card-pad">
               <h2 class="desk-hero-model-title">${esc(job.title)}</h2>
               <p class="sub">No steps yet. Add each paint as you use it, and it becomes this task's recipe.</p>
               ${addButtonsHtml()}
+              ${nextTaskHtml}
               ${store.state.recipes.length ? `
                 <p class="sub">Or follow a recipe you already have.</p>
                 <div class="desk-attach">
@@ -16216,6 +16367,12 @@ async function renderDeskOverlay() {
             <span class="sub">${esc(run.technique || '')}</span>
           </div>
           ${runHtml}
+        </aside>` : ''}
+        ${queueHtml ? `<aside id="desk-queue-panel" class="desk-runs-panel" aria-label="This session">
+          <div class="section-head">
+            <h2 class="section-title">This session <span class="count">${queue.queue.length}</span></h2>
+          </div>
+          ${queueHtml}
         </aside>` : ''}
       </div>
       </div>
@@ -16458,6 +16615,23 @@ async function renderDeskOverlay() {
   root.querySelectorAll('[data-desk-run]').forEach(btn => btn.addEventListener('click', async () => {
     if (await goToRunItem(run.items[Number(btn.dataset.deskRun)])) renderDeskOverlay();
   }));
+  const here = current || (queue ? steps.find(s => partId(s) === queue.choice?.[job.id]) : null);
+  document.getElementById('desk-next-task')?.addEventListener('click', async () => {
+    await goToQueued(upNextTask, here);
+    renderDeskOverlay();
+  });
+  root.querySelectorAll('[data-desk-queued]').forEach(btn => btn.addEventListener('click', async () => {
+    const target = store.state.jobs.find(j => j.id === btn.dataset.deskQueued);
+    if (!target || target.id === job.id) return;
+    await goToQueued(target, here);
+    renderDeskOverlay();
+  }));
+  root.querySelectorAll('[data-desk-part]').forEach(btn => btn.addEventListener('click', async () => {
+    const step = steps.find(s => s.stepKey === btn.dataset.deskPart);
+    if (!step) return;
+    updateActivePlan({ choose: undefined, choice: { ...queue.choice, [job.id]: partId(step) } });
+    await goTo(steps.indexOf(step));
+  }));
   root.querySelectorAll('[data-desk-next-run]').forEach(btn => btn.addEventListener('click', () => {
     const next = __modules['src/state/runs.js'].buildRun(btn.dataset.deskNextRun, btn.dataset.step);
     if (next) __modules['src/views/sessionStart.js'].startRun(next.same.filter(r => !r.blocked), next.start);
@@ -16592,7 +16766,7 @@ return { unfinished, openSteps, modelsLeft, buildRun, orderRun, nextRuns, allRow
 // --- Module: src/views/sessionStart.js ---
 __modules['src/views/sessionStart.js'] = (function () {
 // ==========================================================================
-// Session tab: pick a color, part or task, and start painting it on every
+// Session tab: pick a color or a task, and start painting it on every
 // model that needs it.
 // ==========================================================================
 const { store, esc, toast, icon, UI_ICONS, tileHtml, jobColors } = __modules['src/state/store.js'];
@@ -16600,16 +16774,18 @@ const Runs = __modules['src/state/runs.js'];
 const timer = __modules['src/state/timer.js'];
 
 const LS_KEY = 'squadbench_session_wizard_v1'; // kept from the old planner, so the chosen length carries over
-const LIMITS = ['open', 30, 60, 90];
+const LIMITS = ['open', 30, 60];
 const LIST_MAX = 100;
 
 const VIEW_KEY = 'squadbench_session_view';
-const VIEWS = [['color', 'Color'], ['part', 'Part'], ['task', 'Task']];
+const VIEWS = [['color', 'Color'], ['task', 'Task']];
 
-let expanded = '';     // part or task whose colors are listed
+let expanded = '';     // task whose colors are listed
 let query = '';
-let limitOpen = false;
-let draft = null;      // the run being looked at: { key, part, first, picked: Map }
+let folder = 'all';    // the folder the Task list is narrowed to
+const strip = { scroll: 0, shown: 'all' };
+const ticked = new Set(); // tasks ticked in the Task list, kept across folders and searches
+let draft = null;      // the run being looked at: { key, first, picked: Map }
 
 function savedLimit() {
   try {
@@ -16630,7 +16806,7 @@ function openSessionStart() {
   draft = null;
   query = '';
   expanded = '';
-  limitOpen = false;
+  ticked.clear();
   if (store.activeTab !== 'plan') {
     store.navigate?.('plan');
     window.scrollTo(0, 0);
@@ -16654,7 +16830,7 @@ function startClock(plan, limit) {
     timer.setActivePlan(plan ? { ...plan, openEnded: true, targetMinutes: 0 } : null);
   } else {
     timer.setActivePlan({ ...plan, openEnded: false, targetMinutes: limit });
-    timer.startFixedCountdown(limit, `${limit}-min session`);
+    timer.startFixedCountdown(limit);
   }
 }
 
@@ -16667,7 +16843,30 @@ async function startTask(jobId) {
   const items = (open.length ? open : [{ stepKey: '' }]).map(s => ({ jobId: job.id, stepKey: s.stepKey }));
   startClock(limit === 'open' ? null : { kind: 'quick', startedAt: Date.now(), startedDone: [], items }, limit);
   await paint(job.id);
-  toast(limit === 'open' ? 'Timer started' : `Timer started: ${limit} min`, 'success');
+  toast(limit === 'open' ? 'Timer started' : `Alarm set for ${ringTime(Date.now() + limit * 60000)}`, 'success');
+}
+
+// Start the ticked tasks: the painting screen goes through them one at a time,
+// in the order they are listed.
+async function startQueue(jobs) {
+  if (!jobs.length) return;
+  const queue = jobs.map(j => j.id);
+  const items = jobs.flatMap(job => {
+    const open = Runs.openSteps(job);
+    return (open.length ? open : [{ stepKey: '' }]).map(s => ({ jobId: job.id, stepKey: s.stepKey }));
+  });
+  const live = store.state.activeTimer || timer.getSessionToolsState().countdown?.active;
+  const current = live && timer.isQuickSessionRunning() ? timer.getSessionToolsState().activePlan : null;
+  if (current) {
+    const finished = current.items.filter(it => store.state.jobs.find(j => j.id === it.jobId)?.completedSteps?.includes(it.stepKey));
+    timer.setActivePlan({ ...current, run: undefined, choose: undefined, choice: {}, queue, items: [...finished, ...items] });
+  } else {
+    startClock({ kind: 'quick', startedAt: Date.now(), startedDone: [], choice: {}, queue, items }, savedLimit());
+  }
+  ticked.clear();
+  query = '';
+  expanded = '';
+  await paint(queue[0], Runs.openSteps(jobs[0])[0]?.stepKey);
 }
 
 // Start a run, or move a running session on to its next one.
@@ -16678,11 +16877,13 @@ async function startRun(rows, startRow) {
   // Named only when every task in the run shares it.
   const shared = field => (ordered.every(r => r[field] === startRow[field]) ? startRow[field] : '');
   const run = { recipeId: startRow.recipeId, stepKey: startRow.stepKey, paintKey: startRow.paintKey, label: startRow.label, technique: shared('technique'), partName: shared('partName'), hex: startRow.hex };
-  const current = timer.isQuickSessionRunning() ? timer.getSessionToolsState().activePlan : null;
+  // A session whose timer was logged from elsewhere is over, so it gets a fresh alarm.
+  const live = store.state.activeTimer || timer.getSessionToolsState().countdown?.active;
+  const current = live && timer.isQuickSessionRunning() ? timer.getSessionToolsState().activePlan : null;
   if (current) {
     // Keep what this session already got done, so its totals still add up.
     const finished = current.items.filter(it => store.state.jobs.find(j => j.id === it.jobId)?.completedSteps?.includes(it.stepKey));
-    timer.setActivePlan({ ...current, run: { ...run, from: finished.length }, items: [...finished, ...items] });
+    timer.setActivePlan({ ...current, queue: undefined, choose: undefined, run: { ...run, from: finished.length }, items: [...finished, ...items] });
   } else {
     startClock({ kind: 'quick', startedAt: Date.now(), startedDone: [], run: { ...run, from: 0 }, items }, savedLimit());
   }
@@ -16695,7 +16896,6 @@ async function startRun(rows, startRow) {
 const rowKey = r => `${r.jobId}::${r.stepKey}`;
 // Steps that use the same paint go together; a step with no paint goes by its name.
 const colorKey = r => r.paintKey || `text:${r.label.toLowerCase()}`;
-const partKey = r => String(r.partName || '').trim().toLowerCase() || 'other';
 const unique = list => [...new Set(list.filter(Boolean))];
 const sum = rows => rows.reduce((n, r) => n + r.models, 0);
 const few = (names, max = 3) => names.length > max ? `${names.slice(0, max).join(', ')} +${names.length - max}` : names.join(', ');
@@ -16743,12 +16943,12 @@ const playButton = (label, attrs) => `<button type="button" class="ss-play" ${at
 const data = obj => Object.entries(obj).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
 
 // A color: tap the row to choose tasks, or the play button to start on all that are ready.
-function colorRow(g, { part = '', first = '', sub } = {}) {
+function colorRow(g, { first = '', sub } = {}) {
   const ready = first ? g.rows.filter(r => !r.blocked || rowKey(r) === first) : g.ready;
   const models = sum(ready);
   const line = sub ?? [models ? plural(models, 'model') : plural(sum(g.rows), 'model'), few(unique((ready.length ? ready : g.rows).map(r => r.partName)), 2)].filter(Boolean).join(' · ');
   const note = g.out ? 'Out of stock' : ready.length ? '' : g.rows[0].blocked;
-  const attrs = data({ key: g.key, part, first });
+  const attrs = data({ key: g.key, first });
   return `<li class="ss-color">
     <button type="button" class="ss-row ss-open" data-ss-open ${attrs}>
       <span class="swatch-box" style="background:${esc(g.hex)}"></span>
@@ -16767,81 +16967,117 @@ function colorListHtml(rows) {
     ${later.length ? `<h3 class="group-head ss-later">After an earlier step</h3><ul class="row-list">${later.map(g => colorRow(g)).join('')}</ul>` : ''}`;
 }
 
-// A part or task that opens to show its colors.
-function groupRow({ id, name, sub, colors, side = '', inner }) {
+// A task that opens to show its colors.
+function groupRow({ id, name, sub, colors, lead = '', inner }) {
   const isOpen = expanded === id || Boolean(query);
   return `<li>
-    <div class="ss-color">
+    <div class="ss-color">${lead}
       <button type="button" class="ss-row ss-open" data-ss-group="${esc(id)}" aria-expanded="${isOpen}">
         ${tileHtml(colors)}
         <span class="task-text"><span class="task-name">${esc(name)}</span><span class="task-sub num">${esc(sub)}</span></span>
         ${icon(isOpen ? 'chevD' : 'chevR')}
-      </button>${side}
+      </button>
     </div>
     ${isOpen ? `<ul class="row-list ss-steps">${inner()}</ul>` : ''}
   </li>`;
 }
 
-function partListHtml(rows) {
-  const map = new Map();
-  for (const r of rows) {
-    const k = partKey(r);
-    if (!map.has(k)) map.set(k, []);
-    map.get(k).push(r);
-  }
-  const parts = [...map].map(([key, list]) => {
-    const name = String(list[0].partName || '').trim() || 'Other';
-    const groups = colorGroups(list).filter(g => !query || colorMatches(g, name));
-    const models = unique(list.map(r => r.jobId)).reduce((n, id) => n + Math.max(...list.filter(r => r.jobId === id).map(r => r.models)), 0);
-    return { key, name, list, groups, models };
-  }).filter(p => p.groups.length).sort((a, b) => b.models - a.models || a.name.localeCompare(b.name));
-  if (!parts.length) return '';
-  return `<ul class="row-list">${parts.map(p => groupRow({
-    id: `part:${p.key}`, name: p.name, colors: p.groups.map(g => g.hex),
-    sub: `${plural(p.models, 'model')} · ${plural(p.groups.length, 'color')}`,
-    // Ready colors first, then the ones waiting on an earlier step.
-    inner: () => p.groups.map(g => colorRow(g, { part: p.key, sub: [plural(sum(g.ready.length ? g.ready : g.rows), 'model'), few(unique(g.rows.map(r => r.technique)), 2)].join(' · ') })).join('')
-  })).join('')}</ul>`;
-}
-
+// Tick the tasks to paint, then start them together. A task whose steps are all
+// done has nothing to queue, so it keeps a play button of its own.
 function taskListHtml(rows) {
   const byPaint = new Map(colorGroups(rows).map(g => [g.key, g]));
-  const tasks = Runs.unfinished().map(job => {
+  const unfinished = Runs.unfinished();
+  for (const id of [...ticked]) if (!unfinished.some(j => j.id === id)) ticked.delete(id); // finished or deleted
+  if (!unfinished.some(j => j.folderId === folder)) folder = 'all'; // finished or deleted
+  const tasks = unfinished.filter(j => folder === 'all' || j.folderId === folder).map(job => {
     const mine = rows.filter(r => r.jobId === job.id);
     return { job, mine };
   }).filter(t => matches(t.job.title, ...t.mine.map(r => `${r.label} ${r.partName} ${r.technique}`)));
-  if (!tasks.length) return '';
-  return `<ul class="row-list ss-tasks">${tasks.slice(0, LIST_MAX).map(({ job, mine }) => {
+  // Folders with nothing left to paint are left off.
+  const folders = __modules['src/views/catalogView.js'].armyStripHtml({ selected: folder, attr: 'ss-folder', manage: false, show: id => unfinished.some(j => j.folderId === id) });
+  if (!tasks.length) return unfinished.length ? `${folders}<p class="sub ss-none">${query ? 'Nothing matches that search.' : 'Nothing left to paint here.'}</p>` : '';
+  const n = ticked.size;
+  const tickHtml = job => `<label class="ss-tick"><input type="checkbox" class="checkbox" data-ss-tick="${esc(job.id)}"${ticked.has(job.id) ? ' checked' : ''} aria-label="${esc(`Paint ${job.title}`)}" /></label>`;
+  return `${folders}
+  ${n ? '<div class="ss-pick-all"><button type="button" class="btn btn-ghost" id="ss-clear">Unselect all</button></div>' : ''}
+  <ul class="row-list ss-tasks">${tasks.slice(0, LIST_MAX).map(({ job, mine }) => {
     const next = mine[0];
-    const side = next
-      ? playButton(`Start the next step of ${job.title}`, `data-ss-play ${data({ key: colorKey(next), part: '', first: rowKey(next) })}`)
-      : playButton(`Start ${job.title}`, `data-ss-start="${esc(job.id)}"`);
     if (!next) {
-      return `<li><div class="ss-color"><div class="ss-row ss-open">${tileHtml(jobColors(job))}
-        <span class="task-text"><span class="task-name">${esc(job.title)}</span><span class="task-sub">${(job.appliedRecipeIds || []).length ? 'All steps done' : 'No recipe yet'}</span></span></div>${side}</div></li>`;
+      const bare = !store.getFlattenedJobSteps(job).length;
+      return `<li><div class="ss-color">${bare ? tickHtml(job) : '<span class="ss-tick" aria-hidden="true"></span>'}<div class="ss-row ss-open">${tileHtml(jobColors(job))}
+        <span class="task-text"><span class="task-name">${esc(job.title)}</span><span class="task-sub">${bare ? 'No recipe yet' : 'All steps done'}</span></span></div>${bare ? '' : playButton(`Start ${job.title}`, `data-ss-start="${esc(job.id)}"`)}</div></li>`;
     }
     return groupRow({
-      id: `task:${job.id}`, name: job.title, colors: jobColors(job), side,
+      id: `task:${job.id}`, name: job.title, colors: jobColors(job),
+      lead: tickHtml(job),
       sub: `Next: ${[next.technique, next.label].filter(Boolean).join(' ')}, ${next.partName}`,
       inner: () => mine.map(r => colorRow(byPaint.get(colorKey(r)), {
         first: rowKey(r), sub: [r.partName, r.technique].filter(Boolean).join(' · ')
       })).join('')
     });
   }).join('')}
-  ${tasks.length > LIST_MAX ? `<li class="sub ss-more">and ${tasks.length - LIST_MAX} more. Search to find one.</li>` : ''}</ul>`;
+  ${tasks.length > LIST_MAX ? `<li class="sub ss-more">and ${tasks.length - LIST_MAX} more. Search to find one.</li>` : ''}</ul>
+  ${unfinished.length ? `<div class="ss-go">
+    <button type="button" class="btn btn-primary btn-lg" id="ss-start-ticked"${n ? '' : ' disabled'}>${icon('play')}<span class="num" aria-live="polite">${n ? `Start painting · ${plural(n, 'task')}` : 'Tick a task to start'}</span></button>
+  </div>` : ''}`;
 }
 
 function listHtml(view) {
   const rows = Runs.allRows();
-  const html = view === 'task' ? taskListHtml(rows) : view === 'part' ? partListHtml(rows) : colorListHtml(rows);
+  const html = view === 'task' ? taskListHtml(rows) : colorListHtml(rows);
   if (html) return html;
   return `<p class="sub ss-none">${query ? 'Nothing matches that search.' : 'No steps to pick yet. Add a recipe to a task, or start a task from the Task list.'}</p>`;
 }
 
-const limitLabel = limit => (limit === 'open' ? 'Time limit: none' : `Time limit: ${limit} minutes`);
+const ringTime = at => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+// What the alarm bar shows: the running alarm if there is one, else the choice
+// that the next start will use.
+function alarmState() {
+  const cd = timer.getSessionToolsState().countdown;
+  if (cd?.active) return { value: cd.totalMin, text: `Rings at ${ringTime(cd.endsAt)}` };
+  if (store.state.activeTimer && timer.isQuickSessionRunning()) return { value: 'open', text: '' };
+  const value = savedLimit();
+  if (value === 'open') return { value, text: '' };
+  // A timer started elsewhere has no alarm until one is tapped here.
+  return { value, text: store.state.activeTimer ? 'Not set for this timer' : `Rings ${value} min after you start` };
+}
+
+function alarmHtml() {
+  const { value, text } = alarmState();
+  const custom = !LIMITS.includes(value);
+  return `
+    <section class="ss-alarm${value === 'open' ? '' : ' is-set'}" aria-label="Alarm">
+      <div class="ss-alarm-head">
+        <span class="ss-alarm-label" id="ss-alarm-label">${icon('clock')}Alarm</span>
+        <span class="ss-alarm-readout num" id="ss-alarm-readout" role="status">${esc(text)}</span>
+      </div>
+      <div class="switch">
+        <div class="ss-alarm-presets" role="radiogroup" aria-labelledby="ss-alarm-label">
+          ${LIMITS.map(m => `<button type="button" role="radio" aria-checked="${value === m}" data-ss-limit="${m}" class="${value === m ? 'on' : ''}">${m === 'open' ? 'Off' : `${m} min`}</button>`).join('')}
+        </div>
+        <label class="ss-custom${custom ? ' on' : ''}"><input id="ss-custom-min" type="number" min="1" max="480" inputmode="numeric" class="num" value="${custom ? esc(value) : ''}" placeholder="Other" aria-label="Other number of minutes" /><span aria-hidden="true">min</span></label>
+      </div>
+    </section>`;
+}
+
+// Save the choice, move a running alarm with it, and update the bar in place:
+// a redraw would drop the keyboard and could swallow the next tap.
+function chooseAlarm(host, value) {
+  saveLimit(value);
+  if (store.state.activeTimer || timer.getSessionToolsState().countdown?.active) timer.setAlarm(value);
+  const now = alarmState();
+  host.querySelector('.ss-alarm').classList.toggle('is-set', now.value !== 'open');
+  host.querySelectorAll('[data-ss-limit]').forEach(b => {
+    const on = b.dataset.ssLimit === String(now.value);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  host.querySelector('.ss-custom').classList.toggle('on', !LIMITS.includes(now.value));
+  host.querySelector('#ss-alarm-readout').textContent = now.text;
+}
 
 function pickerHtml() {
-  const limit = savedLimit();
   const view = savedView();
   return `
     <section class="ss-top">
@@ -16849,41 +17085,23 @@ function pickerHtml() {
       <div class="switch ss-views" role="radiogroup" aria-label="Pick by">
         ${VIEWS.map(([id, label]) => `<button type="button" role="radio" aria-checked="${view === id}" data-ss-view="${id}" class="${view === id ? 'on' : ''}">${label}</button>`).join('')}
       </div>
-      <div class="search-row">
-        <div class="search-wrap">${UI_ICONS.search}<input id="ss-search" type="search" class="input" value="${esc(query)}" placeholder="Color, part or task" aria-label="Search color, part or task" autocomplete="off" /></div>
-        <button type="button" class="btn btn-secondary ss-clock" id="ss-limit-toggle" aria-expanded="${limitOpen}" aria-label="${limitLabel(limit)}" title="Time limit">${icon('clock')}<span class="num">${limit === 'open' ? '' : `${limit} min`}</span></button>
-      </div>
-      ${limitOpen ? `<div class="ss-limit">
-        <span class="sub" id="ss-limit-label">Time limit</span>
-        <div class="switch" role="radiogroup" aria-labelledby="ss-limit-label">
-          ${LIMITS.map(m => `<button type="button" role="radio" aria-checked="${limit === m}" data-ss-limit="${m}" class="${limit === m ? 'on' : ''}">${m === 'open' ? 'None' : `${m} min`}</button>`).join('')}
-        </div>
-        <label class="ss-custom"><span class="sub">Custom</span><input id="ss-custom-min" type="number" min="1" max="480" inputmode="numeric" class="input num" value="${LIMITS.includes(limit) ? '' : limit}" placeholder="min" aria-label="Custom minutes" /></label>
-        <button type="button" class="btn" id="ss-test-alarm">Test alarm</button>
-      </div>` : ''}
+      <div class="search-wrap">${UI_ICONS.search}<input id="ss-search" type="search" class="input" value="${esc(query)}" placeholder="Color or task" aria-label="Search colors and tasks" autocomplete="off" /></div>
     </section>
     <section id="ss-list">${listHtml(view)}</section>`;
 }
 
-// The rows a draft offers: its color, within one part if it was picked there.
-function draftRows() {
-  const all = Runs.allRows().filter(r => colorKey(r) === draft.key);
-  if (!draft.part) return { all, same: all, other: [] };
-  return { all, same: all.filter(r => partKey(r) === draft.part), other: all.filter(r => partKey(r) !== draft.part) };
-}
+// The rows a draft offers: every unfinished step in its color.
+const draftRows = () => Runs.allRows().filter(r => colorKey(r) === draft.key);
 // Ready tasks start ticked. If none are ready, they all do: you asked for this color.
-function defaultOn(row, { same }) {
-  if (!same.includes(row)) return false;
-  return !row.blocked || rowKey(row) === draft.first || !same.some(r => !r.blocked || rowKey(r) === draft.first);
-}
+const defaultOn = (row, rows) => !row.blocked || rowKey(row) === draft.first || !rows.some(r => !r.blocked || rowKey(r) === draft.first);
 const isPicked = (row, rows) => (draft.picked.has(rowKey(row)) ? draft.picked.get(rowKey(row)) : defaultOn(row, rows));
 
 // Your tapped step leads; otherwise the biggest ticked one does.
 const leadRow = (rows, first) => rows.find(r => rowKey(r) === first) || [...rows].sort((a, b) => b.models - a.models || a.rank - b.rank || a.index - b.index)[0];
 
 function draftHtml(rows) {
-  const chosen = [...rows.same, ...rows.other].filter(r => isPicked(r, rows));
-  const head = rows.same[0];
+  const chosen = rows.filter(r => isPicked(r, rows));
+  const head = rows[0];
   const row = r => `<li><label class="ss-row">
       <input type="checkbox" class="checkbox" data-run-row="${esc(rowKey(r))}"${isPicked(r, rows) ? ' checked' : ''} />
       <span class="task-text">
@@ -16897,26 +17115,23 @@ function draftHtml(rows) {
       <button type="button" class="btn btn-ghost" id="ss-back">${icon('chevL')}Back</button>
       <div class="ss-run-head">
         <span class="swatch-box" style="background:${esc(head.hex)}"></span>
-        <h2 class="ss-h">${esc(colorName(rows.all))}</h2>
+        <h2 class="ss-h">${esc(colorName(rows))}</h2>
       </div>
     </section>
     <section>
-      <ul class="row-list">${rows.same.map(row).join('')}</ul>
+      ${rows.length > 1 ? `<div class="ss-pick-all"><button type="button" class="btn btn-ghost" id="ss-all">${chosen.length ? 'Unselect all' : 'Select all'}</button></div>` : ''}
+      <ul class="row-list">${rows.map(row).join('')}</ul>
     </section>
-    ${rows.other.length ? `<section>
-      <h3 class="group-head">Same color on other parts</h3>
-      <ul class="row-list">${rows.other.map(row).join('')}</ul>
-    </section>` : ''}
     <div class="ss-go">
       <button type="button" class="btn btn-primary btn-lg" id="ss-run"${chosen.length ? '' : ' disabled'}>${icon('play')}<span class="num" aria-live="polite">${chosen.length ? `Start painting · ${plural(sum(chosen), 'model')}` : 'Tick a task to start'}</span></button>
     </div>`;
 }
 
 // Start straight from a list: every ready task for that color.
-function play({ key, part = '', first = '' }) {
-  draft = { key, part, first, picked: new Map() };
+function play({ key, first = '' }) {
+  draft = { key, first, picked: new Map() };
   const rows = draftRows();
-  const chosen = rows.same.filter(r => defaultOn(r, rows));
+  const chosen = rows.filter(r => defaultOn(r, rows));
   draft = null;
   return chosen.length && startRun(chosen, leadRow(chosen, first));
 }
@@ -16924,11 +17139,25 @@ function play({ key, part = '', first = '' }) {
 // Lists are rebuilt on their own while you type, so the keyboard stays up.
 function wireList(host) {
   const redraw = id => { renderPlanView(); host.querySelector(`[data-ss-group="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); };
+  host.querySelectorAll('[data-ss-folder]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.ssFolder;
+    folder = id;
+    expanded = '';
+    renderPlanView();
+    [...document.querySelectorAll('[data-ss-folder]')].find(el => el.dataset.ssFolder === id)?.focus({ preventScroll: true });
+  }));
+  const redrawTasks = focus => { renderPlanView(); document.querySelector(`#view-plan ${focus}`)?.focus({ preventScroll: true }); };
+  host.querySelectorAll('[data-ss-tick]').forEach(box => box.addEventListener('change', () => {
+    if (box.checked) ticked.add(box.dataset.ssTick); else ticked.delete(box.dataset.ssTick);
+    redrawTasks(`[data-ss-tick="${CSS.escape(box.dataset.ssTick)}"]`);
+  }));
+  host.querySelector('#ss-clear')?.addEventListener('click', () => { ticked.clear(); redrawTasks('[data-ss-tick]'); });
+  host.querySelector('#ss-start-ticked')?.addEventListener('click', () => startQueue(Runs.unfinished().filter(j => ticked.has(j.id))));
   host.querySelectorAll('[data-ss-start]').forEach(b => b.addEventListener('click', () => startTask(b.dataset.ssStart)));
   host.querySelectorAll('[data-ss-play]').forEach(b => b.addEventListener('click', () => play(b.dataset)));
   host.querySelectorAll('[data-ss-open]').forEach(b => b.addEventListener('click', () => {
-    const { key, part, first } = b.dataset;
-    draft = { key, part, first, picked: new Map(), scroll: window.scrollY };
+    const { key, first } = b.dataset;
+    draft = { key, first, picked: new Map(), scroll: window.scrollY };
     renderPlanView();
     window.scrollTo(0, 0);
   }));
@@ -16938,6 +17167,8 @@ function wireList(host) {
   }));
 }
 
+const restoreFolders = root => __modules['src/views/catalogView.js'].restoreArmyStrip(root, folder, strip);
+
 function renderPlanView() {
   const host = document.getElementById('view-plan');
   if (!host || store.activeTab !== 'plan') return;
@@ -16946,27 +17177,35 @@ function renderPlanView() {
   const jobs = Runs.unfinished();
   const running = store.state.activeTimer && store.state.jobs.find(j => j.id === store.state.activeTimer.jobId);
   let rows = draft && draftRows();
-  if (rows && !rows.same.length) draft = rows = null;
+  if (rows && !rows.length) draft = rows = null;
 
   host.innerHTML = `<div class="ss-page">${running && !rows ? `
     <section class="ss-running">
-      <span class="task-text"><span class="ss-reason">Timer running</span><span class="task-name">${esc(running.title)}</span></span>
+      <span class="task-text"><span class="ss-reason">${store.state.activeTimer.pausedAt ? 'Paused' : 'Painting now'}</span><span class="task-name">${esc(running.title)}</span></span>
       <button type="button" class="btn btn-primary" id="ss-resume">${icon('play')}Back to painting</button>
     </section>` : ''}
+    ${jobs.length || running ? alarmHtml() : ''}
     ${rows ? draftHtml(rows) : jobs.length ? pickerHtml() : `
     <div class="empty-state">
       <h2 class="ss-h">Nothing to paint yet.</h2>
-      <p class="sub">Add a task on Home and it shows up here.</p>
-      <button type="button" class="btn btn-primary" id="ss-home">Go to Home</button>
+      <p class="sub">Add a task on the Tasks tab and it shows up here.</p>
+      <button type="button" class="btn btn-primary" id="ss-home">Go to Tasks</button>
     </div>`}
   </div>`;
 
+  restoreFolders(host);
   const redraw = focus => { renderPlanView(); if (focus) host.querySelector(focus)?.focus({ preventScroll: true }); };
   wireList(host);
   host.querySelectorAll('[data-run-row]').forEach(box => box.addEventListener('change', () => {
     draft.picked.set(box.dataset.runRow, box.checked);
     redraw(`[data-run-row="${CSS.escape(box.dataset.runRow)}"]`);
   }));
+  host.querySelector('#ss-all')?.addEventListener('click', () => {
+    const boxes = [...host.querySelectorAll('[data-run-row]')];
+    const on = !boxes.some(b => b.checked);
+    boxes.forEach(b => draft.picked.set(b.dataset.runRow, on));
+    redraw('#ss-all');
+  });
   host.querySelector('#ss-back')?.addEventListener('click', () => {
     const y = draft.scroll || 0;
     draft = null;
@@ -16975,7 +17214,7 @@ function renderPlanView() {
   });
   host.querySelector('#ss-run')?.addEventListener('click', () => {
     const keys = new Set([...host.querySelectorAll('[data-run-row]:checked')].map(el => el.dataset.runRow));
-    const chosen = [...rows.same, ...rows.other].filter(r => keys.has(rowKey(r)));
+    const chosen = rows.filter(r => keys.has(rowKey(r)));
     startRun(chosen, leadRow(chosen, draft.first));
   });
   host.querySelectorAll('[data-ss-view]').forEach(b => b.addEventListener('click', () => {
@@ -16988,29 +17227,17 @@ function renderPlanView() {
     const list = host.querySelector('#ss-list');
     list.innerHTML = listHtml(savedView());
     wireList(list);
+    restoreFolders(list);
   });
-  host.querySelector('#ss-limit-toggle')?.addEventListener('click', () => { limitOpen = !limitOpen; redraw('#ss-limit-toggle'); });
   host.querySelectorAll('[data-ss-limit]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.ssLimit;
-    saveLimit(v === 'open' ? 'open' : Number(v));
-    limitOpen = false;
-    redraw('#ss-limit-toggle');
+    host.querySelector('#ss-custom-min').value = '';
+    chooseAlarm(host, v === 'open' ? 'open' : Number(v));
   }));
-  // Saved as typed, with no redraw, so a tap on a color right after still lands.
   host.querySelector('#ss-custom-min')?.addEventListener('input', e => {
     const typed = Math.round(Number(e.target.value) || 0);
-    const value = typed > 0 ? Math.min(480, typed) : 'open';
-    saveLimit(value);
-    host.querySelectorAll('[data-ss-limit]').forEach(b => {
-      const on = b.dataset.ssLimit === String(value);
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-checked', String(on));
-    });
-    const toggle = host.querySelector('#ss-limit-toggle');
-    toggle.setAttribute('aria-label', limitLabel(value));
-    toggle.querySelector('span').textContent = value === 'open' ? '' : `${value} min`;
+    chooseAlarm(host, typed > 0 ? Math.min(480, typed) : 'open');
   });
-  host.querySelector('#ss-test-alarm')?.addEventListener('click', () => __modules['src/state/timer.js'].playSessionChime('cozy'));
   host.querySelector('#ss-resume')?.addEventListener('click', () => {
     const d = __modules['src/views/deskMode.js'];
     if (!d.resumeQuickSession()) d.openDeskMode(store.state.activeTimer?.jobId);
@@ -22769,7 +22996,7 @@ function openApplyRecipeModal(recipeId) {
             <span class="rec-row-action">Apply</span>
           </button>
         `).join('')}
-      </div>` : `<p class="rec-none">No tasks yet. Add one from Home first.</p>`}
+      </div>` : `<p class="rec-none">No tasks yet. Add one from the Tasks tab first.</p>`}
     </div>
   `);
 
@@ -23261,7 +23488,7 @@ function openMassAddModal() {
         </label>
         <label class="tk-check">
           <input type="checkbox" name="skipDupes" ${prefs.skipDupes === false ? '' : 'checked'} />
-          <span>Skip names already on Home</span>
+          <span>Skip names already in your tasks</span>
         </label>
       </div>
 
@@ -23388,7 +23615,7 @@ function openMassAddModal() {
     const shown = jobs.slice(0, 40);
     previewEl.innerHTML = `
       <p class="bulk-summary"><strong>${jobs.length}</strong> task${jobs.length === 1 ? '' : 's'} · ${models} model${models === 1 ? '' : 's'}${pts ? ` · ${pts} pts` : ''}
-        ${skipped.length ? `<span class="bulk-warn"> · ${skipped.length} skipped (already on Home or repeated)</span>` : ''}
+        ${skipped.length ? `<span class="bulk-warn"> · ${skipped.length} skipped (already in your tasks or repeated)</span>` : ''}
         ${needsFolderName ? '<span class="bulk-warn"> · name the new folder</span>' : ''}</p>
       ${opts.recipeIds.length ? `<p class="bulk-muted">Every task gets ${opts.recipeIds.map(id => `<strong>${esc(store.state.recipes.find(r => r.id === id)?.name || '')}</strong>`).join(' + ')} and ${jobs[0] ? jobs[0].paintIds.length : 0} paint${jobs[0] && jobs[0].paintIds.length === 1 ? '' : 's'}.</p>` : ''}
       <ul class="bulk-list">
@@ -24133,20 +24360,50 @@ function taskListHtml(jobs) {
     </section>`).join('');
 }
 
-function folderRailHtml() {
-  const cf = store.catalogFilters;
-  const count = id => store.state.jobs.filter(j => j.folderId === id).length;
-  const item = f => {
-    const color = folderColor(f.id);
-    return `<button type="button" class="rail-item${cf.folder === f.id ? ' active' : ''}" data-home-folder="${esc(f.id)}" aria-pressed="${cf.folder === f.id}"><span class="dot" style="background:${esc(color || 'var(--bg-hover)')}"></span><span class="truncate">${esc(folderParts(f.name).name)}</span><span class="count">${count(f.id)}</span></button>`;
-  };
+// Folder filter with each army's progress (finished tasks out of all its tasks).
+function armyPillHtml({ id, name, title, color, list }, selected, attr) {
+  const done = list.filter(j => j.status === 'done').length;
+  const complete = list.length > 0 && done === list.length;
+  const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+  const barColor = complete ? 'var(--ok-t)' : (color || 'var(--accent)');
+  const active = selected === id;
+  return `<button type="button" class="army-pill${active ? ' active' : ''}" data-${attr}="${esc(id)}" aria-pressed="${active}"${title ? ` title="${esc(title)}"` : ''}>
+    <span class="army-pill-top">${color === null ? '' : `<span class="dot" style="background:${esc(color || 'var(--bg-hover)')}"></span>`}<span class="truncate">${esc(name)}</span></span>
+    <span class="army-pill-meta num">${list.length || id === 'all' ? `${done}/${list.length} done` : 'Empty'}</span>
+    <span class="army-bar" aria-hidden="true"><i style="width:${pct}%;--c:${esc(barColor)}"></i></span>
+  </button>`;
+}
+
+// Tasks shows every folder with Edit folders after them. Session asks for only
+// some folders (`show`), and keeps its own choice under its own attribute.
+function armyStripHtml({ selected = store.catalogFilters.folder, attr = 'home-folder', show = () => true, manage = true } = {}) {
+  const jobs = store.state.jobs;
   return `
-    <nav class="home-rail" aria-label="Folders">
-      <button type="button" class="rail-item${cf.folder === 'all' ? ' active' : ''}" data-home-folder="all" aria-pressed="${cf.folder === 'all'}">${icon('folder')}<span>All folders</span><span class="count">${store.state.jobs.length}</span></button>
-      ${orderedFolders().map(([g, fs]) => `${g ? `<p class="rail-label">${esc(g)}</p>` : '<p class="rail-label">Other</p>'}${fs.map(item).join('')}`).join('')}
-      <button type="button" class="rail-item rail-manage" data-manage-folders>${icon('edit')}<span>Edit folders</span></button>
+    <nav class="army-strip" aria-label="Folders">
+      ${armyPillHtml({ id: 'all', name: 'All folders', color: null, list: jobs }, selected, attr)}
+      ${orderedFolders().flatMap(([, fs]) => fs).filter(f => show(f.id)).map(f => armyPillHtml({ id: f.id, name: folderParts(f.name).name, title: f.name, color: folderColor(f.id), list: jobs.filter(j => j.folderId === f.id) }, selected, attr)).join('')}
+      ${manage ? `<button type="button" class="army-manage" data-manage-folders>${icon('edit')}<span>Edit folders</span></button>` : ''}
     </nav>`;
 }
+
+// A strip is redrawn with its page, so keep where it was scrolled to, and bring
+// the chosen folder into view when the choice changes. Each screen has a `memo`.
+function restoreArmyStrip(root, selected, memo) {
+  const strip = root.querySelector('.army-strip');
+  if (!strip || !strip.clientWidth) return;
+  strip.scrollLeft = memo.scroll;
+  const active = strip.querySelector('.army-pill.active');
+  if (active && memo.shown !== selected) {
+    const box = strip.getBoundingClientRect();
+    const pill = active.getBoundingClientRect();
+    if (pill.left < box.left + 16) strip.scrollLeft -= box.left + 16 - pill.left;
+    else if (pill.right > box.right - 16) strip.scrollLeft += pill.right - box.right + 16;
+    memo.shown = selected;
+  }
+  memo.scroll = strip.scrollLeft;
+  strip.addEventListener('scroll', () => { memo.scroll = strip.scrollLeft; }, { passive: true });
+}
+const homeStrip = { scroll: 0, shown: 'all' };
 
 function renderCatalogView() {
   const root = document.getElementById('view-catalog');
@@ -24154,6 +24411,7 @@ function renderCatalogView() {
 
   const cf = store.catalogFilters;
   const q = cf.search.trim().toLowerCase();
+  if (cf.folder !== 'all' && !store.state.folders.some(f => f.id === cf.folder)) cf.folder = 'all';
 
   // Prune any deleted job IDs from bulk selection
   const validIds = new Set(store.state.jobs.map(j => j.id));
@@ -24221,7 +24479,6 @@ function renderCatalogView() {
   ];
   const statusLabel = Object.fromEntries(statusTabs.map(([k, l]) => [k, l]));
   const filterChips = [];
-  if (cf.folder !== 'all') filterChips.push({ key: 'folder', label: store.getFolderName(cf.folder) });
   if (cf.status !== 'all') filterChips.push({ key: 'status', label: statusLabel[cf.status] || cf.status });
   if (cf.readiness !== 'all') filterChips.push({ key: 'readiness', label: cf.readiness === 'ready' ? 'All paints on hand' : 'Missing paint' });
   const queuedJobs = queuedJobsInOrder();
@@ -24235,7 +24492,7 @@ function renderCatalogView() {
 
       <div class="home-list">
         <div class="home-bar">
-          <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: 'Tasks', count: store.state.jobs.length }, { value: 'queue', label: 'Queue', count: queuedJobs.length }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Home lists', { showCounts: true })}</div>
+          <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: 'Tasks', count: store.state.jobs.length }, { value: 'queue', label: 'Queue', count: queuedJobs.length }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Task lists', { showCounts: true })}</div>
           <div class="search-row home-tools">
             <div class="search-wrap">
               ${UI_ICONS.search}
@@ -24246,6 +24503,7 @@ function renderCatalogView() {
           </div>
         </div>
 
+        ${armyStripHtml()}
         <div class="home-status">
           <div class="chips-row" role="group" aria-label="Status">
             ${statusTabs.map(([k, label, n]) => `<button type="button" data-cat-status="${k}" class="chip ${cf.status === k && !(k === 'all' && cf.readiness === 'blocked') ? 'active' : ''}">${label} <span class="count">${n}</span></button>`).join('')}
@@ -24255,15 +24513,9 @@ function renderCatalogView() {
             <select id="home-sort-sel" aria-label="Sort tasks">${SORTS.map(([k, l]) => `<option value="${k}" ${homeSort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
           </label>
         </div>
-        <div class="home-folders chips-row" role="group" aria-label="Folders">
-          <button type="button" class="chip ${cf.folder === 'all' ? 'active' : ''}" data-home-folder="all">All folders</button>
-          ${orderedFolders().flatMap(([, fs]) => fs).map(f => `<button type="button" class="chip ${cf.folder === f.id ? 'active' : ''}" data-home-folder="${esc(f.id)}">${esc(folderParts(f.name).name)}</button>`).join('')}
-        </div>
         ${filterChips.length ? `<div class="home-active">${filterChipsHtml(filterChips)}</div>` : ''}
 
-        <div class="home-body">
-          ${folderRailHtml()}
-          <div class="home-jobs-col">
+        <div class="home-jobs-col">
             ${bulkSelectMode ? `
             <div id="bulk-select-bar" class="bulk-select-bar${selectedCount ? '' : ' is-empty'}">
             <div class="bulk-select-controls">
@@ -24304,7 +24556,6 @@ function renderCatalogView() {
           </div>
             ` : ''}
             ${taskListHtml(filtered)}
-          </div>
         </div>
       </div>
       <div id="home-goals-host" class="home-goals"></div>
@@ -24331,6 +24582,7 @@ function renderCatalogView() {
     if (host) __modules['src/views/goalsView.js'].renderGoalsScreen(host);
   }
   bindHomeEvents(root);
+  restoreArmyStrip(root, store.catalogFilters.folder, homeStrip);
   root.querySelectorAll('[data-hq-rem]').forEach(btn => btn.addEventListener('click', async () => {
     const j = store.state.jobs.find(x => x.id === btn.dataset.hqRem);
     if (!j) return;
@@ -24528,8 +24780,10 @@ async function saveQueueOrder(ids, label) {
 
 function bindHomeEvents(root) {
   root.querySelectorAll('[data-home-folder]').forEach(btn => btn.addEventListener('click', () => {
-    store.catalogFilters.folder = btn.dataset.homeFolder;
+    const id = btn.dataset.homeFolder;
+    store.catalogFilters.folder = id;
     renderCatalogView();
+    [...root.querySelectorAll('[data-home-folder]')].find(b => b.dataset.homeFolder === id)?.focus({ preventScroll: true });
   }));
   root.querySelectorAll('[data-manage-folders]').forEach(btn => btn.addEventListener('click', openFoldersModal));
   root.querySelectorAll('[data-new-task]').forEach(btn => btn.addEventListener('click', openNewJobModal));
@@ -26176,7 +26430,7 @@ function openFoldersModal(opts) {
 }
 
 
-  return { renderCatalogView, openNewJobModal, openJobModal, openPhotoStudioModal, openFoldersModal, detachRecipesFromJob };
+  return { renderCatalogView, openNewJobModal, openJobModal, openPhotoStudioModal, openFoldersModal, detachRecipesFromJob, armyStripHtml, restoreArmyStrip };
 })();
 // --- Module: src/views/achievementsView.js ---
 __modules['src/views/achievementsView.js'] = (function () {
@@ -27230,8 +27484,8 @@ const { store, icon, toast, showModal, closeModal, createBlankState } = __module
 const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe on the Tools tab to drop in text from a forum comment. You can start from a photo too.' },
-  { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Home lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a color, part or task. Tap play and every model ready for that color joins one run. A time limit is optional.' },
+  { tab: 'catalog', label: 'Tasks', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'This tab lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a color or a task. Tap play and every model ready for that color joins one run. An alarm is optional.' },
   { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Up next card opens At the Desk: one model and paint at a time with a live timer and Done · Next to move through your run.' }
 ];
 
@@ -27266,7 +27520,7 @@ function openWelcome() {
     <div class="welcome-sheet">
       <p class="welcome-lead">Your hobby desk, organised. Track every model from box to done, and keep your recipes and paints in one place.</p>
       <ul class="row-list welcome-points">
-        ${point('home', 'Home', 'Your tasks, your queue, and an Up next card to start painting in one tap.')}
+        ${point('list', 'Tasks', 'Your tasks, your queue, and an Up next card to start painting in one tap.')}
         ${point('recipe', 'Recipes', 'Save step-by-step schemes, even from a forum post or photo.')}
         ${point('drop', 'Paint rack', 'Know what you own. Missing paints land on your shopping list.')}
         ${point('session', 'Focus mode', 'One step at a time, with a timer.')}
@@ -28267,7 +28521,7 @@ const { refreshPaintsView, notePaintsViewHidden, openPaintModal, openEquivalence
 const { renderStatsView } = __modules['src/views/statsView.js'];
 const { initAchievements } = __modules['src/views/achievementsView.js'];
 const { openDeskMode, closeDeskMode, renderDeskOverlay, reacquireDeskWakeLock } = __modules['src/views/deskMode.js'];
-const VIEW_TITLES = { catalog: 'Home', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats', plan: 'Session' };
+const VIEW_TITLES = { catalog: 'Tasks', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats', plan: 'Session' };
 
 function switchTab(tab) {
   store.navigate = switchTab;

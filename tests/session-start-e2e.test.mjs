@@ -42,6 +42,12 @@ async function seedQueue(page, { withRecipeEvery = 1 } = {}) {
   }, withRecipeEvery);
 }
 
+// Start a task that has no recipe on its own.
+async function startBare(page) {
+  await page.locator('.ss-color', { hasText: 'No recipe yet' }).first().locator('[data-ss-tick]').check();
+  await page.locator('#ss-start-ticked').click();
+}
+
 async function open(options = { viewport: { width: 1280, height: 900 } }) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
@@ -63,7 +69,8 @@ test('a long queue is all listed with a way in to each, and a task without a rec
   assert.ok(await page.locator('#modal-root').isHidden(), 'a full tab, not a sheet');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing cut off on the right');
 
-  await page.locator('[data-ss-start="job_q0"]').click(); // job_q0 has no recipe
+  await page.locator('[data-ss-tick="job_q0"]').check(); // job_q0 has no recipe
+  await page.locator('#ss-start-ticked').click();
   await page.locator('#desk-add-step').waitFor();
   assert.ok(await page.evaluate(() => Boolean(window.__modules['src/state/store.js'].store.state.activeTimer)), 'timer keeps running');
   assert.deepEqual(errors, []);
@@ -73,10 +80,9 @@ test('a long queue is all listed with a way in to each, and a task without a rec
 test('time up: timer pauses and a prompt offers more time or wrapping up', async () => {
   const { context, page, errors } = await open();
   await sessionTab(page);
-  await page.click('#ss-limit-toggle');
   await page.locator('[data-ss-limit="30"]').click();
   await page.locator('[data-ss-view="task"]').click();
-  await page.locator('[data-ss-start]').first().click();
+  await startBare(page);
   await page.locator('#desk-rec-box').waitFor();
   // Pretend the window just ended.
   await page.evaluate(async () => {
@@ -111,6 +117,78 @@ test('with every task finished the Session tab says what to do next', async () =
   assert.match(await page.locator('#view-plan .empty-state').innerText(), /Nothing to paint yet/);
   await page.locator('#ss-home').click();
   await page.waitForFunction(() => window.__modules['src/state/store.js'].store.activeTab === 'catalog');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the alarm bar says when it rings, and changes a running alarm', async () => {
+  const { context, page, errors } = await open();
+  await sessionTab(page);
+  const readout = page.locator('#ss-alarm-readout');
+  const tools = () => page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState());
+
+  await page.locator('[data-ss-limit="30"]').click();
+  assert.equal(await readout.innerText(), 'Rings 30 min after you start');
+  // Typing updates the bar without rebuilding it.
+  await page.evaluate(() => { document.getElementById('ss-custom-min').dataset.same = '1'; });
+  await page.locator('#ss-custom-min').pressSequentially('45');
+  assert.equal(await readout.innerText(), 'Rings 45 min after you start');
+  assert.equal(await page.locator('#ss-custom-min').getAttribute('data-same'), '1');
+  // The bar stays put while looking at a run.
+  await page.locator('[data-ss-open]').first().click();
+  await page.locator('[data-ss-limit="open"]').click();
+  assert.equal(await readout.innerText(), '');
+
+  // Start with no alarm, then arm one while painting: it counts from now.
+  await page.locator('#ss-back').click();
+  await page.locator('[data-ss-view="task"]').click();
+  await startBare(page);
+  await page.locator('#desk-rec-box').waitFor();
+  await page.evaluate(() => window.__modules['src/views/deskMode.js'].closeDeskMode());
+  await page.evaluate(() => window.__modules['src/views/sessionStart.js'].openSessionStart());
+  await page.locator('[data-ss-limit="60"]').click();
+  assert.match(await readout.innerText(), /^Rings at /);
+  let st = await tools();
+  assert.equal(st.activePlan.targetMinutes, 60);
+  assert.ok(st.countdown.endsAt - Date.now() > 59 * 60000);
+
+  await page.locator('[data-ss-limit="open"]').click();
+  st = await tools();
+  assert.equal(st.countdown, null);
+  assert.equal(st.activePlan.openEnded, true);
+  assert.equal(await readout.innerText(), '');
+
+  // An alarm armed mid-session ends in the same time-up prompt.
+  await page.locator('#ss-custom-min').fill('20');
+  await page.evaluate(async () => {
+    const t = window.__modules['src/state/timer.js'];
+    t.getSessionToolsState().countdown.endsAt = Date.now() - 1000;
+    await t.checkSessionTimers(Date.now());
+  });
+  await page.locator('#timeup-prompt').waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a color\'s tasks can all be unticked and ticked again', async () => {
+  const { context, page, errors } = await open({ viewport: { width: 390, height: 844 } });
+  await seedQueue(page); // 87 more tasks on one recipe
+  await sessionTab(page);
+  await page.locator('[data-ss-view="color"]').click();
+  await page.locator('[data-ss-open]').first().click();
+  const ticks = () => page.locator('[data-run-row]').evaluateAll(els => [els.filter(e => e.checked).length, els.length]);
+  const [, total] = await ticks();
+  assert.equal(await page.locator('#ss-all').textContent(), 'Unselect all');
+  await page.locator('#ss-all').click();
+  assert.deepEqual(await ticks(), [0, total]);
+  assert.ok(await page.locator('#ss-run').isDisabled(), 'nothing to start');
+  assert.equal(await page.locator('#ss-all').textContent(), 'Select all');
+  await page.locator('[data-run-row]').first().check();
+  assert.equal(await page.locator('#ss-all').textContent(), 'Unselect all');
+  await page.locator('#ss-all').click();
+  await page.locator('#ss-all').click();
+  assert.deepEqual(await ticks(), [total, total]);
+  assert.ok(await page.locator('#ss-run').isEnabled());
   assert.deepEqual(errors, []);
   await context.close();
 });

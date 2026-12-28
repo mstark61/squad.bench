@@ -1,4 +1,4 @@
-// Playwright E2E: runs. Pick a color, part or task, every model that needs it
+// Playwright E2E: runs. Pick a color or task, every model that needs it
 // joins, check them off task by task, then take the next run.
 // Run: cd tests && node --test runs-e2e.test.mjs
 import { test, before, after } from 'node:test';
@@ -50,10 +50,11 @@ async function open() {
 const job = (page, id) => page.evaluate(i => window.__modules['src/state/store.js'].store.state.jobs.find(j => j.id === i), id);
 // Job 1's next color: tap the name to choose tasks.
 const openMix = page => page.locator('[data-ss-open]', { hasText: 'Calgar Blue + Bold Titanium White' }).click();
-// The Task list's play button leads with that task.
+// Opening a task and playing its next color leads with that task.
 async function playTask(page) {
   await page.locator('[data-ss-view="task"]').click();
-  await page.getByRole('button', { name: 'Start the next step of Intercessor Squad (Alpha)' }).click();
+  await page.locator('[data-ss-group="task:job_1"]').click();
+  await page.locator('.ss-steps [data-ss-play]').first().click();
 }
 const checked = page => page.locator('[data-run-row]:checked').evaluateAll(els => els.map(e => e.dataset.runRow.split('::')[0]));
 
@@ -106,7 +107,6 @@ test('checking models off moves along the run, then offers the next one', async 
 
 test('the biggest task goes first, whatever the time limit', async () => {
   const { context, page, errors } = await open();
-  await page.click('#ss-limit-toggle');
   await page.locator('[data-ss-limit="30"]').click();
   await openMix(page);
   await page.locator('.ss-row', { hasText: 'Captain in Terminator' }).locator('input').check();
@@ -140,19 +140,116 @@ test('colors can be found by part or by search, and the choice of list is rememb
   assert.match(await page.locator('#ss-list').innerText(), /Nothing matches/);
   await page.fill('#ss-search', '');
 
-  await page.locator('[data-ss-view="part"]').click();
-  assert.equal((await names()).length, 0, 'parts start closed');
-  await page.locator('[data-ss-group="part:power armor"]').click();
-  assert.ok((await names()).includes('Calgar Blue + Bold Titanium White'));
-  await page.locator('[data-ss-open][data-part="power armor"]').first().click();
-  await page.locator('#ss-run').waitFor();
-  await page.locator('#ss-back').click();
+  assert.equal(await page.locator('[data-ss-view="part"]').count(), 0, 'no picking by part');
+  await page.locator('[data-ss-view="task"]').click();
 
   await page.reload();
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   await page.locator('#btn-open-desk-mobile').click();
-  assert.equal(await page.locator('[data-ss-view="part"]').getAttribute('aria-checked'), 'true');
+  assert.equal(await page.locator('[data-ss-view="task"]').getAttribute('aria-checked'), 'true');
+  // Someone who last picked by part opens on Color.
+  await page.evaluate(() => localStorage.setItem('squadbench_session_view', 'part'));
+  await page.reload();
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.locator('#btn-open-desk-mobile').click();
+  assert.equal(await page.locator('[data-ss-view="color"]').getAttribute('aria-checked'), 'true');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+const desk = page => page.evaluate(() => {
+  const s = window.__modules['src/state/store.js'].store;
+  const job = s.state.jobs.find(j => j.id === s.deskState.jobId);
+  const step = store => store.getFlattenedJobSteps(job)[store.deskState.stepIdx];
+  const plan = window.__modules['src/state/timer.js'].getSessionToolsState().activePlan;
+  return { job: job.id, part: step(s)?.partName, timed: s.state.activeTimer?.jobId, choose: plan.choose || null, queue: plan.queue };
+});
+const tick = async (page, ids) => {
+  await page.locator('[data-ss-view="task"]').click();
+  for (const id of ids) await page.locator(`[data-ss-tick="${id}"]`).check();
+};
+async function finishPart(page) {
+  const start = await desk(page);
+  for (let i = 0; i < 12; i++) {
+    await finishStep(page);
+    await page.waitForTimeout(150);
+    const now = await desk(page);
+    if (now.job !== start.job || now.part !== start.part) return now;
+  }
+  throw new Error('the part never finished');
+}
+
+test('ticks are kept across folders and searches, and can all be cleared', async () => {
+  const { context, page, errors } = await open();
+  await page.locator('[data-ss-view="task"]').click();
+  assert.equal(await page.locator('[data-ss-tick]:checked').count(), 0, 'nothing ticked to begin with');
+  assert.ok(await page.locator('#ss-start-ticked').isDisabled());
+  await tick(page, ['job_1', 'job_beta']);
+  await page.locator('[data-ss-folder]').nth(2).click();
+  await page.fill('#ss-search', 'zzzz');
+  await page.fill('#ss-search', '');
+  await page.locator('[data-ss-folder="all"]').click();
+  assert.equal(await page.locator('[data-ss-tick]:checked').count(), 2);
+  assert.equal(await page.locator('#ss-start-ticked').innerText(), 'Start painting · 2 tasks');
+  await page.locator('#ss-clear').click();
+  assert.equal(await page.locator('[data-ss-tick]:checked').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('ticked tasks are painted one at a time, on the same part when the recipe is shared', async () => {
+  const { context, page, errors } = await open();
+  await tick(page, ['job_1', 'job_beta']);
+  await page.locator('#ss-start-ticked').click();
+  await page.locator('#desk-queue-panel').waitFor();
+  const first = await desk(page);
+  assert.equal(first.job, 'job_1');
+  assert.deepEqual(first.queue, ['job_1', 'job_beta']);
+  assert.equal(await page.locator('.desk-run-line').innerText(), 'Task 1 of 2');
+
+  const next = await finishPart(page);
+  assert.equal(next.job, 'job_beta');
+  assert.equal(next.part, first.part, 'same part on the next task');
+  assert.equal(next.timed, 'job_beta', 'the timer moves too');
+  assert.equal(next.choose, null);
+
+  await clearToasts(page);
+  await page.locator('#desk-next-task').click();
+  await page.waitForTimeout(150);
+  assert.equal((await desk(page)).job, 'job_1');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a task on a different recipe shows none of it until a part is picked', async () => {
+  const { context, page, errors } = await open();
+  await tick(page, ['job_1', 'job_demo_necron']);
+  await page.locator('#ss-start-ticked').click();
+  await page.locator('#desk-queue-panel').waitFor();
+  await clearToasts(page);
+  await page.locator('#desk-next-task').click();
+  await page.locator('.desk-pick').waitFor();
+  assert.equal(await page.locator('.desk-slab, #desk-list, #desk-check-step').count(), 0);
+  await page.reload();
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.locator('#btn-open-desk-mobile').click();
+  await page.locator('#ss-resume').click();
+  await page.locator('.desk-pick').waitFor();
+  await clearToasts(page);
+  await page.locator('[data-desk-part]').nth(1).click();
+  await page.locator('.desk-slab').waitFor();
+  const picked = await desk(page);
+  assert.equal(picked.choose, null);
+
+  // Coming back later opens what was picked.
+  await clearToasts(page);
+  await page.locator('#desk-next-task').click();
+  await page.waitForTimeout(150);
+  await page.locator('#desk-next-task').click();
+  await page.waitForTimeout(150);
+  assert.equal((await desk(page)).part, picked.part);
+  assert.equal(await page.locator('.desk-pick').count(), 0);
   assert.deepEqual(errors, []);
   await context.close();
 });

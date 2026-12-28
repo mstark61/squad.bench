@@ -42,6 +42,12 @@ async function seedQueue(page, { withRecipeEvery = 1 } = {}) {
   }, withRecipeEvery);
 }
 
+// Start a task that has no recipe on its own.
+async function startBare(page) {
+  await page.locator('.ss-color', { hasText: 'No recipe yet' }).first().locator('[data-ss-tick]').check();
+  await page.locator('#ss-start-ticked').click();
+}
+
 async function open(options = { viewport: { width: 1280, height: 900 } }) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
@@ -63,7 +69,8 @@ test('a long queue is all listed with a way in to each, and a task without a rec
   assert.ok(await page.locator('#modal-root').isHidden(), 'a full tab, not a sheet');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing cut off on the right');
 
-  await page.locator('[data-ss-start="job_q0"]').click(); // job_q0 has no recipe
+  await page.locator('[data-ss-tick="job_q0"]').check(); // job_q0 has no recipe
+  await page.locator('#ss-start-ticked').click();
   await page.locator('#desk-add-step').waitFor();
   assert.ok(await page.evaluate(() => Boolean(window.__modules['src/state/store.js'].store.state.activeTimer)), 'timer keeps running');
   assert.deepEqual(errors, []);
@@ -75,7 +82,7 @@ test('time up: timer pauses and a prompt offers more time or wrapping up', async
   await sessionTab(page);
   await page.locator('[data-ss-limit="30"]').click();
   await page.locator('[data-ss-view="task"]').click();
-  await page.locator('[data-ss-start]').first().click();
+  await startBare(page);
   await page.locator('#desk-rec-box').waitFor();
   // Pretend the window just ended.
   await page.evaluate(async () => {
@@ -135,7 +142,7 @@ test('the alarm bar says when it rings, and changes a running alarm', async () =
   // Start with no alarm, then arm one while painting: it counts from now.
   await page.locator('#ss-back').click();
   await page.locator('[data-ss-view="task"]').click();
-  await page.locator('[data-ss-start]').first().click();
+  await startBare(page);
   await page.locator('#desk-rec-box').waitFor();
   await page.evaluate(() => window.__modules['src/views/deskMode.js'].closeDeskMode());
   await page.evaluate(() => window.__modules['src/views/sessionStart.js'].openSessionStart());

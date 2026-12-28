@@ -138,7 +138,8 @@ test('Design A1 Phone: Tasks | Queue toggle and End & Discard Time from End moda
   // Open Session from the phone bottom nav, start, then End & Discard Time
   await page.locator('#btn-open-desk-mobile').click();
   await page.locator('[data-ss-view="task"]').click();
-  await page.locator('[data-ss-start]').first().click();
+  await page.locator('.ss-color', { hasText: 'No recipe yet' }).first().locator('[data-ss-tick]').check();
+  await page.locator('#ss-start-ticked').click();
   await page.locator('#desk-rec-box').waitFor();
 
   const logsBefore = await page.evaluate(() =>

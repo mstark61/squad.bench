@@ -1035,6 +1035,9 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 .rec-list-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .rec-list-panel > .seg { flex: none; }
 .rec-groups { display: flex; flex-direction: column; gap: 22px; }
+.rec-starts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rec-starts .btn { padding: 0 8px; }
+@media (max-width: 359px) { .rec-starts .ico { display: none; } }
 .rec-group { display: flex; flex-direction: column; gap: 6px; }
 .rec-group-hdr { width: 100%; min-height: 40px; text-align: left; }
 .rec-group-hdr .ico { width: 16px; height: 16px; color: var(--text-muted); }
@@ -1050,7 +1053,7 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 .rlc-out { color: var(--bad-t); }
 .recipe-list-card.is-open { background: var(--accent-soft); --ribbon-bg: transparent; }
 @media (min-width: 900px) {
-  .rec-browse .rec-list-panel > .search-row { max-width: 560px; }
+  .rec-browse .rec-list-panel > :is(.search-row, .rec-starts) { max-width: 560px; }
   .rec-browse .rec-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .rec-card-grid > * + * { border-top: 0; }
   .recipe-list-card { padding: 16px 18px; border-radius: var(--radius-lg); background: var(--bg-surface); justify-content: flex-start; transition: background-color 0.15s; }
@@ -2109,7 +2112,6 @@ body.ra-open { overflow: hidden; }
 
       <div class="header-actions">
         <button id="btn-undo" data-undo type="button" class="header-link header-btn undo-btn" title="Nothing to undo" aria-label="Nothing to undo" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4.5 9.5 9 5M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Undo</span><b class="undo-count num" aria-hidden="true"></b></button>
-        <button id="btn-goals" type="button" class="header-link hide-xs" title="Goals timeline"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/></svg><span>Goals</span></button>
         <button id="btn-open-data" type="button" class="header-link header-btn" title="Sync and backup" aria-label="Sync and backup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><span>Sync</span></button>
         <div id="view-actions" class="view-actions"></div>
       </div>
@@ -21899,7 +21901,7 @@ function renderListBodyHtml() {
   return `
     <div class="empty-state">
       <p class="section-title rec-empty-title">No paint recipes match your filter</p>
-      <p class="sub">Use <strong>New recipe</strong> to build a scheme step by step, or its menu to paste a recipe from text, start from a photo, or pick a preset.</p>
+      <p class="sub">Use <strong>New recipe</strong> to build a scheme step by step, or start from a preset scheme or a photo. Pasting from text is on the Tools tab.</p>
     </div>
   `;
 }
@@ -21919,7 +21921,7 @@ function renderRecipesView() {
     : null;
   const split = !!activeRec && wideQuery.matches;
 
-  // Header: + makes a blank recipe. The other ways to start one are on the Tools tab.
+  // Header: + makes a blank recipe. Presets and photo sit above the list; the rest are on the Tools tab.
   setViewActions('recipes', addButtonHtml({ id: 'btn-new-recipe', label: 'New recipe', title: 'New blank recipe' }));
   const folderChips = rf.subtab === 'recipes' && rf.folder !== 'all' ? [{ key: 'folder', label: store.getFolderName(rf.folder) }] : [];
 
@@ -21934,6 +21936,11 @@ function renderRecipesView() {
         ${rf.subtab === 'recipes' ? filterButtonHtml('rec-filter-btn', folderChips.length) : ''}
       </div>
       ${folderChips.length ? filterChipsHtml(folderChips) : ''}
+      ${rf.subtab === 'recipes' ? `
+      <div class="rec-starts">
+        <button id="btn-rec-presets" type="button" class="btn btn-secondary">${icon('book')}Preset schemes</button>
+        <button id="btn-rec-photo" type="button" class="btn btn-secondary">${icon('camera')}Recipe from photo</button>
+      </div>` : ''}
       <div id="rec-list-body">${renderListBodyHtml()}</div>
     </div>
   `;
@@ -21990,6 +21997,11 @@ function renderRecipesView() {
   }));
 
   bindListBody();
+
+  // A recipe saved from either button opens straight away.
+  const showSaved = id => { selectRecipe(id); renderRecipesView(); window.scrollTo({ top: 0 }); };
+  document.getElementById('btn-rec-presets')?.addEventListener('click', () => openPresetRecipesModal({ onSaved: showSaved }));
+  document.getElementById('btn-rec-photo')?.addEventListener('click', () => openPhotoRecipe({ onSaved: showSaved }));
 
   const createBlankRecipe = async () => {
     const folderId =
@@ -22962,7 +22974,7 @@ function openPasteTextRecipeModal(targetRecId = null, opts = {}) {
 
   showModal('Paste or write a recipe', `
     <div class="stack-md">
-      <p class="sub">Paste notes from a video or forum, or type naturally, for example <span class="mono">Armor: Macragge Blue -&gt; wash Nuln Oil -&gt; Calgar Blue</span>. Nothing leaves this device.</p>
+      <p class="sub">Paste notes from a video or forum, or type naturally, for example <span class="mono">Armor: Macragge Blue -&gt; wash Nuln Oil -&gt; Calgar Blue</span>.</p>
 
       <div>
         <div class="rec-label-row">
@@ -28338,12 +28350,6 @@ function switchTab(tab) {
   renderActiveView();
 }
 
-// The header's Goals button and the Home tab both live on Home.
-function openGoals() {
-  store.homeSub = 'goals';
-  switchTab('catalog');
-}
-
 function updateHeaderAndNavBadges() {
   const badge = document.getElementById('storage-badge');
   if (badge) {
@@ -28369,9 +28375,6 @@ function updateHeaderAndNavBadges() {
           ? 'You have changes that are not in your sync file yet.'
           : 'Linked Local File & JSON Backup';
   }
-
-  const goalsBtn = document.getElementById('btn-goals');
-  if (goalsBtn) goalsBtn.classList.toggle('active', store.activeTab === 'catalog' && store.homeSub === 'goals');
 
 }
 
@@ -28932,7 +28935,6 @@ async function openBackupSyncModal() {
 // ==========================================================================
 function bindGlobalEvents() {
   bindMenuEvents();
-  document.getElementById('btn-goals')?.addEventListener('click', openGoals);
   document.querySelectorAll('[data-nav-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       // Tapping Home always lands on the task list, even from Goals.

@@ -396,14 +396,14 @@ Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` 
 
 - **Color** (first choice): every color your unfinished tasks still need, with the parts and model count. The one you can put on the most models is first. Colors that wait on an earlier step are listed under **After an earlier step**.
 - **Part**: the same colors grouped by part (e.g. Eye Lenses), across all tasks. Tap a part to open it.
-- **Task**: every unfinished task, queue first. Tap one to see its colors. A task with no recipe can be started on its own.
+- **Task**: every unfinished task, queue first. Tap one to see its colors. A task with no recipe can be started on its own. The folder strip from the Tasks tab sits above the list; tap a folder to see only its tasks. Only folders with something left to paint are shown.
 - **Search** filters any of the three by color, part, task or technique.
 - **Play** starts the timer and opens Focus on every task that is ready for that color. In the Task list, a task's play button starts its next step.
 - **Tap the color's name** instead to choose which tasks join. A task with an earlier step of that part still open is marked (e.g. "recess shade not done") and left out unless you tick it. From a part, the same color on other parts is listed as an add-on.
 - The task you tapped goes first, then the biggest tasks. Your queue order breaks ties.
 - While painting, checking off a step moves you to the next task in the run. **This run** lists each task and the models to go.
 - **Run done** offers the same paint again, the next step on what you just painted, and the biggest run going.
-- **Alarm** (optional, at the top of Session): a gentle bell after 30, 60, 90 or your own number of minutes (1 to 480), or Off. Your choice is remembered. It doesn't change what is in a run. Once painting has started the bar shows when it rings, and picking another time counts from now. It sounds on an iPhone set to silent, and may pause music or a podcast. It can't sound while the phone is locked or another app is open, so stay on the painting screen, which keeps the display awake.
+- **Alarm** (optional, at the top of Session): a gentle bell after 30, 60 or your own number of minutes (1 to 480), or Off. Your choice is remembered. It doesn't change what is in a run. Once painting has started the bar shows when it rings, and picking another time counts from now. It sounds on an iPhone set to silent, and may pause music or a podcast. It can't sound while the phone is locked or another app is open, so stay on the painting screen, which keeps the display awake.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged.
 - While a timer is running, **Back to painting** returns to it.
 

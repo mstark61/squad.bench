@@ -77,3 +77,34 @@ test('on a wide screen every folder is visible without scrolling, and Edit folde
   await page.locator('.fm').waitFor();
   await page.context().close();
 });
+
+test('Session narrows the Task list with the same strip', async () => {
+  const { page, errors } = await openApp({ width: 390, height: 844 });
+  await page.click('.mobile-nav-btn#btn-open-desk-mobile');
+  await page.click('[data-ss-view="task"]');
+  const open = (await state(page)).filter(f => f.total > f.done);
+  assert.deepEqual(await page.locator('#view-plan .army-pill').evaluateAll(els => els.map(e => e.dataset.ssFolder)), ['all', ...open.map(f => f.id)]);
+  const last = open[open.length - 1];
+  await page.click(`[data-ss-folder="${last.id}"]`);
+  assert.equal(await page.locator('.ss-tasks > li').count(), last.total - last.done);
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.ssFolder), last.id);
+  assert.ok(await page.$eval('#view-plan .army-strip', el => el.scrollLeft) > 0);
+  await page.fill('#ss-search', 'zzzz');
+  assert.equal(await page.locator('.ss-tasks > li').count(), 0);
+  assert.equal(await page.locator('#view-plan .army-pill.active').getAttribute('data-ss-folder'), last.id);
+  await page.fill('#ss-search', '');
+  await page.click('[data-ss-folder="all"]');
+  assert.ok(await page.locator('.ss-tasks > li').count() > last.total - last.done);
+  assert.equal(await overflow(page), 0);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});
+
+test('a saved 90 minute alarm carries over into the other-minutes box', async () => {
+  const { page } = await openApp({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.setItem('squadbench_session_wizard_v1', JSON.stringify({ lastMinutes: 90 })));
+  await page.click('.mobile-nav-btn#btn-open-desk-mobile');
+  assert.equal(await page.inputValue('#ss-custom-min'), '90');
+  assert.equal(await page.locator('[data-ss-limit="90"]').count(), 0);
+  await page.context().close();
+});

@@ -891,6 +891,7 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-views { display: flex; }
 .ss-views > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
 .ss-top + #ss-list { margin-top: -16px; }
+.ss-page .army-strip { padding: 2px 0 8px; }
 .ss-color { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .ss-color .ss-open { flex: 1; min-width: 0; width: 100%; text-align: left; }
 .ss-open > .ico { flex: none; width: 18px; height: 18px; color: var(--text-muted); }
@@ -909,7 +910,7 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-alarm.is-set .ss-alarm-label .ico, .ss-alarm-readout { color: var(--accent-text); }
 .ss-alarm-readout { font-size: 14px; font-weight: 650; }
 .ss-alarm .switch { display: flex; }
-.ss-alarm-presets { display: flex; flex: 4 1 0; gap: 3px; }
+.ss-alarm-presets { display: flex; flex: 3 1 0; gap: 3px; }
 .ss-alarm .switch button, .ss-custom { flex: 1 1 0; min-width: 0; min-height: 44px; border-radius: 10px; font-variant-numeric: tabular-nums; }
 .ss-alarm .switch button { display: inline-flex; align-items: center; justify-content: center; padding: 0 2px; font-size: 14.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
 .ss-custom { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 14.5px; font-weight: 600; color: var(--text-muted); cursor: text; }
@@ -16648,7 +16649,7 @@ const Runs = __modules['src/state/runs.js'];
 const timer = __modules['src/state/timer.js'];
 
 const LS_KEY = 'squadbench_session_wizard_v1'; // kept from the old planner, so the chosen length carries over
-const LIMITS = ['open', 30, 60, 90];
+const LIMITS = ['open', 30, 60];
 const LIST_MAX = 100;
 
 const VIEW_KEY = 'squadbench_session_view';
@@ -16656,6 +16657,8 @@ const VIEWS = [['color', 'Color'], ['part', 'Part'], ['task', 'Task']];
 
 let expanded = '';     // part or task whose colors are listed
 let query = '';
+let folder = 'all';    // the folder the Task list is narrowed to
+const strip = { scroll: 0, shown: 'all' };
 let draft = null;      // the run being looked at: { key, part, first, picked: Map }
 
 function savedLimit() {
@@ -16854,12 +16857,16 @@ function partListHtml(rows) {
 
 function taskListHtml(rows) {
   const byPaint = new Map(colorGroups(rows).map(g => [g.key, g]));
-  const tasks = Runs.unfinished().map(job => {
+  const unfinished = Runs.unfinished();
+  if (!unfinished.some(j => j.folderId === folder)) folder = 'all'; // finished or deleted
+  const tasks = unfinished.filter(j => folder === 'all' || j.folderId === folder).map(job => {
     const mine = rows.filter(r => r.jobId === job.id);
     return { job, mine };
   }).filter(t => matches(t.job.title, ...t.mine.map(r => `${r.label} ${r.partName} ${r.technique}`)));
-  if (!tasks.length) return '';
-  return `<ul class="row-list ss-tasks">${tasks.slice(0, LIST_MAX).map(({ job, mine }) => {
+  // Folders with nothing left to paint are left off.
+  const folders = __modules['src/views/catalogView.js'].armyStripHtml({ selected: folder, attr: 'ss-folder', manage: false, show: id => unfinished.some(j => j.folderId === id) });
+  if (!tasks.length) return unfinished.length ? `${folders}<p class="sub ss-none">${query ? 'Nothing matches that search.' : 'Nothing left to paint here.'}</p>` : '';
+  return `${folders}<ul class="row-list ss-tasks">${tasks.slice(0, LIST_MAX).map(({ job, mine }) => {
     const next = mine[0];
     const side = next
       ? playButton(`Start the next step of ${job.title}`, `data-ss-play ${data({ key: colorKey(next), part: '', first: rowKey(next) })}`)
@@ -17006,6 +17013,13 @@ function play({ key, part = '', first = '' }) {
 // Lists are rebuilt on their own while you type, so the keyboard stays up.
 function wireList(host) {
   const redraw = id => { renderPlanView(); host.querySelector(`[data-ss-group="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); };
+  host.querySelectorAll('[data-ss-folder]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.ssFolder;
+    folder = id;
+    expanded = '';
+    renderPlanView();
+    [...document.querySelectorAll('[data-ss-folder]')].find(el => el.dataset.ssFolder === id)?.focus({ preventScroll: true });
+  }));
   host.querySelectorAll('[data-ss-start]').forEach(b => b.addEventListener('click', () => startTask(b.dataset.ssStart)));
   host.querySelectorAll('[data-ss-play]').forEach(b => b.addEventListener('click', () => play(b.dataset)));
   host.querySelectorAll('[data-ss-open]').forEach(b => b.addEventListener('click', () => {
@@ -17019,6 +17033,8 @@ function wireList(host) {
     redraw(b.dataset.ssGroup);
   }));
 }
+
+const restoreFolders = root => __modules['src/views/catalogView.js'].restoreArmyStrip(root, folder, strip);
 
 function renderPlanView() {
   const host = document.getElementById('view-plan');
@@ -17044,6 +17060,7 @@ function renderPlanView() {
     </div>`}
   </div>`;
 
+  restoreFolders(host);
   const redraw = focus => { renderPlanView(); if (focus) host.querySelector(focus)?.focus({ preventScroll: true }); };
   wireList(host);
   host.querySelectorAll('[data-run-row]').forEach(box => box.addEventListener('change', () => {
@@ -17071,6 +17088,7 @@ function renderPlanView() {
     const list = host.querySelector('#ss-list');
     list.innerHTML = listHtml(savedView());
     wireList(list);
+    restoreFolders(list);
   });
   host.querySelectorAll('[data-ss-limit]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.ssLimit;
@@ -24204,48 +24222,49 @@ function taskListHtml(jobs) {
 }
 
 // Folder filter with each army's progress (finished tasks out of all its tasks).
-function armyPillHtml({ id, name, title, color, list }) {
+function armyPillHtml({ id, name, title, color, list }, selected, attr) {
   const done = list.filter(j => j.status === 'done').length;
   const complete = list.length > 0 && done === list.length;
   const pct = list.length ? Math.round((done / list.length) * 100) : 0;
   const barColor = complete ? 'var(--ok-t)' : (color || 'var(--accent)');
-  const active = store.catalogFilters.folder === id;
-  return `<button type="button" class="army-pill${active ? ' active' : ''}" data-home-folder="${esc(id)}" aria-pressed="${active}"${title ? ` title="${esc(title)}"` : ''}>
+  const active = selected === id;
+  return `<button type="button" class="army-pill${active ? ' active' : ''}" data-${attr}="${esc(id)}" aria-pressed="${active}"${title ? ` title="${esc(title)}"` : ''}>
     <span class="army-pill-top">${color === null ? '' : `<span class="dot" style="background:${esc(color || 'var(--bg-hover)')}"></span>`}<span class="truncate">${esc(name)}</span></span>
     <span class="army-pill-meta num">${list.length || id === 'all' ? `${done}/${list.length} done` : 'Empty'}</span>
     <span class="army-bar" aria-hidden="true"><i style="width:${pct}%;--c:${esc(barColor)}"></i></span>
   </button>`;
 }
 
-function armyStripHtml() {
+// Tasks shows every folder with Edit folders after them. Session asks for only
+// some folders (`show`), and keeps its own choice under its own attribute.
+function armyStripHtml({ selected = store.catalogFilters.folder, attr = 'home-folder', show = () => true, manage = true } = {}) {
   const jobs = store.state.jobs;
   return `
     <nav class="army-strip" aria-label="Folders">
-      ${armyPillHtml({ id: 'all', name: 'All folders', color: null, list: jobs })}
-      ${orderedFolders().flatMap(([, fs]) => fs).map(f => armyPillHtml({ id: f.id, name: folderParts(f.name).name, title: f.name, color: folderColor(f.id), list: jobs.filter(j => j.folderId === f.id) })).join('')}
-      <button type="button" class="army-manage" data-manage-folders>${icon('edit')}<span>Edit folders</span></button>
+      ${armyPillHtml({ id: 'all', name: 'All folders', color: null, list: jobs }, selected, attr)}
+      ${orderedFolders().flatMap(([, fs]) => fs).filter(f => show(f.id)).map(f => armyPillHtml({ id: f.id, name: folderParts(f.name).name, title: f.name, color: folderColor(f.id), list: jobs.filter(j => j.folderId === f.id) }, selected, attr)).join('')}
+      ${manage ? `<button type="button" class="army-manage" data-manage-folders>${icon('edit')}<span>Edit folders</span></button>` : ''}
     </nav>`;
 }
 
-// The strip is redrawn with the page, so keep where it was scrolled to, and
-// bring the chosen folder into view when the choice changes.
-let armyScroll = 0;
-let armyShown = 'all';
-function restoreArmyStrip(root) {
+// A strip is redrawn with its page, so keep where it was scrolled to, and bring
+// the chosen folder into view when the choice changes. Each screen has a `memo`.
+function restoreArmyStrip(root, selected, memo) {
   const strip = root.querySelector('.army-strip');
   if (!strip || !strip.clientWidth) return;
-  strip.scrollLeft = armyScroll;
+  strip.scrollLeft = memo.scroll;
   const active = strip.querySelector('.army-pill.active');
-  if (active && armyShown !== store.catalogFilters.folder) {
+  if (active && memo.shown !== selected) {
     const box = strip.getBoundingClientRect();
     const pill = active.getBoundingClientRect();
     if (pill.left < box.left + 16) strip.scrollLeft -= box.left + 16 - pill.left;
     else if (pill.right > box.right - 16) strip.scrollLeft += pill.right - box.right + 16;
-    armyShown = store.catalogFilters.folder;
+    memo.shown = selected;
   }
-  armyScroll = strip.scrollLeft;
-  strip.addEventListener('scroll', () => { armyScroll = strip.scrollLeft; }, { passive: true });
+  memo.scroll = strip.scrollLeft;
+  strip.addEventListener('scroll', () => { memo.scroll = strip.scrollLeft; }, { passive: true });
 }
+const homeStrip = { scroll: 0, shown: 'all' };
 
 function renderCatalogView() {
   const root = document.getElementById('view-catalog');
@@ -24424,7 +24443,7 @@ function renderCatalogView() {
     if (host) __modules['src/views/goalsView.js'].renderGoalsScreen(host);
   }
   bindHomeEvents(root);
-  restoreArmyStrip(root);
+  restoreArmyStrip(root, store.catalogFilters.folder, homeStrip);
   root.querySelectorAll('[data-hq-rem]').forEach(btn => btn.addEventListener('click', async () => {
     const j = store.state.jobs.find(x => x.id === btn.dataset.hqRem);
     if (!j) return;
@@ -26272,7 +26291,7 @@ function openFoldersModal(opts) {
 }
 
 
-  return { renderCatalogView, openNewJobModal, openJobModal, openPhotoStudioModal, openFoldersModal, detachRecipesFromJob };
+  return { renderCatalogView, openNewJobModal, openJobModal, openPhotoStudioModal, openFoldersModal, detachRecipesFromJob, armyStripHtml, restoreArmyStrip };
 })();
 // --- Module: src/views/achievementsView.js ---
 __modules['src/views/achievementsView.js'] = (function () {

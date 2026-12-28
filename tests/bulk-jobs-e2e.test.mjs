@@ -86,7 +86,7 @@ test('Mass Add card previews, adds the group at one stage through the normal sav
 
   await page.locator('#ma-submit').click();
   await page.waitForFunction(n => window.__modules['src/state/store.js'].store.state.jobs.length === n + 3, before);
-  await page.waitForFunction(() => document.querySelector('#btn-undo').title === 'Undo: Mass Add (3)');
+  await page.waitForFunction(() => document.querySelector('#btn-undo').title === 'Undo: Task list (3)');
 
   const res = await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
@@ -317,7 +317,7 @@ test('Mass Add recipe picker puts the chosen recipe and its paints on every job'
   await page.locator(`[data-ma-recipe="${rec.id}"]`).click();
 
   await page.locator('#ma-submit').click();
-  await page.waitForFunction(() => document.querySelector('#btn-undo').title === 'Undo: Mass Add (2)');
+  await page.waitForFunction(() => document.querySelector('#btn-undo').title === 'Undo: Task list (2)');
   const jobs = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs.slice(-2)
     .map(j => ({ title: j.title, recipes: j.appliedRecipeIds, paints: [...j.paintIds].sort() })));
   for (const j of jobs) {

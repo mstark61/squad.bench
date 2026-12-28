@@ -101,3 +101,20 @@ test('the Continue painting buttons fit inside the bench at iPad and laptop widt
     await page.context().close();
   }
 });
+
+test('the header timer has one Session button that goes back to the painting screen', async () => {
+  const { page, errors } = await openApp({ viewport: { width: 390, height: 844 } });
+  await page.click('[data-start-painting]');
+  await page.click('#desk-leave');
+  const buttons = page.locator('#global-timer-pill button');
+  await buttons.first().waitFor();
+  assert.deepEqual(await buttons.allTextContents(), ['Session']);
+  await buttons.click();
+  await page.waitForSelector('#desk-live-clock');
+  // Logging the time is done from there
+  await page.click('#desk-end-btn');
+  await page.click('#desk-end-save');
+  await page.waitForSelector('#global-timer-pill', { state: 'hidden' });
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});

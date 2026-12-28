@@ -71,18 +71,19 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 
 **Main views**
 - **Tasks**, **Session**, **Recipes**, **Paints** and **Tools**. On computers they run along the top; on phones (under 900 px) they are the bottom bar.
-- **Undo**, **Goals** and **Sync** are buttons on the right of the header. On phones, Goals is a tab on the Tasks screen, next to the task list.
+- **Undo** and **Sync** are buttons on the right of the header. Goals is a view on the Tasks screen, next to the task list.
 
 **Header**
 - One row. On phones the title is the current screen's name instead of "Squad Bench".
-- A live timer pill appears while a timer runs: "HH:MM:SS · Task", with Focus and Log buttons.
-- During a timed session the pill shows time left and **End**.
+- A live timer pill appears while a timer runs: "HH:MM:SS · Task", with a **Session** button that opens Focus. **End** on that screen logs or discards the time.
+- During a timed session the pill shows time left.
 - A dot on the Sync button means there are unsynced changes, and it lights up when something needs your attention.
 - Each screen adds its own buttons to the header:
   - **Tasks**: **+ New task**.
   - **Paints**: **+ Add paint** (custom paint).
   - **Recipes**: **+ New recipe** (blank recipe).
   - Each is a single button. The other ways to add are on the **Tools** tab.
+- The Recipes list also has **Preset schemes** and **Recipe from photo** buttons under the search box.
 - **+ New task** appears in the header only on the Tasks tab. The `N` shortcut works on every screen.
 
 **Keyboard shortcuts**
@@ -140,7 +141,7 @@ Tasks answers "what do I paint next?" first, then lists everything.
 - **Search** covers title, notes, tags, folder, recipe names and paints. Press `/` to focus it.
 - **Status tabs** with counts on computers: All, In progress (any recipe Part), Ready, Not ready, Complete, and **Missing paint** when any unfinished task needs an out-of-stock paint.
 - **Filter** opens a sheet with Folder, Status, Paint stock (Any, All paints on hand, or Missing paint) and Sort. Active filters show as removable chips.
-- **Select** is the tick-box button beside Search (beside the tabs on phones). Mass Add and Task CSV are on the **Tools** tab.
+- **Select** is the tick-box button beside Search (beside the tabs on phones). Paste / write list of tasks and Task CSV are on the **Tools** tab.
 
 **Bulk select mode**
 - Tap rows to select them. On phones the actions sit in a bar above the tab bar once something is selected. "Select All (N visible)" and "Clear Visible" are available.
@@ -163,9 +164,9 @@ Tasks answers "what do I paint next?" first, then lists everything.
   - Notes
 - After you create a task, it opens.
 
-**⚡ Mass Add**
+**⚡ Paste / write list of tasks**
 
-Mass Add creates one task per pasted line.
+It creates one task per pasted line. A line without a model count gets one model.
 - Separators: commas, tabs, `|` or `;`. Leading bullets and numbering are removed.
 - What a line can contain, in any order after the name:
 
@@ -180,7 +181,6 @@ Mass Add creates one task per pasted line.
 
 - Group options:
   - Stage
-  - Default models per task
   - Folder, with "+ New folder…"
   - Tags for every task
   - **Recipes for every task**: a searchable multi-select with color-dot previews
@@ -212,7 +212,7 @@ A task opens in a panel: from the right on computers, full height from the botto
 **Top of the panel**
 - Cover photo (the "finished" photo if there is one, otherwise the first) or the color tile, folder, models, points, time logged, and which paints are out.
 - **Status** menu (the task's Parts for a task with a recipe) and **›** to move to the next status.
-- The model size can be changed on the Details tab. Mass Add and CSV tasks, and tasks from before sizes, count as Medium.
+- The model size can be changed on the Details tab. Tasks from a pasted list or CSV, and tasks from before sizes, count as Medium.
 - The paint strip for the whole recipe.
 - **Start painting**, **Start painting** (starts the timer on this task), **Pull paints**, **Compare photos** (with two or more photos).
 
@@ -279,7 +279,7 @@ Seven view modes:
 - Choose any two photos. Drag, click or use the range slider to wipe between them.
 
 ## 6. Goals Timeline
-Open it from **Goals** in the header, or the **Goals** tab on the **Tasks** screen. It is a month-by-month roadmap of your painting goals, with a pace forecast for each one.
+Open it from the **Goals** tab on the **Tasks** screen. It is a month-by-month roadmap of your painting goals, with a pace forecast for each one.
 **Goal types** (tap **Add goal**)
 - **One task**: finish a single task ("finish this squad"). Progress follows the task's recipe steps until it is Complete.
 - **Set of tasks**: finish several specific tasks.
@@ -306,7 +306,7 @@ Open it from **Goals** in the header, or the **Goals** tab on the **Tasks** scre
 
 ## 7. "At the Desk" Focus Mode
 
-A full-screen view for painting one step at a time. Open it with **Start painting** on the Tasks tab or in a task, from the **Session** tab, with the **Focus** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
+A full-screen view for painting one step at a time. Open it with **Start painting** on the Tasks tab or in a task, from the **Session** tab, with the **Session** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
 
 **Opening Focus**
 - If you don't open it from a specific task, it picks one: the last desk task, then the task being timed, then the one you painted most recently.
@@ -359,8 +359,8 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
   - Start from the **Session** tab (see below), **Start painting** on the Tasks tab or in a task, or the `S` / `T` key opens the tab.
-  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a line under the header says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** in the header) does the same early.
-  - During a timed session the header timer pill shows time left and **End**.
+  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a line under the header says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** does the same early, as does **End** on the Focus screen.
+  - During a timed session the header timer pill shows time left and **Session**.
 - **Session countdown**:
   - Warns at 5 minutes left ("Finish this step and rinse your brush.") and plays a distinct two-note chime at zero.
   - The countdown stores its end timestamp in `localStorage` so it survives page reloads and background throttling, firing a browser Notification if permission is already granted and always saying so on screen when you return.
@@ -406,7 +406,7 @@ Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` 
   - Tap a recipe to open it. On computers the list stays beside the open recipe.
 - **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes) (synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete).
 - **Header buttons**:
-  - **+ New recipe** creates a blank recipe and opens it. The **Tools** tab has: **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (38), and ⬆ **Import scheme file**.
+  - **+ New recipe** creates a blank recipe and opens it. **Preset schemes** and **Recipe from photo** are also buttons under the search box. The **Tools** tab has: **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (38), and ⬆ **Import scheme file**.
 - **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §10).
 - **Recipe screen**, top to bottom (one layout that fits a phone, tablet or computer):
   - **‹ Recipes** goes back to the list, next to the recipe's folder.
@@ -462,7 +462,7 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 | Group | Cards |
 |---|---|
 | Appearance | Theme |
-| Add tasks | Mass Add, Task CSV |
+| Add tasks | Paste / write list of tasks, Task CSV |
 | Add recipes | Paste / write recipe, Recipe from a photo, Preset schemes, Import scheme file |
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |

@@ -75,8 +75,8 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 
 **Header**
 - One row. On phones the title is the current screen's name instead of "Squad Bench".
-- A live timer pill appears while a timer runs: "HH:MM:SS · Task", with Focus and Log buttons.
-- During a timed session the pill shows time left and **End**.
+- A live timer pill appears while a timer runs: "HH:MM:SS · Task", with a **Session** button that opens Focus. **End** on that screen logs or discards the time.
+- During a timed session the pill shows time left.
 - A dot on the Sync button means there are unsynced changes, and it lights up when something needs your attention.
 - Each screen adds its own buttons to the header:
   - **Tasks**: **+ New task**.
@@ -306,7 +306,7 @@ Open it from the **Goals** tab on the **Tasks** screen. It is a month-by-month r
 
 ## 7. "At the Desk" Focus Mode
 
-A full-screen view for painting one step at a time. Open it with **Start painting** on the Tasks tab or in a task, from the **Session** tab, with the **Focus** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
+A full-screen view for painting one step at a time. Open it with **Start painting** on the Tasks tab or in a task, from the **Session** tab, with the **Session** button on the running-timer pill, or the `D` key. The Session tab stays highlighted while it is open.
 
 **Opening Focus**
 - If you don't open it from a specific task, it picks one: the last desk task, then the task being timed, then the one you painted most recently.
@@ -359,8 +359,8 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
   - Start from the **Session** tab (see below), **Start painting** on the Tasks tab or in a task, or the `S` / `T` key opens the tab.
-  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a line under the header says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** (or **End** in the header) does the same early.
-  - During a timed session the header timer pill shows time left and **End**.
+  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a line under the header says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** does the same early, as does **End** on the Focus screen.
+  - During a timed session the header timer pill shows time left and **Session**.
 - **Session countdown**:
   - Warns at 5 minutes left ("Finish this step and rinse your brush.") and plays a distinct two-note chime at zero.
   - The countdown stores its end timestamp in `localStorage` so it survives page reloads and background throttling, firing a browser Notification if permission is already granted and always saying so on screen when you return.

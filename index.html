@@ -2101,8 +2101,7 @@ body.ra-open { overflow: hidden; }
       <div id="global-timer-pill" class="timer-pill hidden">
         <span class="pulse-dot"></span>
         <span id="global-timer-label" class="truncate num">00:00:00</span>
-        <button id="global-timer-desk" type="button" class="btn btn-sm btn-ghost" title="Open Focus">Focus</button>
-        <button id="global-timer-stop" type="button" class="btn btn-sm btn-primary">Log</button>
+        <button id="global-timer-desk" type="button" class="btn btn-sm btn-primary" title="Back to the session">Session</button>
       </div>
       <!-- Countdown without a session -->
       <div id="global-countdown-pill" class="timer-pill is-countdown hidden">
@@ -12430,15 +12429,12 @@ function updateLiveTimerClocks() {
       const pausedTag = active.pausedAt ? ' (Paused)' : '';
       if (pill && label) {
         pill.classList.remove('hidden');
-        // During a quick session the one pill shows time left and ends the session,
+        // During a quick session the one pill shows time left,
         // so the header never needs a second (countdown) pill.
         const qcd = isQuickSessionRunning() ? sessionTools.countdown : null;
         label.textContent = qcd
           ? `${formatCountdownMMSS(qcd.endsAt - Date.now())} left · ${job.title}`
-          : `${hms}${pausedTag} · ${job.title}`;
-        const stopBtn = document.getElementById('global-timer-stop');
-        if (stopBtn) stopBtn.textContent = qcd ? 'End' : 'Log';
-      }
+          : `${hms}${pausedTag} · ${job.title}`;      }
 
       const modalClock = document.getElementById('job-modal-live-clock');
       if (modalClock && store.activeJobId === active.jobId) {
@@ -28952,11 +28948,6 @@ function bindGlobalEvents() {
   document.getElementById('btn-open-desk-tab')?.addEventListener('click', () => __modules['src/views/sessionStart.js'].openSessionStart());
   document.getElementById('btn-open-desk-mobile')?.addEventListener('click', () => __modules['src/views/sessionStart.js'].openSessionStart());
 
-  document.getElementById('global-timer-stop')?.addEventListener('click', () => {
-    const t = __modules['src/state/timer.js'];
-    if (t.isQuickSessionRunning()) t.finishQuickSession('manual');
-    else stopAndLogTimer();
-  });
   document.getElementById('global-timer-desk')?.addEventListener('click', () => {
     if (store.state.activeTimer) openDeskMode(store.state.activeTimer.jobId);
   });

@@ -24,7 +24,7 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-test('timer pause/resume, step completion sampling, recipe/job/queue/stats surfacing, and sample edit/exclude with Undo', async () => {
+test('timer pause/resume, step completion sampling, and sample edit/exclude with Undo', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const errors = [];
@@ -71,12 +71,6 @@ test('timer pause/resume, step completion sampling, recipe/job/queue/stats surfa
   assert.equal(sampleInfo.samples.length, 1);
   assert.ok(sampleInfo.samples[0].perModelMin >= 7.5 && sampleInfo.samples[0].perModelMin <= 8.5, `expected ~8m, got ${sampleInfo.samples[0].perModelMin}`);
 
-  // The drawer's estimate now uses the per-step estimate (not default)
-  assert.match(await page.locator('#jm-est-remaining').innerText(), /About .+ left/);
-  const confText = await page.locator('#jm-est-confidence').innerText();
-  assert.match(confText, /Step estimate/);
-  assert.match(confText, /measured|n=/);
-
   // Edit sample to 15 min, verify, then Exclude and Undo
   const sid = sampleInfo.samples[0].id;
   await page.locator(`[data-sample-edit-btn="${sid}"]`).click();
@@ -107,20 +101,6 @@ test('timer pause/resume, step completion sampling, recipe/job/queue/stats surfa
   // Stop & log timer and close modal
   await page.locator('#jm-timer-stop').click();
   await page.locator('#jm-timer-start').waitFor();
-  await page.keyboard.press('Escape');
-  await page.locator('#modal-root').waitFor({ state: 'hidden' });
-
-  // Check Recipes tab: the recipe's ⋯ menu shows ~X min/model, and Time per part breaks it down
-  await page.locator('[data-nav-tab="recipes"]').first().click();
-  await page.locator('[data-select-recipe="rec_ultra"]').click();
-  await page.locator('#studio-more [data-menu-toggle]').click();
-  const menuTimeText = await page.locator('#studio-time-btn').innerText();
-  assert.match(menuTimeText, /~\d+ min\/model/);
-  await page.locator('#studio-time-btn').click();
-  await page.locator('#studio-time-profile').waitFor();
-  const studioTimeText = await page.locator('#studio-time-profile').innerText();
-  assert.match(studioTimeText, /~\d+ min\/model/);
-  assert.match(studioTimeText, /Power Armor/);
   await page.keyboard.press('Escape');
   await page.locator('#modal-root').waitFor({ state: 'hidden' });
 

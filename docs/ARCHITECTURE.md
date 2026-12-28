@@ -54,6 +54,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/utils/photoPalette.js` | Finds parts, tones and main colors in a photo |
 | `src/utils/paletteEngine.js` | Color harmonies and palette rules |
 | `src/utils/paintKey.js` | Decides when two paints are the same paint: brand and name, plus the range for names the catalog uses twice |
+| `src/utils/paintTimes.js` | Model sizes, and logged time per model |
 
 ### Saving and syncing
 | Module | What it does |
@@ -64,12 +65,12 @@ Lower layers never depend on higher ones at the top of their code.
 ### State and rules
 | Module | What it does |
 |---|---|
-| `src/state/stepProfile.js` | Learns how long steps take |
-| `src/state/sessionPlanner.js` | Fits steps into a painting session |
-| `src/state/smartQueue.js` | Paint runs and suggested order |
+| `src/state/stepProfile.js` | Records how long steps take |
+| `src/state/smartQueue.js` | Paint runs and recently used paints |
 | `src/state/goals.js` | Goal progress and forecasts |
 | `src/state/store.js` | **The center of the app:** the `store`, plus `esc`, `toast`, `showModal` and icons |
 | `src/state/timer.js` | The live session timer |
+| `src/state/taskSteps.js` | Steps written while painting (a task's own recipe), and saving a task's step order as a recipe |
 | `src/state/recipeTools.js` | Matches recipes to paints the painter owns |
 
 ### Screens
@@ -81,7 +82,8 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/mixFinder.js` | Mix Finder |
 | `src/views/sessionPrep.js` | Pull These Paints checklist |
 | `src/views/deskMode.js` | The painting screen |
-| `src/views/sessionWizard.js` | Session tab: planning a session |
+| `src/state/runs.js` | Runs: one step or paint on every model that needs it, and what to do next |
+| `src/views/sessionStart.js` | Session tab: pick a step, see its run, start it |
 | `src/views/rackAudit.js` | Rack Audit |
 | `src/views/rackMap.js` | Rack Map and duplicate finder |
 | `src/views/paintsView.js` | Paints tab: rack, shopping list, catalog, paint CSV |
@@ -97,6 +99,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/welcomeTour.js` | Welcome sheet and tour |
 | `src/views/readMe.js` | Shows `FEATURES.md` in the app |
 | `src/views/goalsView.js` | Goals |
+| `src/views/paintTimesView.js` | Tools > Time per model: the graph |
 | `src/views/toolsView.js` | Tools tab |
 | `src/app.js` | Startup, tab switching, keyboard shortcuts, backup and sync screens |
 

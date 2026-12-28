@@ -50,10 +50,11 @@ async function open() {
 const job = (page, id) => page.evaluate(i => window.__modules['src/state/store.js'].store.state.jobs.find(j => j.id === i), id);
 // Job 1's next color: tap the name to choose tasks.
 const openMix = page => page.locator('[data-ss-open]', { hasText: 'Calgar Blue + Bold Titanium White' }).click();
-// The Task list's play button leads with that task.
+// Opening a task and playing its next color leads with that task.
 async function playTask(page) {
   await page.locator('[data-ss-view="task"]').click();
-  await page.getByRole('button', { name: 'Start the next step of Intercessor Squad (Alpha)' }).click();
+  await page.locator('[data-ss-group="task:job_1"]').click();
+  await page.locator('.ss-steps [data-ss-play]').first().click();
 }
 const checked = page => page.locator('[data-run-row]:checked').evaluateAll(els => els.map(e => e.dataset.runRow.split('::')[0]));
 
@@ -153,6 +154,45 @@ test('colors can be found by part or by search, and the choice of list is rememb
   await page.locator('#btn-open-desk-mobile').click();
   assert.equal(await page.locator('[data-ss-view="color"]').getAttribute('aria-checked'), 'true');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('ticked tasks start together and the session keeps to them', async () => {
+  const { context, page, errors } = await open();
+  await page.locator('[data-ss-view="task"]').click();
+  assert.equal(await page.locator('[data-ss-tick]:checked').count(), 0, 'nothing ticked to begin with');
+  assert.ok(await page.locator('#ss-start-ticked').isDisabled());
+
+  await page.locator('[data-ss-tick="job_1"]').check();
+  await page.locator('[data-ss-tick="job_beta"]').check();
+  // Ticks stay while the folder and the search change.
+  await page.locator('[data-ss-folder]').nth(2).click();
+  await page.fill('#ss-search', 'zzzz');
+  await page.fill('#ss-search', '');
+  await page.locator('[data-ss-folder="all"]').click();
+  assert.equal(await page.locator('[data-ss-tick]:checked').count(), 2);
+  assert.equal(await page.locator('#ss-start-ticked').innerText(), 'Start painting · 2 tasks');
+  await page.locator('#ss-clear').click();
+  assert.equal(await page.locator('[data-ss-tick]:checked').count(), 0);
+  await page.locator('[data-ss-tick="job_1"]').check();
+  await page.locator('[data-ss-tick="job_beta"]').check();
+
+  await page.locator('#ss-start-ticked').click();
+  await page.locator('.desk-run-line').waitFor();
+  const plan = () => page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState().activePlan);
+  const jobs = async () => [...new Set((await plan()).items.map(i => i.jobId))].sort();
+  assert.deepEqual(await jobs(), ['job_1', 'job_beta']);
+  for (let i = 0; i < 6 && !(await page.locator('.desk-run-next').count()); i++) {
+    const before = await page.locator('.desk-run-line').innerText();
+    await finishStep(page);
+    await page.waitForFunction(t => document.querySelector('.desk-run-next') || document.querySelector('.desk-run-line')?.textContent.trim() !== t, before.trim());
+  }
+  assert.match(await page.locator('.desk-run-next').innerText(), /of your 2 tasks/);
+  await clearToasts(page);
+  await page.locator('[data-desk-next-run]').first().click();
+  await page.locator('.desk-run-line').waitFor();
+  assert.deepEqual(await jobs(), ['job_1', 'job_beta'], 'no other task joins the next color');
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -70,7 +70,8 @@ test('a custom number of minutes sets the session alarm and is remembered', asyn
   await page.fill('#ss-custom-min', '45');
   assert.equal(await page.locator('[data-ss-limit].on').count(), 0);
   await page.locator('[data-ss-view="task"]').click();
-  await page.locator('[data-ss-play]').first().click();
+  await page.locator('[data-ss-group]').first().click();
+  await page.locator('.ss-steps [data-ss-play]').first().click();
   await page.locator('.desk-run-line').waitFor();
   const plan = await page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState().activePlan.targetMinutes);
   assert.equal(plan, 45);
@@ -112,7 +113,8 @@ test('the session alarm plays through audio opened by a tap, and rings on silent
   assert.equal(await page.locator('#ss-test-alarm').count(), 0);
   await page.fill('#ss-custom-min', '1');
   await page.locator('[data-ss-view="task"]').click();
-  await page.locator('[data-ss-play]').first().click();
+  await page.locator('[data-ss-group]').first().click();
+  await page.locator('.ss-steps [data-ss-play]').first().click();
   await page.locator('.desk-run-line').waitFor();
   await page.clock.runFor(65000);
   await page.waitForFunction(() => window.__audio.tones === 9);

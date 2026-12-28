@@ -892,6 +892,7 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-views > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
 .ss-top + #ss-list { margin-top: -16px; }
 .ss-pick-all { display: flex; justify-content: flex-end; }
+.ss-tick { flex: none; align-self: stretch; display: flex; align-items: center; min-width: 36px; cursor: pointer; }
 .ss-page .army-strip { padding: 2px 0 8px; }
 .ss-color { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .ss-color .ss-open { flex: 1; min-width: 0; width: 100%; text-align: left; }
@@ -16027,7 +16028,10 @@ async function renderDeskOverlay() {
         </button></li>`).join('')}
       </ul>`;
     if (!open.length) {
-      const done = Runs.nextRuns(rows.map(r => ({ jobId: r.jobId, paintKey: run.paintKey })));
+      const picked = getSessionToolsState().activePlan.picked;
+      const done = picked
+        ? Runs.pickedRuns(picked).slice(0, 3).map(g => ({ run: g, reason: `${g.tasks} of your ${many(picked.length, 'task')}` }))
+        : Runs.nextRuns(rows.map(r => ({ jobId: r.jobId, paintKey: run.paintKey })));
       runDoneHtml = `
         <section class="desk-run-next" aria-labelledby="desk-run-next-title">
           <h2 class="section-title" id="desk-run-next-title">Run done: ${many(total, 'model')}</h2>
@@ -16509,8 +16513,17 @@ async function renderDeskOverlay() {
     if (await goToRunItem(run.items[Number(btn.dataset.deskRun)])) renderDeskOverlay();
   }));
   root.querySelectorAll('[data-desk-next-run]').forEach(btn => btn.addEventListener('click', () => {
-    const next = __modules['src/state/runs.js'].buildRun(btn.dataset.deskNextRun, btn.dataset.step);
-    if (next) __modules['src/views/sessionStart.js'].startRun(next.same.filter(r => !r.blocked), next.start);
+    const Runs = __modules['src/state/runs.js'];
+    const { deskNextRun: jobId, step } = btn.dataset;
+    const { startRun } = __modules['src/views/sessionStart.js'];
+    const picked = getSessionToolsState().activePlan?.picked;
+    if (picked) {
+      const next = Runs.pickedRuns(picked).find(g => g.rows.some(r => r.jobId === jobId && r.stepKey === step));
+      if (next) startRun(next.rows, next.rows.find(r => r.jobId === jobId && r.stepKey === step), { picked });
+      return;
+    }
+    const next = Runs.buildRun(jobId, step);
+    if (next) startRun(next.same.filter(r => !r.blocked), next.start);
   }));
   root.querySelectorAll('[data-desk-jump]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -16558,6 +16571,8 @@ const unfinished = () => store.state.jobs.filter(j => j.status !== 'done' && j.m
 const modelsOf = job => Math.max(1, Number(job.modelCount) || 1);
 const isDone = (job, key) => (job.completedSteps || []).includes(key);
 const paintKeyOf = step => [...new Set(stepPaintIds(step))].sort().join('+');
+// Steps that use the same paint go together; a step with no paint goes by its name.
+const colorKey = r => r.paintKey || `text:${r.label.toLowerCase()}`;
 
 function openSteps(job) {
   return store.getFlattenedJobSteps(job).filter(s => !isDone(job, s.stepKey));
@@ -16637,7 +16652,22 @@ function nextRuns(done) {
   return picks.slice(0, 3);
 }
 
-return { unfinished, openSteps, modelsLeft, buildRun, orderRun, nextRuns, allRows };
+// The colors the ticked tasks can paint now, the one most of them share first.
+function pickedRuns(jobIds) {
+  const picked = new Set(jobIds);
+  const groups = new Map();
+  for (const r of allRows()) {
+    if (r.blocked || !picked.has(r.jobId)) continue;
+    const g = groups.get(colorKey(r)) || { ...r, models: 0, rows: [] };
+    g.models += r.models;
+    g.rows.push(r);
+    groups.set(colorKey(r), g);
+  }
+  return [...groups.values()].map(g => ({ ...g, tasks: new Set(g.rows.map(r => r.jobId)).size }))
+    .sort((a, b) => b.tasks - a.tasks || b.models - a.models || a.rank - b.rank || a.index - b.index);
+}
+
+return { unfinished, openSteps, modelsLeft, buildRun, orderRun, nextRuns, pickedRuns, allRows, colorKey };
 })();
 // --- Module: src/views/sessionStart.js ---
 __modules['src/views/sessionStart.js'] = (function () {
@@ -16660,6 +16690,7 @@ let expanded = '';     // task whose colors are listed
 let query = '';
 let folder = 'all';    // the folder the Task list is narrowed to
 const strip = { scroll: 0, shown: 'all' };
+const ticked = new Set(); // tasks ticked in the Task list, kept across folders and searches
 let draft = null;      // the run being looked at: { key, first, picked: Map }
 
 function savedLimit() {
@@ -16681,6 +16712,7 @@ function openSessionStart() {
   draft = null;
   query = '';
   expanded = '';
+  ticked.clear();
   if (store.activeTab !== 'plan') {
     store.navigate?.('plan');
     window.scrollTo(0, 0);
@@ -16720,8 +16752,9 @@ async function startTask(jobId) {
   toast(limit === 'open' ? 'Timer started' : `Alarm set for ${ringTime(Date.now() + limit * 60000)}`, 'success');
 }
 
-// Start a run, or move a running session on to its next one.
-async function startRun(rows, startRow) {
+// Start a run, or move a running session on to its next one. `picked` keeps the
+// session to those tasks when it moves to the next color.
+async function startRun(rows, startRow, { picked } = {}) {
   if (!rows.length) return;
   const ordered = Runs.orderRun(rows, startRow);
   const items = ordered.map(r => ({ jobId: r.jobId, stepKey: r.stepKey, models: r.models, partName: r.partName }));
@@ -16734,9 +16767,9 @@ async function startRun(rows, startRow) {
   if (current) {
     // Keep what this session already got done, so its totals still add up.
     const finished = current.items.filter(it => store.state.jobs.find(j => j.id === it.jobId)?.completedSteps?.includes(it.stepKey));
-    timer.setActivePlan({ ...current, run: { ...run, from: finished.length }, items: [...finished, ...items] });
+    timer.setActivePlan({ ...current, picked, run: { ...run, from: finished.length }, items: [...finished, ...items] });
   } else {
-    startClock({ kind: 'quick', startedAt: Date.now(), startedDone: [], run: { ...run, from: 0 }, items }, savedLimit());
+    startClock({ kind: 'quick', startedAt: Date.now(), startedDone: [], picked, run: { ...run, from: 0 }, items }, savedLimit());
   }
   draft = null;
   query = '';
@@ -16745,8 +16778,7 @@ async function startRun(rows, startRow) {
 }
 
 const rowKey = r => `${r.jobId}::${r.stepKey}`;
-// Steps that use the same paint go together; a step with no paint goes by its name.
-const colorKey = r => r.paintKey || `text:${r.label.toLowerCase()}`;
+const { colorKey } = Runs;
 const unique = list => [...new Set(list.filter(Boolean))];
 const sum = rows => rows.reduce((n, r) => n + r.models, 0);
 const few = (names, max = 3) => names.length > max ? `${names.slice(0, max).join(', ')} +${names.length - max}` : names.join(', ');
@@ -16819,23 +16851,26 @@ function colorListHtml(rows) {
 }
 
 // A task that opens to show its colors.
-function groupRow({ id, name, sub, colors, side = '', inner }) {
+function groupRow({ id, name, sub, colors, lead = '', inner }) {
   const isOpen = expanded === id || Boolean(query);
   return `<li>
-    <div class="ss-color">
+    <div class="ss-color">${lead}
       <button type="button" class="ss-row ss-open" data-ss-group="${esc(id)}" aria-expanded="${isOpen}">
         ${tileHtml(colors)}
         <span class="task-text"><span class="task-name">${esc(name)}</span><span class="task-sub num">${esc(sub)}</span></span>
         ${icon(isOpen ? 'chevD' : 'chevR')}
-      </button>${side}
+      </button>
     </div>
     ${isOpen ? `<ul class="row-list ss-steps">${inner()}</ul>` : ''}
   </li>`;
 }
 
+// Tick the tasks to paint, then start them together. A task with no step left to
+// pick has no color to share, so it keeps a play button of its own.
 function taskListHtml(rows) {
   const byPaint = new Map(colorGroups(rows).map(g => [g.key, g]));
   const unfinished = Runs.unfinished();
+  for (const id of [...ticked]) if (!rows.some(r => r.jobId === id)) ticked.delete(id); // finished or deleted
   if (!unfinished.some(j => j.folderId === folder)) folder = 'all'; // finished or deleted
   const tasks = unfinished.filter(j => folder === 'all' || j.folderId === folder).map(job => {
     const mine = rows.filter(r => r.jobId === job.id);
@@ -16844,24 +16879,28 @@ function taskListHtml(rows) {
   // Folders with nothing left to paint are left off.
   const folders = __modules['src/views/catalogView.js'].armyStripHtml({ selected: folder, attr: 'ss-folder', manage: false, show: id => unfinished.some(j => j.folderId === id) });
   if (!tasks.length) return unfinished.length ? `${folders}<p class="sub ss-none">${query ? 'Nothing matches that search.' : 'Nothing left to paint here.'}</p>` : '';
-  return `${folders}<ul class="row-list ss-tasks">${tasks.slice(0, LIST_MAX).map(({ job, mine }) => {
+  const n = ticked.size;
+  return `${folders}
+  ${n ? '<div class="ss-pick-all"><button type="button" class="btn btn-ghost" id="ss-clear">Unselect all</button></div>' : ''}
+  <ul class="row-list ss-tasks">${tasks.slice(0, LIST_MAX).map(({ job, mine }) => {
     const next = mine[0];
-    const side = next
-      ? playButton(`Start the next step of ${job.title}`, `data-ss-play ${data({ key: colorKey(next), first: rowKey(next) })}`)
-      : playButton(`Start ${job.title}`, `data-ss-start="${esc(job.id)}"`);
     if (!next) {
-      return `<li><div class="ss-color"><div class="ss-row ss-open">${tileHtml(jobColors(job))}
-        <span class="task-text"><span class="task-name">${esc(job.title)}</span><span class="task-sub">${(job.appliedRecipeIds || []).length ? 'All steps done' : 'No recipe yet'}</span></span></div>${side}</div></li>`;
+      return `<li><div class="ss-color"><span class="ss-tick" aria-hidden="true"></span><div class="ss-row ss-open">${tileHtml(jobColors(job))}
+        <span class="task-text"><span class="task-name">${esc(job.title)}</span><span class="task-sub">${(job.appliedRecipeIds || []).length ? 'All steps done' : 'No recipe yet'}</span></span></div>${playButton(`Start ${job.title}`, `data-ss-start="${esc(job.id)}"`)}</div></li>`;
     }
     return groupRow({
-      id: `task:${job.id}`, name: job.title, colors: jobColors(job), side,
+      id: `task:${job.id}`, name: job.title, colors: jobColors(job),
+      lead: `<label class="ss-tick"><input type="checkbox" class="checkbox" data-ss-tick="${esc(job.id)}"${ticked.has(job.id) ? ' checked' : ''} aria-label="${esc(`Paint ${job.title}`)}" /></label>`,
       sub: `Next: ${[next.technique, next.label].filter(Boolean).join(' ')}, ${next.partName}`,
       inner: () => mine.map(r => colorRow(byPaint.get(colorKey(r)), {
         first: rowKey(r), sub: [r.partName, r.technique].filter(Boolean).join(' · ')
       })).join('')
     });
   }).join('')}
-  ${tasks.length > LIST_MAX ? `<li class="sub ss-more">and ${tasks.length - LIST_MAX} more. Search to find one.</li>` : ''}</ul>`;
+  ${tasks.length > LIST_MAX ? `<li class="sub ss-more">and ${tasks.length - LIST_MAX} more. Search to find one.</li>` : ''}</ul>
+  ${rows.length ? `<div class="ss-go">
+    <button type="button" class="btn btn-primary btn-lg" id="ss-start-ticked"${n ? '' : ' disabled'}>${icon('play')}<span class="num" aria-live="polite">${n ? `Start painting · ${plural(n, 'task')}` : 'Tick a task to start'}</span></button>
+  </div>` : ''}`;
 }
 
 function listHtml(view) {
@@ -16988,6 +17027,19 @@ function wireList(host) {
     renderPlanView();
     [...document.querySelectorAll('[data-ss-folder]')].find(el => el.dataset.ssFolder === id)?.focus({ preventScroll: true });
   }));
+  const redrawTasks = focus => { renderPlanView(); document.querySelector(`#view-plan ${focus}`)?.focus({ preventScroll: true }); };
+  host.querySelectorAll('[data-ss-tick]').forEach(box => box.addEventListener('change', () => {
+    if (box.checked) ticked.add(box.dataset.ssTick); else ticked.delete(box.dataset.ssTick);
+    redrawTasks(`[data-ss-tick="${CSS.escape(box.dataset.ssTick)}"]`);
+  }));
+  host.querySelector('#ss-clear')?.addEventListener('click', () => { ticked.clear(); redrawTasks('[data-ss-tick]'); });
+  host.querySelector('#ss-start-ticked')?.addEventListener('click', () => {
+    const picked = [...ticked];
+    const first = Runs.pickedRuns(picked)[0];
+    if (!first) return;
+    ticked.clear();
+    startRun(first.rows, leadRow(first.rows), { picked });
+  });
   host.querySelectorAll('[data-ss-start]').forEach(b => b.addEventListener('click', () => startTask(b.dataset.ssStart)));
   host.querySelectorAll('[data-ss-play]').forEach(b => b.addEventListener('click', () => play(b.dataset)));
   host.querySelectorAll('[data-ss-open]').forEach(b => b.addEventListener('click', () => {

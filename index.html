@@ -11432,6 +11432,7 @@ const store = {
   // A paint a recipe put in the rack as Out (`fromRecipe`) leaves again once
   // nothing uses it. Changing its stock makes it the painter's own entry.
   dropUnusedRecipePaints() {
+    for (const p of this.state.paints) if (p.offList && p.stock !== 'out') delete p.offList;
     const added = this.state.paints.filter(p => p.fromRecipe);
     if (!added.length) return;
     for (const p of added) if (p.stock !== 'out') delete p.fromRecipe;
@@ -11650,7 +11651,7 @@ const store = {
     }
 
     const outItems = this.state.paints
-      .filter(p => p.stock === 'out')
+      .filter(p => p.stock === 'out' && !p.offList)
       .map(p => ({
         kind: 'rack',
         priority: 'out',
@@ -13372,11 +13373,18 @@ function paintChipHtml(p, extra = '') {
 function isOnShoppingList(p) {
   const key = paintKey(p);
   return (store.state.shoppingExtras || []).some(x => paintKey(x) === key) ||
-    store.state.paints.some(x => paintKey(x) === key && x.stock === 'out');
+    store.state.paints.some(x => paintKey(x) === key && x.stock === 'out' && !x.offList);
 }
 
 async function addToShoppingList(p) {
   if (!p || isOnShoppingList(p)) return false;
+  // An Out paint that was taken off the list goes back on as itself.
+  const hidden = store.state.paints.find(x => x.offList && x.stock === 'out' && paintKey(x) === paintKey(p));
+  if (hidden) {
+    delete hidden.offList;
+    await store.persist();
+    return true;
+  }
   store.state.shoppingExtras = store.state.shoppingExtras || [];
   store.state.shoppingExtras.push({
     id: uid('shop'),
@@ -18648,8 +18656,6 @@ function neededByHtml(names) {
 function shopRowHtml(item) {
   const p = item.kind === 'rack' ? item.paint : item.extra;
   const badge = item.priority === 'out' ? ['stock-out', 'Out'] : item.priority === 'low' ? ['stock-low', 'Low'] : ['status-primed', 'Wishlist'];
-  // A paint no recipe uses can leave the list without claiming you bought it.
-  const unused = item.kind === 'rack' && item.priority === 'out' && !store.state.recipes.some(r => recipeStepsUsing(r, p.id).length);
   return `
     <li class="sh-row">
       <div class="pr-swatch" style="background-color:${esc(p.hex || '#64748b')};"></div>
@@ -18660,7 +18666,7 @@ function shopRowHtml(item) {
       </div>
       <div class="sh-acts">
         ${item.kind === 'rack'
-          ? `${unused ? `<button type="button" data-remove-unused="${esc(p.id)}" class="btn btn-sm btn-ghost icon-btn" aria-label="Remove ${esc(p.name)} from your rack and shopping list" title="Remove">${icon('x')}</button>` : ''}
+          ? `${item.priority === 'out' ? `<button type="button" data-remove-out="${esc(p.id)}" class="btn btn-sm btn-ghost icon-btn" aria-label="Remove ${esc(p.name)} from shopping list" title="Remove">${icon('x')}</button>` : ''}
              <button type="button" data-equiv-paint="${esc(p.id)}" class="btn btn-sm btn-ghost" title="Check if you already own an equivalent">${icon('swap')}Substitute</button>
              <button type="button" data-mark-bought-rack="${esc(p.id)}" class="btn btn-sm btn-soft">${icon('check')}Bought</button>`
           : `<button type="button" data-remove-extra="${esc(p.id)}" class="btn btn-sm btn-ghost icon-btn" aria-label="Remove ${esc(p.name)} from shopping list" title="Remove">${icon('x')}</button>
@@ -18770,12 +18776,14 @@ function renderShoppingSubView(container, shop) {
     });
   });
 
-  container.querySelectorAll('[data-remove-unused]').forEach(btn => {
+  container.querySelectorAll('[data-remove-out]').forEach(btn => {
     btn.addEventListener('click', async () => {
-      const p = store.getPaint(btn.dataset.removeUnused);
+      const p = store.getPaint(btn.dataset.removeOut);
       if (!p) return;
-      store.nameUndo(`Removed paint ${p.name}`);
-      store.state.paints = store.state.paints.filter(x => x.id !== p.id);
+      store.nameUndo(`Removed ${p.name} from shopping list`);
+      // A recipe still needs its paint, so that one stays in the rack as Out.
+      if (store.state.recipes.some(r => recipeStepsUsing(r, p.id).length)) p.offList = true;
+      else store.state.paints = store.state.paints.filter(x => x.id !== p.id);
       await store.persist();
       store.notify();
     });
@@ -19488,7 +19496,8 @@ function openPaintModal(paintId = null) {
       setName: String(fd.get('setName') || '').trim(),
       paintType: fd.get('paintType') || 'Base',
       hex: normalizeHex(fd.get('hex')),
-      stock: fd.get('stock')
+      stock: fd.get('stock'),
+      ...(existing?.offList ? { offList: true } : {})
     };
     if (existing) {
       const idx = store.state.paints.findIndex(x => x.id === existing.id);

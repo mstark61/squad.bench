@@ -126,7 +126,7 @@ test('Manage folders from a new task keeps the form and picks the new folder; fr
   await page.close();
 });
 
-test('a paint no recipe uses can be removed from the list, and offers no dead-end swap', async () => {
+test('any Out paint can be removed from the list, and an unused one offers no dead-end swap', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -148,7 +148,6 @@ test('a paint no recipe uses can be removed from the list, and offers no dead-en
 
   await page.locator('[data-nav-tab="paints"]:visible').first().click();
   await page.click('[data-paint-subtab="shopping"]');
-  assert.equal(await page.locator('#view-paints [data-remove-unused="used"]').count(), 0);
 
   await page.click('#view-paints [data-equiv-paint="left_over"]');
   assert.match(await page.locator('#modal-body .eq-source').innerText(), /No recipe uses this paint/);
@@ -156,11 +155,32 @@ test('a paint no recipe uses can be removed from the list, and offers no dead-en
   await page.keyboard.press('Escape');
   await page.locator('#modal-root').waitFor({ state: 'hidden' });
 
-  await page.click('#view-paints [data-remove-unused="left_over"]');
+  await page.click('#view-paints [data-remove-out="left_over"]');
   await page.waitForFunction(() => !window.__modules['src/state/store.js'].store.getPaint('left_over'));
   assert.equal(await has('used'), true);
   await page.getByRole('button', { name: 'Undo' }).click();
   await page.waitForFunction(() => Boolean(window.__modules['src/state/store.js'].store.getPaint('left_over')));
+
+  // A paint a recipe uses leaves the list but stays in the rack and the recipe.
+  const used = () => page.evaluate(() => {
+    const { store } = window.__modules['src/state/store.js'];
+    const p = store.getPaint('used');
+    return { stock: p.stock, offList: Boolean(p.offList), inRecipe: store.state.recipes.find(r => r.id === 'rec').sections[0].steps[0].paintId };
+  });
+  await page.click('#view-paints [data-remove-out="used"]');
+  await page.locator('#view-paints [data-remove-out="used"]').waitFor({ state: 'detached' });
+  assert.deepEqual(await used(), { stock: 'out', offList: true, inRecipe: 'used' });
+  await page.reload();
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  assert.equal((await used()).offList, true, 'it stays off after reopening');
+  await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    store.getPaint('used').stock = 'in_stock';
+    await store.persist();
+    store.getPaint('used').stock = 'out';
+    await store.persist();
+  });
+  assert.equal((await used()).offList, false, 'running out again lists it again');
   assert.deepEqual(errors, []);
   await page.close();
 });

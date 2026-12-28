@@ -637,7 +637,7 @@ All recipe tools share an **owned-first matching engine**:
   - ✓ Bought sets the paint back to In Stock.
   - ✓ Bought → Rack adds a wishlist paint to your rack.
   - ⇄ Sub checks whether you already own an equivalent.
-  - ✕ on an Out paint that no recipe uses removes it from your rack and the list. **Undo** brings it back.
+  - ✕ on an Out paint takes it off the list. If a recipe uses it, it stays in your rack as Out and the recipe is unchanged; otherwise it leaves the rack too. **Undo** brings it back.
 - **📋 Copy Text List** copies a store checklist. If the clipboard isn't available, it downloads a `.txt` file instead.
 
 **📚 Master Catalog (2,831 paints)**

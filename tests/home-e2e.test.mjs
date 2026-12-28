@@ -96,3 +96,42 @@ test('the up next buttons fit inside the bench at iPad and laptop widths', async
     await page.context().close();
   }
 });
+
+test('Studio Table: unified Goals, army progress pills, mini ribbons, quick-paint and Start a run', async () => {
+  const { page, errors } = await openApp();
+  // Goals is unified in the Home tabs on desktop (no duplicate header button).
+  assert.equal(await page.locator('#btn-goals').count(), 0);
+  await page.locator('[data-home-sub="goals"]').click();
+  await page.waitForSelector('.goals-wrap');
+  await page.locator('[data-home-sub="jobs"]').click();
+  await page.waitForSelector('.task-grid');
+
+  // Start painting is the one solid primary action on Home when Up next has a task.
+  assert.ok(await page.locator('#btn-new-job.btn-secondary').isVisible());
+  assert.equal(await page.locator('#view-catalog .btn-primary:visible').count(), 1);
+
+  // Army progress pills show done/total counts and filter the grid.
+  const pills = page.locator('.army-strip .army-pill');
+  assert.ok(await pills.count() > 2);
+  assert.match(await pills.first().textContent(), /All folders[\s\S]*\d+\/\d+ done/);
+  await pills.nth(1).click();
+  assert.equal(await pills.nth(1).getAttribute('aria-pressed'), 'true');
+  await pills.first().click();
+
+  // Squad cards show mini recipe ribbons and 1-tap Paint button.
+  assert.ok(await page.locator('.task-row .task-ribbon .ribbon.thin').count() > 0);
+  await page.locator('[data-quick-paint]').first().click();
+  await page.waitForSelector('#desk-live-clock');
+  await page.click('#desk-leave');
+
+  // Task drawer replaces duplicate Start painting with Start a run -> opens Session Paint Table.
+  await page.locator('.upnext-title').click();
+  await page.waitForSelector('#jm-plan-session');
+  assert.match(await page.textContent('#jm-plan-session'), /Start a run/);
+  await page.click('#jm-plan-session');
+  await page.waitForSelector('#view-plan .ss-run-slab');
+
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});
+

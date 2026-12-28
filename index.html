@@ -465,163 +465,220 @@ input[type="range"] { accent-color: var(--accent); }
 @page { size: letter; margin: 0.4in; }
 
 /* ==========================================================================
-   Home: up next, the queue, and every task
-   Wide screens: bench (up next + queue) | folders | tasks. Phones: one column.
+   Home: Studio Table — top Bench stage, Army Progress strip, and Squad Cards
    ========================================================================== */
-.home { padding-top: 6px; }
-.home-bench { padding: 0 16px; }
+.home { max-width: 1320px; margin: 0 auto; padding: 10px 16px 0; display: flex; flex-direction: column; gap: 20px; }
 .home-goals { display: none; }
 .home[data-home-view="goals"] .home-goals { display: block; }
 
-.upnext { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border-radius: 20px; padding: 13px 18px 12px; }
-.upnext-title { display: block; margin-top: 3px; font-size: 22px; line-height: 1.16; font-weight: 740; letter-spacing: -0.022em; text-align: left; text-wrap: balance; }
+/* Band 1: On the Bench (Up next + Queue tray) */
+.home-bench { min-width: 0; }
+.upnext { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.upnext-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.upnext-step-num { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.upnext-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.upnext-thumb { width: 52px; height: 52px; border-radius: 13px; overflow: hidden; flex: none; background: var(--bg-inset); box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.upnext-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.upnext-id-text { flex: 1; min-width: 0; }
+.upnext-title { display: block; max-width: 100%; font-size: 22px; line-height: 1.18; font-weight: 740; letter-spacing: -0.022em; text-align: left; overflow-wrap: anywhere; }
 button.upnext-title:hover { color: var(--accent-text); }
-.upnext > .sub { margin-top: 1px; }
-.upnext .ribbon { margin: 10px 0 0; height: 32px; }
-.upnext-step { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 10px; }
-.upnext-step-text { min-width: 0; }
-.upnext-paint { font-size: 16px; font-weight: 660; line-height: 1.3; }
-.upnext-meta { flex: none; text-align: right; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
-.upnext-warn { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 550; color: var(--bad-t); }
-.upnext-note { margin-top: 16px; font-size: 14.5px; color: var(--text-secondary); }
-.upnext-cta { display: flex; gap: 10px; margin-top: 11px; }
-.upnext-cta .btn-lg { min-height: 44px; height: 44px; }
-.upnext-cta .btn-primary { flex: 1; }
-.upnext-cta .btn-secondary { background: transparent; border-color: var(--border-subtle); padding: 0 17px; }
-.upnext-cta .icon-btn { width: 44px; padding: 0; }
-.upnext-cta .icon-btn .ico { width: 21px; height: 21px; }
-.upnext-picks { margin-top: 14px; }
+.upnext-sub { margin-top: 2px; }
+.upnext .ribbon { height: 34px; margin: 2px 0 0; }
+.upnext-step { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-inset); }
+.upnext-swatch { width: 40px; height: 40px; border-radius: 10px; }
+.upnext-step-text { flex: 1; min-width: 0; }
+.upnext-paint { font-size: 15.5px; font-weight: 660; line-height: 1.3; overflow-wrap: anywhere; }
+.upnext-warn { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--bad-t); }
+.upnext-warn .ico { width: 16px; height: 16px; }
+.upnext-note { font-size: 14.5px; color: var(--text-secondary); }
+.upnext-cta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.upnext-cta .btn-lg { min-height: 46px; height: 46px; }
+.upnext-cta .btn-primary { flex: 1 1 180px; }
+.upnext-cta .btn-secondary { background: transparent; border-color: var(--border-default); padding: 0 15px; }
+.upnext-cta .icon-btn { width: 46px; padding: 0; }
+.upnext-cta .icon-btn .ico { width: 20px; height: 20px; }
+.upnext-batch { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 8px 0 0; border-top: 1px solid var(--line); color: var(--text-secondary); font-size: 13.5px; font-weight: 600; text-align: left; }
+.upnext-batch:hover { color: var(--accent-text); }
+.upnext-batch > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upnext-batch .ico { width: 16px; height: 16px; color: var(--text-muted); }
+.upnext-batch:hover .ico { color: var(--accent-text); }
+.upnext-picks { margin-top: 4px; }
 
-.home-queue .section-head { padding: 0 2px 8px 6px; }
-.home-queue-empty { padding: 4px 6px; max-width: 38ch; }
+/* Queue tray */
+.home-queue { min-width: 0; display: flex; flex-direction: column; }
+.home-queue .section-head { padding: 0 4px 8px; }
+.home-queue-empty { padding: 8px 4px; max-width: 38ch; }
 .hq-list { list-style: none; margin: 0; padding: 0; }
-.hq-item { position: relative; display: flex; align-items: center; border-radius: 13px; }
+.hq-item { position: relative; display: flex; align-items: center; border-radius: 12px; }
 .hq-item.dragging { z-index: 3; background: var(--bg-elevated); box-shadow: var(--shadow-lg); cursor: grabbing; }
-.hq-grip { flex: none; width: 34px; height: 58px; display: grid; place-items: center; color: var(--border-strong); cursor: grab; touch-action: none; border-radius: 10px; }
+.hq-grip { flex: none; width: 32px; height: 54px; display: grid; place-items: center; color: var(--border-strong); cursor: grab; touch-action: none; border-radius: 10px; }
 .hq-grip:hover, .hq-grip:focus-visible { color: var(--text-secondary); }
-.hq-main { flex: 1; min-width: 0; min-height: 62px; display: flex; align-items: center; gap: 12px; }
-.hq-num { width: 20px; flex: none; font-size: 14.5px; font-weight: 650; color: var(--accent-text); text-align: center; }
-.hq-x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-muted); border-radius: 11px; }
+.hq-main { flex: 1; min-width: 0; min-height: 58px; display: flex; align-items: center; gap: 11px; }
+.hq-num { width: 20px; flex: none; font-size: 14px; font-weight: 650; color: var(--accent-text); text-align: center; }
+.hq-x { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--text-muted); border-radius: 10px; }
 .hq-x:hover { background: var(--bg-elevated); color: var(--text-primary); }
 
-/* A task, wherever one is listed */
+/* Band 2: Collection header, Army Progress strip & filters */
+.home-list { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home-seg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.home-seg-wrap { min-width: 0; flex: 1; }
+.home-bar { min-width: 0; }
+
+/* Army progress pills */
+.army-strip { display: flex; align-items: stretch; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.army-pill { position: relative; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; min-width: 96px; padding: 7px 14px 10px; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--line); text-align: left; overflow: hidden; transition: background-color 0.15s, border-color 0.15s; }
+.army-pill:hover { background: var(--bg-elevated); }
+.army-pill.active { background: var(--accent-soft); border-color: var(--accent-border); }
+.army-pill-top { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 620; color: var(--text-primary); white-space: nowrap; }
+.army-pill-top .dot { width: 9px; height: 9px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.army-pill-meta { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+.army-pill.active .army-pill-meta { color: var(--accent-text); }
+.army-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in srgb, var(--border-subtle) 55%, transparent); }
+.army-bar > i { display: block; height: 100%; background: var(--c, var(--accent)); }
+.army-manage { flex: none; min-height: 48px; padding: 0 12px; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.army-manage:hover { background: var(--bg-surface); color: var(--text-primary); }
+.army-manage .ico { width: 15px; height: 15px; }
+
+.home-status { display: none; }
+.home-active { padding-top: 2px; }
+.filter-chip .ico { width: 14px; height: 14px; }
+
+/* Band 3: Visual Squad Cards / Rows */
 .task-text { min-width: 0; flex: 1; display: block; text-align: left; }
 .task-name, .task-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.task-name { font-size: 15.5px; font-weight: 600; line-height: 1.3; }
+.task-name { font-size: 15.5px; font-weight: 630; line-height: 1.3; }
 .task-sub { margin-top: 2px; font-size: 13.5px; color: var(--text-muted); }
 .task-sub.warn { color: var(--bad-t); }
-.task-row { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 68px; }
-.task-main { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 14px; }
+.task-warn { display: inline-flex; align-items: center; gap: 4px; color: var(--bad-t); font-weight: 600; vertical-align: bottom; }
+.task-warn .ico { width: 14px; height: 14px; display: inline-block; }
+
+.task-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.task-group + .task-group { margin-top: 24px; }
+.task-group .group-head { margin-bottom: 8px; }
+
+.task-row { display: flex; flex-direction: column; min-width: 0; }
+.task-row-top { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 68px; }
+.task-main { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 13px; padding: 10px 0; }
+.task-thumb { width: 42px; height: 42px; border-radius: 10px; overflow: hidden; flex: none; background: var(--bg-inset); box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.task-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.task-row .tile { width: 42px; height: 42px; border-radius: 11px; }
 .task-row.done .task-name { color: var(--text-muted); font-weight: 550; }
-.task-row.done .tile { opacity: 0.5; }
-.task-done { flex: none; width: 46px; height: 46px; display: grid; place-items: center; color: var(--ok-t); }
-.task-row.selecting { cursor: pointer; gap: 14px; }
+.task-row.done .tile, .task-row.done .task-thumb { opacity: 0.5; }
+.task-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.task-play { width: 40px; height: 40px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--text-secondary); font-size: 13.5px; font-weight: 620; transition: background-color 0.15s, color 0.15s; }
+.task-play > span { display: none; }
+.task-play:hover { background: var(--accent-soft); color: var(--accent-text); }
+.task-play .ico { width: 15px; height: 15px; }
+.task-done { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--ok-t); font-size: 13.5px; font-weight: 620; }
+.task-done > span { display: none; }
+.task-ribbon { padding-bottom: 10px; }
+.task-ribbon .ribbon.thin { height: 6px; }
+.task-row.selecting { cursor: pointer; }
+.task-row.selecting .task-row-top { gap: 12px; }
 .task-row.selecting input { pointer-events: none; }
-.task-row.selected { background: var(--accent-soft); }
-.task-state { flex: none; font-size: 13.5px; color: var(--accent-text); }
-.queue-toggle { flex: none; width: 46px; height: 46px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--bg-surface); color: var(--text-secondary); font-size: 14px; font-weight: 620; transition: background-color 0.15s, color 0.15s; }
+.task-row.selected { background: var(--accent-soft); border-radius: var(--radius-md); padding-inline: 10px; margin-inline: -10px; }
+.task-state { flex: none; font-size: 13px; font-weight: 600; color: var(--accent-text); }
+.queue-toggle { flex: none; width: 42px; height: 42px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; background: var(--bg-surface); color: var(--text-secondary); font-size: 13.5px; font-weight: 620; transition: background-color 0.15s, color 0.15s; }
 .queue-toggle > span { display: none; }
 .queue-toggle:hover { background: var(--bg-elevated); color: var(--text-primary); }
 .queue-toggle.on { background: var(--accent-soft); color: var(--accent-text); }
-.task-grid { list-style: none; margin: 0; padding: 0; }
-.task-group + .task-group { margin-top: 24px; }
-
-.home-status { display: none; }
-.home-rail { display: none; }
-.home-active { padding: 10px 16px 2px; }
+.queue-toggle .ico { width: 16px; height: 16px; }
 
 /* Bulk edit */
-.bulk-select-bar { position: sticky; top: calc(var(--home-stick, 60px) + 8px); z-index: 8; display: flex; flex-direction: column; gap: 10px; margin: 4px 0 16px; padding: 14px; border-radius: 16px; background: var(--bg-elevated); box-shadow: var(--shadow-lg); }
+.bulk-select-bar { position: sticky; top: calc(var(--topbar-h) + 8px); z-index: 8; display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; padding: 14px; border-radius: 16px; background: var(--bg-elevated); box-shadow: var(--shadow-lg); }
 .bulk-select-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.bulk-count-label { margin-right: auto; }
+.bulk-count-label { margin-right: auto; font-size: 15px; }
 .bulk-select-controls .select { width: auto; flex: 1 1 130px; max-width: 210px; }
-.bulk-count-label { font-size: 15px; }
 
 @media (max-width: 899px) {
-  .home-bar { position: sticky; top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px)); z-index: 12; background: var(--bg-canvas); padding: 14px 16px 8px; margin-top: 8px; }
-  .home-seg-wrap { margin-bottom: 10px; padding-right: 54px; }
-  .home-bar { position: sticky; }
-  .home-bar #btn-bulk-select { position: absolute; top: 13px; right: 16px; border-color: transparent; background: transparent; }
-  .home-bar #btn-bulk-select.btn-primary { background: var(--accent); }
+  .home { gap: 12px; padding: 8px 16px 0; }
+  .home-list { gap: 10px; }
+  .home-top { display: contents; }
+  .home-seg-row { position: sticky; top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px)); z-index: 12; background: var(--bg-canvas); border-bottom: 1px solid var(--line); margin: 0 -16px; padding: 4px 16px 0; }
+  .home-seg-row #btn-bulk-select { flex: none; margin-bottom: 4px; border-color: transparent; background: transparent; }
+  .home-seg-row #btn-bulk-select.btn-primary { background: var(--accent); }
+  .home-bar { padding-top: 2px; }
   .bulk-select-bar { position: fixed; z-index: 28; top: auto; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); margin: 0; padding: 12px 16px; border-radius: 18px 18px 0 0; }
   .bulk-select-bar.is-empty .bulk-fields { display: none; }
   .bulk-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .bulk-fields .select { max-width: none; min-width: 0; width: 100%; }
   .home:has(.bulk-select-bar) { padding-bottom: 240px; }
-  .home-folders { padding: 2px 16px 4px; }
-  .home-jobs-col { padding: 10px 16px 0; }
   .task-row + .task-row { border-top: 1px solid var(--line); }
+  .task-play { display: none; }
   .home-queue { display: none; }
-  .home-goals { padding: 8px 16px 0; }
-  /* The list tabs swap what sits under Up next. */
-  .home { display: flex; flex-direction: column; }
-  .home[data-home-view="queue"] .home-bench, .home[data-home-view="queue"] .home-list { display: contents; }
-  .home[data-home-view="queue"] .upnext { order: 0; margin: 0 16px; }
-  .home[data-home-view="queue"] .home-bar { order: 1; }
-  .home[data-home-view="queue"] .home-queue { order: 2; display: block; padding: 8px 10px 0; }
+  /* Mobile tab switching under Up next */
+  .home[data-home-view="queue"] .home-bench,
+  .home[data-home-view="queue"] .home-list { display: contents; }
+  .home[data-home-view="queue"] .upnext { order: 0; }
+  .home[data-home-view="queue"] .home-seg-row { order: 1; }
+  .home[data-home-view="queue"] .home-queue { order: 2; display: flex; }
   .home[data-home-view="queue"] .home-queue .section-title { display: none; }
-  .home:not([data-home-view="jobs"]) .home-tools { display: none; }
-  .home:not([data-home-view="jobs"]) .home-folders, .home:not([data-home-view="jobs"]) .home-active, .home:not([data-home-view="jobs"]) .home-body { display: none; }
+  .home:not([data-home-view="jobs"]) .home-bar,
+  .home:not([data-home-view="jobs"]) .army-strip,
+  .home:not([data-home-view="jobs"]) .home-active,
+  .home:not([data-home-view="jobs"]) .home-body { display: none; }
+  .home:not([data-home-view="jobs"]) #btn-bulk-select { visibility: hidden; pointer-events: none; }
+}
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .task-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .task-row + .task-row { border-top: 0; }
+  .task-row { background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 0 14px; }
 }
 
 @media (min-width: 900px) {
-  .home { --home-stick: calc(var(--topbar-h) + 1px); padding: 0; display: grid; grid-template-columns: clamp(320px, 27vw, 400px) minmax(0, 1fr); align-items: start; }
-  .home-bench { position: sticky; top: var(--home-stick); height: calc(100vh - var(--home-stick)); height: calc(100dvh - var(--home-stick)); padding: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; overflow-y: auto; }
-  .upnext { --ribbon-bg: var(--bg-canvas); flex: none; background: none; border-radius: 0; padding: 20px 28px 18px; border-bottom: 1px solid var(--line); }
-  .upnext-title { font-size: 24px; text-wrap: wrap; }
-  .home-queue { padding: 20px 14px 20px 12px; }
-  .home-queue .section-head { padding: 0 8px 8px 16px; }
-  .hq-item:hover { background: var(--bg-surface); }
+  .home { padding: 24px 28px 0; gap: 26px; }
+  /* Top Studio Stage: Up next hero (left) + compact Queue tray (right) */
+  .home-bench { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr); background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
+  .upnext { border: 0; border-radius: 0; background: transparent; padding: 22px 26px; border-right: 1px solid var(--line); justify-content: center; }
+  .upnext-title { font-size: 25px; }
+  .home-queue { padding: 18px 16px 14px; max-height: 332px; overflow-y: auto; overscroll-behavior: contain; }
+  .home-queue .section-head { padding: 0 6px 8px 8px; }
+  .hq-item:hover { background: var(--bg-elevated); }
   .hq-x { opacity: 0; }
   .hq-item:hover .hq-x, .hq-x:focus-visible { opacity: 1; }
 
-  .home-list { min-width: 0; }
-  .home-bar { display: flex; align-items: center; gap: 24px; padding: 24px 32px 12px; }
-  .home-seg-wrap { flex: none; }
+  .home-top { gap: 12px; }
+  .home-seg-row { display: contents; }
+  .home-seg-wrap { order: 1; flex: none; margin-right: 12px; }
   .home-seg-wrap .seg-btn { font-size: 20px; }
-  .home-seg-wrap [data-home-sub="queue"] { display: none; } /* the queue is beside the list */
+  .home-seg-wrap [data-home-sub="queue"] { display: none; }
+  .home-bar { order: 2; flex: 1; }
+  .home-top #btn-bulk-select { order: 3; flex: none; }
+  .home[data-home-view="goals"] #btn-bulk-select { display: none; }
   .home-tools { flex: 1; justify-content: flex-end; }
-  .home-tools .search-wrap { max-width: 440px; }
-  .home-status { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 32px 14px 26px; border-bottom: 1px solid var(--line); }
+  .home-tools .search-wrap { max-width: 420px; }
+  .home-tools #cat-filter-btn { display: none; }
+
+  .home-status { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   .home-status .chips-row { min-width: 0; }
   .home-sort { flex: none; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-muted); }
   .home-sort select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; min-height: 40px; font-weight: 600; color: var(--text-secondary); cursor: pointer; field-sizing: content; }
   .home-sort select option { background: var(--bg-surface); }
-  .home-active { padding: 14px 32px 0; }
-  .home-jobs-col { min-width: 0; padding: 20px 32px 0; }
-  .home-folders { padding: 12px 26px 0; }
-  .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); column-gap: 28px; }
-  .task-group .group-head { padding-bottom: 6px; }
-  .task-row { padding: 0 8px; margin: 0 -8px; border-radius: 13px; min-height: 66px; }
-  .task-row:hover { background: var(--bg-surface); }
-  .queue-toggle { width: auto; min-width: 104px; height: 42px; padding: 0 14px 0 11px; background: transparent; }
-  .queue-toggle > span { display: inline; }
-  .queue-toggle .ico { width: 16px; height: 16px; }
-  .task-row:hover .queue-toggle:not(.on) { background: var(--bg-elevated); }
-  .task-done { width: 104px; }
 
-  .home[data-home-view="goals"] { grid-template-rows: auto 1fr; }
-  .home[data-home-view="goals"] .home-list { display: contents; }
-  .home[data-home-view="goals"] .home-bench { grid-row: 1 / span 2; }
-  .home[data-home-view="goals"] .home-bar { grid-column: 2; }
-  .home[data-home-view="goals"] .home-goals { grid-column: 2; padding: 8px 32px 0; }
-  .home[data-home-view="goals"] :is(.home-tools, .home-status, .home-folders, .home-active, .home-body) { display: none; }
+  /* Visual Squad Cards: full-width header + ribbon + aligned action footer */
+  .task-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .task-row { background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 13px 15px 11px; gap: 10px; transition: border-color 0.15s, background-color 0.15s; }
+  .task-row:hover { border-color: var(--border-default); background: color-mix(in srgb, var(--bg-surface) 60%, var(--bg-elevated)); }
+  .task-row.selected { border-color: var(--accent); background: var(--accent-soft); padding: 13px 15px 11px; margin-inline: 0; }
+  .task-row:not(.selecting) .task-row-top { display: contents; }
+  .task-row:not(.selecting) .task-main { order: 1; padding: 0; min-height: 44px; }
+  .task-row:not(.selecting) .task-ribbon { order: 2; padding: 0; }
+  .task-row:not(.selecting) .task-actions { order: 3; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--line); justify-content: space-between; gap: 8px; }
+  .task-play { width: auto; height: 34px; padding: 0 10px 0 8px; border-radius: 9px; background: transparent; }
+  .task-play > span { display: inline; }
+  .task-done { width: auto; height: 34px; padding: 0 2px; }
+  .task-done > span { display: inline; }
+  .queue-toggle { width: auto; height: 34px; padding: 0 11px 0 9px; border-radius: 9px; background: var(--bg-elevated); }
+  .queue-toggle > span { display: inline; }
+  .queue-toggle.on { background: var(--accent-soft); }
+
+  .home[data-home-view="goals"] :is(.home-bar, .army-strip, .home-status, .home-active, .home-body) { display: none; }
 }
-/* The bench is too narrow here for all three buttons in one row. */
-@media (min-width: 900px) and (max-width: 1399px) {
-  .upnext-cta:has([data-paint-later]) { flex-wrap: wrap; }
-  .upnext-cta:has([data-paint-later]) .btn-primary { flex: 1 0 100%; }
-  .upnext-cta [data-paint-later] { flex: 1; }
+@media (min-width: 1180px) {
+  .task-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (min-width: 1280px) {
-  .home-folders { display: none; }
-  .home-body { display: grid; grid-template-columns: 226px minmax(0, 1fr); align-items: start; }
-  .home-rail { display: block; position: sticky; top: var(--home-stick); max-height: calc(100vh - var(--home-stick)); overflow-y: auto; padding: 16px 12px 24px 20px; }
-  .rail-manage { margin-top: 14px; color: var(--text-muted); }
-  .rail-manage .ico { width: 16px; height: 16px; }
-  .home-jobs-col { padding-left: 16px; }
-}
-.filter-chip .ico { width: 14px; height: 14px; }
 /* ==========================================================================
    Task drawer, new task, bulk jobs, folders, linked paints, pull paints,
    photo studio and before/after.
@@ -872,31 +929,122 @@ button.upnext-title:hover { color: var(--accent-text); }
 .pk-row .task-sub { white-space: normal; }
 .pk .tk-sticky .tk-left { padding: 0 6px; }
 /* ==========================================================================
-   Session: pick a length, see what you will paint, start.
+   Session: Paint Table — color-first Paint Pot Deck, Bench Alarm & Run Sheet
    ========================================================================== */
-.ss-page { display: flex; flex-direction: column; gap: 28px; max-width: 720px; margin: 0 auto; }
-.ss-h { margin-bottom: 8px; font-size: 20px; font-weight: 720; letter-spacing: -0.015em; line-height: 1.3; }
-.ss-row { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 0; }
-.ss-row > .task-text, .ss-running > .task-text { flex: 1; min-width: 0; }
+.ss-page { display: flex; flex-direction: column; gap: 20px; max-width: 1180px; margin: 0 auto; padding-bottom: 16px; }
+.ss-page.is-mobile-run { padding-bottom: 92px; }
+.ss-h { margin-bottom: 4px; font-size: 20px; font-weight: 720; letter-spacing: -0.018em; line-height: 1.25; }
+
+/* Active session banner */
+.ss-running { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--accent-border); }
+.ss-running-swatch { width: 42px; height: 42px; border-radius: 11px; flex: none; }
+.ss-running > .task-text { flex: 1 1 200px; min-width: 0; }
+.ss-running .eyebrow { margin-bottom: 2px; }
 .ss-running .task-name { white-space: normal; overflow-wrap: anywhere; }
-.ss-row .task-name, .ss-row .task-sub { white-space: normal; overflow-wrap: anywhere; }
-.ss-row .btn, .ss-running .btn { flex: none; }
-.ss-reason { display: block; font-size: 13px; font-weight: 650; color: var(--accent-text); }
-.ss-custom { display: flex; align-items: center; gap: 8px; }
-.ss-custom .input { width: 88px; min-height: 44px; }
-.ss-limit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
-.ss-limit .switch { display: flex; flex: 1 1 260px; }
-.ss-limit .switch > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; font-variant-numeric: tabular-nums; }
-.ss-limit .switch > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
-.ss-running { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--bg-surface); }
-.ss-more { padding: 12px 0; }
-.ss-tasks .link-btn { display: flex; min-height: 36px; padding: 0; }
+.ss-running-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+
+/* Bench alarm bar */
+.ss-alarm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 11px 14px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--line); transition: border-color 0.15s; }
+.ss-alarm.is-set { border-color: var(--accent-border); }
+.ss-alarm-head { display: flex; align-items: center; gap: 10px; min-width: 0; order: 1; }
+.ss-alarm-label { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 640; color: var(--text-primary); white-space: nowrap; }
+.ss-alarm-label .ico { width: 16px; height: 16px; color: var(--text-muted); }
+.ss-alarm.is-set .ss-alarm-label .ico { color: var(--accent-text); }
+.ss-alarm-readout { font-size: 13.5px; font-weight: 600; color: var(--text-muted); padding: 3px 9px; border-radius: 999px; background: var(--bg-inset); white-space: nowrap; }
+.ss-alarm.is-set .ss-alarm-readout { background: var(--accent-soft); color: var(--accent-text); }
+.ss-alarm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; order: 2; margin-left: auto; }
+.ss-alarm .switch { display: flex; flex: 0 1 auto; }
+.ss-alarm .switch > button { min-width: 50px; min-height: 40px; padding: 0 11px; font-variant-numeric: tabular-nums; }
+.ss-alarm .switch > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
+.ss-custom { display: inline-flex; align-items: center; gap: 6px; }
+.ss-custom .input { width: 68px; min-height: 40px; padding: 0 10px; text-align: center; }
+.ss-test-btn { order: 3; min-height: 40px; padding: 0 10px; gap: 5px; }
+.ss-test-btn .ico { width: 16px; height: 16px; }
+
+/* Main workbench layout */
+.ss-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.ss-pick-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+/* Color-first Paint Pot Deck */
+.ss-deck { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ss-pot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ss-pot { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 114px; padding: 13px 14px; border-radius: 15px; text-align: left; box-shadow: inset 0 0 0 1px var(--swatch-edge); transition: transform 0.14s, box-shadow 0.14s; overflow: hidden; }
+.ss-pot:hover { transform: translateY(-1px); }
+.ss-pot.active { box-shadow: inset 0 0 0 1px var(--swatch-edge), 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent); }
+.ss-pot-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
+.ss-pot-tech { font-size: 11.5px; font-weight: 680; letter-spacing: 0.02em; text-transform: uppercase; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-pot-badge { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(0, 0, 0, 0.26); color: #fff; white-space: nowrap; }
+.ss-pot-badge.is-out { background: #991b1b; color: #fff; }
+.ss-pot-badge .ico { width: 12px; height: 12px; }
+.ss-pot-name { font-size: 15.5px; font-weight: 740; line-height: 1.22; letter-spacing: -0.015em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ss-pot-foot { display: flex; flex-direction: column; gap: 1px; margin-top: auto; }
+.ss-pot-part { font-size: 12px; font-weight: 600; opacity: 0.78; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-pot-count { font-size: 12.5px; font-weight: 680; opacity: 0.92; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-pots-more { align-self: flex-start; min-height: 40px; }
+
+/* Or pick by task */
+.ss-squads { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ss-squads-head { display: flex; flex-direction: column; gap: 10px; }
+.ss-search-wrap { width: 100%; }
+.ss-subhead { font-size: 13px; font-weight: 660; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+.ss-no-match { padding: 12px 0; }
+.ss-task-row { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 10px 0; width: 100%; text-align: left; }
+.ss-task-row > .task-text { flex: 1; min-width: 0; }
+.ss-task-row .task-name, .ss-task-row .task-sub { white-space: normal; overflow-wrap: anywhere; }
+.ss-task-row .btn { flex: none; }
+.ss-step-inline { display: inline; }
+.ss-step-inline .swatch-dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; }
+.ss-tasks .link-btn { display: inline-flex; min-height: 34px; padding: 0; margin-top: 2px; }
 .ss-steps { margin: 0 0 8px 20px; }
-.ss-steps button.ss-row { width: 100%; min-height: 56px; text-align: left; }
+.ss-step-pick { min-height: 54px; padding: 8px 0; }
+.ss-more { padding: 12px 0; }
+
+/* Live Run Sheet */
+.ss-stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ss-stage-empty { padding: 28px 22px; border-radius: var(--radius-xl); background: var(--bg-surface); border: 1px solid var(--line); }
+.ss-back-btn { align-self: flex-start; margin: -6px 0 -4px -10px; }
+.ss-run-slab { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.ss-slab-kicker { font-size: 12.5px; font-weight: 680; letter-spacing: 0.03em; text-transform: uppercase; opacity: 0.8; }
+.ss-slab-title { font-size: 24px; font-weight: 760; letter-spacing: -0.025em; line-height: 1.15; overflow-wrap: anywhere; }
+.ss-mix-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ss-mix-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 650; background: rgba(0, 0, 0, 0.22); color: #fff; }
+.ss-warn { display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; border-radius: var(--radius-md); background: var(--bad-bg); color: var(--bad-t); font-size: 13.5px; line-height: 1.4; }
+.ss-warn .ico { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.ss-sub-pill { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; color: var(--text-primary); }
+.ss-total { font-size: 18px; font-weight: 720; letter-spacing: -0.015em; }
+.ss-check-sec { display: flex; flex-direction: column; gap: 4px; }
+.ss-row { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 9px 0; }
+.ss-row > .task-text { flex: 1; min-width: 0; }
+.ss-row .task-name, .ss-row .task-sub { white-space: normal; overflow-wrap: anywhere; }
+.ss-reason { display: block; margin-top: 2px; font-size: 13px; font-weight: 650; color: var(--accent-text); }
 label.ss-row { cursor: pointer; }
 label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
-.ss-run-head { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
-.ss-total { margin-top: 10px; font-size: 18px; font-weight: 700; }
+.ss-launch .btn { width: 100%; }
+
+@media (max-width: 899px) {
+  .ss-page { gap: 16px; }
+  .ss-alarm { padding: 10px 12px; gap: 8px; }
+  .ss-test-btn { order: 2; margin-left: auto; min-height: 34px; }
+  .ss-alarm-controls { order: 3; width: 100%; margin-left: 0; }
+  .ss-alarm .switch { flex: 1 1 190px; }
+  .ss-alarm .switch > button { flex: 1 1 0; min-width: 0; padding: 0 6px; }
+  .ss-launch { position: fixed; z-index: 26; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); padding: 10px 16px; background: color-mix(in srgb, var(--bg-canvas) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+}
+
+@media (min-width: 580px) and (max-width: 899px) {
+  .ss-pot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+  .ss-page { gap: 22px; }
+  .ss-grid { grid-template-columns: minmax(0, 1.18fr) minmax(340px, 0.82fr); gap: 28px; }
+  .ss-stage { position: sticky; top: calc(var(--topbar-h) + 18px); padding: 20px 22px; border-radius: var(--radius-xl); background: var(--bg-surface); border: 1px solid var(--line); max-height: calc(100vh - var(--topbar-h) - 36px); overflow-y: auto; overscroll-behavior: contain; }
+}
+
+@media (min-width: 1120px) {
+  .ss-pot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 .desk-run-next { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-lg); background: var(--bg-surface); }
 .desk-run-line { font-weight: 700; }
 
@@ -2110,7 +2258,6 @@ button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-alig
       </div>
 
       <div class="header-actions">
-        <button id="btn-goals" type="button" class="header-link hide-xs" title="Goals timeline"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/></svg><span>Goals</span></button>
         <button id="btn-achievements" type="button" class="header-link" title="Stats &amp; achievements" aria-label="Stats and achievements"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-7M12 20V5M18 20v-10"/></svg><span>Stats</span></button>
         <button id="btn-open-data" type="button" class="header-link" title="Sync and backup" aria-label="Sync and backup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><span>Sync</span></button>
         <div id="view-actions" class="view-actions"></div>
@@ -11843,10 +11990,10 @@ function menuHtml({ items, label = '', ariaLabel = 'More actions', btnClass = 'b
   </div>`;
 }
 
-// The header's one primary button: a plus that does the screen's usual thing.
-function addButtonHtml({ id, label, title = '' }) {
+// The header's add button: primary on screens without another solid CTA, secondary when the screen has one.
+function addButtonHtml({ id, label, title = '', secondary = false }) {
   // Phones show the plus alone, so the header stays on one row.
-  return `<button id="${esc(id)}" type="button" class="btn btn-primary btn-add"${title ? ` title="${esc(title)}"` : ''} aria-label="${esc(label)}">${icon('plus')}<span class="hide-xs">${esc(label)}</span></button>`;
+  return `<button id="${esc(id)}" type="button" class="btn ${secondary ? 'btn-secondary' : 'btn-primary'} btn-add"${title ? ` title="${esc(title)}"` : ''} aria-label="${esc(label)}">${icon('plus')}<span class="hide-xs">${esc(label)}</span></button>`;
 }
 
 // opts: [{ value, label, count }]; attr: data attribute name (without data-).
@@ -16512,7 +16659,9 @@ function rowFor(job, steps, idx) {
   const models = modelsLeft(job, s.stepKey);
   return {
     jobId: job.id, stepKey: s.stepKey, recipeId: s.recipeId, sectionId: s.sectionId,
-    title: job.title, partName: s.partName, technique: s.step.technique || 'Layer', label: s.info.label, hex: s.info.swatchHex,
+    title: job.title, partName: s.partName, technique: s.step.technique || 'Layer',
+    label: s.info.label, hex: s.info.swatchHex, isMix: Boolean(s.info.isMix),
+    ratioText: s.info.ratioText || '', detailed: s.info.detailed || [], outPaints: s.info.outPaints || [],
     paintKey: paintKeyOf(s.step), models,
     blocked: earlier ? `${(earlier.step.technique || 'earlier step').toLowerCase()} not done` : '',
     rank: queueRank(job), index: idx
@@ -16536,6 +16685,26 @@ function buildRun(jobId, stepKey) {
   const same = rows.filter(r => r.recipeId === start.recipeId && r.stepKey === start.stepKey);
   const other = start.paintKey ? rows.filter(r => r.paintKey === start.paintKey && !same.includes(r)) : [];
   return { start, same, other };
+}
+
+// Ready paints across unfinished tasks, grouped by recipe step so picking a pot
+// opens its exact run. Multi-task batches rise to the top (most models first),
+// followed by single-task next steps in queue order.
+function paintDeck(rows = allRows()) {
+  const groups = new Map();
+  for (const r of rows) {
+    if (r.blocked) continue;
+    const key = `${r.recipeId}::${r.stepKey}`;
+    const g = groups.get(key) || { ...r, tasks: 0, models: 0, rows: [] };
+    g.tasks++;
+    g.models += r.models;
+    g.rows.push(r);
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((a, b) =>
+    (b.tasks > 1) - (a.tasks > 1)
+    || (b.tasks > 1 ? (b.models - a.models || a.rank - b.rank) : (a.rank - b.rank || a.index - b.index))
+  );
 }
 
 // Your pick goes first, then the biggest tasks.
@@ -16572,23 +16741,29 @@ function nextRuns(done) {
   return picks.slice(0, 3);
 }
 
-return { unfinished, openSteps, modelsLeft, buildRun, orderRun, nextRuns, allRows };
+return { unfinished, openSteps, modelsLeft, buildRun, paintDeck, orderRun, nextRuns, allRows };
 })();
 // --- Module: src/views/sessionStart.js ---
 __modules['src/views/sessionStart.js'] = (function () {
 // ==========================================================================
-// Session tab: pick a step, see the run it makes across your tasks, start it.
+// Session tab (Paint Table): color-first Paint Pot Deck, live Run Sheet,
+// Bench Alarm timekeeper, and grouped squad picker.
 // ==========================================================================
-const { store, esc, toast, icon, tileHtml, jobColors } = __modules['src/state/store.js'];
+const { store, esc, toast, UI_ICONS, icon, inkOn, tileHtml, jobColors } = __modules['src/state/store.js'];
+const { findClosestPaints } = __modules['src/utils/color.js'];
 const Runs = __modules['src/state/runs.js'];
 const timer = __modules['src/state/timer.js'];
 
-const LS_KEY = 'squadbench_session_wizard_v1'; // kept from the old planner, so the chosen length carries over
+const LS_KEY = 'squadbench_session_wizard_v1'; // kept from the old planner, so the alarm choice carries over
 const LIMITS = ['open', 30, 60, 90];
 const LIST_MAX = 100;
+const POT_LIMIT = 8;
+const WIDE_MQ = '(min-width: 900px)';
 
-let openTask = '';   // task whose steps are listed
-let draft = null;    // the run being looked at: { jobId, stepKey, picked: Map }
+let openTask = '';     // task whose steps are expanded
+let draft = null;      // { jobId, stepKey, picked: Map, auto?: boolean }
+let searchQ = '';      // search inside "Or pick by squad"
+let showAllPots = false;
 
 function savedLimit() {
   try {
@@ -16605,9 +16780,20 @@ function saveLimit(value) {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const rowKey = r => `${r.jobId}::${r.stepKey}`;
+const isWide = () => Boolean(window.matchMedia && window.matchMedia(WIDE_MQ).matches);
 
-function openSessionStart() {
-  draft = null;
+function formatRingTime(minutes) {
+  if (!Number.isFinite(minutes) || minutes <= 0) return '';
+  return new Date(Date.now() + minutes * 60000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function alarmReadoutText(limit) {
+  if (limit === 'open' || !(Number(limit) > 0)) return 'Off';
+  return `Rings at ${formatRingTime(Number(limit))}`;
+}
+
+function openSessionStart(pick) {
+  draft = pick?.jobId && pick?.stepKey ? { jobId: pick.jobId, stepKey: pick.stepKey, picked: new Map() } : null;
   if (store.activeTab !== 'plan') {
     store.navigate?.('plan');
     window.scrollTo(0, 0);
@@ -16631,11 +16817,11 @@ function startClock(plan, limit) {
     timer.setActivePlan(plan ? { ...plan, openEnded: true, targetMinutes: 0 } : null);
   } else {
     timer.setActivePlan({ ...plan, openEnded: false, targetMinutes: limit });
-    timer.startFixedCountdown(limit, `${limit}-min session`);
+    timer.startFixedCountdown(limit, `${limit}-min alarm`);
   }
 }
 
-// Start one task on its own (from Home or a task's details).
+// Start one task on its own (from Home or a task without a recipe).
 async function startTask(jobId) {
   const job = store.state.jobs.find(j => j.id === jobId);
   if (!job) return;
@@ -16644,7 +16830,7 @@ async function startTask(jobId) {
   const items = (open.length ? open : [{ stepKey: '' }]).map(s => ({ jobId: job.id, stepKey: s.stepKey }));
   startClock(limit === 'open' ? null : { kind: 'quick', startedAt: Date.now(), startedDone: [], items }, limit);
   await paint(job.id);
-  toast(limit === 'open' ? 'Timer started' : `Timer started: ${limit} min`, 'success');
+  toast(limit === 'open' ? 'Timer started' : `Bench alarm set for ${formatRingTime(limit)}`, 'success');
 }
 
 // Start a run, or move a running session on to its next one.
@@ -16666,16 +16852,176 @@ async function startRun(rows, startRow) {
   await paint(items[0].jobId, items[0].stepKey);
 }
 
-function nextText(step) {
-  if (!step) return 'No recipe yet';
-  return `Next: ${[step.step.technique, step.info.label].filter(Boolean).join(' ')}${step.partName ? `, ${step.partName}` : ''}`;
+const picked = (row, add) => (draft?.picked?.has(rowKey(row)) ? draft.picked.get(rowKey(row)) : add);
+
+function runningBannerHtml(running) {
+  if (!running) return '';
+  const paused = Boolean(store.state.activeTimer?.pausedAt);
+  const info = __modules['src/views/deskMode.js'].getDeskStepInfo(running.id);
+  const step = info?.step;
+  const cdMs = timer.getCountdownRemainingMs?.() || 0;
+  const status = [
+    paused ? 'Paused' : 'Painting now',
+    cdMs > 0 ? `${timer.formatCountdownMMSS(cdMs)} until alarm` : ''
+  ].filter(Boolean).join(' · ');
+  return `
+    <section class="ss-running" aria-label="Active painting session">
+      ${step ? `<span class="swatch-box ss-running-swatch" style="background:${esc(step.info.swatchHex)};"></span>` : tileHtml(jobColors(running))}
+      <span class="task-text">
+        <span class="eyebrow"><span class="pulse-dot"></span>${esc(status)}</span>
+        <span class="task-name">${esc(running.title)}</span>
+        ${step ? `<span class="task-sub">${esc(step.info.label)}${step.partName ? ` · ${esc(step.partName)}` : ''}</span>` : ''}
+      </span>
+      <div class="ss-running-acts">
+        <button type="button" class="btn btn-primary" id="ss-resume">${icon('play')}Back to painting</button>
+        <button type="button" class="btn btn-secondary" id="ss-end-active">End</button>
+      </div>
+    </section>`;
 }
 
-const picked = (row, add) => draft.picked.has(rowKey(row)) ? draft.picked.get(rowKey(row)) : add;
+function alarmBarHtml(limit) {
+  const isSet = limit !== 'open' && Number(limit) > 0;
+  return `
+    <section class="ss-alarm${isSet ? ' is-set' : ''}" aria-label="Bench alarm">
+      <div class="ss-alarm-head">
+        <span class="ss-alarm-label" id="ss-limit-label">${icon('clock')}<span>Bench alarm</span></span>
+        <span id="ss-alarm-readout" class="ss-alarm-readout num">${esc(alarmReadoutText(limit))}</span>
+      </div>
+      <div class="ss-alarm-controls">
+        <div class="switch" role="radiogroup" aria-labelledby="ss-limit-label">
+          ${LIMITS.map(m => `<button type="button" role="radio" aria-checked="${limit === m}" data-ss-limit="${m}" class="${limit === m ? 'on' : ''}">${m === 'open' ? 'Off' : `${m}m`}</button>`).join('')}
+        </div>
+        <label class="ss-custom">
+          <span class="sub">Custom</span>
+          <input id="ss-custom-min" type="number" min="1" max="480" inputmode="numeric" class="input num" value="${LIMITS.includes(limit) ? '' : limit}" placeholder="min" aria-label="Custom minutes" />
+        </label>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm ss-test-btn" id="ss-test-alarm" title="Preview the alarm sound">${icon('volume')}<span>Test</span></button>
+    </section>`;
+}
 
-function draftHtml(run) {
+function paintDeckHtml(deck, activeKey) {
+  if (!deck.length) return '';
+  const visible = showAllPots ? deck : deck.slice(0, POT_LIMIT);
+  const more = deck.length - visible.length;
+  return `
+    <section class="ss-deck" aria-label="Ready paints">
+      <div class="section-head">
+        <div>
+          <h2 class="ss-h">Pick a paint to open</h2>
+          <p class="sub">Every model ready for that color joins your run.</p>
+        </div>
+      </div>
+      <div class="ss-pot-grid">
+        ${visible.map(p => {
+          const key = `${p.recipeId}::${p.stepKey}`;
+          const active = key === activeKey;
+          const ink = inkOn(p.hex);
+          const out = p.outPaints?.length > 0;
+          const badge = out
+            ? `<span class="ss-pot-badge is-out">${icon('alert')}Out</span>`
+            : p.tasks > 1
+              ? `<span class="ss-pot-badge">Batch · ${p.tasks}</span>`
+              : '';
+          const sub = p.tasks > 1 ? `${plural(p.models, 'model')} · ${plural(p.tasks, 'task')}` : `${plural(p.models, 'model')} · ${p.title}`;
+          return `
+            <button type="button" class="ss-pot${active ? ' active' : ''}" data-ss-pot="${esc(p.jobId)}" data-step="${esc(p.stepKey)}" aria-pressed="${active}" style="background:${esc(p.hex)};color:${esc(ink)};">
+              <span class="ss-pot-top">
+                <span class="ss-pot-tech">${esc(p.technique)}</span>
+                ${badge}
+              </span>
+              <span class="ss-pot-name">${esc(p.label)}</span>
+              <span class="ss-pot-foot">
+                <span class="ss-pot-part">${esc(p.partName || '')}</span>
+                <span class="ss-pot-count num">${esc(sub)}</span>
+              </span>
+            </button>`;
+        }).join('')}
+      </div>
+      ${more > 0 ? `<button type="button" class="link-btn ss-pots-more" id="ss-pots-toggle">Show all ${deck.length} ready paints${icon('chevD')}</button>`
+        : showAllPots && deck.length > POT_LIMIT ? `<button type="button" class="link-btn ss-pots-more" id="ss-pots-toggle">Show fewer</button>` : ''}
+    </section>`;
+}
+
+function squadRowHtml(job) {
+  const open = Runs.openSteps(job);
+  const has = (job.appliedRecipeIds || []).length;
+  const first = open[0];
+  const stepLine = first
+    ? `<span class="ss-step-inline"><span class="swatch-dot" style="background:${esc(first.info.swatchHex)};"></span>${esc([first.step.technique, first.info.label].filter(Boolean).join(' '))}${first.partName ? `, ${esc(first.partName)}` : ''}</span>`
+    : esc(has ? 'All steps done' : 'No recipe yet');
+  return `<li>
+    <div class="ss-task-row">
+      ${tileHtml(jobColors(job))}
+      <span class="task-text">
+        <span class="task-name">${esc(job.title)}</span>
+        <span class="task-sub">${stepLine}</span>
+        ${open.length > 1 ? `<button type="button" class="link-btn" data-ss-steps="${esc(job.id)}" aria-expanded="${openTask === job.id}">${openTask === job.id ? 'Hide steps' : `All ${open.length} steps`}</button>` : ''}
+      </span>
+      ${open.length
+        ? `<button type="button" class="btn btn-secondary" data-ss-pick="${esc(job.id)}" data-step="${esc(open[0].stepKey)}" aria-label="Pick the next step of ${esc(job.title)}">Pick</button>`
+        : `<button type="button" class="btn btn-secondary" data-ss-start="${esc(job.id)}" aria-label="Start ${esc(job.title)}">Start</button>`}
+    </div>
+    ${openTask === job.id ? `<ul class="row-list ss-steps">${open.map(s => `
+      <li><button type="button" class="ss-task-row ss-step-pick" data-ss-pick="${esc(job.id)}" data-step="${esc(s.stepKey)}">
+        <span class="swatch-box" style="background:${esc(s.info.swatchHex)}"></span>
+        <span class="task-text"><span class="task-name">${esc(s.info.label)}</span><span class="task-sub">${esc([s.partName, s.step.technique].filter(Boolean).join(' · '))}</span></span>
+        ${icon('chevR')}
+      </button></li>`).join('')}</ul>` : ''}
+  </li>`;
+}
+
+function squadsSectionHtml(jobs, hasDeck) {
+  const q = searchQ.trim().toLowerCase();
+  const visible = q ? jobs.filter(j => {
+    const first = Runs.openSteps(j)[0];
+    const hay = [j.title, store.getFolderName(j.folderId), first?.info.label, first?.partName].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(q);
+  }) : jobs;
+
+  const capped = visible.slice(0, LIST_MAX);
+  const overflow = visible.length - capped.length;
+  const inQueue = capped.filter(j => j.inQueue !== false);
+  const others = capped.filter(j => j.inQueue === false);
+
+  return `
+    <section class="ss-squads" aria-label="Pick by task">
+      <div class="ss-squads-head">
+        <h3 class="group-head">${hasDeck ? 'Or pick by task' : 'Pick a task to paint'} <span class="count">${visible.length}</span></h3>
+        ${jobs.length > 8 ? `
+          <div class="search-wrap ss-search-wrap">
+            ${UI_ICONS.search}
+            <input id="ss-search" type="search" value="${esc(searchQ)}" placeholder="Filter tasks or paints" class="input" aria-label="Filter tasks" />
+          </div>` : ''}
+      </div>
+      ${!capped.length ? '<p class="sub ss-no-match">No tasks match that search.</p>' : ''}
+      ${inQueue.length ? `
+        ${others.length ? `<p class="ss-subhead">In your queue <span class="count">${inQueue.length}</span></p>` : ''}
+        <ul class="row-list ss-tasks">${inQueue.map(squadRowHtml).join('')}${!others.length && overflow > 0 ? `<li class="sub ss-more">and ${overflow} more on Home</li>` : ''}</ul>` : ''}
+      ${others.length ? `
+        <p class="ss-subhead">Other tasks <span class="count">${others.length}</span></p>
+        <ul class="row-list ss-tasks">${others.map(squadRowHtml).join('')}${overflow > 0 ? `<li class="sub ss-more">and ${overflow} more on Home</li>` : ''}</ul>` : ''}
+    </section>`;
+}
+
+function runSheetHtml(run, { running, wide }) {
+  if (!run) {
+    return `
+      <aside class="ss-stage ss-stage-empty" aria-label="Run sheet">
+        <p class="eyebrow">Run sheet</p>
+        <h2 class="ss-h">Pick a paint or task</h2>
+        <p class="sub">Choose any paint pot or task on the left to line up every model that needs that step.</p>
+      </aside>`;
+  }
   const chosen = [...run.same.filter(r => picked(r, r === run.start || !r.blocked)), ...run.other.filter(r => picked(r, false))];
   const models = chosen.reduce((n, r) => n + r.models, 0);
+  const taskCount = new Set(chosen.map(r => r.jobId)).size;
+  const ink = inkOn(run.start.hex);
+  const outPaints = run.start.outPaints || [];
+  const subMatch = outPaints.length
+    ? findClosestPaints(outPaints[0].hex, store.state.paints, { limit: 1, excludeId: outPaints[0].id, onlyInStock: true, preferredType: outPaints[0].paintType })[0]
+    : null;
+
   const row = (r, add) => {
     const on = picked(r, add);
     return `<li><label class="ss-row">
@@ -16687,69 +17033,44 @@ function draftHtml(run) {
       </span>
     </label></li>`;
   };
-  return `
-    <section>
-      <button type="button" class="btn btn-ghost" id="ss-back">${icon('chevL')}Pick something else</button>
-      <div class="ss-run-head">
-        <span class="swatch-box" style="background:${esc(run.start.hex)}"></span>
-        <div>
-          <h2 class="ss-h">${esc(run.start.label)}</h2>
-          <p class="sub">${esc([run.start.technique, run.start.partName].filter(Boolean).join(', '))}</p>
-        </div>
-      </div>
-      <p class="ss-total num" aria-live="polite">${plural(models, 'model')}, ${plural(new Set(chosen.map(r => r.jobId)).size, 'task')}</p>
-    </section>
-    <section>
-      <h3 class="group-head">Same recipe</h3>
-      <ul class="row-list">${run.same.map(r => row(r, r === run.start || !r.blocked)).join('')}</ul>
-    </section>
-    ${run.other.length ? `<section>
-      <h3 class="group-head">Also uses this paint</h3>
-      <ul class="row-list">${run.other.map(r => row(r, false)).join('')}</ul>
-    </section>` : ''}
-    <button type="button" class="btn btn-primary btn-lg" id="ss-run"${chosen.length ? '' : ' disabled'}>${icon('play')}Start run</button>`;
-}
 
-function tasksHtml(jobs) {
-  const limit = savedLimit();
   return `
-    <section>
-      <h2 class="ss-h">What do you feel like painting?</h2>
-      <p class="sub">Pick a step. Every model that needs it joins the run.</p>
-      <div class="ss-limit">
-        <span class="sub" id="ss-limit-label">Time limit</span>
-        <div class="switch" role="radiogroup" aria-labelledby="ss-limit-label">
-          ${LIMITS.map(m => `<button type="button" role="radio" aria-checked="${limit === m}" data-ss-limit="${m}" class="${limit === m ? 'on' : ''}">${m === 'open' ? 'None' : `${m} min`}</button>`).join('')}
-        </div>
-        <label class="ss-custom"><span class="sub">Custom</span><input id="ss-custom-min" type="number" min="1" max="480" inputmode="numeric" class="input num" value="${LIMITS.includes(limit) ? '' : limit}" placeholder="min" aria-label="Custom minutes" /></label>
-        <button type="button" class="btn" id="ss-test-alarm">Test alarm</button>
+    <aside class="ss-stage" aria-label="Run sheet">
+      ${!wide ? `<button type="button" class="btn btn-ghost ss-back-btn" id="ss-back">${icon('chevL')}Paint table</button>` : ''}
+      <div class="ss-run-slab" style="background:${esc(run.start.hex)};color:${esc(ink)};">
+        <p class="ss-slab-kicker">${esc([run.start.technique, run.start.partName].filter(Boolean).join(' · ') || 'Paint run')}</p>
+        <h2 class="ss-slab-title">${esc(run.start.label)}</h2>
+        ${run.start.isMix && run.start.detailed?.length ? `
+          <div class="ss-mix-chips">
+            ${run.start.detailed.map(d => `<span class="ss-mix-chip"><span class="swatch-dot" style="background:${esc(d.paint.hex)};"></span>${esc(d.parts)}× ${esc(d.paint.name)}</span>`).join('')}
+          </div>` : ''}
       </div>
-    </section>
-    <ul class="row-list ss-tasks">
-      ${jobs.slice(0, LIST_MAX).map(job => {
-        const open = Runs.openSteps(job);
-        const has = (job.appliedRecipeIds || []).length;
-        const sub = open.length ? nextText(open[0]) : has ? 'All steps done' : 'No recipe yet';
-        return `<li>
-          <div class="ss-row">
-            ${tileHtml(jobColors(job))}
-            <span class="task-text"><span class="task-name">${esc(job.title)}</span><span class="task-sub">${esc(sub)}</span>
-              ${open.length > 1 ? `<button type="button" class="link-btn" data-ss-steps="${esc(job.id)}" aria-expanded="${openTask === job.id}">${openTask === job.id ? 'Hide steps' : `All ${open.length} steps`}</button>` : ''}
-            </span>
-            ${open.length
-              ? `<button type="button" class="btn btn-secondary" data-ss-pick="${esc(job.id)}" data-step="${esc(open[0].stepKey)}" aria-label="Pick the next step of ${esc(job.title)}">Pick</button>`
-              : `<button type="button" class="btn btn-secondary" data-ss-start="${esc(job.id)}" aria-label="Start ${esc(job.title)}">Start</button>`}
-          </div>
-          ${openTask === job.id ? `<ul class="row-list ss-steps">${open.map(s => `
-            <li><button type="button" class="ss-row" data-ss-pick="${esc(job.id)}" data-step="${esc(s.stepKey)}">
-              <span class="swatch-box" style="background:${esc(s.info.swatchHex)}"></span>
-              <span class="task-text"><span class="task-name">${esc(s.info.label)}</span><span class="task-sub">${esc([s.partName, s.step.technique].filter(Boolean).join(' · '))}</span></span>
-              ${icon('chevR')}
-            </button></li>`).join('')}</ul>` : ''}
-        </li>`;
-      }).join('')}
-      ${jobs.length > LIST_MAX ? `<li class="sub ss-more">and ${jobs.length - LIST_MAX} more on Home</li>` : ''}
-    </ul>`;
+
+      ${outPaints.length ? `
+        <div class="ss-warn" role="status">
+          ${icon('alert')}
+          <span>
+            <strong>${esc(outPaints[0].name)}</strong> is out of stock${outPaints.length > 1 ? ` (+${outPaints.length - 1} more)` : ''}.
+            ${subMatch ? ` Closest on hand: <span class="ss-sub-pill"><span class="swatch-dot" style="background:${esc(subMatch.paint.hex)};"></span>${esc(subMatch.paint.name)} (${subMatch.similarity}%)</span>` : ''}
+          </span>
+        </div>` : ''}
+
+      <p class="ss-total num" aria-live="polite">${plural(models, 'model')}, ${plural(taskCount, 'task')}</p>
+
+      <div class="ss-check-sec">
+        <h3 class="group-head">Same recipe</h3>
+        <ul class="row-list">${run.same.map(r => row(r, r === run.start || !r.blocked)).join('')}</ul>
+      </div>
+      ${run.other.length ? `
+        <div class="ss-check-sec">
+          <h3 class="group-head">Also uses this paint</h3>
+          <ul class="row-list">${run.other.map(r => row(r, false)).join('')}</ul>
+        </div>` : ''}
+
+      <div class="ss-launch">
+        <button type="button" class="btn ${running ? 'btn-secondary' : 'btn-primary'} btn-lg" id="ss-run"${chosen.length ? '' : ' disabled'}>${icon('play')}Start run</button>
+      </div>
+    </aside>`;
 }
 
 function renderPlanView() {
@@ -16757,41 +17078,86 @@ function renderPlanView() {
   if (!host || store.activeTab !== 'plan') return;
   const slot = document.getElementById('view-actions');
   if (slot) slot.innerHTML = '';
+
   const jobs = Runs.unfinished();
   const running = store.state.activeTimer && store.state.jobs.find(j => j.id === store.state.activeTimer.jobId);
+  const wide = isWide();
+  const deck = Runs.paintDeck();
+
+  // On wide screens, pre-load the top ready paint into the live Run Sheet for 1-tap start.
+  // On phones, only an explicit pick opens the focused Run Sheet.
+  if (wide && !draft && deck.length) {
+    draft = { jobId: deck[0].jobId, stepKey: deck[0].stepKey, picked: new Map(), auto: true };
+  } else if (!wide && draft?.auto) {
+    draft = null;
+  }
+
   const run = draft && Runs.buildRun(draft.jobId, draft.stepKey);
   if (!run) draft = null;
+  const activeKey = run ? `${run.start.recipeId}::${run.start.stepKey}` : '';
+  const limit = savedLimit();
+  const mobileRunOnly = !wide && Boolean(run);
 
-  host.innerHTML = `<div class="ss-page">${running && !run ? `
-    <section class="ss-running">
-      <span class="task-text"><span class="ss-reason">Timer running</span><span class="task-name">${esc(running.title)}</span></span>
-      <button type="button" class="btn btn-primary" id="ss-resume">${icon('play')}Back to painting</button>
-    </section>` : ''}
-    ${run ? draftHtml(run) : jobs.length ? tasksHtml(jobs) : `
-    <div class="empty-state">
-      <h2 class="ss-h">Nothing to paint yet.</h2>
-      <p class="sub">Add a task on Home and it shows up here.</p>
-      <button type="button" class="btn btn-primary" id="ss-home">Go to Home</button>
-    </div>`}
-  </div>`;
+  if (!jobs.length) {
+    host.innerHTML = `
+      <div class="ss-page">
+        ${runningBannerHtml(running)}
+        <div class="empty-state">
+          <h2 class="ss-h">Nothing to paint yet.</h2>
+          <p class="sub">Add a task on Home and it shows up here.</p>
+          <button type="button" class="btn btn-primary" id="ss-home">Go to Home</button>
+        </div>
+      </div>`;
+  } else {
+    host.innerHTML = `
+      <div class="ss-page${mobileRunOnly ? ' is-mobile-run' : ''}">
+        ${runningBannerHtml(running)}
+        ${alarmBarHtml(limit)}
+        ${mobileRunOnly ? runSheetHtml(run, { running, wide }) : `
+          <div class="ss-grid">
+            <div class="ss-pick-col">
+              ${paintDeckHtml(deck, activeKey)}
+              ${squadsSectionHtml(jobs, deck.length > 0)}
+            </div>
+            ${wide ? runSheetHtml(run, { running, wide }) : ''}
+          </div>`}
+      </div>`;
+  }
 
   const redraw = focus => { renderPlanView(); if (focus) host.querySelector(focus)?.focus({ preventScroll: true }); };
+
   host.querySelectorAll('[data-ss-start]').forEach(b => b.addEventListener('click', () => startTask(b.dataset.ssStart)));
-  host.querySelectorAll('[data-ss-pick]').forEach(b => b.addEventListener('click', () => {
-    draft = { jobId: b.dataset.ssPick, stepKey: b.dataset.step, picked: new Map() };
+  const selectStep = (jobId, stepKey) => {
+    draft = { jobId, stepKey, picked: new Map() };
     renderPlanView();
-    window.scrollTo(0, 0);
-  }));
+    if (!isWide()) window.scrollTo(0, 0);
+  };
+  host.querySelectorAll('[data-ss-pot]').forEach(b => b.addEventListener('click', () => selectStep(b.dataset.ssPot, b.dataset.step)));
+  host.querySelectorAll('[data-ss-pick]').forEach(b => b.addEventListener('click', () => selectStep(b.dataset.ssPick, b.dataset.step)));
+  host.querySelector('#ss-pots-toggle')?.addEventListener('click', () => {
+    showAllPots = !showAllPots;
+    renderPlanView();
+  });
   host.querySelectorAll('[data-ss-steps]').forEach(b => b.addEventListener('click', () => {
     openTask = openTask === b.dataset.ssSteps ? '' : b.dataset.ssSteps;
     redraw(`[data-ss-steps="${CSS.escape(b.dataset.ssSteps)}"]`);
   }));
+  host.querySelector('#ss-search')?.addEventListener('input', e => {
+    searchQ = e.target.value;
+    const pos = e.target.selectionStart;
+    renderPlanView();
+    const nextIn = document.getElementById('ss-search');
+    if (nextIn) { nextIn.focus(); nextIn.setSelectionRange(pos, pos); }
+  });
   host.querySelectorAll('[data-run-row]').forEach(box => box.addEventListener('change', () => {
+    if (!draft) return;
+    draft.auto = false;
     draft.picked.set(box.dataset.runRow, box.checked);
     redraw(`[data-run-row="${CSS.escape(box.dataset.runRow)}"]`);
   }));
   host.querySelector('#ss-back')?.addEventListener('click', () => { draft = null; renderPlanView(); });
   host.querySelector('#ss-run')?.addEventListener('click', () => {
+    if (!run) return;
     const keys = new Set([...host.querySelectorAll('[data-run-row]:checked')].map(el => el.dataset.runRow));
     startRun([...run.same, ...run.other].filter(r => keys.has(rowKey(r))), run.start);
   });
@@ -16800,7 +17166,7 @@ function renderPlanView() {
     saveLimit(v === 'open' ? 'open' : Number(v));
     redraw(`[data-ss-limit="${v}"]`);
   }));
-  // Saved as typed, with no redraw, so a tap on Pick right after still lands.
+  // Saved as typed, with no full redraw, so an immediate tap on Pick still lands.
   host.querySelector('#ss-custom-min')?.addEventListener('input', e => {
     const typed = Math.round(Number(e.target.value) || 0);
     const value = typed > 0 ? Math.min(480, typed) : 'open';
@@ -16810,11 +17176,20 @@ function renderPlanView() {
       b.classList.toggle('on', on);
       b.setAttribute('aria-checked', String(on));
     });
+    const bar = host.querySelector('.ss-alarm');
+    if (bar) bar.classList.toggle('is-set', value !== 'open');
+    const ro = host.querySelector('#ss-alarm-readout');
+    if (ro) ro.textContent = alarmReadoutText(value);
   });
-  host.querySelector('#ss-test-alarm')?.addEventListener('click', () => __modules['src/state/timer.js'].playSessionChime('cozy'));
+  host.querySelector('#ss-test-alarm')?.addEventListener('click', () => timer.playSessionChime('cozy'));
   host.querySelector('#ss-resume')?.addEventListener('click', () => {
     const d = __modules['src/views/deskMode.js'];
     if (!d.resumeQuickSession()) d.openDeskMode(store.state.activeTimer?.jobId);
+  });
+  host.querySelector('#ss-end-active')?.addEventListener('click', async () => {
+    if (timer.isQuickSessionRunning()) await timer.finishQuickSession('manual');
+    else await timer.stopAndLogTimer();
+    renderPlanView();
   });
   host.querySelector('#ss-home')?.addEventListener('click', () => store.navigate?.('catalog'));
 }
@@ -23802,6 +24177,11 @@ function upNextJob(queued) {
   return timed || queued[0] || null;
 }
 
+function jobCover(job) {
+  const photos = job.photos || [];
+  return [...photos].reverse().find(p => p.label === 'finished') || photos[photos.length - 1] || null;
+}
+
 function upNextHtml(queued) {
   const job = upNextJob(queued);
   if (!job) return upNextEmptyHtml();
@@ -23812,19 +24192,34 @@ function upNextHtml(queued) {
   const out = step ? step.info.outPaints || [] : [];
   const others = queued.filter(j => j.id !== job.id);
   const n = job.modelCount ?? 1;
+  const cover = jobCover(job);
+  const run = step ? __modules['src/state/runs.js'].buildRun(job.id, step.stepKey) : null;
+  const batchRows = run ? run.same.filter(r => r === run.start || !r.blocked) : [];
+  const batchModels = batchRows.reduce((sum, r) => sum + r.models, 0);
+
   return `
     <section class="upnext" aria-label="Up next" data-upnext="${esc(job.id)}">
-      <p class="eyebrow">${timing ? `<span class="pulse-dot"></span>${paused ? 'Paused' : 'Painting now'}` : 'Up next'}</p>
-      <button type="button" class="upnext-title" data-open-job="${esc(job.id)}">${esc(job.title)}</button>
-      <p class="sub">${esc(store.getFolderName(job.folderId))} · ${plural(n, 'model')}</p>
+      <div class="upnext-head">
+        <p class="eyebrow">${timing ? `<span class="pulse-dot"></span>${paused ? 'Paused' : 'Painting now'}` : 'Up next'}</p>
+        ${step ? `<span class="upnext-step-num num">Step ${info.idx + 1} of ${info.steps.length}</span>` : ''}
+      </div>
+      <div class="upnext-id">
+        ${cover
+          ? `<span class="upnext-thumb"><img src="${esc(cover.dataUrl)}" alt="" /></span>`
+          : tileHtml(jobColors(job), 'lg')}
+        <div class="upnext-id-text">
+          <button type="button" class="upnext-title" data-open-job="${esc(job.id)}">${esc(job.title)}</button>
+          <p class="sub upnext-sub">${esc(store.getFolderName(job.folderId))} · ${plural(n, 'model')}</p>
+        </div>
+      </div>
       ${info ? jobRibbonHtml(job, { nowIdx: info.idx }) : ''}
       ${step ? `
         <div class="upnext-step">
+          <span class="swatch-box upnext-swatch" style="background:${esc(step.info.swatchHex)};"></span>
           <div class="upnext-step-text">
             <p class="upnext-paint">${esc(step.info.label)}</p>
             <p class="sub">${esc([step.step.technique, step.partName].filter(Boolean).join(', '))}</p>
           </div>
-          <p class="upnext-meta num">Step ${info.idx + 1} of ${info.steps.length}</p>
         </div>
         ${out.length ? `<p class="upnext-warn">${icon('alert')}${esc(out[0].name)} is out of stock</p>` : ''}`
       : info ? '<p class="upnext-note">Every step is checked off. Open the task to mark it complete.</p>'
@@ -23834,6 +24229,12 @@ function upNextHtml(queued) {
         ${step ? `<button type="button" class="btn btn-secondary btn-lg icon-btn" data-home-step-done="${esc(job.id)}" aria-label="Mark ${esc(step.info.label)} done" title="Mark this step done">${icon('check')}</button>` : ''}
         ${!timing && others.length ? `<button type="button" class="btn btn-secondary btn-lg" data-paint-later="${esc(job.id)}" title="Move to the end of the queue">Later</button>` : ''}
       </div>
+      ${batchRows.length > 1 ? `
+        <button type="button" class="upnext-batch" data-open-run="${esc(job.id)}" data-step="${esc(step.stepKey)}">
+          ${icon('layers')}
+          <span>Batch ${esc(step.info.label)} across ${plural(batchRows.length, 'task')} · ${plural(batchModels, 'model')}</span>
+          ${icon('chevR')}
+        </button>` : ''}
     </section>`;
 }
 
@@ -23847,7 +24248,7 @@ function upNextEmptyHtml() {
       <p class="eyebrow">Up next</p>
       <h2 class="upnext-title">${picks.length ? 'What are you painting next?' : 'Your bench is clear'}</h2>
       <p class="sub">${picks.length ? 'Your queue is empty. Add a task here, or from the list.' : 'Add a task to get started.'}</p>
-      ${picks.length ? `<ul class="row-list upnext-picks">${picks.map(j => taskRowHtml(j)).join('')}</ul>`
+      ${picks.length ? `<ul class="row-list upnext-picks">${picks.map(j => taskRowHtml(j, { compact: true })).join('')}</ul>`
         : `<div class="upnext-cta"><button type="button" class="btn btn-primary btn-lg" data-new-task>${icon('plus')}New task</button></div>`}
     </section>`;
 }
@@ -23855,7 +24256,10 @@ function upNextEmptyHtml() {
 function queueRowHtml(job, idx) {
   const missing = store.getJobReadiness(job);
   const steps = store.getFlattenedJobSteps(job);
+  const doneSet = new Set(job.completedSteps || []);
+  const nextStep = steps.find(s => !doneSet.has(s.stepKey));
   const warn = !missing.ready ? `${missing.outPaints[0].name} is out${missing.outPaints.length > 1 ? ` (+${missing.outPaints.length - 1})` : ''}` : '';
+  const sub = warn || (nextStep ? `${nextStep.info.label} · ${plural(job.modelCount ?? 1, 'model')}` : steps.length ? store.getFolderName(job.folderId) : 'No recipe yet');
   return `
     <li class="hq-item" data-queue-id="${esc(job.id)}">
       <button type="button" class="hq-grip" data-queue-grip="${esc(job.id)}" aria-label="Reorder ${esc(job.title)}, number ${idx + 1} in the queue. Use the up and down arrow keys." title="Drag to reorder">${icon('grip')}</button>
@@ -23864,7 +24268,7 @@ function queueRowHtml(job, idx) {
         ${tileHtml(jobColors(job))}
         <span class="task-text">
           <span class="task-name">${esc(job.title)}</span>
-          <span class="task-sub${warn ? ' warn' : ''}">${warn ? esc(warn) : esc(steps.length ? store.getFolderName(job.folderId) : 'No recipe yet')}</span>
+          <span class="task-sub${warn ? ' warn' : ''}">${esc(sub)}</span>
         </span>
       </button>
       <button type="button" class="hq-x" data-hq-rem="${esc(job.id)}" aria-label="Remove ${esc(job.title)} from queue" title="Remove from queue">${icon('x')}</button>
@@ -23878,37 +24282,67 @@ function queuePanelHtml(queued) {
         <div>
           <h2 class="section-title">Queue <span class="count">${queued.length}</span></h2>
         </div>
-        ${queued.length ? `<button type="button" class="link-btn" data-plan-session>Pick what to paint${icon('chevR')}</button>` : ''}
+        ${queued.length ? `<button type="button" class="link-btn" data-plan-session>Paint table${icon('chevR')}</button>` : ''}
       </div>
       ${queued.length ? `<ol class="hq-list">${queued.map(queueRowHtml).join('')}</ol>`
         : '<p class="sub home-queue-empty">Tasks you add to the queue line up here, in the order you want to paint them.</p>'}
     </aside>`;
 }
 
-// One task: scheme, name, folder, and whether it is queued. The rest is a tap away.
-function taskRowHtml(job) {
+// One visual squad card / row: cover photo or scheme tile, progress, mini recipe ribbon, quick actions.
+function taskRowHtml(job, opts = {}) {
   const selected = bulkSelectedIds.has(job.id);
   const done = job.status === 'done';
   const queued = isQueued(job);
+  const cover = jobCover(job);
+  const steps = store.getFlattenedJobSteps(job);
+  const doneSteps = (job.completedSteps || []).length;
+  const n = job.modelCount ?? 1;
+  const missing = done ? { ready: true, outPaints: [] } : store.getJobReadiness(job);
+  const showFolder = opts.compact || homeSort !== 'folder' || store.catalogFilters.folder !== 'all';
+
+  const parts = [];
+  if (showFolder) parts.push(esc(folderParts(store.getFolderName(job.folderId)).name));
+  parts.push(esc(plural(n, 'model')));
+  if (done) parts.push('Complete');
+  else if (steps.length) parts.push(`<span class="num">${doneSteps}/${steps.length}</span> steps`);
+  else parts.push('No recipe');
+  if (!missing.ready) parts.push(`<span class="task-warn">${icon('alert')}Missing paint</span>`);
+
+  const thumb = cover
+    ? `<span class="task-thumb"><img src="${esc(cover.dataUrl)}" alt="" /></span>`
+    : tileHtml(jobColors(job));
   const body = `
-      ${tileHtml(jobColors(job))}
+      ${thumb}
       <span class="task-text">
         <span class="task-name">${esc(job.title)}</span>
-        <span class="task-sub">${esc(store.getFolderName(job.folderId))}${done ? ' · Complete' : ''}</span>
+        <span class="task-sub">${parts.join(' · ')}</span>
       </span>`;
-  if (bulkSelectMode) {
+  const ribbon = !opts.compact && steps.length ? `<div class="task-ribbon">${jobRibbonHtml(job, { cls: 'thin' })}</div>` : '';
+
+  if (bulkSelectMode && !opts.compact) {
     return `
     <li class="task-row selecting${selected ? ' selected' : ''}${done ? ' done' : ''}" data-bulk-toggle="${esc(job.id)}">
-      <input type="checkbox" class="card-select-chk" ${selected ? 'checked' : ''} aria-label="Select ${esc(job.title)}" />
-      <span class="task-main">${body}</span>
-      <span class="task-state">${done ? '' : queued ? 'In queue' : ''}</span>
+      <div class="task-row-top">
+        <input type="checkbox" class="card-select-chk" ${selected ? 'checked' : ''} aria-label="Select ${esc(job.title)}" />
+        <span class="task-main">${body}</span>
+        <span class="task-state">${done ? '' : queued ? 'In queue' : ''}</span>
+      </div>
+      ${ribbon}
     </li>`;
   }
   return `
     <li class="task-row${done ? ' done' : ''}" data-task-row="${esc(job.id)}">
-      <button type="button" class="task-main" data-open-job="${esc(job.id)}">${body}</button>
-      ${done ? `<span class="task-done" title="Complete">${icon('check')}</span>`
-        : `<button type="button" class="queue-toggle${queued ? ' on' : ''}" data-toggle-queue="${esc(job.id)}" aria-pressed="${queued}" aria-label="${queued ? 'Remove' : 'Add'} ${esc(job.title)} ${queued ? 'from' : 'to'} queue">${icon(queued ? 'check' : 'plus')}<span>${queued ? 'Queued' : 'Queue'}</span></button>`}
+      <div class="task-row-top">
+        <button type="button" class="task-main" data-open-job="${esc(job.id)}">${body}</button>
+        <div class="task-actions">
+          ${done ? `<span class="task-done" title="Complete">${icon('check')}<span>Complete</span></span>` : `
+            ${!opts.compact ? `<button type="button" class="task-play" data-quick-paint="${esc(job.id)}" aria-label="Start painting ${esc(job.title)}" title="Start painting">${icon('play')}<span>Paint</span></button>` : ''}
+            <button type="button" class="queue-toggle${queued ? ' on' : ''}" data-toggle-queue="${esc(job.id)}" aria-pressed="${queued}" aria-label="${queued ? 'Remove' : 'Add'} ${esc(job.title)} ${queued ? 'from' : 'to'} queue">${icon(queued ? 'check' : 'plus')}<span>${queued ? 'Queued' : 'Queue'}</span></button>
+          `}
+        </div>
+      </div>
+      ${ribbon}
     </li>`;
 }
 
@@ -23922,7 +24356,7 @@ function taskListHtml(jobs) {
         ${filtered ? '<button type="button" class="btn btn-secondary" data-clear-all-filters>Clear filters</button>' : '<button type="button" class="btn btn-primary" data-new-task>New task</button>'}
       </div>`;
   }
-  if (homeSort !== 'folder') return `<ul class="task-grid">${jobs.map(taskRowHtml).join('')}</ul>`;
+  if (homeSort !== 'folder') return `<ul class="task-grid">${jobs.map(j => taskRowHtml(j)).join('')}</ul>`;
   const byFolder = new Map();
   for (const j of jobs) { if (!byFolder.has(j.folderId)) byFolder.set(j.folderId, []); byFolder.get(j.folderId).push(j); }
   const order = orderedFolders().flatMap(([, fs]) => fs.map(f => f.id));
@@ -23930,22 +24364,41 @@ function taskListHtml(jobs) {
   return ids.map(id => `
     <section class="task-group">
       <h3 class="group-head">${esc(folderParts(store.getFolderName(id)).name)} <span class="count">${byFolder.get(id).length}</span></h3>
-      <ul class="task-grid">${byFolder.get(id).map(taskRowHtml).join('')}</ul>
+      <ul class="task-grid">${byFolder.get(id).map(j => taskRowHtml(j)).join('')}</ul>
     </section>`).join('');
 }
 
-function folderRailHtml() {
+function armyStripHtml() {
   const cf = store.catalogFilters;
-  const count = id => store.state.jobs.filter(j => j.folderId === id).length;
-  const item = f => {
+  const allJobs = store.state.jobs;
+  const allDone = allJobs.filter(j => j.status === 'done').length;
+  const allPct = allJobs.length ? Math.round((allDone / allJobs.length) * 100) : 0;
+  const folders = orderedFolders().flatMap(([, fs]) => fs);
+
+  const pill = f => {
+    const list = allJobs.filter(j => j.folderId === f.id);
+    const done = list.filter(j => j.status === 'done').length;
+    const pct = list.length ? Math.round((done / list.length) * 100) : 0;
     const color = folderColor(f.id);
-    return `<button type="button" class="rail-item${cf.folder === f.id ? ' active' : ''}" data-home-folder="${esc(f.id)}" aria-pressed="${cf.folder === f.id}"><span class="dot" style="background:${esc(color || 'var(--bg-hover)')}"></span><span class="truncate">${esc(folderParts(f.name).name)}</span><span class="count">${count(f.id)}</span></button>`;
+    const barColor = pct === 100 && list.length ? 'var(--ok-t)' : (color || 'var(--accent)');
+    const meta = list.length ? `${done}/${list.length} done` : 'Empty';
+    return `
+      <button type="button" class="army-pill${cf.folder === f.id ? ' active' : ''}" data-home-folder="${esc(f.id)}" aria-pressed="${cf.folder === f.id}">
+        <span class="army-pill-top"><span class="dot" style="background:${esc(color || 'var(--bg-hover)')}"></span><span>${esc(folderParts(f.name).name)}</span></span>
+        <span class="army-pill-meta num">${meta}</span>
+        <span class="army-bar" aria-hidden="true"><i style="width:${pct}%;--c:${esc(barColor)}"></i></span>
+      </button>`;
   };
+
   return `
-    <nav class="home-rail" aria-label="Folders">
-      <button type="button" class="rail-item${cf.folder === 'all' ? ' active' : ''}" data-home-folder="all" aria-pressed="${cf.folder === 'all'}">${icon('folder')}<span>All folders</span><span class="count">${store.state.jobs.length}</span></button>
-      ${orderedFolders().map(([g, fs]) => `${g ? `<p class="rail-label">${esc(g)}</p>` : '<p class="rail-label">Other</p>'}${fs.map(item).join('')}`).join('')}
-      <button type="button" class="rail-item rail-manage" data-manage-folders>${icon('edit')}<span>Edit folders</span></button>
+    <nav class="army-strip" aria-label="Folders">
+      <button type="button" class="army-pill${cf.folder === 'all' ? ' active' : ''}" data-home-folder="all" aria-pressed="${cf.folder === 'all'}">
+        <span class="army-pill-top"><span>All folders</span></span>
+        <span class="army-pill-meta num">${allDone}/${allJobs.length} done</span>
+        <span class="army-bar" aria-hidden="true"><i style="width:${allPct}%;--c:${allPct === 100 && allJobs.length ? 'var(--ok-t)' : 'var(--accent)'}"></i></span>
+      </button>
+      ${folders.map(pill).join('')}
+      <button type="button" class="army-manage" data-manage-folders>${icon('edit')}<span>Edit folders</span></button>
     </nav>`;
 }
 
@@ -24004,8 +24457,10 @@ function renderCatalogView() {
     ? BULK_NO_RECIPE
     : (store.state.recipes.some(r => r.id === bulkRecipeChoice) ? bulkRecipeChoice : (store.state.recipes[0]?.id || BULK_NO_RECIPE));
 
-  // Home is the only tab with + New task. The bulk ways to add tasks are on the Tools tab.
-  setViewActions('catalog', addButtonHtml({ id: 'btn-new-job', label: 'New task', title: 'Create Paint Task (Press N)' }));
+  const queuedJobs = queuedJobsInOrder();
+  const hasUpNext = Boolean(upNextJob(queuedJobs));
+  // Keep Start painting as the one solid primary action on Home when Up next has a task.
+  setViewActions('catalog', addButtonHtml({ id: 'btn-new-job', label: 'New task', title: 'Create Paint Task (Press N)', secondary: hasUpNext }));
 
   // Counts for the status tabs cover the chosen folder, so they match what a tap shows.
   const inFolder = store.state.jobs.filter(j => cf.folder === 'all' || j.folderId === cf.folder);
@@ -24025,7 +24480,6 @@ function renderCatalogView() {
   if (cf.folder !== 'all') filterChips.push({ key: 'folder', label: store.getFolderName(cf.folder) });
   if (cf.status !== 'all') filterChips.push({ key: 'status', label: statusLabel[cf.status] || cf.status });
   if (cf.readiness !== 'all') filterChips.push({ key: 'readiness', label: cf.readiness === 'ready' ? 'All paints on hand' : 'Missing paint' });
-  const queuedJobs = queuedJobsInOrder();
 
   root.innerHTML = `
     <div class="home" data-home-view="${store.homeSub}">
@@ -24035,17 +24489,23 @@ function renderCatalogView() {
       </div>
 
       <div class="home-list">
-        <div class="home-bar">
-          <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: 'Tasks', count: store.state.jobs.length }, { value: 'queue', label: 'Queue', count: queuedJobs.length }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Home lists', { showCounts: true })}</div>
-          <div class="search-row home-tools">
-            <div class="search-wrap">
-              ${UI_ICONS.search}
-              <input id="cat-search-in" type="search" value="${esc(cf.search)}" placeholder="Search tasks, folders or paints" class="input" aria-label="Search tasks (press /)" />
-            </div>
-            ${filterButtonHtml('cat-filter-btn', filterChips.length)}
+        <div class="home-top">
+          <div class="home-seg-row">
+            <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: 'Tasks', count: store.state.jobs.length }, { value: 'queue', label: 'Queue', count: queuedJobs.length }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Home lists', { showCounts: true })}</div>
             <button id="btn-bulk-select" type="button" class="btn ${bulkSelectMode ? 'btn-primary' : 'btn-secondary'} icon-btn" aria-pressed="${bulkSelectMode}" aria-label="${bulkSelectMode ? 'Stop selecting tasks' : 'Select several tasks'}" title="Select several tasks to change them together">${UI_ICONS.select}</button>
           </div>
+          <div class="home-bar">
+            <div class="search-row home-tools">
+              <div class="search-wrap">
+                ${UI_ICONS.search}
+                <input id="cat-search-in" type="search" value="${esc(cf.search)}" placeholder="Search tasks, folders or paints" class="input" aria-label="Search tasks (press /)" />
+              </div>
+              ${filterButtonHtml('cat-filter-btn', filterChips.length)}
+            </div>
+          </div>
         </div>
+
+        ${armyStripHtml()}
 
         <div class="home-status">
           <div class="chips-row" role="group" aria-label="Status">
@@ -24056,14 +24516,9 @@ function renderCatalogView() {
             <select id="home-sort-sel" aria-label="Sort tasks">${SORTS.map(([k, l]) => `<option value="${k}" ${homeSort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
           </label>
         </div>
-        <div class="home-folders chips-row" role="group" aria-label="Folders">
-          <button type="button" class="chip ${cf.folder === 'all' ? 'active' : ''}" data-home-folder="all">All folders</button>
-          ${orderedFolders().flatMap(([, fs]) => fs).map(f => `<button type="button" class="chip ${cf.folder === f.id ? 'active' : ''}" data-home-folder="${esc(f.id)}">${esc(folderParts(f.name).name)}</button>`).join('')}
-        </div>
         ${filterChips.length ? `<div class="home-active">${filterChipsHtml(filterChips)}</div>` : ''}
 
         <div class="home-body">
-          ${folderRailHtml()}
           <div class="home-jobs-col">
             ${bulkSelectMode ? `
             <div id="bulk-select-bar" class="bulk-select-bar${selectedCount ? '' : ' is-empty'}">
@@ -24340,13 +24795,17 @@ function bindHomeEvents(root) {
   });
   document.getElementById('home-sort-sel').addEventListener('change', e => setHomeSort(e.target.value));
   root.querySelectorAll('[data-plan-session]').forEach(btn => btn.addEventListener('click', () => __modules['src/views/sessionStart.js'].openSessionStart()));
-  root.querySelector('[data-start-painting]')?.addEventListener('click', async e => {
-    const id = e.currentTarget.dataset.startPainting;
+  root.querySelectorAll('[data-open-run]').forEach(btn => btn.addEventListener('click', () => {
+    __modules['src/views/sessionStart.js'].openSessionStart({ jobId: btn.dataset.openRun, stepKey: btn.dataset.step });
+  }));
+  const startDeskForJob = async id => {
     const desk = __modules['src/views/deskMode.js'];
     if (__modules['src/state/timer.js'].isQuickSessionRunning() && store.state.activeTimer?.jobId === id) return desk.resumeQuickSession();
     if (store.state.activeTimer?.jobId !== id) await startTimerForJob(id, { silent: true });
     openDeskMode(id);
-  });
+  };
+  root.querySelector('[data-start-painting]')?.addEventListener('click', e => startDeskForJob(e.currentTarget.dataset.startPainting));
+  root.querySelectorAll('[data-quick-paint]').forEach(btn => btn.addEventListener('click', () => startDeskForJob(btn.dataset.quickPaint)));
   root.querySelector('[data-home-step-done]')?.addEventListener('click', async e => {
     const btn = e.currentTarget;
     btn.disabled = true;
@@ -24699,7 +25158,7 @@ function openJobModal(jobId) {
         ${isDone ? '' : `<button id="jm-toggle-queue" type="button" class="btn btn-lg ${queued ? 'btn-soft' : 'btn-secondary'}" aria-pressed="${queued}">${icon(queued ? 'check' : 'plus')}${queued ? 'In queue' : 'Add to queue'}</button>`}
       </div>
       <div class="jm-quiet">
-        ${isDone ? '' : `<button id="jm-plan-session" type="button" class="btn btn-ghost btn-sm">${icon('session')}Start painting</button>`}
+        ${!isDone && __modules['src/state/runs.js'].openSteps(job).length ? `<button id="jm-plan-session" type="button" class="btn btn-ghost btn-sm">${icon('layers')}Start a run</button>` : ''}
         <button id="jm-pull-paints" type="button" class="btn btn-ghost btn-sm" title="Checklist of paints to pull for this session">${icon('box')}Pull paints</button>
         ${queued && queueIds.indexOf(job.id) > 0 ? `<button id="jm-paint-next" type="button" class="btn btn-ghost btn-sm" title="Move to the top of the queue">${icon('up')}Paint next</button>` : ''}
         ${photos.length >= 2 ? `<button id="jm-compare-photos" type="button" class="btn btn-ghost btn-sm">${icon('swap')}Compare photos</button>` : ''}
@@ -25012,9 +25471,10 @@ function bindJobModalEvents(job) {
   });
 
   document.getElementById('jm-plan-session')?.addEventListener('click', () => {
+    const open = __modules['src/state/runs.js'].openSteps(job);
     closeModal();
-    if (__modules['src/state/timer.js'].isQuickSessionRunning()) return __modules['src/views/deskMode.js'].resumeQuickSession();
-    __modules['src/views/sessionStart.js'].startTask(job.id);
+    if (!open.length) return __modules['src/views/sessionStart.js'].openSessionStart();
+    __modules['src/views/sessionStart.js'].openSessionStart({ jobId: job.id, stepKey: open[0].stepKey });
   });
 
   document.getElementById('jm-paint-next')?.addEventListener('click', async () => {
@@ -28096,12 +28556,6 @@ function switchTab(tab) {
   renderActiveView();
 }
 
-// The header's Goals button and the Home tab both live on Home.
-function openGoals() {
-  store.homeSub = 'goals';
-  switchTab('catalog');
-}
-
 function updateHeaderAndNavBadges() {
   const badge = document.getElementById('storage-badge');
   if (badge) {
@@ -28127,9 +28581,6 @@ function updateHeaderAndNavBadges() {
           ? 'You have changes that are not in your sync file yet.'
           : 'Linked Local File & JSON Backup';
   }
-
-  const goalsBtn = document.getElementById('btn-goals');
-  if (goalsBtn) goalsBtn.classList.toggle('active', store.activeTab === 'catalog' && store.homeSub === 'goals');
 
   const activeQueueCount = store.state.jobs.filter(j => j.status !== 'done' && j.inQueue !== false).length;
   document.querySelectorAll('[data-badge-queue]').forEach(el => {
@@ -28696,7 +29147,6 @@ async function openBackupSyncModal() {
 // ==========================================================================
 function bindGlobalEvents() {
   bindMenuEvents();
-  document.getElementById('btn-goals')?.addEventListener('click', openGoals);
   document.querySelectorAll('[data-nav-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       // Tapping Home always lands on the task list, even from Goals.

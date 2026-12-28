@@ -111,3 +111,44 @@ test('with every task finished the Session tab says what to do next', async () =
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Paint Table: color-first Paint Pot Deck, live Run Sheet, Bench Alarm readout, and out-of-stock substitute', async () => {
+  const { context, page, errors } = await open();
+  await sessionTab(page);
+  await page.locator('.ss-pot').first().waitFor();
+
+  // Desktop pre-loads the top batch paint pot into the live Run Sheet for 1-tap launch.
+  assert.match(await page.locator('.ss-pot').first().textContent(), /Batch/);
+  assert.ok(await page.locator('.ss-stage .ss-run-slab').isVisible());
+  assert.ok(await page.locator('#ss-run').isEnabled());
+
+  // Bench Alarm starts Off and shows real clock time when armed (preset or custom).
+  assert.equal((await page.locator('#ss-alarm-readout').textContent()).trim(), 'Off');
+  await page.locator('[data-ss-limit="60"]').click();
+  assert.match(await page.locator('#ss-alarm-readout').textContent(), /^Rings at /);
+  await page.fill('#ss-custom-min', '45');
+  assert.match(await page.locator('#ss-alarm-readout').textContent(), /^Rings at /);
+  await page.locator('[data-ss-limit="open"]').click();
+  assert.equal((await page.locator('#ss-alarm-readout').textContent()).trim(), 'Off');
+
+  // Picking a mix paint pot switches the Run Sheet live and renders mix component chips.
+  const mixPot = page.locator('.ss-pot', { hasText: 'Mix' }).first();
+  await mixPot.click();
+  assert.ok(await page.locator('.ss-mix-chip').count() >= 2);
+
+  // Out-of-stock paint displays warning with closest in-stock substitute from rack.
+  await page.evaluate(async () => {
+    const s = window.__modules['src/state/store.js'].store;
+    const red = s.state.paints.find(p => /Mephiston Red/i.test(p.name));
+    if (red) red.stock = 'out';
+    await s.persist();
+    s.notify();
+  });
+  await page.locator('.ss-pot', { hasText: 'Mephiston Red' }).first().click();
+  assert.match(await page.locator('.ss-warn').textContent(), /out of stock/i);
+  assert.match(await page.locator('.ss-warn').textContent(), /Closest on hand:/);
+
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+

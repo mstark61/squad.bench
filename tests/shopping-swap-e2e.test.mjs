@@ -125,3 +125,147 @@ test('Manage folders from a new task keeps the form and picks the new folder; fr
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test('every rack row can be taken off the list, and an unused paint offers no dead-end swap', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+
+  // An Out paint a recipe uses, an Out one nothing uses, and a Low one.
+  await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    const paint = (id, stock) => ({ id, brand: 'Test', name: id, paintType: 'Base', hex: '#a01016', stock });
+    store.state.paints.push(paint('used', 'out'), paint('left_over', 'out'), paint('running_low', 'low'), paint('twin', 'in_stock'));
+    store.state.recipes.push({ id: 'rec', name: 'rec', folderId: '', tags: [], notes: '', sections: [
+      { id: 'sec', partName: 'Armor', steps: [{ id: 'st', technique: 'Base', paintId: 'used', components: [{ paintId: 'used', parts: 1 }] }] }
+    ] });
+    await store.persist();
+    store.notify();
+  });
+  const read = id => page.evaluate(i => {
+    const p = window.__modules['src/state/store.js'].store.getPaint(i);
+    return p && { stock: p.stock, offList: p.offList || '' };
+  }, id);
+  const openShopping = async () => {
+    await page.locator('[data-nav-tab="paints"]:visible').first().click();
+    await page.click('[data-paint-subtab="shopping"]');
+  };
+  const row = id => page.locator(`#view-paints [data-remove-rack="${id}"]`);
+  await openShopping();
+
+  await page.click('#view-paints [data-equiv-paint="left_over"]');
+  assert.match(await page.locator('#modal-body .eq-source').innerText(), /No recipe uses this paint/);
+  assert.equal(await page.locator('[data-eq-use]').count(), 0);
+  await page.keyboard.press('Escape');
+  await page.locator('#modal-root').waitFor({ state: 'hidden' });
+
+  for (const [id, stock] of [['used', 'out'], ['left_over', 'out'], ['running_low', 'low']]) {
+    await row(id).click();
+    await row(id).waitFor({ state: 'detached' });
+    assert.deepEqual(await read(id), { stock, offList: stock }, id);
+  }
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await row('running_low').waitFor();
+
+  await page.reload();
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await openShopping();
+  assert.equal(await row('used').count(), 0, 'it stays off after reopening');
+
+  // A new stock is a new reason to buy it.
+  await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    store.getPaint('used').stock = 'low';
+    await store.persist();
+    store.notify();
+  });
+  await row('used').waitFor();
+  assert.deepEqual(await read('used'), { stock: 'low', offList: '' });
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('paints a recipe added leave the list once nothing uses them', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+
+  const result = await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    const RT = window.__modules['src/state/recipeTools.js'];
+    const add = async name => {
+      const { recipe } = RT.buildRecipeFromSpec({ name, sections: [{ partName: 'Armor', steps: [{ paints: [{ brand: 'Test', name, hex: '#a01016' }] }] }] });
+      store.state.recipes.push(recipe);
+      await store.persist();
+      return { recipe, id: recipe.sections[0].steps[0].paintId };
+    };
+    const gone = await add('gone');
+    const marked = await add('marked');
+    const onTask = await add('on_task');
+    store.state.jobs.push({ id: 'j', title: 'j', modelCount: 1, status: 'built', appliedRecipeIds: [], paintIds: [onTask.id], completedSteps: [], batchMatrix: {}, stepSamples: [] });
+    store.getPaint(marked.id).stock = 'low';
+    await store.persist();
+    store.getPaint(marked.id).stock = 'out';
+    store.state.paints.push({ id: 'mine', brand: 'Test', name: 'mine', paintType: 'Base', hex: '#000000', stock: 'out' });
+    store.state.recipes = store.state.recipes.filter(r => ![gone, marked, onTask].some(x => x.recipe === r));
+    await store.persist();
+    return { gone: !!store.getPaint(gone.id), marked: !!store.getPaint(marked.id), onTask: !!store.getPaint(onTask.id), mine: !!store.getPaint('mine') };
+  });
+  assert.deepEqual(result, { gone: false, marked: true, onTask: true, mine: true });
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('deleting or converting a recipe in place clears what it added, and Undo restores it', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+
+  for (const how of ['delete', 'convert']) {
+    const ids = await page.evaluate(async how => {
+      const { store } = window.__modules['src/state/store.js'];
+      const RT = window.__modules['src/state/recipeTools.js'];
+      const { recipe } = RT.buildRecipeFromSpec({ name: how, sections: [{ partName: 'Armor', steps: [{ paints: [{ brand: 'Test', name: `${how} red`, hex: '#a01016', paintType: 'Base' }] }] }] });
+      store.state.recipes.push(recipe);
+      const paint = recipe.sections[0].steps[0].paintId;
+      store.state.jobs.push({ id: how, title: how, modelCount: 1, status: 'built', appliedRecipeIds: [recipe.id], paintIds: [paint], completedSteps: [], batchMatrix: {}, stepSamples: [] });
+      await store.persist();
+      store.notify();
+      return { recipe: recipe.id, paint };
+    }, how);
+    const state = () => page.evaluate(({ ids, how }) => {
+      const { store } = window.__modules['src/state/store.js'];
+      return { paint: !!store.getPaint(ids.paint), onTask: store.state.jobs.find(j => j.id === how).paintIds.includes(ids.paint) };
+    }, { ids, how });
+    if (how === 'delete') {
+      await page.locator('[data-nav-tab="recipes"]:visible').first().click();
+      await page.evaluate(id => {
+        const b = document.createElement('button');
+        b.dataset.deleteRecipe = id;
+        document.querySelector('#view-recipes').append(b);
+        b.click();
+      }, ids.recipe);
+      await page.getByRole('button', { name: 'Delete recipe', exact: true }).click();
+    } else {
+      await page.evaluate(id => {
+        const { store } = window.__modules['src/state/store.js'];
+        window.__modules['src/state/recipeTools.js'].openConvertModal({ recipe: store.state.recipes.find(r => r.id === id) });
+      }, ids.recipe);
+      await page.locator('input[name="cv-mode"][value="replace"]').check({ force: true });
+      await page.click('#cv-save');
+    }
+    await page.waitForFunction(id => !window.__modules['src/state/store.js'].store.getPaint(id), ids.paint);
+    assert.deepEqual(await state(), { paint: false, onTask: false }, how);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await page.waitForFunction(id => !!window.__modules['src/state/store.js'].store.getPaint(id), ids.paint);
+    assert.deepEqual(await state(), { paint: true, onTask: true }, how);
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
+});

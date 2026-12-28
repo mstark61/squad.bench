@@ -630,12 +630,14 @@ All recipe tools share an **owned-first matching engine**:
 
 **🛒 Shopping List (built automatically)**
 - What goes on it: Out paints, Low paints, and wishlist extras added from the catalog.
+- A paint that a recipe added as Out leaves the list and the rack by itself once nothing uses it (no recipe, task, journal entry or saved palette), for example after a substitute, **Replace the original** or deleting the recipe. Paints you added or marked Out yourself stay.
 - For each paint it shows **"Needed for: …"**, the active tasks that need it. A note counts the urgent paints.
 - The list is grouped by brand.
 - Buttons:
   - ✓ Bought sets the paint back to In Stock.
   - ✓ Bought → Rack adds a wishlist paint to your rack.
   - ⇄ Sub checks whether you already own an equivalent.
+  - ✕ takes any paint off the list. It stays in your rack with the same stock, and recipes don't change. It's listed again if its stock changes and it runs low or out again. **Undo** brings it back.
 - **📋 Copy Text List** copies a store checklist. If the clipboard isn't available, it downloads a `.txt` file instead.
 
 **📚 Master Catalog (2,831 paints)**
@@ -649,8 +651,10 @@ All recipe tools share an **owned-first matching engine**:
 
 **⇄ Color Equivalents finder (CIEDE2000)**
 - The **5 closest substitutes in your rack**, preferring the same finish.
-- **⇄ Use this** on a rack suggestion lists the recipes that use the paint. Tick the ones to change, or **Select all**. Tasks using those recipes follow, and **Undo** restores them.
+- **⇄ Use this** on a rack suggestion lists the recipes that use the paint. It only shows when a recipe uses it. Tick the ones to change, or **Select all**. Tasks using those recipes follow, and **Undo** restores them.
 - The **8 closest Master Catalog paints from other brands**, with + Rack and + Shop buttons.
+- **Brand** limits both lists to one brand. Picking the paint's own brand shows its other colors from that brand.
+- **Color distance** slider: move it left to show only closer matches, from any distance up to 98% or better.
 - Opens from paint cards, the Shopping List, task palettes, recipe steps, Desk Mode and the Photo Studio.
 
 **Add / Edit Paint**

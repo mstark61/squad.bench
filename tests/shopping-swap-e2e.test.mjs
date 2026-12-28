@@ -126,28 +126,34 @@ test('Manage folders from a new task keeps the form and picks the new folder; fr
   await page.close();
 });
 
-test('any Out paint can be removed from the list, and an unused one offers no dead-end swap', async () => {
+test('every rack row can be taken off the list, and an unused paint offers no dead-end swap', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(APP_URL);
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
 
-  // One Out paint is in a recipe; the other was left behind by one.
+  // An Out paint a recipe uses, an Out one nothing uses, and a Low one.
   await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
     const paint = (id, stock) => ({ id, brand: 'Test', name: id, paintType: 'Base', hex: '#a01016', stock });
-    store.state.paints.push(paint('used', 'out'), paint('left_over', 'out'), paint('twin', 'in_stock'));
+    store.state.paints.push(paint('used', 'out'), paint('left_over', 'out'), paint('running_low', 'low'), paint('twin', 'in_stock'));
     store.state.recipes.push({ id: 'rec', name: 'rec', folderId: '', tags: [], notes: '', sections: [
       { id: 'sec', partName: 'Armor', steps: [{ id: 'st', technique: 'Base', paintId: 'used', components: [{ paintId: 'used', parts: 1 }] }] }
     ] });
     await store.persist();
     store.notify();
   });
-  const has = id => page.evaluate(i => Boolean(window.__modules['src/state/store.js'].store.getPaint(i)), id);
-
-  await page.locator('[data-nav-tab="paints"]:visible').first().click();
-  await page.click('[data-paint-subtab="shopping"]');
+  const read = id => page.evaluate(i => {
+    const p = window.__modules['src/state/store.js'].store.getPaint(i);
+    return p && { stock: p.stock, offList: p.offList || '' };
+  }, id);
+  const openShopping = async () => {
+    await page.locator('[data-nav-tab="paints"]:visible').first().click();
+    await page.click('[data-paint-subtab="shopping"]');
+  };
+  const row = id => page.locator(`#view-paints [data-remove-rack="${id}"]`);
+  await openShopping();
 
   await page.click('#view-paints [data-equiv-paint="left_over"]');
   assert.match(await page.locator('#modal-body .eq-source').innerText(), /No recipe uses this paint/);
@@ -155,32 +161,28 @@ test('any Out paint can be removed from the list, and an unused one offers no de
   await page.keyboard.press('Escape');
   await page.locator('#modal-root').waitFor({ state: 'hidden' });
 
-  await page.click('#view-paints [data-remove-out="left_over"]');
-  await page.waitForFunction(() => !window.__modules['src/state/store.js'].store.getPaint('left_over'));
-  assert.equal(await has('used'), true);
+  for (const [id, stock] of [['used', 'out'], ['left_over', 'out'], ['running_low', 'low']]) {
+    await row(id).click();
+    await row(id).waitFor({ state: 'detached' });
+    assert.deepEqual(await read(id), { stock, offList: stock }, id);
+  }
   await page.getByRole('button', { name: 'Undo' }).click();
-  await page.waitForFunction(() => Boolean(window.__modules['src/state/store.js'].store.getPaint('left_over')));
+  await row('running_low').waitFor();
 
-  // A paint a recipe uses leaves the list but stays in the rack and the recipe.
-  const used = () => page.evaluate(() => {
-    const { store } = window.__modules['src/state/store.js'];
-    const p = store.getPaint('used');
-    return { stock: p.stock, offList: Boolean(p.offList), inRecipe: store.state.recipes.find(r => r.id === 'rec').sections[0].steps[0].paintId };
-  });
-  await page.click('#view-paints [data-remove-out="used"]');
-  await page.locator('#view-paints [data-remove-out="used"]').waitFor({ state: 'detached' });
-  assert.deepEqual(await used(), { stock: 'out', offList: true, inRecipe: 'used' });
   await page.reload();
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
-  assert.equal((await used()).offList, true, 'it stays off after reopening');
+  await openShopping();
+  assert.equal(await row('used').count(), 0, 'it stays off after reopening');
+
+  // A new stock is a new reason to buy it.
   await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
-    store.getPaint('used').stock = 'in_stock';
+    store.getPaint('used').stock = 'low';
     await store.persist();
-    store.getPaint('used').stock = 'out';
-    await store.persist();
+    store.notify();
   });
-  assert.equal((await used()).offList, false, 'running out again lists it again');
+  await row('used').waitFor();
+  assert.deepEqual(await read('used'), { stock: 'low', offList: '' });
   assert.deepEqual(errors, []);
   await page.close();
 });

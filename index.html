@@ -11432,7 +11432,9 @@ const store = {
   // A paint a recipe put in the rack as Out (`fromRecipe`) leaves again once
   // nothing uses it. Changing its stock makes it the painter's own entry.
   dropUnusedRecipePaints() {
-    for (const p of this.state.paints) if (p.offList && p.stock !== 'out') delete p.offList;
+    // `offList` is the stock a paint had when it was taken off the shopping
+    // list. A different stock puts it back in play.
+    for (const p of this.state.paints) if (p.offList && p.offList !== p.stock) delete p.offList;
     const added = this.state.paints.filter(p => p.fromRecipe);
     if (!added.length) return;
     for (const p of added) if (p.stock !== 'out') delete p.fromRecipe;
@@ -11660,7 +11662,7 @@ const store = {
       }));
 
     const lowItems = this.state.paints
-      .filter(p => p.stock === 'low')
+      .filter(p => p.stock === 'low' && !p.offList)
       .map(p => ({
         kind: 'rack',
         priority: 'low',
@@ -18666,7 +18668,7 @@ function shopRowHtml(item) {
       </div>
       <div class="sh-acts">
         ${item.kind === 'rack'
-          ? `${item.priority === 'out' ? `<button type="button" data-remove-out="${esc(p.id)}" class="btn btn-sm btn-ghost icon-btn" aria-label="Remove ${esc(p.name)} from shopping list" title="Remove">${icon('x')}</button>` : ''}
+          ? `<button type="button" data-remove-rack="${esc(p.id)}" class="btn btn-sm btn-ghost icon-btn" aria-label="Remove ${esc(p.name)} from shopping list" title="Remove">${icon('x')}</button>
              <button type="button" data-equiv-paint="${esc(p.id)}" class="btn btn-sm btn-ghost" title="Check if you already own an equivalent">${icon('swap')}Substitute</button>
              <button type="button" data-mark-bought-rack="${esc(p.id)}" class="btn btn-sm btn-soft">${icon('check')}Bought</button>`
           : `<button type="button" data-remove-extra="${esc(p.id)}" class="btn btn-sm btn-ghost icon-btn" aria-label="Remove ${esc(p.name)} from shopping list" title="Remove">${icon('x')}</button>
@@ -18776,14 +18778,12 @@ function renderShoppingSubView(container, shop) {
     });
   });
 
-  container.querySelectorAll('[data-remove-out]').forEach(btn => {
+  container.querySelectorAll('[data-remove-rack]').forEach(btn => {
     btn.addEventListener('click', async () => {
-      const p = store.getPaint(btn.dataset.removeOut);
+      const p = store.getPaint(btn.dataset.removeRack);
       if (!p) return;
       store.nameUndo(`Removed ${p.name} from shopping list`);
-      // A recipe still needs its paint, so that one stays in the rack as Out.
-      if (store.state.recipes.some(r => recipeStepsUsing(r, p.id).length)) p.offList = true;
-      else store.state.paints = store.state.paints.filter(x => x.id !== p.id);
+      p.offList = p.stock;
       await store.persist();
       store.notify();
     });
@@ -19497,7 +19497,7 @@ function openPaintModal(paintId = null) {
       paintType: fd.get('paintType') || 'Base',
       hex: normalizeHex(fd.get('hex')),
       stock: fd.get('stock'),
-      ...(existing?.offList ? { offList: true } : {})
+      ...(existing?.offList ? { offList: existing.offList } : {})
     };
     if (existing) {
       const idx = store.state.paints.findIndex(x => x.id === existing.id);

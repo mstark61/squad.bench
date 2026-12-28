@@ -2562,7 +2562,7 @@ const RAW_CATALOG = [
   ['Vallejo', 'Middle Stone', '70.882', 'Model Color', 'Base', '#968B56'],
   ['Vallejo', 'Sand Yellow', '70.916', 'Model Color', 'Layer', '#D6B86E'],
   ['Vallejo', 'Yellow Green', '70.954', 'Model Color', 'Layer', '#8FBD48'],
-  ['Vallejo', 'Transparent Yellow', '70.936', 'Model Color', 'Layer', '#E6C229'],
+  ['Vallejo', 'Transparent Green', '70.936', 'Model Color', 'Layer', '#2FA641'],
   ['Vallejo', 'Flat Brown', '70.984', 'Model Color', 'Base', '#5E3D2B'],
   ['Vallejo', 'Burnt Umber', '70.941', 'Model Color', 'Base', '#4A3428'],
   ['Vallejo', 'German Camo Black Brown', '70.822', 'Model Color', 'Base', '#362B24'],
@@ -2597,7 +2597,7 @@ const RAW_CATALOG = [
   ['Vallejo', 'New Wood', '70.770', 'Model Color', 'Layer', '#A87C4F'],
   ['Vallejo', 'Mahogany Ink', '70.828', 'Model Color', 'Shade', '#4A2418'],
   ['Vallejo', 'Flat Earth', '70.983', 'Model Color', 'Base', '#6B5038'],
-  ['Vallejo', 'Umber', '70.903', 'Model Color', 'Base', '#4A3828'],
+  ['Vallejo', 'Intermediate Blue', '70.903', 'Model Color', 'Base', '#575C5C'],
   ['Vallejo', 'Light Brown', '70.929', 'Model Color', 'Layer', '#9E6E46'],
   ['Vallejo', 'Orange Brown', '70.981', 'Model Color', 'Base', '#8C4E2B'],
   ['Vallejo', 'Flat Green', '70.968', 'Model Color', 'Base', '#3D6E3B'],
@@ -2648,7 +2648,7 @@ const RAW_CATALOG = [
   ['Vallejo', 'Green Sky', '70.974', 'Model Color', 'Layer', '#9BB8A8'],
   ['Vallejo', 'Military Green', '70.975', 'Model Color', 'Base', '#4A5E3B'],
   ['Vallejo', 'German Camo Dark Green', '70.979', 'Model Color', 'Base', '#32422F'],
-  ['Vallejo', 'Transparent Green', '70.938', 'Model Color', 'Layer', '#2E8C54'],
+  ['Vallejo', 'Transparent Blue', '70.938', 'Model Color', 'Layer', '#202F59'],
   ['Vallejo', 'Blue', '70.925', 'Model Color', 'Base', '#1D4E8C'],
   ['Vallejo', 'Ultramarine', '70.839', 'Model Color', 'Base', '#243D8C'],
   ['Vallejo', 'Royal Blue', '70.809', 'Model Color', 'Base', '#1F4287'],
@@ -8559,6 +8559,91 @@ return {
   clientToImageNorm, zoomAroundPoint, clampCropRect
 };
 })();
+// --- Module: src/data/paintFixes.js ---
+__modules['src/data/paintFixes.js'] = (function () {
+// Painters' racks and shopping lists hold their own copy of each paint. When the
+// catalog turns out to be wrong, this brings those copies up to date. A copy is
+// only changed while it still holds exactly what the old catalog said, so a
+// color or name the painter set themselves is left alone.
+const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
+
+// AK 3rd Gen colors before they were matched to AK's chart: SKU number + old hex.
+const AK_OLD = `
+11002F0EFE6 11003E4E6E5 11004EDE4C7 11005E2EAE3 11007B5B8B6 11008A5A39B 11009999287 1101084888C
+11011778896 11012B2BBC2 11013C2C7CA 110147C858B 110155B646B 110166C7A6E 110177A6E6E 110186D7175
+1101946494D 110208D877D 1102154585C 11022414548 110234B5056 11024626568 1102532363A 110262D2B2E
+11027262729 110281E1F21 11029161618 11030D8C7A8 11031D4BE92 11032E0CEA0 11033B59B6B 11034C9B17E
+11035D6B769 11036FCEB92 11037F7EC9C 11038F6DF76 11039D6C744 11040D4A542 11041F2B818 11042F5CC1D
+11043C49A28 11044F7D214 11045F8C300 11046FDE126 11047F5EA2E 11048F2F538 11050F2C6B0 11051F5D0BC
+11052DF9E82 11053E8AE92 11054C98569 11055E8AD7B 110569E5E48 11057D9CFC9 11058B8B899 11059F0B6C8
+11060D48FA2 11061E38B7D 11062C46E7C 11063965A5C 11064BA7C74 11065DF4284 11067B81D65 11069B89FD4
+110704E448A 110718F6FA8 11072411D6B 110736B2D7E 110744B195E 110757A224E 11076F5B895 11077F7923E
+11078F07224 11079ED5E1F 11080D94314 11082FA8228 110839E3838 11084B51B36 11085D42824 11086C92434
+11087C41E22 11088A3161C 11089BE1E24 11090DE3521 110918F1928 11092AE2426 110938A2E26 11094681921
+110957A2A2A 11096591632 110976E1E1E 110983B1518 11099C9702C 111009E6842 111018F4E26 111024F2D1D
+111037D3B22 111046E4228 11105A64D26 11106542A22 111075E2B1E 111084D2320 111093B2820 111105E3D2A
+11111422C22 11112332621 111133E2B24 11114C4B89E 11115B59B76 11116C4A366 111179E7338 11118B58438
+11119A88962 111206B553E 111218C7452 111228F8248 11123594230 111248A8054 11125665D4E 1112659543B
+111276E6648 111289EE042 11130A5C97D 111319ED4A4 111327B8A78 111334D594B 111348AA88E 111356C8F68
+111366BB344 1113782C43C 111389AB054 111396F7D38 11140549E3B 1114164B856 11142165E2E 111436AC496
+1114414854E 111453E8C44 111461D4D2B 11147576C35 11148495C2E 111494B6E44 111503B4F3B 111514D5236
+111522D4B43 11153183022 11154465242 111553B5436 111564B633E 111572F4229 11158445938 111593E5230
+111601D2920 11161A2C4D9 111624C8EB8 111634D6E8A 111643B4D5E 111655D758A 111663A6B9E 11167313942
+11169186E78 11170209EA8 11171168E9E 111722A8F9D 1117312648A 11174B5D6EB 111755EA9DE 111762E86C9
+111771D74B8 1117918479E 11180163B82 11181122E6B 111820F2559 111832D387A 111842A5EA8 111853E75BA
+11186285E82 111870E244D 11188142B47 1118908085A 11190143042 11191C99B3B 11192B0893D 111939E7338
+11194B8964A 111958F713D 111969A6842 11197B86A43 111986E5B52 111992E5B8C 11200428A8A 11201264E8A
+1120262387A 112039E3135 11204267A4E 11205387A44 11206E6E8EB 11207B8BEC4 11208858B91 11209CFD4D9
+11210989EA4 112117C8288 1121254595E 11213B81B22 11214155AB5 11215383A3E 112161E7E3E 11217E8B800
+11218E05A14 112195E4226 112200E8A96 11221B86E56 11222242528 11223141517 112245E247A 112254BB838
+1122616522B 11227B3161E 11228122959 112294A3121 113016E6146 113028C7559 113036A757A 113045E4636
+113054E5C3E 113063E4D34 113075B615A 113083B4736 113094E583E 11310586246 1131168785A 11312728264
+113137A7254 11314827A5C 113154A423A 11316383C40 11317736E61 11318B5A168 11319C2B078 11320A8945C
+113236C7250 11325B8A882 113267D6A4E 113278C7448 113285E342A 113296A3D32 113304D322A 113318F7A54
+11333E8E0C8 113344E5438 113357C9468 11336544032 11337A89260 113386E3B2E 11339424732 11340C2B088
+113415C6C78 113423B5438 11343B5A67E 1134463533C 11345B8CFA8 11346364A32 11347594232 113484A573B
+11349BFA880 1135046543A 113517A5B3E 113527C786C 11353948B76 11354A69872 113555E6648 1135654728A
+113575C6E4E 113583B4A32 11359543D30 11360242628 11361A8946E 11362B59E6E 11363C2AE82 11364445238
+113655C6C7A 11366B89B42 113674A5C36 113684A5734 11369523E2E 11370A89668 113713E4F32 11372EBEBE6
+11373595E3E 11374969E9A 113755C6466 11377C4B68C 11378CEC6A6 11381404A32 11382CFA896 113838C8066
+113843E322A 113855E4B38 113864E5438 113874C593A 11401C9896E 11402E8B59B 11403F2CCB8 114049E5E4A
+11405733E32 114062B1D1E 11407242629 114085C4436 11409C27A4E 114102B422E 11411628A54 11412466640
+114139E855E 114148A7E58 114154E6340 11416665D50 11417544032 114182E231E 1141966382E 114203B4D36
+114213D4730 11422968252 1142359615C 114245E6B5E 114254D594A 114264A5968 1142744543C 11428687A5C
+114298A845C 1143066603E 114315C728A 114323B4D63 11433595E3E 114346E3B2E 11435665640 114369E9276
+11437665A3E 114388C7E5C 114395E7285 11440B59E72`;
+
+// [brand, SKU on the saved copy, old name, old hex, correct SKU]
+const OLD_COPIES = [
+  ['Vallejo', '70.936', 'Transparent Yellow', '#E6C229', '70.936'],
+  ['Vallejo', '70.938', 'Transparent Green', '#2E8C54', '70.938'],
+  ['Vallejo', '70.903', 'Umber', '#4A3828', '70.903'],
+  // The sample rack once listed this paint under another paint's number.
+  ['AK Interactive', 'AK11112', 'Dark Prussian Blue', '#08085A', 'AK11189'],
+  ...AK_OLD.trim().split(/\s+/).map(e => ['AK Interactive', 'AK' + e.slice(0, 5), null, '#' + e.slice(5), 'AK' + e.slice(0, 5)])
+];
+
+const bySku = new Map(MASTER_PAINTS.map(p => [`${p.brand}::${p.productNumber}`, p]));
+const fixes = new Map();
+for (const [brand, sku, name, hex, rightSku] of OLD_COPIES) {
+  const key = `${brand}::${sku}`;
+  if (!fixes.has(key)) fixes.set(key, []);
+  fixes.get(key).push({ name, hex, right: bySku.get(`${brand}::${rightSku}`) });
+}
+
+function fixPaintCopy(p) {
+  const list = p && fixes.get(`${p.brand}::${p.productNumber}`);
+  if (!list) return p;
+  const hex = String(p.hex || '').toUpperCase();
+  const fix = list.find(f => f.right && f.hex === hex && (!f.name || f.name === p.name));
+  if (!fix) return p;
+  const { name, productNumber, hex: rightHex } = fix.right;
+  return { ...p, ...(fix.name ? { name, productNumber } : {}), hex: rightHex };
+}
+
+return { fixPaintCopy };
+})();
+
 // --- Module: src/utils/paintKey.js ---
 __modules['src/utils/paintKey.js'] = (function () {
 // One key per distinct paint. Use it wherever paints are matched for ownership,
@@ -9263,6 +9348,7 @@ __modules['src/db/storage.js'] = (function () {
 // File System Access API ("Link Local Sync File")
 // ==========================================================================
 const { normalizeHex } = __modules['src/utils/color.js'];
+const { fixPaintCopy } = __modules['src/data/paintFixes.js'];
 const { mergeSyncStates, createTracker, normalizeMeta } = __modules['src/sync/engine.js'];
 const syncTracker = createTracker();
 const DB_NAME = 'SquadBenchDB';
@@ -9502,7 +9588,7 @@ function migrateStateToV2(raw) {
     paintType: inferPaintType(p),
     hex: normalizeHex(p.hex),
     stock: ['in_stock', 'low', 'out'].includes(p.stock) ? p.stock : 'in_stock'
-  }));
+  })).map(fixPaintCopy);
 
   const recipes = (Array.isArray(raw.recipes) ? raw.recipes : []).map(r => ({
     ...r,
@@ -9639,7 +9725,7 @@ function migrateStateToV2(raw) {
     paints,
     recipes,
     jobs,
-    shoppingExtras: Array.isArray(raw.shoppingExtras) ? raw.shoppingExtras : [],
+    shoppingExtras: (Array.isArray(raw.shoppingExtras) ? raw.shoppingExtras : []).map(fixPaintCopy),
     palettes,
     goals: normalizeGoals(raw.goals),
     journal: normalizeJournal(raw.journal),

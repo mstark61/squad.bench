@@ -53,6 +53,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/utils/image.js` | Photo resizing, value filters, eyedropper |
 | `src/utils/photoPalette.js` | Finds parts, tones and main colors in a photo |
 | `src/utils/paletteEngine.js` | Color harmonies and palette rules |
+| `src/data/paintFixes.js` | Brings saved rack and shopping copies up to date when the catalog had a paint wrong |
 | `src/utils/paintKey.js` | Decides when two paints are the same paint: brand and name, plus the range for names the catalog uses twice |
 | `src/utils/paintTimes.js` | Model sizes, and logged time per model |
 

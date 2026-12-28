@@ -465,7 +465,7 @@ input[type="range"] { accent-color: var(--accent); }
 @page { size: letter; margin: 0.4in; }
 
 /* ==========================================================================
-   Home: up next, the queue, and every task
+   Tasks: up next, the queue, and every task
    Wide screens: bench (up next + queue) | folders | tasks. Phones: one column.
    ========================================================================== */
 .home { padding-top: 6px; }
@@ -2112,14 +2112,14 @@ button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-alig
       <div class="brand-mark">
         <div class="brand-logo" aria-hidden="true">SB</div>
         <div class="truncate">
-          <h1 class="brand-title truncate"><span class="brand-name">Squad Bench</span><span id="view-title">Home</span></h1>
+          <h1 class="brand-title truncate"><span class="brand-name">Squad Bench</span><span id="view-title">Tasks</span></h1>
           <p id="storage-badge" class="brand-sub truncate hide-xs"></p>
         </div>
       </div>
 
       <nav class="desktop-nav" aria-label="Main">
         <div class="nav-tabs-row">
-          <button type="button" data-nav-tab="catalog" class="nav-tab active">Home</button>
+          <button type="button" data-nav-tab="catalog" class="nav-tab active">Tasks</button>
           <button id="btn-open-desk-tab" type="button" class="nav-tab" title="Start painting (press S)">Session</button>
           <button type="button" data-nav-tab="recipes" class="nav-tab">Recipes</button>
           <button type="button" data-nav-tab="paints" class="nav-tab">Paints</button>
@@ -2163,7 +2163,7 @@ button.ach-toast { pointer-events: auto; width: 100%; cursor: pointer; text-alig
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Main">
     <div class="mobile-nav-grid">
-      <button type="button" data-nav-tab="catalog" class="mobile-nav-btn active"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+      <button type="button" data-nav-tab="catalog" class="mobile-nav-btn active"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>Tasks</span></button>
       <button type="button" id="btn-open-desk-mobile" class="mobile-nav-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span>Session</span></button>
       <button type="button" data-nav-tab="recipes" class="mobile-nav-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Recipes</span></button>
       <button type="button" data-nav-tab="paints" class="mobile-nav-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0c0-4.4 6.5-11 6.5-11z"/><path d="M12 18a3.5 3.5 0 0 1-3.5-3.5"/></svg><span>Paints</span></button>
@@ -11709,7 +11709,6 @@ const UI_ICONS = {
 
 // Line icons, all on a 24px grid. icon('play') returns the svg.
 const ICON_LINES = {
-  home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
   session: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/>',
   recipe: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   drop: '<path d="M12 3.5s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0c0-4.4 6.5-11 6.5-11z"/><path d="M12 18a3.5 3.5 0 0 1-3.5-3.5"/>',
@@ -17035,8 +17034,8 @@ function renderPlanView() {
     ${rows ? draftHtml(rows) : jobs.length ? pickerHtml() : `
     <div class="empty-state">
       <h2 class="ss-h">Nothing to paint yet.</h2>
-      <p class="sub">Add a task on Home and it shows up here.</p>
-      <button type="button" class="btn btn-primary" id="ss-home">Go to Home</button>
+      <p class="sub">Add a task on the Tasks tab and it shows up here.</p>
+      <button type="button" class="btn btn-primary" id="ss-home">Go to Tasks</button>
     </div>`}
   </div>`;
 
@@ -22835,7 +22834,7 @@ function openApplyRecipeModal(recipeId) {
             <span class="rec-row-action">Apply</span>
           </button>
         `).join('')}
-      </div>` : `<p class="rec-none">No tasks yet. Add one from Home first.</p>`}
+      </div>` : `<p class="rec-none">No tasks yet. Add one from the Tasks tab first.</p>`}
     </div>
   `);
 
@@ -23327,7 +23326,7 @@ function openMassAddModal() {
         </label>
         <label class="tk-check">
           <input type="checkbox" name="skipDupes" ${prefs.skipDupes === false ? '' : 'checked'} />
-          <span>Skip names already on Home</span>
+          <span>Skip names already in your tasks</span>
         </label>
       </div>
 
@@ -23454,7 +23453,7 @@ function openMassAddModal() {
     const shown = jobs.slice(0, 40);
     previewEl.innerHTML = `
       <p class="bulk-summary"><strong>${jobs.length}</strong> task${jobs.length === 1 ? '' : 's'} · ${models} model${models === 1 ? '' : 's'}${pts ? ` · ${pts} pts` : ''}
-        ${skipped.length ? `<span class="bulk-warn"> · ${skipped.length} skipped (already on Home or repeated)</span>` : ''}
+        ${skipped.length ? `<span class="bulk-warn"> · ${skipped.length} skipped (already in your tasks or repeated)</span>` : ''}
         ${needsFolderName ? '<span class="bulk-warn"> · name the new folder</span>' : ''}</p>
       ${opts.recipeIds.length ? `<p class="bulk-muted">Every task gets ${opts.recipeIds.map(id => `<strong>${esc(store.state.recipes.find(r => r.id === id)?.name || '')}</strong>`).join(' + ')} and ${jobs[0] ? jobs[0].paintIds.length : 0} paint${jobs[0] && jobs[0].paintIds.length === 1 ? '' : 's'}.</p>` : ''}
       <ul class="bulk-list">
@@ -24301,7 +24300,7 @@ function renderCatalogView() {
 
       <div class="home-list">
         <div class="home-bar">
-          <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: 'Tasks', count: store.state.jobs.length }, { value: 'queue', label: 'Queue', count: queuedJobs.length }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Home lists', { showCounts: true })}</div>
+          <div class="home-seg-wrap">${segHtml([{ value: 'jobs', label: 'Tasks', count: store.state.jobs.length }, { value: 'queue', label: 'Queue', count: queuedJobs.length }, { value: 'goals', label: 'Goals' }], store.homeSub, 'home-sub', 'Task lists', { showCounts: true })}</div>
           <div class="search-row home-tools">
             <div class="search-wrap">
               ${UI_ICONS.search}
@@ -27296,7 +27295,7 @@ const { store, icon, toast, showModal, closeModal, createBlankState } = __module
 const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe on the Tools tab to drop in text from a forum comment. You can start from a photo too.' },
-  { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Home lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
+  { tab: 'catalog', label: 'Tasks', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'This tab lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
   { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a color, part or task. Tap play and every model ready for that color joins one run. An alarm is optional.' },
   { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Up next card opens At the Desk: one model and paint at a time with a live timer and Done · Next to move through your run.' }
 ];
@@ -27332,7 +27331,7 @@ function openWelcome() {
     <div class="welcome-sheet">
       <p class="welcome-lead">Your hobby desk, organised. Track every model from box to done, and keep your recipes and paints in one place.</p>
       <ul class="row-list welcome-points">
-        ${point('home', 'Home', 'Your tasks, your queue, and an Up next card to start painting in one tap.')}
+        ${point('list', 'Tasks', 'Your tasks, your queue, and an Up next card to start painting in one tap.')}
         ${point('recipe', 'Recipes', 'Save step-by-step schemes, even from a forum post or photo.')}
         ${point('drop', 'Paint rack', 'Know what you own. Missing paints land on your shopping list.')}
         ${point('session', 'Focus mode', 'One step at a time, with a timer.')}
@@ -28333,7 +28332,7 @@ const { refreshPaintsView, notePaintsViewHidden, openPaintModal, openEquivalence
 const { renderStatsView } = __modules['src/views/statsView.js'];
 const { initAchievements } = __modules['src/views/achievementsView.js'];
 const { openDeskMode, closeDeskMode, renderDeskOverlay, reacquireDeskWakeLock } = __modules['src/views/deskMode.js'];
-const VIEW_TITLES = { catalog: 'Home', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats', plan: 'Session' };
+const VIEW_TITLES = { catalog: 'Tasks', recipes: 'Recipes', paints: 'Paints', tools: 'Tools', stats: 'Stats', plan: 'Session' };
 
 function switchTab(tab) {
   store.navigate = switchTab;

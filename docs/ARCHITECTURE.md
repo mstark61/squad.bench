@@ -93,7 +93,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/recipesView.js` | Recipes tab |
 | `src/views/queueView.js` | Moving tasks in the queue |
 | `src/views/bulkJobs.js` | Mass Add and task CSV |
-| `src/views/catalogView.js` | Home tab, the task panel and Photo Studio |
+| `src/views/catalogView.js` | Tasks tab, the task panel and Photo Studio |
 | `src/views/achievementsView.js` | Achievements |
 | `src/views/statsView.js` | Stats |
 | `src/views/welcomeTour.js` | Welcome sheet and tour |
@@ -103,7 +103,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/toolsView.js` | Tools tab |
 | `src/app.js` | Startup, tab switching, keyboard shortcuts, backup and sync screens |
 
-`catalog` is the old name for Home, `job` for a task, and `desk` for the painting screen. Saved data uses these names, so don't rename them there.
+`catalog` is the old name for the Tasks tab (some code still says `home`), `job` for a task, and `desk` for the painting screen. Saved data uses these names, so don't rename them there.
 
 ## How data flows
 

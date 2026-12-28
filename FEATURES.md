@@ -63,7 +63,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
 **Welcome & guided tour**
 - **Welcome sheet** on a first visit only: it appears when the app finds no saved data on this device, so anyone with a saved paint inventory never sees it. It shows four feature tiles (Tasks, Recipes, Paint rack, Focus desk), an offline/privacy note, a sign-off from Matthew, and three equal buttons:
   - **Take the 1-minute tour**
-  - **Explore the sample army** (keeps the sample data)
+  - **Explore the sample army** (keeps the sample data: Warhammer 40K, Star Wars: Legion, Bolt Action and Trench Crusade armies)
   - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder and opens Paints. **Undo** reverses it.
 - The sample data's achievements are recorded but not announced over the welcome.
 - **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Tasks → Session → Focus. The Session step spotlights the **Session** tab: pick a color or a task, tap play, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to the Tasks tab. Replay it from Tools › Help.

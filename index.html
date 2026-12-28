@@ -10919,13 +10919,143 @@ function addFinishedUnits({ folders, recipes, jobs }) {
   });
 }
 
+// Sample armies from other games, so the sample data isn't only Warhammer.
+// Each has one scheme shared by its units. A step is [paint, technique, note];
+// paints are 'brand letter:name' from the catalog.
+const DEMO_BRANDS = { c: 'Citadel / Warhammer', v: 'Vallejo', a: 'Army Painter' };
+const DEMO_GAMES = [
+  { key: 'clone', folderId: 'fld_sw', folder: 'Star Wars / Legion Clones', preset: 'pre_sw_clone_trooper', units: [
+    { key: 'clonetroop', title: 'Phase II Clone Troopers', models: 7, points: 62, stepsDone: 2, minutes: 55,
+      notes: 'White is on. Undersuit and visors next.' }
+  ] },
+  { key: 'empire', folderId: 'fld_sw_emp', folder: 'Star Wars / Galactic Empire', tags: ['legion', 'empire'],
+    scheme: 'Imperial Armour', parts: [
+      ['White Armour', [['c:Corax White', 'Basecoat', 'Two thin coats'], ['c:Apothecary White', 'Recess Shade', 'Only in the gaps']]],
+      ['Undersuit & Weapons', [['c:Abaddon Black', 'Basecoat', 'Joints, lenses and blasters'], ['c:Mechanicus Standard Grey', 'Edge Highlight', 'Blaster edges']]]
+    ], units: [
+      { key: 'storm', title: 'Stormtroopers', models: 7, points: 48, stepsDone: 3, minutes: 80, notes: 'Pick out the blaster edges and they are done.' },
+      { key: 'snow', title: 'Snowtroopers', models: 7, points: 52, stepsDone: 4, doneDaysAgo: 24, notes: 'Snow texture on the bases.' },
+      { key: 'scout', title: 'Scout Troopers', models: 4, points: 40, notes: 'Still on the sprue.' }
+    ] },
+  { key: 'rebel', folderId: 'fld_sw_reb', folder: 'Star Wars / Rebel Alliance', tags: ['legion', 'rebels'],
+    scheme: 'Rebel Fatigues', parts: [
+      ['Fatigues', [['c:Zandri Dust', 'Basecoat', 'Trousers and shirts'], ['c:Agrax Earthshade', 'All-Over Wash', '']]],
+      ['Vests & Gear', [['c:Steel Legion Drab', 'Basecoat', 'Vests and pouches'], ['c:Rhinox Hide', 'Basecoat', 'Boots and belts']]],
+      ['Skin & Blasters', [['c:Bugmans Glow', 'Basecoat', 'Faces and hands'], ['c:Abaddon Black', 'Basecoat', 'Blasters']]]
+    ], units: [
+      { key: 'rebels', title: 'Rebel Troopers', models: 7, points: 44, stepsDone: 2, minutes: 45, notes: 'Mix up the vest colours a little.' },
+      { key: 'fleet', title: 'Fleet Troopers', models: 7, points: 48, notes: 'Primed grey.' },
+      { key: 'commando', title: 'Rebel Commandos', models: 7, points: 60, unbuilt: true, recipe: false, notes: 'Build the sniper team separately.' }
+    ] },
+  { key: 'usa', folderId: 'fld_ba_us', folder: 'Bolt Action / US Army', tags: ['bolt-action', 'ww2'],
+    scheme: 'US Infantry 1944', parts: [
+      ['Uniform', [['v:English Uniform', 'Basecoat', 'Jacket'], ['v:US Field Drab', 'Basecoat', 'Trousers'], ['c:Agrax Earthshade', 'All-Over Wash', '']]],
+      ['Helmet & Kit', [['v:US Olive Drab', 'Basecoat', 'Helmet and packs'], ['v:Khaki', 'Layer', 'Webbing']]],
+      ['Skin & Weapons', [['v:Flat Flesh', 'Basecoat', ''], ['v:Flat Brown', 'Basecoat', 'Rifle stocks']]]
+    ], units: [
+      { key: 'usrifle', title: 'US Rifle Squad', models: 12, points: 132, stepsDone: 3, minutes: 100, notes: 'NCO gets a helmet stripe.' },
+      { key: 'usmmg', title: 'US .30 Cal Machine Gun Team', models: 3, points: 50, notes: 'Base all three on one stand.' }
+    ] },
+  { key: 'ger', folderId: 'fld_ba_de', folder: 'Bolt Action / German Army', tags: ['bolt-action', 'ww2'],
+    scheme: 'German Infantry Field Grey', parts: [
+      ['Uniform', [['v:German Fieldgrey', 'Basecoat', 'Tunic and trousers'], ['c:Nuln Oil', 'Recess Shade', '']]],
+      ['Helmet & Kit', [['v:German Grey', 'Basecoat', 'Helmet'], ['v:German Camo Black Brown', 'Basecoat', 'Boots and ammo pouches'], ['v:Khaki Grey', 'Layer', 'Bread bags']]],
+      ['Skin & Weapons', [['v:Flat Flesh', 'Basecoat', ''], ['v:Flat Brown', 'Basecoat', 'Rifle stocks']]]
+    ], units: [
+      { key: 'grenadier', title: 'Grenadier Squad', models: 10, points: 110, stepsDone: 7, doneDaysAgo: 52, notes: 'Varnished and based.' },
+      { key: 'mg42', title: 'MG42 Team', models: 3, points: 50, stepsDone: 1, minutes: 15, notes: '' }
+    ] },
+  { key: 'brit', folderId: 'fld_ba_uk', folder: 'Bolt Action / British Army', tags: ['bolt-action', 'ww2'], units: [
+    { key: 'british', title: 'British Infantry Section', models: 10, points: 110, unbuilt: true, recipe: false, notes: 'Clean mould lines and glue heads on.' }
+  ] },
+  { key: 'pilgrim', folderId: 'fld_tc_pil', folder: 'Trench Crusade / Trench Pilgrims', tags: ['trench-crusade', 'pilgrims'],
+    scheme: 'Penitent Sackcloth and Rust', parts: [
+      ['Robes', [['c:Steel Legion Drab', 'Basecoat', 'Sackcloth'], ['a:Strong Tone', 'All-Over Wash', ''], ['c:Ushabti Bone', 'Drybrush', 'Frayed edges']]],
+      ['Iron & Relics', [['c:Leadbelcher', 'Basecoat', 'Armour and chains'], ['c:Ryza Rust', 'Drybrush', 'Heavy on the lower plates'], ['c:Retributor Armour', 'Layer', 'Icons and reliquaries']]],
+      ['Purity Red', [['c:Khorne Red', 'Basecoat', 'Sashes and wax seals']]]
+    ], units: [
+      { key: 'prophet', title: 'War Prophet', models: 1, points: 90, stepsDone: 4, minutes: 65, tags: ['character'], notes: 'Freehand scripture on the banner.' },
+      { key: 'castigator', title: 'Castigator', models: 1, points: 50, notes: '' },
+      { key: 'pilgrims', title: 'Trench Pilgrims', models: 5, points: 150, stepsDone: 2, minutes: 40, notes: 'Vary the robe browns.' },
+      { key: 'prisoners', title: 'Ecclesiastic Prisoners', models: 3, points: 60, unbuilt: true, recipe: false, notes: 'Magnetise onto movement trays?' },
+      { key: 'nuns', title: 'Stigmatic Nuns', models: 2, points: 120, notes: 'Primed black.' }
+    ] },
+  { key: 'heretic', folderId: 'fld_tc_her', folder: 'Trench Crusade / Heretic Legion', tags: ['trench-crusade', 'heretics'],
+    scheme: 'Heretic Blackened Iron', parts: [
+      ['Greatcoats', [['c:Rhinox Hide', 'Basecoat', ''], ['c:Nuln Oil', 'All-Over Wash', '']]],
+      ['Armour', [['c:Leadbelcher', 'Basecoat', ''], ['c:Agrax Earthshade', 'All-Over Wash', 'Grimy, not shiny'], ['c:Warplock Bronze', 'Layer', 'Trim and icons']]],
+      ['Flesh & Cloth', [['c:Rakarth Flesh', 'Basecoat', 'Sickly skin'], ['c:Khorne Red', 'Basecoat', 'Banners and hoods']]]
+    ], units: [
+      { key: 'priest', title: 'Heretic Priest', models: 1, points: 80, stepsDone: 7, doneDaysAgo: 9, tags: ['character'], notes: 'Glow on the censer.' },
+      { key: 'heretics', title: 'Heretic Troopers', models: 5, points: 150, stepsDone: 2, minutes: 50, notes: 'Coats done on all five.' },
+      { key: 'anointed', title: 'Anointed Heavy Infantry', models: 2, points: 190, notes: '' },
+      { key: 'warwolf', title: 'War Wolf Assault Beast', models: 1, points: 140, unbuilt: true, recipe: false, notes: 'Pin the legs before gluing.' }
+    ] }
+];
+
+function addDemoGames({ folders, paints, recipes, jobs }, paintIdFor) {
+  let age = 0;
+  DEMO_GAMES.forEach(army => {
+    const preset = army.preset && PRESET_RECIPES.find(r => r.presetId === army.preset);
+    const parts = preset
+      ? preset.sections.map(sec => [sec.partName, sec.steps.map(st => [st.paints, st.technique, st.note, st.medium])])
+      : army.parts || [];
+    if (!folders.some(f => f.id === army.folderId)) folders.push({ id: army.folderId, name: army.folder, targetPoints: 500 });
+    let n = 0;
+    const sections = parts.map(([partName, list], s) => ({
+      id: `sec_${army.key}_${s + 1}`,
+      partName,
+      steps: list.map(([paint, technique, note, medium]) => {
+        const refs = Array.isArray(paint) ? paint
+          : [{ brand: DEMO_BRANDS[paint[0]], name: paint.slice(2) }];
+        const components = refs.map(c => ({ paintId: paintIdFor(c), parts: c.parts || 1 }));
+        return { id: `st_${army.key}_${++n}`, paintId: components[0].paintId, components, technique, medium: medium || '', note: note || '' };
+      })
+    }));
+    const steps = sections.flatMap(sec => sec.steps);
+    const recipeId = `rec_demo_${army.key}`;
+    if (steps.length) {
+      recipes.push({ id: recipeId, name: preset ? preset.name : army.scheme, folderId: army.folderId,
+        tags: preset ? [...preset.tags] : [...army.tags], notes: preset ? preset.notes : '', sections });
+    }
+    army.units.forEach(unit => {
+      const applied = unit.recipe !== false && steps.length > 0;
+      const done = applied ? steps.slice(0, unit.stepsDone || 0) : [];
+      const finished = done.length > 0 && done.length === steps.length;
+      // Older than the 40K tasks, so those stay at the top of the list.
+      const at = Date.now() - 86400000 * (15 + age++);
+      jobs.push({
+        id: `job_demo_${unit.key}`,
+        title: unit.title,
+        modelCount: unit.models,
+        points: unit.points,
+        folderId: army.folderId,
+        tags: [...(army.tags || preset.tags), ...(unit.tags || [])],
+        status: finished ? 'done' : unit.unbuilt ? 'not_ready' : 'ready',
+        paintIds: applied ? [...new Set(steps.flatMap(st => st.components.map(c => c.paintId)))] : [],
+        appliedRecipeIds: applied ? [recipeId] : [],
+        completedSteps: done.map(st => st.id),
+        ...(finished ? { completedAt: isoDaysAgo(unit.doneDaysAgo) } : {}),
+        batchMatrix: {},
+        subAssemblies: [],
+        timeLogs: unit.minutes ? [{ id: `tl_demo_${unit.key}`, minutes: unit.minutes, date: isoDaysAgo(10 + age), source: 'manual', note: '' }] : [],
+        photos: [],
+        notes: unit.notes,
+        createdAt: at - 86400000 * 3,
+        updatedAt: finished ? Date.now() - 86400000 * unit.doneDaysAgo : at
+      });
+    });
+  });
+}
+
 function addDemoArmy({ folders, paints, recipes, jobs }) {
   const paintIdFor = ref => {
-    const key = paintKey(ref);
+    const m = MASTER_PAINTS.find(p => paintKey(p) === paintKey(ref)) ||
+      MASTER_PAINTS.find(p => p.name.toLowerCase() === ref.name.toLowerCase());
+    // Match on the catalog entry, which knows a Contrast or Air paint from its standard namesake.
+    const key = paintKey(m || ref);
     const owned = paints.find(p => paintKey(p) === key);
     if (owned) return owned.id;
-    const m = MASTER_PAINTS.find(p => paintKey(p) === key) ||
-      MASTER_PAINTS.find(p => p.name.toLowerCase() === ref.name.toLowerCase());
     const id = `pnt_${paints.length + 1}`;
     paints.push({ id, brand: m?.brand || ref.brand, name: m?.name || ref.name, productNumber: m?.productNumber || '',
       setName: m?.setName || '', paintType: m?.paintType || 'Layer', hex: m?.hex || '#64748B', stock: 'in_stock' });
@@ -10970,13 +11100,13 @@ function addDemoArmy({ folders, paints, recipes, jobs }) {
     });
   });
   addFinishedUnits({ folders, recipes, jobs });
+  addDemoGames({ folders, paints, recipes, jobs }, paintIdFor);
 }
 
 function createSeedState() {
   const folders = [
     { id: 'fld_sm', name: '40K / Space Marines', targetPoints: 1000 },
     { id: 'fld_tyr', name: '40K / Tyranids', targetPoints: 500 },
-    { id: 'fld_sw', name: 'Star Wars / Legion Clones', targetPoints: 800 },
     { id: 'fld_terrain', name: 'Terrain & Bases', targetPoints: 0 }
   ];
 

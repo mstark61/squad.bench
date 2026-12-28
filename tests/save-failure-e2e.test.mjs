@@ -93,3 +93,31 @@ test('a save that finishes late does not delete the fallback copy of a newer one
   assert.equal(await firstTitle(page), 'Second');
   await page.context().close();
 });
+
+test('an earlier save that finishes late does not say a newer failed one was saved', async () => {
+  const page = await openApp();
+  await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    const full = () => { throw new DOMException('full', 'QuotaExceededError'); };
+    const put = IDBObjectStore.prototype.put;
+    // The first save reaches the database; the one made while it is under way fails
+    const started = new Promise(resolve => {
+      IDBObjectStore.prototype.put = function (...args) {
+        const request = put.apply(this, args);
+        // Keep its transaction open, so it finishes after the next save
+        for (let i = 0; i < 3000; i++) this.count();
+        IDBObjectStore.prototype.put = full;
+        Storage.prototype.setItem = full;
+        resolve();
+        return request;
+      };
+    });
+    const first = store.persist();
+    await started;
+    await Promise.all([first, store.persist()]);
+  });
+  assert.equal(await page.evaluate(() => window.__modules['src/state/store.js'].store.storageMode), 'Session Memory');
+  await warnings(page).waitFor();
+  assert.match(await page.locator('#storage-badge').textContent(), /not saved/);
+  await page.context().close();
+});

@@ -11485,9 +11485,12 @@ const store = {
     this.dropUnusedRecipePaints();
     const wasSaving = this.storageMode !== 'Session Memory';
     // Saving stamps the state before its first await, so record right after it starts.
+    const save = this.lastSave = (this.lastSave || 0) + 1;
     const saving = savePersistedState(this.state);
     this.recordUndo(opts.undo);
-    this.storageMode = await saving;
+    const mode = await saving;
+    // Saves can finish out of order: only the newest says how saving is going.
+    if (save === this.lastSave) this.storageMode = mode;
     // Warn once when saving stops working, not on every edit after that.
     if (this.storageMode === 'Session Memory' && wasSaving) {
       notice('Your changes are not being saved: this device may be out of space. Open Sync and save a sync file before closing.', 'error', { page: true });

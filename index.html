@@ -19010,22 +19010,46 @@ function renderMasterCatalogSubView(container) {
 // ==========================================================================
 // Perceptual Cross-Brand Equivalence Finder Modal (CIEDE2000)
 // ==========================================================================
+// The slider's far end. Below it, the value is how many points under a 100%
+// match a paint may be.
+const EQ_ANY_DISTANCE = 41;
 function openEquivalenceModal(sourcePaint, opts = {}) {
   if (!sourcePaint) return;
   const hex = normalizeHex(sourcePaint.hex);
 
-  const rackMatches = findClosestPaints(hex, store.state.paints, {
-    limit: 5,
-    excludeId: sourcePaint.id || null,
-    onlyInStock: false,
-    preferredType: sourcePaint.paintType || null
-  });
+  // Kept on `opts`, so the filters survive the window redrawing itself (after
+  // adding a paint, or coming back from a swap) and reset when it's closed.
+  const filters = opts.filters || { brand: '', distance: EQ_ANY_DISTANCE };
+  opts = { ...opts, filters };
+  const sameType = sourcePaint.paintType || null;
+  const brands = [...new Set([...store.state.paints, ...MASTER_PAINTS].map(p => p.brand).filter(Boolean))]
+    .sort((x, y) => x.localeCompare(y));
+  if (filters.brand && !brands.includes(filters.brand)) filters.brand = '';
 
-  const crossBrandMatches = findClosestPaints(hex, MASTER_PAINTS, {
-    limit: 8,
-    excludeBrand: sourcePaint.brand || null,
-    preferredType: sourcePaint.paintType || null
-  });
+  // Every candidate for the chosen brand, closest first. The slider only
+  // trims these lists, so dragging it doesn't match every paint again.
+  let rackRanked = [];
+  let catalogRanked = [];
+  const rank = () => {
+    const ofBrand = p => !filters.brand || p.brand === filters.brand;
+    rackRanked = findClosestPaints(hex, store.state.paints.filter(ofBrand), {
+      limit: Infinity,
+      excludeId: sourcePaint.id || null,
+      preferredType: sameType
+    });
+    // With no brand picked, the catalog list is for other brands. Picking the
+    // paint's own brand shows that brand's other colors.
+    const self = paintKey(sourcePaint);
+    catalogRanked = findClosestPaints(hex, MASTER_PAINTS.filter(p => ofBrand(p) && paintKey(p) !== self), {
+      limit: Infinity,
+      excludeBrand: filters.brand ? null : sourcePaint.brand || null,
+      preferredType: sameType
+    });
+  };
+  const within = (list, limit) => (filters.distance >= EQ_ANY_DISTANCE
+    ? list
+    : list.filter(m => m.similarity >= 100 - filters.distance)).slice(0, limit);
+  const distanceLabel = () => (filters.distance >= EQ_ANY_DISTANCE ? 'Any' : `${100 - filters.distance}% match or better`);
 
   // Only a paint in the rack can be in a recipe, so only that can be swapped.
   const canSwap = Boolean(sourcePaint.id && store.getPaint(sourcePaint.id));
@@ -19034,17 +19058,13 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
   const pairHtml = other => `<div class="pair" aria-hidden="true"><i style="background:${esc(hex)}"></i><i style="background:${esc(other)}"></i></div>`;
   const scoreHtml = (m, extra) => `<div class="eq-score" title="CIEDE2000 ΔE = ${m.deltaE}"><strong class="num">${m.similarity}%</strong><span class="num">${extra}</span></div>`;
 
-  showModal(`Substitutes for ${sourcePaint.name}`, `
-    <div class="stack-lg">
-      <div class="eq-source">
-        <div class="pr-swatch eq-target" style="background-color:${esc(hex)};"></div>
-        <div class="pr-text">
-          <p class="pr-name">${esc(sourcePaint.name)}</p>
-          <p class="pr-sub">${esc(sourcePaint.brand || 'Sampled color')} · <span class="mono">${esc(hex)}</span></p>
-          <p class="pr-sub">Each pair shows this paint on the left and the match on the right.</p>
-        </div>
-      </div>
-
+  const resultsHtml = () => {
+    const rackMatches = within(rackRanked, 5);
+    const catalogMatches = within(catalogRanked, 8);
+    const tooFar = 'Nothing this close. Move the slider right to see more.';
+    const rackEmpty = () => (rackRanked.length ? tooFar
+      : filters.brand ? `No other ${esc(filters.brand)} paints in your rack.` : 'No other paints in your rack yet.');
+    return `
       <section>
         <h3 class="group-head">In your rack</h3>
         ${rackMatches.length ? `<ul class="row-list">${rackMatches.map(m => `
@@ -19058,12 +19078,12 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
             </div>
             ${scoreHtml(m, esc(m.label))}
           </li>
-        `).join('')}</ul>` : `<p class="sub">No other paints in your rack yet.</p>`}
+        `).join('')}</ul>` : `<p class="sub">${rackEmpty()}</p>`}
       </section>
 
       <section>
-        <h3 class="group-head">Other brands</h3>
-        <ul class="row-list">${crossBrandMatches.map(m => {
+        <h3 class="group-head">${filters.brand ? 'In the catalog' : 'Other brands'}</h3>
+        ${catalogMatches.length ? `<ul class="row-list">${catalogMatches.map(m => {
           const owned = ownedKeys.has(paintKey(m.paint));
           return `
             <li class="eq-row">
@@ -19082,8 +19102,39 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
               ${scoreHtml(m, `ΔE ${m.deltaE}`)}
             </li>
           `;
-        }).join('')}</ul>
+        }).join('')}</ul>` : `<p class="sub">${catalogRanked.length ? tooFar : 'No other paints from this brand in the catalog.'}</p>`}
       </section>
+    `;
+  };
+
+  rank();
+  showModal(`Substitutes for ${sourcePaint.name}`, `
+    <div class="stack-lg">
+      <div class="eq-source">
+        <div class="pr-swatch eq-target" style="background-color:${esc(hex)};"></div>
+        <div class="pr-text">
+          <p class="pr-name">${esc(sourcePaint.name)}</p>
+          <p class="pr-sub">${esc(sourcePaint.brand || 'Sampled color')} · <span class="mono">${esc(hex)}</span></p>
+          <p class="pr-sub">Each pair shows this paint on the left and the match on the right.</p>
+        </div>
+      </div>
+
+      <div class="cl-match">
+        <div>
+          <label class="field-label" for="eq-brand">Brand</label>
+          <select id="eq-brand" class="select select-sm">
+            <option value="">All brands</option>
+            ${brands.map(b => `<option value="${esc(b)}" ${b === filters.brand ? 'selected' : ''}>${esc(b)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="eq-distance">Color distance: <span id="eq-distance-label" class="num">${distanceLabel()}</span></label>
+          <input id="eq-distance" class="cl-range" type="range" min="2" max="${EQ_ANY_DISTANCE}" step="1" value="${filters.distance}" aria-valuetext="${distanceLabel()}" />
+          <div class="cl-range-ends" aria-hidden="true"><span>Closer</span><span>Farther</span></div>
+        </div>
+      </div>
+
+      <div id="eq-results" class="stack-lg">${resultsHtml()}</div>
       ${opts.onBack ? `
         <div class="modal-foot">
           <button id="eq-back-btn" type="button" class="btn btn-primary">${esc((opts.backLabel || 'Back').replace(/^←\s*/, ''))}</button>
@@ -19094,13 +19145,32 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
 
   const body = document.getElementById('modal-body');
   document.getElementById('eq-back-btn')?.addEventListener('click', () => opts.onBack());
-  body.querySelectorAll('[data-eq-use]').forEach(btn => {
-    btn.addEventListener('click', () => openSwapRecipesModal(sourcePaint, btn.dataset.eqUse, opts));
+  // Only the matches redraw when a filter changes, so a drag isn't cut off.
+  const results = body.querySelector('#eq-results');
+  const redraw = () => { results.innerHTML = resultsHtml(); };
+  body.querySelector('#eq-brand').addEventListener('change', e => {
+    filters.brand = e.target.value;
+    rank();
+    redraw();
   });
-  body.querySelectorAll('[data-eq-add-rack]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const mp = MASTER_PAINTS.find(x => x.catalogId === btn.dataset.eqAddRack);
-      if (!mp) return;
+  body.querySelector('#eq-distance').addEventListener('input', e => {
+    filters.distance = Number(e.target.value);
+    body.querySelector('#eq-distance-label').textContent = distanceLabel();
+    e.target.setAttribute('aria-valuetext', distanceLabel());
+    redraw();
+  });
+
+  // One listener covers the rows each redraw puts in.
+  results.addEventListener('click', async e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const { eqUse, eqAddRack, eqAddShop } = btn.dataset;
+    if (eqUse) {
+      openSwapRecipesModal(sourcePaint, eqUse, opts);
+    } else if (eqAddRack) {
+      const mp = MASTER_PAINTS.find(x => x.catalogId === eqAddRack);
+      if (!mp || btn.disabled) return;
+      btn.disabled = true; // a quick double tap must not add the paint twice
       store.state.paints.push({
         id: uid('pnt'),
         brand: mp.brand,
@@ -19114,12 +19184,8 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
       await store.persist();
       store.notify();
       openEquivalenceModal(sourcePaint, opts);
-    });
-  });
-
-  body.querySelectorAll('[data-eq-add-shop]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const mp = MASTER_PAINTS.find(x => x.catalogId === btn.dataset.eqAddShop);
+    } else if (eqAddShop) {
+      const mp = MASTER_PAINTS.find(x => x.catalogId === eqAddShop);
       if (!mp) return;
       store.state.shoppingExtras = store.state.shoppingExtras || [];
       store.state.shoppingExtras.push({
@@ -19133,7 +19199,7 @@ function openEquivalenceModal(sourcePaint, opts = {}) {
       });
       await store.persist();
       store.notify();
-    });
+    }
   });
 }
 

@@ -651,6 +651,8 @@ All recipe tools share an **owned-first matching engine**:
 - The **5 closest substitutes in your rack**, preferring the same finish.
 - **⇄ Use this** on a rack suggestion lists the recipes that use the paint. Tick the ones to change, or **Select all**. Tasks using those recipes follow, and **Undo** restores them.
 - The **8 closest Master Catalog paints from other brands**, with + Rack and + Shop buttons.
+- **Brand** limits both lists to one brand. Picking the paint's own brand shows its other colors from that brand.
+- **Color distance** slider: move it left to show only closer matches, from any distance up to 98% or better.
 - Opens from paint cards, the Shopping List, task palettes, recipe steps, Desk Mode and the Photo Studio.
 
 **Add / Edit Paint**

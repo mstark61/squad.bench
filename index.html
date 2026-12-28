@@ -882,17 +882,32 @@ button.upnext-title:hover { color: var(--accent-text); }
 .ss-row .task-name, .ss-row .task-sub { white-space: normal; overflow-wrap: anywhere; }
 .ss-row .btn, .ss-running .btn { flex: none; }
 .ss-reason { display: block; font-size: 13px; font-weight: 650; color: var(--accent-text); }
+.ss-top { display: flex; flex-direction: column; gap: 12px; }
+.ss-clock { flex: none; min-width: 48px; }
+.ss-views { display: flex; }
+.ss-views > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
+.ss-top + #ss-list { margin-top: -16px; }
+.ss-color { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.ss-color .ss-open { flex: 1; min-width: 0; width: 100%; text-align: left; }
+.ss-open > .ico { flex: none; width: 18px; height: 18px; color: var(--text-muted); }
+.ss-play { flex: none; width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); color: var(--accent-text); }
+.ss-play:hover { background: var(--bg-surface); }
+.ss-play .ico { width: 18px; height: 18px; }
+.ss-later { margin: 24px 0 4px; }
+.ss-none { padding: 12px 0; }
+.ss-go { position: sticky; bottom: calc(12px + var(--ss-dock, 0px)); border-radius: var(--radius-lg); background: var(--bg-canvas); }
+.ss-go .btn { width: 100%; }
+@media (max-width: 899px) { .ss-go { --ss-dock: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); } }
 .ss-custom { display: flex; align-items: center; gap: 8px; }
 .ss-custom .input { width: 88px; min-height: 44px; }
-.ss-limit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.ss-limit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .ss-limit .switch { display: flex; flex: 1 1 260px; }
 .ss-limit .switch > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; font-variant-numeric: tabular-nums; }
 .ss-limit .switch > button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
 .ss-running { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--bg-surface); }
 .ss-more { padding: 12px 0; }
-.ss-tasks .link-btn { display: flex; min-height: 36px; padding: 0; }
-.ss-steps { margin: 0 0 8px 20px; }
-.ss-steps button.ss-row { width: 100%; min-height: 56px; text-align: left; }
+.ss-steps { margin: 0 0 8px 20px; border-top: 1px solid var(--line); }
+.ss-steps .ss-row { min-height: 60px; }
 label.ss-row { cursor: pointer; }
 label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 .ss-run-head { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
@@ -15957,7 +15972,7 @@ async function renderDeskOverlay() {
       <ul class="row-list">
         ${rows.map((r, i) => `<li><button type="button" data-desk-run="${i}" class="desk-run-card${r.jobId === job.id && current?.stepKey === r.stepKey ? ' active' : ''}">
           <span class="swatch-box" style="background:${esc(run.hex)}"></span>
-          <span class="task-text"><span class="task-name">${esc(r.job.title)}</span><span class="task-sub">${r.left ? `${many(r.left, 'model')} to go` : 'Done'}</span></span>
+          <span class="task-text"><span class="task-name">${esc(r.job.title)}</span><span class="task-sub">${r.left ? `${many(r.left, 'model')} to go` : 'Done'}${rows.filter(x => x.jobId === r.jobId).length > 1 && r.partName ? `, ${esc(r.partName)}` : ''}</span></span>
           ${r.left ? '' : icon('check')}
         </button></li>`).join('')}
       </ul>`;
@@ -16198,7 +16213,7 @@ async function renderDeskOverlay() {
         ${run ? `<aside id="desk-paint-runs-panel" class="desk-runs-panel" aria-label="This run">
           <div class="section-head">
             <h2 class="section-title">This run <span class="count">${run.items.length}</span></h2>
-            <span class="sub">${esc(run.technique)}</span>
+            <span class="sub">${esc(run.technique || '')}</span>
           </div>
           ${runHtml}
         </aside>` : ''}
@@ -16577,9 +16592,10 @@ return { unfinished, openSteps, modelsLeft, buildRun, orderRun, nextRuns, allRow
 // --- Module: src/views/sessionStart.js ---
 __modules['src/views/sessionStart.js'] = (function () {
 // ==========================================================================
-// Session tab: pick a step, see the run it makes across your tasks, start it.
+// Session tab: pick a color, part or task, and start painting it on every
+// model that needs it.
 // ==========================================================================
-const { store, esc, toast, icon, tileHtml, jobColors } = __modules['src/state/store.js'];
+const { store, esc, toast, icon, UI_ICONS, tileHtml, jobColors } = __modules['src/state/store.js'];
 const Runs = __modules['src/state/runs.js'];
 const timer = __modules['src/state/timer.js'];
 
@@ -16587,8 +16603,13 @@ const LS_KEY = 'squadbench_session_wizard_v1'; // kept from the old planner, so 
 const LIMITS = ['open', 30, 60, 90];
 const LIST_MAX = 100;
 
-let openTask = '';   // task whose steps are listed
-let draft = null;    // the run being looked at: { jobId, stepKey, picked: Map }
+const VIEW_KEY = 'squadbench_session_view';
+const VIEWS = [['color', 'Color'], ['part', 'Part'], ['task', 'Task']];
+
+let expanded = '';     // part or task whose colors are listed
+let query = '';
+let limitOpen = false;
+let draft = null;      // the run being looked at: { key, part, first, picked: Map }
 
 function savedLimit() {
   try {
@@ -16604,10 +16625,12 @@ function saveLimit(value) {
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const rowKey = r => `${r.jobId}::${r.stepKey}`;
 
 function openSessionStart() {
   draft = null;
+  query = '';
+  expanded = '';
+  limitOpen = false;
   if (store.activeTab !== 'plan') {
     store.navigate?.('plan');
     window.scrollTo(0, 0);
@@ -16651,8 +16674,10 @@ async function startTask(jobId) {
 async function startRun(rows, startRow) {
   if (!rows.length) return;
   const ordered = Runs.orderRun(rows, startRow);
-  const items = ordered.map(r => ({ jobId: r.jobId, stepKey: r.stepKey, models: r.models }));
-  const run = { recipeId: startRow.recipeId, stepKey: startRow.stepKey, paintKey: startRow.paintKey, label: startRow.label, technique: startRow.technique, partName: startRow.partName, hex: startRow.hex };
+  const items = ordered.map(r => ({ jobId: r.jobId, stepKey: r.stepKey, models: r.models, partName: r.partName }));
+  // Named only when every task in the run shares it.
+  const shared = field => (ordered.every(r => r[field] === startRow[field]) ? startRow[field] : '');
+  const run = { recipeId: startRow.recipeId, stepKey: startRow.stepKey, paintKey: startRow.paintKey, label: startRow.label, technique: shared('technique'), partName: shared('partName'), hex: startRow.hex };
   const current = timer.isQuickSessionRunning() ? timer.getSessionToolsState().activePlan : null;
   if (current) {
     // Keep what this session already got done, so its totals still add up.
@@ -16662,94 +16687,255 @@ async function startRun(rows, startRow) {
     startClock({ kind: 'quick', startedAt: Date.now(), startedDone: [], run: { ...run, from: 0 }, items }, savedLimit());
   }
   draft = null;
-  openTask = '';
+  query = '';
+  expanded = '';
   await paint(items[0].jobId, items[0].stepKey);
 }
 
-function nextText(step) {
-  if (!step) return 'No recipe yet';
-  return `Next: ${[step.step.technique, step.info.label].filter(Boolean).join(' ')}${step.partName ? `, ${step.partName}` : ''}`;
+const rowKey = r => `${r.jobId}::${r.stepKey}`;
+// Steps that use the same paint go together; a step with no paint goes by its name.
+const colorKey = r => r.paintKey || `text:${r.label.toLowerCase()}`;
+const partKey = r => String(r.partName || '').trim().toLowerCase() || 'other';
+const unique = list => [...new Set(list.filter(Boolean))];
+const sum = rows => rows.reduce((n, r) => n + r.models, 0);
+const few = (names, max = 3) => names.length > max ? `${names.slice(0, max).join(', ')} +${names.length - max}` : names.join(', ');
+
+function savedView() {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    return VIEWS.some(([id]) => id === v) ? v : 'color';
+  } catch { return 'color'; }
+}
+function saveView(view) {
+  try { localStorage.setItem(VIEW_KEY, view); } catch { /* storage full or blocked */ }
 }
 
-const picked = (row, add) => draft.picked.has(rowKey(row)) ? draft.picked.get(rowKey(row)) : add;
+function colorName(rows) {
+  const ids = String(rows[0].paintKey || '').split('+').filter(Boolean);
+  const names = ids.map(id => store.getPaint(id)?.name).filter(Boolean);
+  // A mix goes by its paints; the ratio is on the painting screen.
+  if (names.length > 1) return names.join(' + ');
+  return unique(rows.map(r => r.label)).length === 1 ? rows[0].label : names[0] || rows[0].label;
+}
+const outOfStock = rows => String(rows[0].paintKey || '').split('+').some(id => store.getPaint(id)?.stock === 'out');
 
-function draftHtml(run) {
-  const chosen = [...run.same.filter(r => picked(r, r === run.start || !r.blocked)), ...run.other.filter(r => picked(r, false))];
-  const models = chosen.reduce((n, r) => n + r.models, 0);
-  const row = (r, add) => {
-    const on = picked(r, add);
-    return `<li><label class="ss-row">
-      <input type="checkbox" class="checkbox" data-run-row="${esc(rowKey(r))}"${on ? ' checked' : ''} />
-      <span class="task-text">
-        <span class="task-name">${esc(r.title)}</span>
-        <span class="task-sub">${esc([plural(r.models, 'model'), r.partName, r.technique].filter(Boolean).join(' · '))}</span>
-        ${r.blocked ? `<span class="ss-reason">${esc(r.blocked)}</span>` : ''}
-      </span>
-    </label></li>`;
-  };
-  return `
-    <section>
-      <button type="button" class="btn btn-ghost" id="ss-back">${icon('chevL')}Pick something else</button>
-      <div class="ss-run-head">
-        <span class="swatch-box" style="background:${esc(run.start.hex)}"></span>
-        <div>
-          <h2 class="ss-h">${esc(run.start.label)}</h2>
-          <p class="sub">${esc([run.start.technique, run.start.partName].filter(Boolean).join(', '))}</p>
-        </div>
-      </div>
-      <p class="ss-total num" aria-live="polite">${plural(models, 'model')}, ${plural(new Set(chosen.map(r => r.jobId)).size, 'task')}</p>
-    </section>
-    <section>
-      <h3 class="group-head">Same recipe</h3>
-      <ul class="row-list">${run.same.map(r => row(r, r === run.start || !r.blocked)).join('')}</ul>
-    </section>
-    ${run.other.length ? `<section>
-      <h3 class="group-head">Also uses this paint</h3>
-      <ul class="row-list">${run.other.map(r => row(r, false)).join('')}</ul>
-    </section>` : ''}
-    <button type="button" class="btn btn-primary btn-lg" id="ss-run"${chosen.length ? '' : ' disabled'}>${icon('play')}Start run</button>`;
+// One entry per paint. Colors you can put on the most models come first.
+function colorGroups(rows) {
+  const map = new Map();
+  for (const r of rows) {
+    const k = colorKey(r);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(r);
+  }
+  return [...map].map(([key, list]) => {
+    const ready = list.filter(r => !r.blocked);
+    return { key, rows: list, ready, name: colorName(list), hex: list[0].hex, out: outOfStock(list) };
+  }).sort((a, b) => sum(b.ready) - sum(a.ready) || sum(b.rows) - sum(a.rows) || a.rows[0].rank - b.rows[0].rank || a.rows[0].index - b.rows[0].index);
 }
 
-function tasksHtml(jobs) {
+const matches = (...texts) => {
+  const hay = texts.join(' ').toLowerCase();
+  return query.toLowerCase().split(/\s+/).every(word => hay.includes(word));
+};
+const colorMatches = (g, extra = '') => matches(g.name, extra, ...g.rows.map(r => `${r.label} ${r.partName} ${r.technique} ${r.title}`));
+
+const playButton = (label, attrs) => `<button type="button" class="ss-play" ${attrs} aria-label="${esc(label)}">${icon('play')}</button>`;
+const data = obj => Object.entries(obj).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
+
+// A color: tap the row to choose tasks, or the play button to start on all that are ready.
+function colorRow(g, { part = '', first = '', sub } = {}) {
+  const ready = first ? g.rows.filter(r => !r.blocked || rowKey(r) === first) : g.ready;
+  const models = sum(ready);
+  const line = sub ?? [models ? plural(models, 'model') : plural(sum(g.rows), 'model'), few(unique((ready.length ? ready : g.rows).map(r => r.partName)), 2)].filter(Boolean).join(' · ');
+  const note = g.out ? 'Out of stock' : ready.length ? '' : g.rows[0].blocked;
+  const attrs = data({ key: g.key, part, first });
+  return `<li class="ss-color">
+    <button type="button" class="ss-row ss-open" data-ss-open ${attrs}>
+      <span class="swatch-box" style="background:${esc(g.hex)}"></span>
+      <span class="task-text"><span class="task-name">${esc(g.name)}</span><span class="task-sub num">${esc(line)}</span>${note ? `<span class="ss-reason">${esc(note)}</span>` : ''}</span>
+    </button>
+    ${ready.length ? playButton(`Start ${g.name}, ${plural(models, 'model')}`, `data-ss-play ${attrs}`) : ''}
+  </li>`;
+}
+
+function colorListHtml(rows) {
+  const groups = colorGroups(rows).filter(g => colorMatches(g));
+  const ready = groups.filter(g => g.ready.length);
+  const later = groups.filter(g => !g.ready.length);
+  if (!groups.length) return '';
+  return `${ready.length ? `<ul class="row-list">${ready.map(g => colorRow(g)).join('')}</ul>` : ''}
+    ${later.length ? `<h3 class="group-head ss-later">After an earlier step</h3><ul class="row-list">${later.map(g => colorRow(g)).join('')}</ul>` : ''}`;
+}
+
+// A part or task that opens to show its colors.
+function groupRow({ id, name, sub, colors, side = '', inner }) {
+  const isOpen = expanded === id || Boolean(query);
+  return `<li>
+    <div class="ss-color">
+      <button type="button" class="ss-row ss-open" data-ss-group="${esc(id)}" aria-expanded="${isOpen}">
+        ${tileHtml(colors)}
+        <span class="task-text"><span class="task-name">${esc(name)}</span><span class="task-sub num">${esc(sub)}</span></span>
+        ${icon(isOpen ? 'chevD' : 'chevR')}
+      </button>${side}
+    </div>
+    ${isOpen ? `<ul class="row-list ss-steps">${inner()}</ul>` : ''}
+  </li>`;
+}
+
+function partListHtml(rows) {
+  const map = new Map();
+  for (const r of rows) {
+    const k = partKey(r);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(r);
+  }
+  const parts = [...map].map(([key, list]) => {
+    const name = String(list[0].partName || '').trim() || 'Other';
+    const groups = colorGroups(list).filter(g => !query || colorMatches(g, name));
+    const models = unique(list.map(r => r.jobId)).reduce((n, id) => n + Math.max(...list.filter(r => r.jobId === id).map(r => r.models)), 0);
+    return { key, name, list, groups, models };
+  }).filter(p => p.groups.length).sort((a, b) => b.models - a.models || a.name.localeCompare(b.name));
+  if (!parts.length) return '';
+  return `<ul class="row-list">${parts.map(p => groupRow({
+    id: `part:${p.key}`, name: p.name, colors: p.groups.map(g => g.hex),
+    sub: `${plural(p.models, 'model')} · ${plural(p.groups.length, 'color')}`,
+    // Ready colors first, then the ones waiting on an earlier step.
+    inner: () => p.groups.map(g => colorRow(g, { part: p.key, sub: [plural(sum(g.ready.length ? g.ready : g.rows), 'model'), few(unique(g.rows.map(r => r.technique)), 2)].join(' · ') })).join('')
+  })).join('')}</ul>`;
+}
+
+function taskListHtml(rows) {
+  const byPaint = new Map(colorGroups(rows).map(g => [g.key, g]));
+  const tasks = Runs.unfinished().map(job => {
+    const mine = rows.filter(r => r.jobId === job.id);
+    return { job, mine };
+  }).filter(t => matches(t.job.title, ...t.mine.map(r => `${r.label} ${r.partName} ${r.technique}`)));
+  if (!tasks.length) return '';
+  return `<ul class="row-list ss-tasks">${tasks.slice(0, LIST_MAX).map(({ job, mine }) => {
+    const next = mine[0];
+    const side = next
+      ? playButton(`Start the next step of ${job.title}`, `data-ss-play ${data({ key: colorKey(next), part: '', first: rowKey(next) })}`)
+      : playButton(`Start ${job.title}`, `data-ss-start="${esc(job.id)}"`);
+    if (!next) {
+      return `<li><div class="ss-color"><div class="ss-row ss-open">${tileHtml(jobColors(job))}
+        <span class="task-text"><span class="task-name">${esc(job.title)}</span><span class="task-sub">${(job.appliedRecipeIds || []).length ? 'All steps done' : 'No recipe yet'}</span></span></div>${side}</div></li>`;
+    }
+    return groupRow({
+      id: `task:${job.id}`, name: job.title, colors: jobColors(job), side,
+      sub: `Next: ${[next.technique, next.label].filter(Boolean).join(' ')}, ${next.partName}`,
+      inner: () => mine.map(r => colorRow(byPaint.get(colorKey(r)), {
+        first: rowKey(r), sub: [r.partName, r.technique].filter(Boolean).join(' · ')
+      })).join('')
+    });
+  }).join('')}
+  ${tasks.length > LIST_MAX ? `<li class="sub ss-more">and ${tasks.length - LIST_MAX} more. Search to find one.</li>` : ''}</ul>`;
+}
+
+function listHtml(view) {
+  const rows = Runs.allRows();
+  const html = view === 'task' ? taskListHtml(rows) : view === 'part' ? partListHtml(rows) : colorListHtml(rows);
+  if (html) return html;
+  return `<p class="sub ss-none">${query ? 'Nothing matches that search.' : 'No steps to pick yet. Add a recipe to a task, or start a task from the Task list.'}</p>`;
+}
+
+const limitLabel = limit => (limit === 'open' ? 'Time limit: none' : `Time limit: ${limit} minutes`);
+
+function pickerHtml() {
   const limit = savedLimit();
+  const view = savedView();
   return `
-    <section>
-      <h2 class="ss-h">What do you feel like painting?</h2>
-      <p class="sub">Pick a step. Every model that needs it joins the run.</p>
-      <div class="ss-limit">
+    <section class="ss-top">
+      <h2 class="sr-only">What do you feel like painting?</h2>
+      <div class="switch ss-views" role="radiogroup" aria-label="Pick by">
+        ${VIEWS.map(([id, label]) => `<button type="button" role="radio" aria-checked="${view === id}" data-ss-view="${id}" class="${view === id ? 'on' : ''}">${label}</button>`).join('')}
+      </div>
+      <div class="search-row">
+        <div class="search-wrap">${UI_ICONS.search}<input id="ss-search" type="search" class="input" value="${esc(query)}" placeholder="Color, part or task" aria-label="Search color, part or task" autocomplete="off" /></div>
+        <button type="button" class="btn btn-secondary ss-clock" id="ss-limit-toggle" aria-expanded="${limitOpen}" aria-label="${limitLabel(limit)}" title="Time limit">${icon('clock')}<span class="num">${limit === 'open' ? '' : `${limit} min`}</span></button>
+      </div>
+      ${limitOpen ? `<div class="ss-limit">
         <span class="sub" id="ss-limit-label">Time limit</span>
         <div class="switch" role="radiogroup" aria-labelledby="ss-limit-label">
           ${LIMITS.map(m => `<button type="button" role="radio" aria-checked="${limit === m}" data-ss-limit="${m}" class="${limit === m ? 'on' : ''}">${m === 'open' ? 'None' : `${m} min`}</button>`).join('')}
         </div>
         <label class="ss-custom"><span class="sub">Custom</span><input id="ss-custom-min" type="number" min="1" max="480" inputmode="numeric" class="input num" value="${LIMITS.includes(limit) ? '' : limit}" placeholder="min" aria-label="Custom minutes" /></label>
         <button type="button" class="btn" id="ss-test-alarm">Test alarm</button>
+      </div>` : ''}
+    </section>
+    <section id="ss-list">${listHtml(view)}</section>`;
+}
+
+// The rows a draft offers: its color, within one part if it was picked there.
+function draftRows() {
+  const all = Runs.allRows().filter(r => colorKey(r) === draft.key);
+  if (!draft.part) return { all, same: all, other: [] };
+  return { all, same: all.filter(r => partKey(r) === draft.part), other: all.filter(r => partKey(r) !== draft.part) };
+}
+// Ready tasks start ticked. If none are ready, they all do: you asked for this color.
+function defaultOn(row, { same }) {
+  if (!same.includes(row)) return false;
+  return !row.blocked || rowKey(row) === draft.first || !same.some(r => !r.blocked || rowKey(r) === draft.first);
+}
+const isPicked = (row, rows) => (draft.picked.has(rowKey(row)) ? draft.picked.get(rowKey(row)) : defaultOn(row, rows));
+
+// Your tapped step leads; otherwise the biggest ticked one does.
+const leadRow = (rows, first) => rows.find(r => rowKey(r) === first) || [...rows].sort((a, b) => b.models - a.models || a.rank - b.rank || a.index - b.index)[0];
+
+function draftHtml(rows) {
+  const chosen = [...rows.same, ...rows.other].filter(r => isPicked(r, rows));
+  const head = rows.same[0];
+  const row = r => `<li><label class="ss-row">
+      <input type="checkbox" class="checkbox" data-run-row="${esc(rowKey(r))}"${isPicked(r, rows) ? ' checked' : ''} />
+      <span class="task-text">
+        <span class="task-name">${esc(r.title)}</span>
+        <span class="task-sub">${esc([plural(r.models, 'model'), r.partName, r.technique].filter(Boolean).join(' · '))}</span>
+        ${r.blocked ? `<span class="ss-reason">${esc(r.blocked)}</span>` : ''}
+      </span>
+    </label></li>`;
+  return `
+    <section>
+      <button type="button" class="btn btn-ghost" id="ss-back">${icon('chevL')}Back</button>
+      <div class="ss-run-head">
+        <span class="swatch-box" style="background:${esc(head.hex)}"></span>
+        <h2 class="ss-h">${esc(colorName(rows.all))}</h2>
       </div>
     </section>
-    <ul class="row-list ss-tasks">
-      ${jobs.slice(0, LIST_MAX).map(job => {
-        const open = Runs.openSteps(job);
-        const has = (job.appliedRecipeIds || []).length;
-        const sub = open.length ? nextText(open[0]) : has ? 'All steps done' : 'No recipe yet';
-        return `<li>
-          <div class="ss-row">
-            ${tileHtml(jobColors(job))}
-            <span class="task-text"><span class="task-name">${esc(job.title)}</span><span class="task-sub">${esc(sub)}</span>
-              ${open.length > 1 ? `<button type="button" class="link-btn" data-ss-steps="${esc(job.id)}" aria-expanded="${openTask === job.id}">${openTask === job.id ? 'Hide steps' : `All ${open.length} steps`}</button>` : ''}
-            </span>
-            ${open.length
-              ? `<button type="button" class="btn btn-secondary" data-ss-pick="${esc(job.id)}" data-step="${esc(open[0].stepKey)}" aria-label="Pick the next step of ${esc(job.title)}">Pick</button>`
-              : `<button type="button" class="btn btn-secondary" data-ss-start="${esc(job.id)}" aria-label="Start ${esc(job.title)}">Start</button>`}
-          </div>
-          ${openTask === job.id ? `<ul class="row-list ss-steps">${open.map(s => `
-            <li><button type="button" class="ss-row" data-ss-pick="${esc(job.id)}" data-step="${esc(s.stepKey)}">
-              <span class="swatch-box" style="background:${esc(s.info.swatchHex)}"></span>
-              <span class="task-text"><span class="task-name">${esc(s.info.label)}</span><span class="task-sub">${esc([s.partName, s.step.technique].filter(Boolean).join(' · '))}</span></span>
-              ${icon('chevR')}
-            </button></li>`).join('')}</ul>` : ''}
-        </li>`;
-      }).join('')}
-      ${jobs.length > LIST_MAX ? `<li class="sub ss-more">and ${jobs.length - LIST_MAX} more on Home</li>` : ''}
-    </ul>`;
+    <section>
+      <ul class="row-list">${rows.same.map(row).join('')}</ul>
+    </section>
+    ${rows.other.length ? `<section>
+      <h3 class="group-head">Same color on other parts</h3>
+      <ul class="row-list">${rows.other.map(row).join('')}</ul>
+    </section>` : ''}
+    <div class="ss-go">
+      <button type="button" class="btn btn-primary btn-lg" id="ss-run"${chosen.length ? '' : ' disabled'}>${icon('play')}<span class="num" aria-live="polite">${chosen.length ? `Start painting · ${plural(sum(chosen), 'model')}` : 'Tick a task to start'}</span></button>
+    </div>`;
+}
+
+// Start straight from a list: every ready task for that color.
+function play({ key, part = '', first = '' }) {
+  draft = { key, part, first, picked: new Map() };
+  const rows = draftRows();
+  const chosen = rows.same.filter(r => defaultOn(r, rows));
+  draft = null;
+  return chosen.length && startRun(chosen, leadRow(chosen, first));
+}
+
+// Lists are rebuilt on their own while you type, so the keyboard stays up.
+function wireList(host) {
+  const redraw = id => { renderPlanView(); host.querySelector(`[data-ss-group="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); };
+  host.querySelectorAll('[data-ss-start]').forEach(b => b.addEventListener('click', () => startTask(b.dataset.ssStart)));
+  host.querySelectorAll('[data-ss-play]').forEach(b => b.addEventListener('click', () => play(b.dataset)));
+  host.querySelectorAll('[data-ss-open]').forEach(b => b.addEventListener('click', () => {
+    const { key, part, first } = b.dataset;
+    draft = { key, part, first, picked: new Map(), scroll: window.scrollY };
+    renderPlanView();
+    window.scrollTo(0, 0);
+  }));
+  host.querySelectorAll('[data-ss-group]').forEach(b => b.addEventListener('click', () => {
+    expanded = expanded === b.dataset.ssGroup ? '' : b.dataset.ssGroup;
+    redraw(b.dataset.ssGroup);
+  }));
 }
 
 function renderPlanView() {
@@ -16759,15 +16945,15 @@ function renderPlanView() {
   if (slot) slot.innerHTML = '';
   const jobs = Runs.unfinished();
   const running = store.state.activeTimer && store.state.jobs.find(j => j.id === store.state.activeTimer.jobId);
-  const run = draft && Runs.buildRun(draft.jobId, draft.stepKey);
-  if (!run) draft = null;
+  let rows = draft && draftRows();
+  if (rows && !rows.same.length) draft = rows = null;
 
-  host.innerHTML = `<div class="ss-page">${running && !run ? `
+  host.innerHTML = `<div class="ss-page">${running && !rows ? `
     <section class="ss-running">
       <span class="task-text"><span class="ss-reason">Timer running</span><span class="task-name">${esc(running.title)}</span></span>
       <button type="button" class="btn btn-primary" id="ss-resume">${icon('play')}Back to painting</button>
     </section>` : ''}
-    ${run ? draftHtml(run) : jobs.length ? tasksHtml(jobs) : `
+    ${rows ? draftHtml(rows) : jobs.length ? pickerHtml() : `
     <div class="empty-state">
       <h2 class="ss-h">Nothing to paint yet.</h2>
       <p class="sub">Add a task on Home and it shows up here.</p>
@@ -16776,31 +16962,41 @@ function renderPlanView() {
   </div>`;
 
   const redraw = focus => { renderPlanView(); if (focus) host.querySelector(focus)?.focus({ preventScroll: true }); };
-  host.querySelectorAll('[data-ss-start]').forEach(b => b.addEventListener('click', () => startTask(b.dataset.ssStart)));
-  host.querySelectorAll('[data-ss-pick]').forEach(b => b.addEventListener('click', () => {
-    draft = { jobId: b.dataset.ssPick, stepKey: b.dataset.step, picked: new Map() };
-    renderPlanView();
-    window.scrollTo(0, 0);
-  }));
-  host.querySelectorAll('[data-ss-steps]').forEach(b => b.addEventListener('click', () => {
-    openTask = openTask === b.dataset.ssSteps ? '' : b.dataset.ssSteps;
-    redraw(`[data-ss-steps="${CSS.escape(b.dataset.ssSteps)}"]`);
-  }));
+  wireList(host);
   host.querySelectorAll('[data-run-row]').forEach(box => box.addEventListener('change', () => {
     draft.picked.set(box.dataset.runRow, box.checked);
     redraw(`[data-run-row="${CSS.escape(box.dataset.runRow)}"]`);
   }));
-  host.querySelector('#ss-back')?.addEventListener('click', () => { draft = null; renderPlanView(); });
+  host.querySelector('#ss-back')?.addEventListener('click', () => {
+    const y = draft.scroll || 0;
+    draft = null;
+    renderPlanView();
+    window.scrollTo(0, y);
+  });
   host.querySelector('#ss-run')?.addEventListener('click', () => {
     const keys = new Set([...host.querySelectorAll('[data-run-row]:checked')].map(el => el.dataset.runRow));
-    startRun([...run.same, ...run.other].filter(r => keys.has(rowKey(r))), run.start);
+    const chosen = [...rows.same, ...rows.other].filter(r => keys.has(rowKey(r)));
+    startRun(chosen, leadRow(chosen, draft.first));
   });
+  host.querySelectorAll('[data-ss-view]').forEach(b => b.addEventListener('click', () => {
+    saveView(b.dataset.ssView);
+    expanded = '';
+    redraw(`[data-ss-view="${b.dataset.ssView}"]`);
+  }));
+  host.querySelector('#ss-search')?.addEventListener('input', e => {
+    query = e.target.value.trim();
+    const list = host.querySelector('#ss-list');
+    list.innerHTML = listHtml(savedView());
+    wireList(list);
+  });
+  host.querySelector('#ss-limit-toggle')?.addEventListener('click', () => { limitOpen = !limitOpen; redraw('#ss-limit-toggle'); });
   host.querySelectorAll('[data-ss-limit]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.ssLimit;
     saveLimit(v === 'open' ? 'open' : Number(v));
-    redraw(`[data-ss-limit="${v}"]`);
+    limitOpen = false;
+    redraw('#ss-limit-toggle');
   }));
-  // Saved as typed, with no redraw, so a tap on Pick right after still lands.
+  // Saved as typed, with no redraw, so a tap on a color right after still lands.
   host.querySelector('#ss-custom-min')?.addEventListener('input', e => {
     const typed = Math.round(Number(e.target.value) || 0);
     const value = typed > 0 ? Math.min(480, typed) : 'open';
@@ -16810,6 +17006,9 @@ function renderPlanView() {
       b.classList.toggle('on', on);
       b.setAttribute('aria-checked', String(on));
     });
+    const toggle = host.querySelector('#ss-limit-toggle');
+    toggle.setAttribute('aria-label', limitLabel(value));
+    toggle.querySelector('span').textContent = value === 'open' ? '' : `${value} min`;
   });
   host.querySelector('#ss-test-alarm')?.addEventListener('click', () => __modules['src/state/timer.js'].playSessionChime('cozy'));
   host.querySelector('#ss-resume')?.addEventListener('click', () => {
@@ -27032,7 +27231,7 @@ const TOUR_STEPS = [
   { tab: 'paints', label: 'Paints', targets: ['[data-nav-tab="paints"]'], title: 'Build your paint rack', body: 'Add the paints you own from the built-in catalog and mark each one In stock, Low or Out. Paints a recipe needs that you are missing go on your Shopping list.' },
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe on the Tools tab to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Home', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'Home lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
-  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a step. Every model that needs it joins one run. Tap Start run and check them off. A time limit is optional.' },
+  { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a color, part or task. Tap play and every model ready for that color joins one run. A time limit is optional.' },
   { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Up next card opens At the Desk: one model and paint at a time with a live timer and Done · Next to move through your run.' }
 ];
 

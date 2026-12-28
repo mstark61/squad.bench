@@ -1,5 +1,5 @@
-// Playwright E2E: runs. Pick a step, every model that needs it joins, check
-// them off task by task, then take the next run.
+// Playwright E2E: runs. Pick a color, part or task, every model that needs it
+// joins, check them off task by task, then take the next run.
 // Run: cd tests && node --test runs-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -48,6 +48,13 @@ async function open() {
   return { context, page, errors };
 }
 const job = (page, id) => page.evaluate(i => window.__modules['src/state/store.js'].store.state.jobs.find(j => j.id === i), id);
+// Job 1's next color: tap the name to choose tasks.
+const openMix = page => page.locator('[data-ss-open]', { hasText: 'Calgar Blue + Bold Titanium White' }).click();
+// The Task list's play button leads with that task.
+async function playTask(page) {
+  await page.locator('[data-ss-view="task"]').click();
+  await page.getByRole('button', { name: 'Start the next step of Intercessor Squad (Alpha)' }).click();
+}
 const checked = page => page.locator('[data-run-row]:checked').evaluateAll(els => els.map(e => e.dataset.runRow.split('::')[0]));
 
 async function finishStep(page) {
@@ -57,22 +64,21 @@ async function finishStep(page) {
 
 test('a run gathers every unfinished task needing the step, queued or not', async () => {
   const { context, page, errors } = await open();
-  await page.locator('[data-ss-pick="job_1"][aria-label]').click();
+  await openMix(page);
   assert.deepEqual(await checked(page), ['job_1', 'job_beta']);
   // The captain still needs the shade first: shown, marked, left out until added.
   const captain = page.locator('.ss-row', { hasText: 'Captain in Terminator' });
   assert.match(await captain.innerText(), /recess shade not done/);
-  assert.match(await page.locator('.ss-total').innerText(), /^13 models, 2 tasks/);
+  assert.equal(await page.locator('#ss-run').innerText(), 'Start painting · 13 models');
   await captain.locator('input').check();
-  assert.match(await page.locator('.ss-total').innerText(), /^14 models, 3 tasks/);
+  assert.equal(await page.locator('#ss-run').innerText(), 'Start painting · 14 models');
   assert.deepEqual(errors, []);
   await context.close();
 });
 
 test('checking models off moves along the run, then offers the next one', async () => {
   const { context, page, errors } = await open();
-  await page.locator('[data-ss-pick="job_1"][aria-label]').click();
-  await page.locator('#ss-run').click();
+  await playTask(page);
   await page.locator('.desk-run-line').waitFor();
   assert.equal(await page.locator('.desk-run-line').innerText(), 'Run: 0 of 13 models');
 
@@ -98,16 +104,55 @@ test('checking models off moves along the run, then offers the next one', async 
   await context.close();
 });
 
-test('the bigger task comes after your pick, whatever the time limit', async () => {
+test('the biggest task goes first, whatever the time limit', async () => {
   const { context, page, errors } = await open();
+  await page.click('#ss-limit-toggle');
   await page.locator('[data-ss-limit="30"]').click();
-  await page.locator('[data-ss-pick="job_1"][aria-label]').click();
+  await openMix(page);
   await page.locator('.ss-row', { hasText: 'Captain in Terminator' }).locator('input').check();
   assert.doesNotMatch(await page.locator('.ss-page').innerText(), /about \d+ min|More than your/);
   await page.locator('#ss-run').click();
   await page.locator('.desk-run-line').waitFor();
   const order = await page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState().activePlan.items.map(i => i.jobId));
-  assert.deepEqual(order, ['job_1', 'job_beta', 'job_2']);
+  assert.deepEqual(order, ['job_beta', 'job_1', 'job_2']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('one tap on a color starts every ready task, and only those', async () => {
+  const { context, page, errors } = await open();
+  await page.getByRole('button', { name: 'Start Calgar Blue + Bold Titanium White, 13 models' }).click();
+  await page.locator('.desk-run-line').waitFor();
+  const items = await page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState().activePlan.items.map(i => i.jobId));
+  assert.deepEqual(items, ['job_beta', 'job_1'], 'the captain still needs an earlier step');
+  assert.ok(await page.evaluate(() => Boolean(window.__modules['src/state/store.js'].store.state.activeTimer)));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('colors can be found by part or by search, and the choice of list is remembered', async () => {
+  const { context, page, errors } = await open();
+  const names = () => page.locator('[data-ss-open] .task-name').allInnerTexts();
+
+  await page.fill('#ss-search', 'mephiston eye');
+  assert.ok((await names()).every(n => /Mephiston/.test(n)));
+  await page.fill('#ss-search', 'zzzz');
+  assert.match(await page.locator('#ss-list').innerText(), /Nothing matches/);
+  await page.fill('#ss-search', '');
+
+  await page.locator('[data-ss-view="part"]').click();
+  assert.equal((await names()).length, 0, 'parts start closed');
+  await page.locator('[data-ss-group="part:power armor"]').click();
+  assert.ok((await names()).includes('Calgar Blue + Bold Titanium White'));
+  await page.locator('[data-ss-open][data-part="power armor"]').first().click();
+  await page.locator('#ss-run').waitFor();
+  await page.locator('#ss-back').click();
+
+  await page.reload();
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.locator('#btn-open-desk-mobile').click();
+  assert.equal(await page.locator('[data-ss-view="part"]').getAttribute('aria-checked'), 'true');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   await context.close();
 });

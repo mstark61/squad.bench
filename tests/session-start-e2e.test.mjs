@@ -57,6 +57,7 @@ test('a long queue is all listed with a way in to each, and a task without a rec
   const { context, page, errors } = await open({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
   await seedQueue(page, { withRecipeEvery: 9 }); // every 9th job (10 of them) has a recipe
   await sessionTab(page);
+  await page.locator('[data-ss-view="task"]').click();
   await page.locator('.ss-tasks').waitFor();
   assert.equal(await page.locator('.ss-tasks > li:not(.ss-more)').count(), 96, '87 added plus 9 unfinished sample tasks');
   assert.ok(await page.locator('#modal-root').isHidden(), 'a full tab, not a sheet');
@@ -72,7 +73,9 @@ test('a long queue is all listed with a way in to each, and a task without a rec
 test('time up: timer pauses and a prompt offers more time or wrapping up', async () => {
   const { context, page, errors } = await open();
   await sessionTab(page);
+  await page.click('#ss-limit-toggle');
   await page.locator('[data-ss-limit="30"]').click();
+  await page.locator('[data-ss-view="task"]').click();
   await page.locator('[data-ss-start]').first().click();
   await page.locator('#desk-rec-box').waitFor();
   // Pretend the window just ended.

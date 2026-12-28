@@ -67,7 +67,7 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
   - **Explore the sample army** (keeps the sample data)
   - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder, opens Paints, and offers Undo.
 - The sample data's achievements are recorded but not announced over the welcome.
-- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Home → Session → Focus. The Session step spotlights the **Session** tab: pick a step, see every model that needs it, tap Start run, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Home. Replay it from Tools › Help.
+- **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Home → Session → Focus. The Session step spotlights the **Session** tab: pick a color, part or task, tap play, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to Home. Replay it from Tools › Help.
 - Automated browsers skip the welcome unless the URL has `?welcome=auto` (normal first-visit rule) or `?welcome=1` (always); `?welcome=0` never shows it.
 
 **Main views**
@@ -392,14 +392,18 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
   - Samples can be edited or excluded in the Task Detail Studio log list (with Undo).
 ### The Session tab
 
-Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. You pick one thing to paint and the run builds itself around it.
+Opens from the **Session** tab, **Pick what to paint** on Home, or `S` / `T`. You pick a color, part or task, and the run builds itself around it.
 
-- **Pick your start**: every unfinished task is listed, queue first. **Pick** takes its next step; **All N steps** lets you pick any other. A task with no recipe has **Start**.
-- **The run**: every unfinished task on the same recipe whose step isn't checked off, queued or not, with the model count. A task with an earlier step of that part still open is marked (e.g. "recess shade not done") and left out unless you tick it. Other steps using the same paint are listed as an add-on.
-- **Start run** starts the timer and opens Focus. Your pick goes first, then the biggest tasks. Your queue order breaks ties.
+- **Color** (first choice): every color your unfinished tasks still need, with the parts and model count. The one you can put on the most models is first. Colors that wait on an earlier step are listed under **After an earlier step**.
+- **Part**: the same colors grouped by part (e.g. Eye Lenses), across all tasks. Tap a part to open it.
+- **Task**: every unfinished task, queue first. Tap one to see its colors. A task with no recipe can be started on its own.
+- **Search** filters any of the three by color, part, task or technique.
+- **Play** starts the timer and opens Focus on every task that is ready for that color. In the Task list, a task's play button starts its next step.
+- **Tap the color's name** instead to choose which tasks join. A task with an earlier step of that part still open is marked (e.g. "recess shade not done") and left out unless you tick it. From a part, the same color on other parts is listed as an add-on.
+- The task you tapped goes first, then the biggest tasks. Your queue order breaks ties.
 - While painting, checking off a step moves you to the next task in the run. **This run** lists each task and the models to go.
 - **Run done** offers the same paint again, the next step on what you just painted, and the biggest run going.
-- **Time limit** (optional): a gentle alarm after None, 30, 60, 90 or your own number of minutes (1 to 480). Your choice is remembered. It doesn't change what is in a run. **Test alarm** plays it. It sounds on an iPhone set to silent, and may pause music or a podcast. It can't sound while the phone is locked or another app is open, so stay on the painting screen, which keeps the display awake.
+- **Time limit** (optional, the clock button beside the search box): a gentle alarm after None, 30, 60, 90 or your own number of minutes (1 to 480). Your choice is remembered. It doesn't change what is in a run. **Test alarm** plays it. It sounds on an iPhone set to silent, and may pause music or a podcast. It can't sound while the phone is locked or another app is open, so stay on the painting screen, which keeps the display awake.
 - **Time's up**: a cozy music-box alarm plays, the timer pauses, and a prompt offers **+5 min**, **+15 min**, **Keep going, no timer** or **End & log session**. If the window ended while the app was closed, only the window is logged.
 - While a timer is running, **Back to painting** returns to it.
 

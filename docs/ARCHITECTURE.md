@@ -83,7 +83,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/sessionPrep.js` | Pull These Paints checklist |
 | `src/views/deskMode.js` | The painting screen |
 | `src/state/runs.js` | Runs: one step or paint on every model that needs it, and what to do next |
-| `src/views/sessionStart.js` | Session tab: pick a step, see its run, start it |
+| `src/views/sessionStart.js` | Session tab: pick a color, part or task and start its run |
 | `src/views/rackAudit.js` | Rack Audit |
 | `src/views/rackMap.js` | Rack Map and duplicate finder |
 | `src/views/paintsView.js` | Paints tab: rack, shopping list, catalog, paint CSV |

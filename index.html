@@ -466,7 +466,7 @@ input[type="range"] { accent-color: var(--accent); }
 
 /* ==========================================================================
    Tasks: up next, the queue, and every task
-   Wide screens: bench (up next + queue) | folders | tasks. Phones: one column.
+   Wide screens: bench (up next + queue) | folders above tasks. Phones: one column.
    ========================================================================== */
 .home { padding-top: 6px; }
 .home-bench { padding: 0 16px; }
@@ -527,7 +527,21 @@ button.upnext-title:hover { color: var(--accent-text); }
 .task-group + .task-group { margin-top: 24px; }
 
 .home-status { display: none; }
-.home-rail { display: none; }
+/* Folders: one strip of pills with each army's progress. Scrolls on phones, wraps on wide screens. */
+.army-strip { display: flex; align-items: stretch; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 16px; }
+.army-pill { position: relative; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 96px; max-width: 220px; min-height: 48px; padding: 7px 14px 10px; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--line); text-align: left; overflow: hidden; transition: background-color 0.15s, border-color 0.15s; }
+.army-pill:hover { background: var(--bg-elevated); }
+.army-pill.active { background: var(--accent-soft); border-color: var(--accent-border); }
+.army-pill.active .army-pill-meta { color: var(--accent-text); }
+.army-pill-top { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 14px; font-weight: 620; color: var(--text-primary); white-space: nowrap; }
+.army-pill-top .dot { width: 9px; height: 9px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.army-pill-meta { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.army-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: color-mix(in srgb, var(--border-subtle) 55%, transparent); }
+/* The top edge keeps a black or white army's bar visible. */
+.army-bar > i { display: block; height: 100%; background: var(--c, var(--accent)); box-shadow: inset 0 1px 0 var(--swatch-edge); }
+.army-manage { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: var(--radius-md); color: var(--text-muted); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.army-manage:hover { background: var(--bg-surface); color: var(--text-primary); }
+.army-manage .ico { width: 16px; height: 16px; }
 .home-active { padding: 10px 16px 2px; }
 
 /* Bulk edit */
@@ -548,7 +562,6 @@ button.upnext-title:hover { color: var(--accent-text); }
   .bulk-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .bulk-fields .select { max-width: none; min-width: 0; width: 100%; }
   .home:has(.bulk-select-bar) { padding-bottom: 240px; }
-  .home-folders { padding: 2px 16px 4px; }
   .home-jobs-col { padding: 10px 16px 0; }
   .task-row + .task-row { border-top: 1px solid var(--line); }
   .home-queue { display: none; }
@@ -561,7 +574,7 @@ button.upnext-title:hover { color: var(--accent-text); }
   .home[data-home-view="queue"] .home-queue { order: 2; display: block; padding: 8px 10px 0; }
   .home[data-home-view="queue"] .home-queue .section-title { display: none; }
   .home:not([data-home-view="jobs"]) .home-tools { display: none; }
-  .home:not([data-home-view="jobs"]) .home-folders, .home:not([data-home-view="jobs"]) .home-active, .home:not([data-home-view="jobs"]) .home-body { display: none; }
+  .home:not([data-home-view="jobs"]) .army-strip, .home:not([data-home-view="jobs"]) .home-active, .home:not([data-home-view="jobs"]) .home-jobs-col { display: none; }
 }
 
 @media (min-width: 900px) {
@@ -589,7 +602,7 @@ button.upnext-title:hover { color: var(--accent-text); }
   .home-sort select option { background: var(--bg-surface); }
   .home-active { padding: 14px 32px 0; }
   .home-jobs-col { min-width: 0; padding: 20px 32px 0; }
-  .home-folders { padding: 12px 26px 0; }
+  .army-strip { flex-wrap: wrap; overflow: visible; padding: 4px 32px 12px; }
   .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); column-gap: 28px; }
   .task-group .group-head { padding-bottom: 6px; }
   .task-row { padding: 0 8px; margin: 0 -8px; border-radius: 13px; min-height: 66px; }
@@ -605,21 +618,13 @@ button.upnext-title:hover { color: var(--accent-text); }
   .home[data-home-view="goals"] .home-bench { grid-row: 1 / span 2; }
   .home[data-home-view="goals"] .home-bar { grid-column: 2; }
   .home[data-home-view="goals"] .home-goals { grid-column: 2; padding: 8px 32px 0; }
-  .home[data-home-view="goals"] :is(.home-tools, .home-status, .home-folders, .home-active, .home-body) { display: none; }
+  .home[data-home-view="goals"] :is(.home-tools, .home-status, .army-strip, .home-active, .home-jobs-col) { display: none; }
 }
 /* The bench is too narrow here for all three buttons in one row. */
 @media (min-width: 900px) and (max-width: 1399px) {
   .upnext-cta:has([data-paint-later]) { flex-wrap: wrap; }
   .upnext-cta:has([data-paint-later]) .btn-primary { flex: 1 0 100%; }
   .upnext-cta [data-paint-later] { flex: 1; }
-}
-@media (min-width: 1280px) {
-  .home-folders { display: none; }
-  .home-body { display: grid; grid-template-columns: 226px minmax(0, 1fr); align-items: start; }
-  .home-rail { display: block; position: sticky; top: var(--home-stick); max-height: calc(100vh - var(--home-stick)); overflow-y: auto; padding: 16px 12px 24px 20px; }
-  .rail-manage { margin-top: 14px; color: var(--text-muted); }
-  .rail-manage .ico { width: 16px; height: 16px; }
-  .home-jobs-col { padding-left: 16px; }
 }
 .filter-chip .ico { width: 14px; height: 14px; }
 /* ==========================================================================
@@ -24198,19 +24203,48 @@ function taskListHtml(jobs) {
     </section>`).join('');
 }
 
-function folderRailHtml() {
-  const cf = store.catalogFilters;
-  const count = id => store.state.jobs.filter(j => j.folderId === id).length;
-  const item = f => {
-    const color = folderColor(f.id);
-    return `<button type="button" class="rail-item${cf.folder === f.id ? ' active' : ''}" data-home-folder="${esc(f.id)}" aria-pressed="${cf.folder === f.id}"><span class="dot" style="background:${esc(color || 'var(--bg-hover)')}"></span><span class="truncate">${esc(folderParts(f.name).name)}</span><span class="count">${count(f.id)}</span></button>`;
-  };
+// Folder filter with each army's progress (finished tasks out of all its tasks).
+function armyPillHtml({ id, name, title, color, list }) {
+  const done = list.filter(j => j.status === 'done').length;
+  const complete = list.length > 0 && done === list.length;
+  const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+  const barColor = complete ? 'var(--ok-t)' : (color || 'var(--accent)');
+  const active = store.catalogFilters.folder === id;
+  return `<button type="button" class="army-pill${active ? ' active' : ''}" data-home-folder="${esc(id)}" aria-pressed="${active}"${title ? ` title="${esc(title)}"` : ''}>
+    <span class="army-pill-top">${color === null ? '' : `<span class="dot" style="background:${esc(color || 'var(--bg-hover)')}"></span>`}<span class="truncate">${esc(name)}</span></span>
+    <span class="army-pill-meta num">${list.length || id === 'all' ? `${done}/${list.length} done` : 'Empty'}</span>
+    <span class="army-bar" aria-hidden="true"><i style="width:${pct}%;--c:${esc(barColor)}"></i></span>
+  </button>`;
+}
+
+function armyStripHtml() {
+  const jobs = store.state.jobs;
   return `
-    <nav class="home-rail" aria-label="Folders">
-      <button type="button" class="rail-item${cf.folder === 'all' ? ' active' : ''}" data-home-folder="all" aria-pressed="${cf.folder === 'all'}">${icon('folder')}<span>All folders</span><span class="count">${store.state.jobs.length}</span></button>
-      ${orderedFolders().map(([g, fs]) => `${g ? `<p class="rail-label">${esc(g)}</p>` : '<p class="rail-label">Other</p>'}${fs.map(item).join('')}`).join('')}
-      <button type="button" class="rail-item rail-manage" data-manage-folders>${icon('edit')}<span>Edit folders</span></button>
+    <nav class="army-strip" aria-label="Folders">
+      ${armyPillHtml({ id: 'all', name: 'All folders', color: null, list: jobs })}
+      ${orderedFolders().flatMap(([, fs]) => fs).map(f => armyPillHtml({ id: f.id, name: folderParts(f.name).name, title: f.name, color: folderColor(f.id), list: jobs.filter(j => j.folderId === f.id) })).join('')}
+      <button type="button" class="army-manage" data-manage-folders>${icon('edit')}<span>Edit folders</span></button>
     </nav>`;
+}
+
+// The strip is redrawn with the page, so keep where it was scrolled to, and
+// bring the chosen folder into view when the choice changes.
+let armyScroll = 0;
+let armyShown = 'all';
+function restoreArmyStrip(root) {
+  const strip = root.querySelector('.army-strip');
+  if (!strip || !strip.clientWidth) return;
+  strip.scrollLeft = armyScroll;
+  const active = strip.querySelector('.army-pill.active');
+  if (active && armyShown !== store.catalogFilters.folder) {
+    const box = strip.getBoundingClientRect();
+    const pill = active.getBoundingClientRect();
+    if (pill.left < box.left + 16) strip.scrollLeft -= box.left + 16 - pill.left;
+    else if (pill.right > box.right - 16) strip.scrollLeft += pill.right - box.right + 16;
+    armyShown = store.catalogFilters.folder;
+  }
+  armyScroll = strip.scrollLeft;
+  strip.addEventListener('scroll', () => { armyScroll = strip.scrollLeft; }, { passive: true });
 }
 
 function renderCatalogView() {
@@ -24219,6 +24253,7 @@ function renderCatalogView() {
 
   const cf = store.catalogFilters;
   const q = cf.search.trim().toLowerCase();
+  if (cf.folder !== 'all' && !store.state.folders.some(f => f.id === cf.folder)) cf.folder = 'all';
 
   // Prune any deleted job IDs from bulk selection
   const validIds = new Set(store.state.jobs.map(j => j.id));
@@ -24286,7 +24321,6 @@ function renderCatalogView() {
   ];
   const statusLabel = Object.fromEntries(statusTabs.map(([k, l]) => [k, l]));
   const filterChips = [];
-  if (cf.folder !== 'all') filterChips.push({ key: 'folder', label: store.getFolderName(cf.folder) });
   if (cf.status !== 'all') filterChips.push({ key: 'status', label: statusLabel[cf.status] || cf.status });
   if (cf.readiness !== 'all') filterChips.push({ key: 'readiness', label: cf.readiness === 'ready' ? 'All paints on hand' : 'Missing paint' });
   const queuedJobs = queuedJobsInOrder();
@@ -24311,6 +24345,7 @@ function renderCatalogView() {
           </div>
         </div>
 
+        ${armyStripHtml()}
         <div class="home-status">
           <div class="chips-row" role="group" aria-label="Status">
             ${statusTabs.map(([k, label, n]) => `<button type="button" data-cat-status="${k}" class="chip ${cf.status === k && !(k === 'all' && cf.readiness === 'blocked') ? 'active' : ''}">${label} <span class="count">${n}</span></button>`).join('')}
@@ -24320,15 +24355,9 @@ function renderCatalogView() {
             <select id="home-sort-sel" aria-label="Sort tasks">${SORTS.map(([k, l]) => `<option value="${k}" ${homeSort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
           </label>
         </div>
-        <div class="home-folders chips-row" role="group" aria-label="Folders">
-          <button type="button" class="chip ${cf.folder === 'all' ? 'active' : ''}" data-home-folder="all">All folders</button>
-          ${orderedFolders().flatMap(([, fs]) => fs).map(f => `<button type="button" class="chip ${cf.folder === f.id ? 'active' : ''}" data-home-folder="${esc(f.id)}">${esc(folderParts(f.name).name)}</button>`).join('')}
-        </div>
         ${filterChips.length ? `<div class="home-active">${filterChipsHtml(filterChips)}</div>` : ''}
 
-        <div class="home-body">
-          ${folderRailHtml()}
-          <div class="home-jobs-col">
+        <div class="home-jobs-col">
             ${bulkSelectMode ? `
             <div id="bulk-select-bar" class="bulk-select-bar${selectedCount ? '' : ' is-empty'}">
             <div class="bulk-select-controls">
@@ -24369,7 +24398,6 @@ function renderCatalogView() {
           </div>
             ` : ''}
             ${taskListHtml(filtered)}
-          </div>
         </div>
       </div>
       <div id="home-goals-host" class="home-goals"></div>
@@ -24396,6 +24424,7 @@ function renderCatalogView() {
     if (host) __modules['src/views/goalsView.js'].renderGoalsScreen(host);
   }
   bindHomeEvents(root);
+  restoreArmyStrip(root);
   root.querySelectorAll('[data-hq-rem]').forEach(btn => btn.addEventListener('click', async () => {
     const j = store.state.jobs.find(x => x.id === btn.dataset.hqRem);
     if (!j) return;
@@ -24593,8 +24622,10 @@ async function saveQueueOrder(ids, label) {
 
 function bindHomeEvents(root) {
   root.querySelectorAll('[data-home-folder]').forEach(btn => btn.addEventListener('click', () => {
-    store.catalogFilters.folder = btn.dataset.homeFolder;
+    const id = btn.dataset.homeFolder;
+    store.catalogFilters.folder = id;
     renderCatalogView();
+    [...root.querySelectorAll('[data-home-folder]')].find(b => b.dataset.homeFolder === id)?.focus({ preventScroll: true });
   }));
   root.querySelectorAll('[data-manage-folders]').forEach(btn => btn.addEventListener('click', openFoldersModal));
   root.querySelectorAll('[data-new-task]').forEach(btn => btn.addEventListener('click', openNewJobModal));

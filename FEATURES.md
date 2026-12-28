@@ -145,7 +145,7 @@ Tasks answers "what do I paint next?" first, then lists everything.
   - The **color tile** shows the main colors of the task's recipe or linked paints. A dashed tile means no recipe yet.
   - **+ Queue / ✓ Queued** adds the task to the queue or takes it out.
   - Rows are grouped by folder unless you sort another way. **Sort**: Folder, Queue order, Recently changed or Name; your choice is remembered on this device.
-- **Folders**: a side list with counts on computers, and a scrolling row of chips on phones. **Edit folders** opens the folder editor.
+- **Folders**: a strip above the task list showing each army's progress (finished tasks out of all), with a bar in its main paint color that turns green when everything is done. Tap one to see only that folder. It scrolls sideways on phones and wraps on wider screens. **Edit folders** opens the folder editor.
 - **Search** covers title, notes, tags, folder, recipe names and paints. Press `/` to focus it.
 - **Status tabs** with counts on computers: All, In queue, In progress (any recipe Part), Ready, Not ready, Complete, and **Missing paint** when any unfinished task needs an out-of-stock paint.
 - **Filter** opens a sheet with Folder, Status, Paint stock (Any, All paints on hand, or Missing paint) and Sort. Active filters show as removable chips.

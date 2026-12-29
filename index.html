@@ -1065,6 +1065,7 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 .wz-paint .swatch-dot { width: 30px; height: 30px; border-radius: 8px; }
 .wz-paint-text { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .wz-none { padding: 8px 0; }
+.wz-group { padding: 10px 4px 4px; font-weight: 600; }
 .wz-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .wz-steps li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
 .wz-foot { display: flex; flex-direction: column; gap: 8px; }
@@ -7049,6 +7050,110 @@ function mixPaintsHex(components) {
 
 
   return { normalizeHex, hexToRgb, rgbToHex, hexToLab, linToLab, labToHex, deltaE2000, matchQuality, findClosestPaints, suggestTriadFromPaints, mixPaintsHex };
+})();
+// --- Module: src/utils/colorWords.js ---
+__modules['src/utils/colorWords.js'] = (function () {
+const { hexToLab, deltaE2000 } = __modules['src/utils/color.js'];
+// ==========================================================================
+// Color words: turns "greyish blue" or "dark olive" into a color to aim for,
+// then says how well a paint fits it. Plain math on the paint's color, so it
+// works offline for every paint, whatever it's called.
+// ==========================================================================
+
+// name: [lightness, chroma, hue] in CIE LCh. Hue is null for true neutrals.
+const COLORS = {
+  red: [42, 65, 36], orange: [62, 70, 60], yellow: [85, 75, 92], green: [48, 45, 145],
+  blue: [45, 40, 272], purple: [32, 40, 320], violet: [32, 42, 312], pink: [68, 38, 0],
+  magenta: [45, 60, 355], crimson: [35, 58, 25], scarlet: [48, 72, 40], maroon: [22, 36, 28],
+  burgundy: [22, 30, 15], brown: [34, 28, 58], tan: [64, 30, 72], beige: [80, 16, 85],
+  sand: [72, 30, 82], khaki: [58, 28, 92], ochre: [62, 52, 75], bone: [80, 20, 90],
+  cream: [90, 16, 95], ivory: [93, 9, 98], olive: [42, 30, 108], lime: [75, 65, 118],
+  teal: [42, 28, 205], turquoise: [62, 34, 200], cyan: [70, 38, 225], navy: [18, 26, 285],
+  grey: [52, 2, null], black: [10, 2, null], white: [94, 2, null],
+  gold: [66, 42, 80], brass: [58, 36, 85], bronze: [46, 30, 68], copper: [50, 36, 48], silver: [72, 3, null], steel: [52, 4, null]
+};
+const METALS = ['gold', 'brass', 'bronze', 'copper', 'silver', 'steel'];
+const ALIASES = { gray: 'grey', greyish: 'grey', grayish: 'grey', reddish: 'red', bluish: 'blue', greenish: 'green',
+  yellowish: 'yellow', brownish: 'brown', purplish: 'purple', pinkish: 'pink', orangey: 'orange', orangish: 'orange', tealish: 'teal' };
+
+// Words that move the target without naming a color.
+const MODIFIERS = {
+  // "Dark" and "light" also rule out paints as light or dark as the plain color.
+  dark: s => { s.maxL = Math.min(s.maxL ?? 100, s.L - 4); s.L -= 18; }, deep: s => { s.maxL = Math.min(s.maxL ?? 100, s.L - 2); s.L -= 14; s.C *= 1.1; },
+  light: s => { s.minL = Math.max(s.minL ?? 0, Math.min(s.L + 6, 84)); s.L += 18; }, pale: s => { s.minL = Math.max(s.minL ?? 0, Math.min(s.L + 8, 78)); s.L = Math.min(s.L + 24, 86); s.C *= 0.6; },
+  bright: s => { s.C *= 1.3; s.L += 6; }, vivid: s => { s.C *= 1.35; },
+  dull: s => { s.C *= 0.55; }, muted: s => { s.C *= 0.55; }, dusty: s => { s.C *= 0.65; s.L -= 2; },
+  warm: s => { if (s.h === null) { s.h = 70; s.C = Math.max(s.C, 8); } else s.h = toward(s.h, 60, 18); },
+  cool: s => { if (s.h === null) { s.h = 255; s.C = Math.max(s.C, 8); } else s.h = toward(s.h, 250, 18); },
+  very: () => {}
+};
+
+const hueGap = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+function toward(h, goal, max) {
+  const d = ((goal - h + 540) % 360) - 180;
+  return (h + Math.max(-max, Math.min(max, d)) + 360) % 360;
+}
+
+// A color named before another one tints it: "blue grey" is a bluish grey.
+function tint(s, name) {
+  const [L, C, h] = COLORS[name];
+  if (name === 'grey') { s.C *= 0.35; return; }
+  if (name === 'black') { s.L -= 18; s.C *= 0.7; return; }
+  if (name === 'white') { s.L += 22; s.C *= 0.6; return; }
+  if (s.h === null) { s.h = h; s.C = 11; return; }
+  if (h !== null) s.h = toward(s.h, h, hueGap(h, s.h) * 0.4);
+  s.L += (L - s.L) * 0.2;
+}
+
+/**
+ * Read a search as a color. Returns null if no color is named, else
+ * { label, L, C, h, metal, rest } where `rest` holds the words that aren't
+ * about color (a brand, say).
+ */
+function parseColorQuery(text) {
+  const words = String(text || '').toLowerCase().split(/[\s-]+/).filter(Boolean);
+  const used = [], rest = [], names = [], mods = [];
+  let strong = false;
+  for (const w of words) {
+    const name = ALIASES[w] || w;
+    if (Object.hasOwn(COLORS, name)) { names.push({ name, ish: w !== name && w !== 'gray' }); used.push(w); }
+    else if (Object.hasOwn(MODIFIERS, w)) { mods.push({ w, strong }); strong = w === 'very'; used.push(w); }
+    else rest.push(w);
+  }
+  if (!names.length) return null;
+  // The last plain color name is the color itself; the others tint it.
+  let head = names.length - 1;
+  while (head > 0 && names[head].ish) head--;
+  const main = names[head].name;
+  const [L, C, h] = COLORS[main];
+  const s = { L, C, h, metal: METALS.includes(main) };
+  names.forEach((n, i) => { if (i !== head) tint(s, n.name); });
+  mods.forEach(m => { MODIFIERS[m.w](s); if (m.strong) MODIFIERS[m.w](s); });
+  s.L = Math.max(4, Math.min(97, s.L));
+  return { ...s, label: used.join(' '), rest };
+}
+
+/** How far a paint is from the color asked for (lower is better), or null if it isn't that color. */
+function colorFit(q, hex) {
+  const l = hexToLab(hex);
+  const C = Math.hypot(l.a, l.b);
+  const h = (Math.atan2(l.b, l.a) * 180 / Math.PI + 360) % 360;
+  if (q.h === null) {
+    if (C > 10) return null;
+  } else {
+    // It has to lean the right way, with about the right amount of color.
+    const muted = q.C < 22;
+    if (C < Math.max(4, q.C * 0.4) || C > (muted ? q.C + 12 : q.C * 2.2)) return null;
+    if (hueGap(h, q.h) > (muted ? 45 : 32)) return null;
+  }
+  if (Math.abs(l.L - q.L) > 22 || l.L > (q.maxL ?? 100) || l.L < (q.minL ?? 0)) return null;
+  const r = (q.h || 0) * Math.PI / 180;
+  const c = q.h === null ? 0 : q.C;
+  const dE = deltaE2000({ L: q.L, a: c * Math.cos(r), b: c * Math.sin(r) }, l);
+  return dE <= 24 ? dE : null;
+}
+
+  return { parseColorQuery, colorFit };
 })();
 // --- Module: src/utils/pigmentMix.js ---
 __modules['src/utils/pigmentMix.js'] = (function () {
@@ -22508,6 +22613,7 @@ return {
 // --- Module: src/views/recipeWizard.js ---
 __modules['src/views/recipeWizard.js'] = (function () {
 const { paintKey } = __modules['src/utils/paintKey.js'];
+const { parseColorQuery, colorFit } = __modules['src/utils/colorWords.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { normalizeHex, mixPaintsHex } = __modules['src/utils/color.js'];
 const { FAMILIES, colorFamily, canBeBase, isFleshPaint, rankStep, suggestLadder } = __modules['src/state/shadeRules.js'];
@@ -22537,7 +22643,10 @@ function newPart(name) {
 const includeLow = () => RT.loadMatchPrefs().includeLow;
 const ownedKeys = () => new Set(RT.ownedPaints(includeLow()).map(paintKey));
 
-// The brand to show and buy from first: what you last picked, else the one you own most.
+// The brand dropdown: one brand's paints only, or '' for any brand.
+const fromBrand = p => !draft.brand || p.brand === draft.brand;
+
+// The brand to show and buy from first: the one you picked, else the one you own most.
 function preferredBrand() {
   if (draft.brand) return draft.brand;
   const counts = new Map();
@@ -22605,29 +22714,57 @@ function familyPaints(part) {
   const flesh = part.family === 'flesh';
   const rank = p => (p.brand === brand ? 0 : 2) + (flesh || p.paintType === 'Base' || p.paintType === 'Metallic' ? 0 : 1);
   const inOrder = (a, b) => rank(a) - rank(b) || a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name);
-  const shop = MASTER_PAINTS.filter(p => (flesh || p.brand === brand) && inFamily(p)).sort(inOrder);
+  const shop = MASTER_PAINTS.filter(p => fromBrand(p) && inFamily(p)).sort(inOrder);
   return {
-    mine: RT.ownedPaints(includeLow()).filter(inFamily).sort(inOrder),
+    mine: RT.ownedPaints(includeLow()).filter(p => fromBrand(p) && inFamily(p)).sort(inOrder),
     bases: shop.filter(p => rank(p) === 0),
     rest: shop.filter(p => rank(p) !== 0)
   };
 }
 
+// What a search finds: paints that are the color you described, then paints by name.
+function searchGroups(part, query) {
+  const brand = preferredBrand();
+  const rack = [...store.state.paints].sort((a, b) => a.name.localeCompare(b.name));
+  const all = uniquePaints([rack, brandFirst(brand)]).filter(fromBrand);
+  const allowed = part.open === 'base' ? p => canBeBase(p) || isFleshPaint(p) : () => true;
+  const byName = all.filter(textMatch(query)).filter(allowed).slice(0, 20);
+  const q = parseColorQuery(query);
+  // Other words have to narrow by brand ("vallejo dark red"), or it's just a name.
+  const inBrand = q && textBrand(q.rest);
+  if (!q || !all.some(inBrand)) return [{ title: '', paints: byName }];
+  const keys = ownedKeys();
+  const stepWash = part.open.startsWith('shade');
+  const kind = p => q.metal ? p.paintType === 'Metallic'
+    : ['Base', 'Layer', 'Air'].includes(p.paintType) || (stepWash && p.paintType === 'Shade');
+  const byColor = all.filter(p => kind(p) && inBrand(p))
+    .map(p => ({ p, fit: colorFit(q, p.hex) }))
+    .filter(x => x.fit !== null)
+    // Between near-equal colors, your own paint and your brand come first.
+    .map(x => ({ p: x.p, rank: x.fit - (keys.has(paintKey(x.p)) ? 5 : 0) - (x.p.brand === brand ? 2 : 0) }))
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 8).map(x => x.p);
+  if (!byColor.length) return [{ title: '', paints: byName }];
+  const shown = new Set(byColor.map(paintKey));
+  return [{ title: `${draft.brand ? `${draft.brand} colors` : 'Colors'} like ${q.label}`, paints: byColor },
+    { title: 'By name', paints: byName.filter(p => !shown.has(paintKey(p))).slice(0, 10) }];
+}
+
+const textBrand = words => p => words.every(w => p.brand.toLowerCase().includes(w));
+
 // The paints listed in the open chooser of a part.
 function chooserPaints(part) {
   const brand = preferredBrand();
-  const rack = [...store.state.paints].sort((a, b) => a.name.localeCompare(b.name));
   const query = part.query.trim();
+  if (query) return searchGroups(part, query).flatMap(g => g.paints);
   if (part.open === 'base') {
-    if (query) return uniquePaints([rack, brandFirst(brand)]).filter(textMatch(query)).filter(p => canBeBase(p) || isFleshPaint(p)).slice(0, 20);
     if (!part.family) return [];
     const { mine, bases, rest } = familyPaints(part);
     return uniquePaints([mine, bases, part.more || !bases.length ? rest : []]);
   }
-  if (query) return uniquePaints([rack, brandFirst(brand)]).filter(textMatch(query)).slice(0, 20);
   const step = partSteps(part).find(s => s.key === part.open);
   if (!step) return [];
-  const pool = uniquePaints([RT.ownedPaints(includeLow()), brandFirst(part.base.brand)]);
+  const pool = uniquePaints([RT.ownedPaints(includeLow()), brandFirst(part.base.brand)]).filter(fromBrand);
   const best = s => rankStep(s, part.base, pool).slice(0, 6).map(r => r.paints[0].paint);
   // A shade can be a wash or a darker paint: offer both, the suggested kind first.
   if (step.role !== 'shade') return best(step);
@@ -22646,13 +22783,24 @@ function chooserListHtml(part) {
   const list = chooserPaints(part);
   const keys = ownedKeys();
   if (!list.length) {
-    return `<p class="sub wz-none">${part.query.trim() ? 'No paint by that name.' : part.family ? 'No paints in this color. Try another brand or search.' : 'Tap a color, or search by name.'}</p>`;
+    const from = draft.brand ? `${esc(draft.brand)} ` : '';
+    const wider = draft.brand ? ' Try Any brand.' : '';
+    const none = part.query.trim() ? `No ${from}paint by that name or color.${wider}`
+      : part.open !== 'base' ? `No ${from}paint suits this step.${wider}`
+      : part.family ? `No ${from}paints in this color.${wider || ' Try a search.'}`
+      : 'Tap a color, or search by name.';
+    return `<p class="sub wz-none">${none}</p>`;
   }
   let more = '';
   if (part.open === 'base' && !part.query.trim() && !part.more) {
     const { bases, rest } = familyPaints(part);
     const hidden = bases.length ? rest.filter(p => !list.some(x => paintKey(x) === paintKey(p))).length : 0;
     if (hidden) more = `<button type="button" class="btn btn-sm btn-ghost" data-wz-more data-wz-key="m${part.id}">Show ${hidden} more</button>`;
+  }
+  if (part.query.trim()) {
+    let at = 0;
+    return searchGroups(part, part.query.trim()).filter(g => g.paints.length).map(g =>
+      `${g.title ? `<p class="sub wz-group">${esc(g.title)}</p>` : ''}${g.paints.map(p => paintRowHtml(p, at++, keys)).join('')}`).join('');
   }
   return list.map((p, i) => paintRowHtml(p, i, keys)).join('') + more;
 }
@@ -22663,9 +22811,9 @@ function chooserHtml(part) {
     ${isBase ? `<div class="wz-families" role="group" aria-label="Color">${FAMILIES.map(f =>
       `<button type="button" class="wz-family" data-wz-family="${f.value}" data-wz-key="f${part.id}-${f.value}" aria-pressed="${part.family === f.value && !part.query}"><i style="background:${f.hex};"></i>${f.label}</button>`).join('')}</div>` : ''}
     <div class="wz-find">
-      <input type="search" class="input input-sm" data-wz-search data-wz-key="q${part.id}" value="${esc(part.query)}" placeholder="Search all paints" aria-label="Search all paints" autocomplete="off" />
-      ${isBase ? `<select class="select select-sm" data-wz-brand data-wz-key="b${part.id}" aria-label="Brand">${[...new Set(MASTER_PAINTS.map(p => p.brand))].map(b =>
-        `<option value="${esc(b)}" ${preferredBrand() === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>` : ''}
+      <input type="search" class="input input-sm" data-wz-search data-wz-key="q${part.id}" value="${esc(part.query)}" placeholder="Name or color" aria-label="Search by paint name or color" autocomplete="off" />
+      <select class="select select-sm" data-wz-brand data-wz-key="b${part.id}" aria-label="Brand">${['', ...new Set(MASTER_PAINTS.map(p => p.brand))].map(b =>
+        `<option value="${esc(b)}" ${draft.brand === b ? 'selected' : ''}>${esc(b || 'Any brand')}</option>`).join('')}</select>
     </div>
     <div class="wz-list">${chooserListHtml(part)}</div>
     ${isBase ? '' : `<button type="button" class="btn btn-sm btn-ghost" data-wz-skip>Leave this step out</button>`}
@@ -22860,7 +23008,6 @@ function bindWizard({ onSaved }) {
         part.base = paint;
         part.swaps = {};
         part.family = part.family === 'flesh' && isFleshPaint(paint) ? 'flesh' : colorFamily(paint);
-        draft.brand = paint.brand;
         const next = openNext();
         redraw();
         if (next) root.querySelector(`[data-wz-card="${next.id}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -22896,16 +23043,23 @@ function bindWizard({ onSaved }) {
     redraw();
     root.querySelector('[data-wz-own-part]')?.focus({ preventScroll: true });
   };
+  const redrawList = el => {
+    el.closest('.wz-chooser').querySelector('.wz-list').innerHTML = chooserListHtml(partOf(el));
+  };
   // Typing redraws only the list, so the keyboard stays up.
   root.oninput = e => {
     if (e.target.matches('[data-wz-search]')) {
-      const part = partOf(e.target);
-      part.query = e.target.value;
-      e.target.closest('.wz-chooser').querySelector('.wz-list').innerHTML = chooserListHtml(part);
+      partOf(e.target).query = e.target.value;
+      redrawList(e.target);
     } else if (e.target.matches('[data-wz-name]')) draft.name = e.target.value;
   };
   root.onchange = e => {
-    if (e.target.matches('[data-wz-brand]')) { draft.brand = e.target.value; redraw(); }
+    // Redrawing the dropdown itself would make iOS open it a second time.
+    if (e.target.matches('[data-wz-brand]')) {
+      draft.brand = e.target.value;
+      partOf(e.target).more = false;
+      redrawList(e.target);
+    }
     else if (e.target.matches('[data-wz-folder]')) draft.folderId = e.target.value;
     else if (e.target.matches('[data-wz-have]')) { draft.own = e.target.checked; redraw(); }
   };
@@ -26337,7 +26491,7 @@ function openNewJobModal(opts) {
     <form id="new-job-form" class="nj">
       <div>
         <label class="field-label" for="nj-title">Name</label>
-        <input id="nj-title" name="title" required placeholder="Sternguard Veteran Squad" class="input nj-title" />
+        <input id="nj-title" name="title" required placeholder="Veteran Squad" class="input nj-title" />
       </div>
       <div class="nj-pair">
         <div>

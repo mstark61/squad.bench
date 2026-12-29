@@ -49,6 +49,7 @@ Lower layers never depend on higher ones at the top of their code.
 | Module | What it does |
 |---|---|
 | `src/utils/color.js` | Hex, Lab and CIEDE2000 color matching |
+| `src/utils/colorWords.js` | Reads a search such as "greyish blue" as a color |
 | `src/utils/pigmentMix.js` | Predicts real paint mixes and searches for them |
 | `src/utils/image.js` | Photo resizing, value filters, eyedropper |
 | `src/utils/photoPalette.js` | Finds parts, tones and main colors in a photo |

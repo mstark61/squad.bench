@@ -160,3 +160,26 @@ test('a mixed step shows one blended swatch in the recipe editor', async () => {
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('typing a color in the search suggests paints of that color', async () => {
+  const { context, page, errors } = await openWizard();
+  await page.locator('[data-wz-part="Cloak"]').click();
+  await page.locator('[data-wz-go="colors"]').click();
+  const search = page.locator('.wz-chooser [data-wz-search]');
+  await search.fill('greyish blue');
+  assert.equal(await page.locator('.wz-group').first().textContent(), 'Colors like greyish blue');
+  const first = await page.locator('.wz-paint-text > span:first-child').first().textContent();
+  await page.locator('.wz-paint').first().click();
+  assert.equal(await page.locator('.wz-swatch.is-base span').first().textContent(), first);
+
+  // The same search works when swapping a highlight, and a brand word narrows it.
+  await page.locator('[data-wz-open="highlight1"]').click();
+  await page.locator('.wz-chooser [data-wz-search]').fill('vallejo light grey');
+  const brands = await page.locator('.wz-paint-text .sub').allTextContents();
+  assert.ok(brands.length > 0 && brands.every(b => b.startsWith('Vallejo')), brands.join());
+
+  await page.locator('.wz-chooser [data-wz-search]').fill('qqqq');
+  assert.match(await page.locator('.wz-none').textContent(), /No paint by that name or color/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

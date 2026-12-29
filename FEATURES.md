@@ -420,8 +420,9 @@ Opens from the **Session** tab or `S` / `T`. You pick a color or a task, and the
 **Recipe Wizard** (Recipes › Wizard)
 - Builds a new recipe from two choices: which parts you're painting, and a base color for each.
 - **Parts:** tap names such as Armor, Trim, Cloak or Skin in the order you'll paint them, or type your own.
-- **Colors:** tap a color (Red to White, plus Flesh, Gold and Silver) and then a paint, or search every paint by name. Your own paints are listed first. A **Brand** menu picks whose catalog paints are shown.
+- **Colors:** tap a color (Red to White, plus Flesh, Gold and Silver) and then a paint, or search every paint by name or color. Your own paints are listed first. A **Brand** menu picks whose catalog paints are shown.
 - **Flesh** lists every paint with "flesh" in its name, including contrast paints but not washes or dry paints: yours and the chosen brand's first, other brands under **Show more**. A part named Skin opens there.
+- **Search by color:** type something like "greyish blue", "dark red", "pale bone", "blue grey" or "vallejo olive" and the closest paints by their actual color are listed first, then paints with those words in their name. Yours and your brand rank a little higher.
 - The shade and highlight appear at once, from general color rules (never copied from a preset):
   - Shades are darker and duller. Highlights are lighter, leaning toward yellow for reds and oranges and toward cyan for greens, blues and purples.
   - Metals and bone colors are shaded with a wash. Black gets two highlights instead of a shade.

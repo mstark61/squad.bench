@@ -21298,6 +21298,13 @@ async function deliverFile(prepared, filename) {
 // --- Export record (a task's data as one file) ---
 // Everything saved about the task except photos, with the recipes and paints it points to, so another app can
 // read it on its own. The format is a draft and may still change.
+// A recipe made from a photo keeps a thumbnail of it.
+function dropPictures(recipe) {
+  if (!recipe.source) return recipe;
+  const { thumb: _t, crop: _c, photoId: _p, ...source } = recipe.source;
+  return { ...recipe, source };
+}
+
 function buildTaskRecordData(job) {
   const recipes = (job.appliedRecipeIds || []).map(id => store.state.recipes.find(r => r.id === id)).filter(Boolean);
   const paintIds = new Set([
@@ -21311,7 +21318,7 @@ function buildTaskRecordData(job) {
     exportedAt: new Date().toISOString(),
     folder: store.getFolderName(job.folderId),
     task,
-    recipes,
+    recipes: recipes.map(dropPictures),
     paints: store.state.paints.filter(p => paintIds.has(p.id)),
     journal: (store.state.journal || []).filter(e => e.jobId === job.id).map(({ photos: _p, ...entry }) => entry)
   };

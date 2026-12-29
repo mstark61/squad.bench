@@ -73,8 +73,8 @@ test('parts and base colors make a saved recipe', async () => {
 
   await page.locator('[data-wz-go="review"]').click();
   await page.locator('[data-wz-name]').fill('Ultramarine captain');
-  await page.locator('[data-wz-detail="detailed"]').click();
-  await page.locator('[data-wz-detail="simple"]').click();
+  // Only the armor gets the extra step.
+  await page.locator('.wz-card').nth(0).locator('[data-wz-detail="detailed"]').click();
   await page.locator('[data-wz-save=""]').click();
   await page.locator('#studio-rec-name').waitFor();
 
@@ -83,7 +83,8 @@ test('parts and base colors make a saved recipe', async () => {
   const rec = after.recipes[0];
   assert.equal(rec.name, 'Ultramarine captain');
   assert.deepEqual(rec.sections.map(s => s.partName), ['Armor', 'Gold', 'Banner pole']);
-  assert.deepEqual(rec.sections[0].steps.map(s => s.technique), ['Basecoat', 'Recess Shade', 'Edge Highlight']);
+  assert.deepEqual(rec.sections[0].steps.map(s => s.technique), ['Basecoat', 'Recess Shade', 'Layer', 'Edge Highlight']);
+  assert.deepEqual(rec.sections[1].steps.map(s => s.technique), ['Basecoat', 'Recess Shade', 'Edge Highlight']);
   assert.deepEqual(rec.sections[2].steps.map(s => s.technique), ['Basecoat', 'Layer']);
   const ids = new Set(after.paints.map(p => p.id));
   assert.ok(rec.sections.every(s => s.steps.every(st => ids.has(st.paintId))));
@@ -113,6 +114,49 @@ test('Save and apply asks which task', async () => {
   await page.locator('[data-wz-save="apply"]').click();
   await page.locator('#modal-title').waitFor();
   assert.equal(await page.locator('#modal-title').textContent(), 'Apply to a task');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Flesh lists paints named flesh, from any brand', async () => {
+  const { context, page, errors } = await openWizard();
+  await page.locator('[data-wz-part="Skin"]').click();
+  await page.locator('[data-wz-go="colors"]').click();
+  assert.equal(await page.locator('[data-wz-family="flesh"]').getAttribute('aria-pressed'), 'true');
+  await page.locator('[data-wz-more]').click();
+  const rows = await page.locator('.wz-paint-text').evaluateAll(els => els.map(el => [el.children[0].textContent, el.children[1].textContent]));
+  assert.ok(rows.every(([name]) => /flesh/i.test(name)), JSON.stringify(rows.filter(([n]) => !/flesh/i.test(n))));
+  assert.ok(new Set(rows.map(([, brand]) => brand)).size >= 5);
+  assert.ok(!rows.some(([, brand]) => brand.endsWith(', wash')));
+  await page.locator('.wz-paint', { hasText: 'Guilliman Flesh' }).click();
+  await page.locator('[data-wz-go="review"]').click();
+  assert.match(await page.locator('.wz-steps li').first().textContent(), /Contrast \/ Speedpaint\s*Guilliman Flesh/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a mixed step shows one blended swatch in the recipe editor', async () => {
+  const { context, page, errors } = await openWizard();
+  await page.evaluate(async () => {
+    const { store } = window.__modules['src/state/store.js'];
+    const rec = store.state.recipes[0];
+    const [a, b] = store.state.paints;
+    rec.sections[0].steps[0].components = [{ paintId: a.id, parts: 2 }, { paintId: b.id, parts: 1 }];
+    await store.persist();
+  });
+  await page.locator('[data-rec-subtab="recipes"]').click();
+  const id = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.recipes[0].id);
+  await page.locator(`[data-select-recipe="${id}"]`).click();
+  const swatch = page.locator('.rec-step-sw').first();
+  assert.equal(await swatch.locator('*').count(), 0);
+  const [shown, blended] = await swatch.evaluate(el => {
+    const { store } = window.__modules['src/state/store.js'];
+    const step = store.state.recipes[0].sections[0].steps[0];
+    const probe = document.createElement('i');
+    probe.style.background = store.resolveStepInfo(step).swatchHex;
+    return [el.style.background, probe.style.background];
+  });
+  assert.equal(shown, blended);
   assert.deepEqual(errors, []);
   await context.close();
 });

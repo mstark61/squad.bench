@@ -72,6 +72,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/state/store.js` | **The center of the app:** the `store`, plus `esc`, `notice`, undo, `showModal` and icons |
 | `src/state/timer.js` | The live session timer |
 | `src/state/taskSteps.js` | Steps written while painting (a task's own recipe), and saving a task's step order as a recipe |
+| `src/state/shadeRules.js` | Color families, and the Recipe Wizard's shade and highlight rules |
 | `src/state/recipeTools.js` | Matches recipes to paints the painter owns |
 
 ### Screens
@@ -91,6 +92,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/utils/recipeShare.js` | Share links, QR codes, printable cards, opening shared links |
 | `src/utils/recipeParser.js` | Turns pasted text into a recipe |
 | `src/views/paletteTools.js` | Palette from Photo and Palette Generator |
+| `src/views/recipeWizard.js` | Recipes > Wizard: pick parts and base colors |
 | `src/views/recipesView.js` | Recipes tab |
 | `src/views/bulkJobs.js` | Paste / write list of tasks, and task CSV |
 | `src/views/benchCards.js` | The Continue painting and goal cards that slide by on Tasks |

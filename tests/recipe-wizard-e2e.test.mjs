@@ -1,0 +1,118 @@
+// Playwright E2E: Recipes > Wizard. Parts and base colors in, a saved recipe out.
+// Run: cd tests && node --test recipe-wizard-e2e.test.mjs
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { INDEX_HTML } from './load-engine.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const dir = mkdtempSync(join(tmpdir(), 'squadbench-wizard-'));
+const testHtml = join(dir, 'index.html');
+writeFileSync(testHtml, readFileSync(INDEX_HTML, 'utf8').replace(
+  'const __modules = Object.create(null);',
+  'const __modules = Object.create(null); window.__modules = __modules;'
+));
+const APP_URL = pathToFileURL(testHtml).href;
+
+let browser;
+before(async () => { browser = await chromium.launch(); });
+after(async () => { await browser?.close(); });
+
+async function openWizard(viewport = { width: 390, height: 844 }) {
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL);
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  await page.locator('[data-nav-tab="recipes"]:visible').first().click();
+  await page.locator('[data-rec-subtab="wizard"]').click();
+  return { context, page, errors };
+}
+
+const state = page => page.evaluate(() => {
+  const { store } = window.__modules['src/state/store.js'];
+  return { recipes: store.state.recipes, paints: store.state.paints };
+});
+
+async function pickBase(page, name) {
+  await page.locator('.wz-chooser [data-wz-search]').fill(name);
+  await page.locator('.wz-paint', { hasText: name }).first().click();
+}
+
+test('parts and base colors make a saved recipe', async () => {
+  const { context, page, errors } = await openWizard();
+  const before = await state(page);
+  assert.equal(await page.locator('[data-wz-go="colors"]').isDisabled(), true);
+
+  await page.locator('[data-wz-part="Armor"]').click();
+  await page.locator('[data-wz-part="Gold"]').click();
+  await page.locator('[data-wz-own-part]').fill('Banner pole');
+  await page.locator('[data-wz-own-part]').press('Enter');
+  await page.locator('[data-wz-go="colors"]').click();
+
+  await pickBase(page, 'Macragge Blue');
+  // A part named Gold opens on the gold paints.
+  assert.equal(await page.locator('[data-wz-family="gold"]').getAttribute('aria-pressed'), 'true');
+  await pickBase(page, 'Retributor Armour');
+  assert.equal(await page.locator('[data-wz-go="review"]').isDisabled(), true);
+  await pickBase(page, 'Abaddon Black');
+
+  // Black gets two highlights; a step can be left out.
+  const black = page.locator('.wz-card').nth(2);
+  assert.equal(await black.locator('.wz-swatch').count(), 3);
+  await black.locator('[data-wz-open="highlight1"]').click();
+  await black.locator('[data-wz-skip]').click();
+  assert.match(await black.locator('.wz-swatch').nth(2).textContent(), /Left out/);
+
+  await page.locator('[data-wz-go="review"]').click();
+  await page.locator('[data-wz-name]').fill('Ultramarine captain');
+  await page.locator('[data-wz-detail="detailed"]').click();
+  await page.locator('[data-wz-detail="simple"]').click();
+  await page.locator('[data-wz-save=""]').click();
+  await page.locator('#studio-rec-name').waitFor();
+
+  const after = await state(page);
+  assert.equal(after.recipes.length, before.recipes.length + 1);
+  const rec = after.recipes[0];
+  assert.equal(rec.name, 'Ultramarine captain');
+  assert.deepEqual(rec.sections.map(s => s.partName), ['Armor', 'Gold', 'Banner pole']);
+  assert.deepEqual(rec.sections[0].steps.map(s => s.technique), ['Basecoat', 'Recess Shade', 'Edge Highlight']);
+  assert.deepEqual(rec.sections[2].steps.map(s => s.technique), ['Basecoat', 'Layer']);
+  const ids = new Set(after.paints.map(p => p.id));
+  assert.ok(rec.sections.every(s => s.steps.every(st => ids.has(st.paintId))));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the draft survives leaving the tab, and Start over clears it', async () => {
+  const { context, page, errors } = await openWizard({ width: 1280, height: 900 });
+  await page.locator('[data-wz-part="Cloak"]').click();
+  await page.locator('[data-nav-tab="catalog"]:visible').first().click();
+  await page.locator('[data-nav-tab="recipes"]:visible').first().click();
+  assert.equal(await page.locator('[data-wz-part="Cloak"]').getAttribute('aria-pressed'), 'true');
+  await page.locator('[data-wz-reset]').click();
+  assert.equal(await page.locator('[data-wz-part="Cloak"]').getAttribute('aria-pressed'), 'false');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Save and apply asks which task', async () => {
+  const { context, page, errors } = await openWizard();
+  await page.locator('[data-wz-part="Cloak"]').click();
+  await page.locator('[data-wz-go="colors"]').click();
+  await page.locator('[data-wz-family="red"]').click();
+  await page.locator('.wz-paint').first().click();
+  await page.locator('[data-wz-go="review"]').click();
+  await page.locator('[data-wz-save="apply"]').click();
+  await page.locator('#modal-title').waitFor();
+  assert.equal(await page.locator('#modal-title').textContent(), 'Apply to a task');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

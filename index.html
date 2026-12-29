@@ -1035,6 +1035,38 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 .rec-starts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .rec-starts .btn { padding: 0 8px; }
 @media (max-width: 359px) { .rec-starts .ico { display: none; } }
+/* Recipe Wizard */
+.wz { display: flex; flex-direction: column; gap: 12px; max-width: 680px; }
+.wz .field-label { margin-bottom: -6px; }
+.wz-title { font-size: 18px; font-weight: 650; }
+.wz-parts, .wz-families { display: flex; flex-wrap: wrap; gap: 8px; }
+.wz-chip, .wz-family { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-default); border-radius: var(--radius-md); color: var(--text-secondary); font-size: 15px; }
+.wz-chip[aria-pressed="true"], .wz-family[aria-pressed="true"] { background: var(--bg-elevated); border-color: var(--border-strong); color: var(--text-primary); font-weight: 600; }
+.wz-family { padding: 0 11px; font-size: 14px; }
+.wz-family i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.wz-card { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; scroll-margin: 80px 0 90px; }
+.wz-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.wz-card-head h3 { font-size: 15px; font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
+.wz-swatches { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+.wz-swatch { display: flex; flex-direction: column; gap: 3px; text-align: left; min-width: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.wz-swatch .sub { font-weight: 400; font-size: 13px; }
+.wz-swatch i { display: block; width: 100%; height: 52px; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--swatch-edge); margin-bottom: 3px; }
+.wz-swatch.is-base i { height: 52px; box-shadow: 0 0 0 2px var(--text-primary); }
+.wz-swatch i.none { background: none; border: 1px dashed var(--border-strong); box-shadow: none; }
+.wz-swatch[aria-expanded="true"] i { box-shadow: 0 0 0 3px var(--accent); }
+.wz-chooser { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.wz-find { display: flex; gap: 8px; }
+.wz-find .input { flex: 1; min-width: 0; }
+.wz-find .select { width: auto; max-width: 45%; }
+.wz-list > * + * { border-top: 1px solid var(--line); }
+.wz-paint { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 4px; text-align: left; }
+.wz-paint .swatch-dot { width: 30px; height: 30px; border-radius: 8px; }
+.wz-paint-text { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.wz-none { padding: 8px 0; }
+.wz-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.wz-steps li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+.wz-foot { display: flex; flex-direction: column; gap: 8px; }
+.wz-back, .wz-reset { align-self: flex-start; }
 .rec-group { display: flex; flex-direction: column; gap: 6px; }
 .rec-group-hdr { width: 100%; min-height: 40px; text-align: left; }
 .rec-group-hdr .ico { width: 16px; height: 16px; color: var(--text-muted); }
@@ -13388,6 +13420,209 @@ function recipeFromOrder(job) {
 
 return { ownRecipe, canAddSteps, addTaskStep, removeTaskStep, recipeFromOrder };
 })();
+// --- Module: src/state/shadeRules.js ---
+__modules['src/state/shadeRules.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
+const { hexToLab, labToHex, deltaE2000, mixPaintsHex } = __modules['src/utils/color.js'];
+// ==========================================================================
+// Shade & highlight rules for the Recipe Wizard
+// General color rules only: nothing here reads a recipe or a preset.
+// Pure functions of the paints passed in, so they can be tested on their own.
+// ==========================================================================
+
+const FAMILIES = [
+  { value: 'red', label: 'Red', hex: '#A3151A' },
+  { value: 'orange', label: 'Orange', hex: '#D9661F' },
+  { value: 'yellow', label: 'Yellow', hex: '#E8C21A' },
+  { value: 'green', label: 'Green', hex: '#1E7332' },
+  { value: 'blue', label: 'Blue', hex: '#1F56A7' },
+  { value: 'purple', label: 'Purple', hex: '#5B2A73' },
+  { value: 'brown', label: 'Brown', hex: '#6B4226' },
+  { value: 'bone', label: 'Bone', hex: '#C9BC93' },
+  { value: 'black', label: 'Black', hex: '#1C1A1B' },
+  { value: 'grey', label: 'Grey', hex: '#80858A' },
+  { value: 'white', label: 'White', hex: '#F0F0EC' },
+  { value: 'gold', label: 'Gold', hex: '#C39A4A' },
+  { value: 'silver', label: 'Silver', hex: '#B9BEC1' }
+];
+
+const OPAQUE_TYPES = ['Base', 'Layer', 'Air']; // Dry paints are too chalky for these steps
+const isMetal = p => p.paintType === 'Metallic';
+const isWash = p => p.paintType === 'Shade';
+const isOpaque = p => OPAQUE_TYPES.includes(p.paintType);
+// Paints that can be the base color of a part.
+const canBeBase = p => isMetal(p) || ['Base', 'Layer', 'Air'].includes(p.paintType);
+
+function lchOf(hex) {
+  const l = hexToLab(hex);
+  return { L: l.L, C: Math.hypot(l.a, l.b), h: (Math.atan2(l.b, l.a) * 180 / Math.PI + 360) % 360 };
+}
+
+function lab(L, C, h) {
+  const r = h * Math.PI / 180;
+  return { L, a: C * Math.cos(r), b: C * Math.sin(r) };
+}
+
+// Turn a hue toward another by at most `max` degrees, the short way round.
+function toward(h, goal, max) {
+  const d = ((goal - h + 540) % 360) - 180;
+  return h + Math.max(-max, Math.min(max, d));
+}
+
+// Which color group a paint belongs to.
+function colorFamily(paint) {
+  const { L, C, h } = lchOf(paint.hex);
+  if (isMetal(paint)) return C >= 18 && h >= 30 && h <= 110 ? 'gold' : 'silver';
+  if (L < 18 && C < 14) return 'black';
+  if (L > 85 && C < 12) return 'white';
+  if (C < 10) return 'grey';
+  if (h >= 60 && h < 110 && C < 40 && L >= 55) return 'bone';
+  if (h >= 20 && h < 90 && L < 50 && C < 45) return 'brown';
+  if (h >= 345 || h < 45) return 'red';
+  if (h < 75) return 'orange';
+  if (h < 108) return 'yellow';
+  if (h < 190) return 'green';
+  if (h < 300) return 'blue';
+  return 'purple';
+}
+
+const BROWN_WASH = '#4A2F20';
+const RED_BROWN_WASH = '#7A3B26';
+const BLACK_WASH = '#151515';
+
+// The steps that follow a basecoat: [{ role, label, technique, kind, target }]
+// kind is 'wash', 'paint' or 'metal'; target is the color to aim for, as Lab.
+function ladderTargets(base, detail = 'simple') {
+  const family = colorFamily(base);
+  const { L, C, h } = lchOf(base.hex);
+  const detailed = detail === 'detailed';
+  const step = (role, label, technique, kind, target, dir) => ({ role, label, technique, kind, target, dir });
+  const shade = (kind, target) => step('shade', kind === 'wash' ? 'Wash' : 'Shade', 'Recess Shade', kind, target, -1);
+  const layer = (kind, target) => step('layer', 'Layer', 'Layer', kind, target, 1);
+  const high = (kind, target) => step('highlight', 'Highlight', 'Edge Highlight', kind, target, 1);
+  const lifts = (make) => detailed ? [make(0), make(1)] : [make(2)];
+  const hi = (kind, values) => lifts(i => (i === 0 ? layer : high)(kind, values[i]));
+
+  if (family === 'gold' || family === 'silver') {
+    const gold = family === 'gold';
+    const up = d => lab(Math.min(92, L + d), gold ? C * (d > 14 ? 0.55 : 0.85) : C, h);
+    return [shade('wash', hexToLab(gold ? RED_BROWN_WASH : BLACK_WASH)),
+      ...hi('metal', [up(8), up(20), up(16)])];
+  }
+  if (family === 'bone') {
+    const up = d => lab(Math.min(95, L + d), Math.max(0, C - d * 0.4), h);
+    return [shade('wash', hexToLab(BROWN_WASH)), ...hi('paint', [up(9), up(18), up(15)])];
+  }
+  if (family === 'black') {
+    // Nothing is darker than black: it gets a second highlight instead of a shade.
+    const grey = d => lab(L + d, 10, 235);
+    const steps = [layer('paint', grey(17)), high('paint', grey(34))];
+    return detailed ? [...steps, high('paint', grey(48))] : steps;
+  }
+  if (family === 'white') {
+    const soft = lab(L - 18, 7, 255);
+    const top = lab(Math.min(100, L + 6), 1, h);
+    return [shade('paint', soft), ...(detailed ? [layer('paint', lab(L - 4, 4, 255)), high('paint', top)] : [high('paint', top)])];
+  }
+  if (C < 12) {
+    const up = d => lab(Math.min(94, L + d), C, h);
+    return [shade('paint', lab(Math.max(6, L - 20), C, h)), ...hi('paint', [up(12), up(26), up(22)])];
+  }
+  // Shadows lose color; highlights swing toward yellow (warm) or cyan (cool).
+  const cool = h >= 105 && h < 330;
+  const up = (d, turn) => lab(Math.min(92, L + d), C, toward(h, cool ? 215 : 90, turn));
+  return [shade('paint', lab(Math.max(5, L - 18), C * 0.6, h)),
+    ...hi('paint', [up(11, 6), up(26, 18), up(22, 14)])];
+}
+
+const OWNED_CLOSE = 10;   // ΔE within which your own paint is good enough
+const BUY_MARGIN = 5;     // how much closer a paint to buy must be to win
+const BRAND_CLOSE = 14;   // stay with the base paint's brand if it gets this close
+
+function candidates(kind, paints) {
+  return paints.filter(kind === 'wash' ? isWash : kind === 'metal' ? isMetal : isOpaque);
+}
+
+// Score every paint that works for a step: closest first.
+function rankStep(step, base, paints) {
+  const bl = hexToLab(base.hex);
+  const baseKey = paintKey(base);
+  const wantHue = Math.atan2(step.target.b, step.target.a);
+  const wantC = Math.hypot(step.target.a, step.target.b);
+  const out = [];
+  for (const p of candidates(step.kind, paints)) {
+    if (paintKey(p) === baseKey) continue;
+    const l = hexToLab(p.hex);
+    if (step.kind !== 'wash') {
+      // A shade has to be darker than the base, a highlight lighter.
+      if (step.dir < 0 ? l.L > bl.L - 4 : l.L < bl.L + 4) continue;
+      const c = Math.hypot(l.a, l.b);
+      if (step.kind === 'paint' && c > 14 && wantC > 8) {
+        let d = Math.abs(Math.atan2(l.b, l.a) - wantHue);
+        if (d > Math.PI) d = 2 * Math.PI - d;
+        if (d > Math.PI / 4) continue;
+      }
+    }
+    const dE = deltaE2000(step.target, l);
+    // A duller paint muddies a bright color more than the distance alone shows.
+    const dull = step.kind === 'paint' && step.dir > 0 ? Math.max(0, wantC * 0.8 - Math.hypot(l.a, l.b)) / 3 : 0;
+    const score = dE + dull + (p.paintType === 'Air' ? 1.5 : 0);
+    out.push({ paints: [{ paint: p, parts: 1 }], hex: p.hex, dE, score });
+  }
+  return out.sort((a, b) => a.score - b.score);
+}
+
+// The base paint tinted or darkened with one other paint you own.
+function bestMix(step, base, owned) {
+  const bl = hexToLab(base.hex);
+  let best = null;
+  for (const p of owned.filter(isOpaque)) {
+    if (paintKey(p) === paintKey(base)) continue;
+    const l = hexToLab(p.hex);
+    if (step.dir < 0 ? l.L > bl.L - 10 : l.L < bl.L + 10) continue;
+    // Only tint with black, white, grey or a neighboring color: others turn muddy.
+    if (Math.hypot(l.a, l.b) > 14 && Math.hypot(bl.a, bl.b) > 14) {
+      let d = Math.abs(Math.atan2(l.b, l.a) - Math.atan2(bl.b, bl.a));
+      if (d > Math.PI) d = 2 * Math.PI - d;
+      if (d > Math.PI / 3) continue;
+    }
+    for (const [a, b] of [[3, 1], [2, 1], [1, 1]]) {
+      const hex = mixPaintsHex([{ hex: base.hex, parts: a }, { hex: p.hex, parts: b }]);
+      const m = hexToLab(hex);
+      if (step.dir < 0 ? m.L > bl.L - 4 : m.L < bl.L + 4) continue;
+      const dE = deltaE2000(step.target, m);
+      if (!best || dE < best.dE) best = { paints: [{ paint: base, parts: a }, { paint: p, parts: b }], hex, dE, score: dE };
+    }
+  }
+  return best;
+}
+
+/**
+ * The paint for one step. Your own paint if it is close, else a mix of the base
+ * with one of yours, else the catalog paint if it is clearly better.
+ * `catalog` should be in the order you would rather buy from: the base's brand first.
+ */
+function suggestStep(step, base, owned, catalog) {
+  const mine = rankStep(step, base, owned)[0] || null;
+  if (mine && mine.score <= OWNED_CLOSE + 2) return { ...mine, owned: true };
+  const ownsBase = owned.some(p => paintKey(p) === paintKey(base));
+  const mix = step.kind === 'paint' && ownsBase ? bestMix(step, base, owned) : null;
+  if (mix && mix.dE <= OWNED_CLOSE) return { ...mix, owned: true };
+
+  const sameBrand = rankStep(step, base, catalog.filter(p => p.brand === base.brand))[0];
+  const shop = sameBrand && sameBrand.dE <= BRAND_CLOSE ? sameBrand : rankStep(step, base, catalog)[0];
+  const yours = [mine, mix].filter(Boolean).sort((a, b) => a.dE - b.dE)[0];
+  if (yours && (!shop || yours.dE <= shop.dE + BUY_MARGIN)) return { ...yours, owned: true };
+  return shop ? { ...shop, owned: false } : null;
+}
+
+/** Every step after the basecoat, each with its suggested paint (null if none fits). */
+function suggestLadder(base, owned, catalog, detail = 'simple') {
+  return ladderTargets(base, detail).map(step => ({ ...step, pick: suggestStep(step, base, owned, catalog) }));
+}
+
+  return { FAMILIES, colorFamily, canBeBase, ladderTargets, rankStep, suggestStep, suggestLadder };
+})();
 // --- Module: src/state/recipeTools.js ---
 __modules['src/state/recipeTools.js'] = (function () {
 const { paintKey } = __modules['src/utils/paintKey.js'];
@@ -22264,6 +22499,405 @@ return {
   makeRecipeFromPalette
 };
 })();
+// --- Module: src/views/recipeWizard.js ---
+__modules['src/views/recipeWizard.js'] = (function () {
+const { paintKey } = __modules['src/utils/paintKey.js'];
+const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
+const { normalizeHex, mixPaintsHex } = __modules['src/utils/color.js'];
+const { FAMILIES, colorFamily, canBeBase, rankStep, suggestLadder } = __modules['src/state/shadeRules.js'];
+const { store, esc, icon, segHtml, ribbonHtml } = __modules['src/state/store.js'];
+const RT = __modules['src/state/recipeTools.js'];
+// ==========================================================================
+// Recipe Wizard: name the parts, pick a base color for each, and the general
+// color rules (state/shadeRules.js) suggest the shade and highlight.
+// The draft lives here until it's saved, so switching tabs doesn't lose it.
+// ==========================================================================
+
+const PART_NAMES = ['Armor', 'Trim', 'Cloth', 'Cloak', 'Skin', 'Leather', 'Metal', 'Gold', 'Weapon', 'Lenses', 'Bone', 'Fur', 'Hair', 'Wood', 'Base'];
+// Part names that already say which colors to show first.
+const PART_FAMILY = { Gold: 'gold', Metal: 'silver', Bone: 'bone', Leather: 'brown', Wood: 'brown' };
+
+let draft = newDraft();
+let nextPartId = 1;
+
+function newDraft() {
+  return { screen: 'parts', parts: [], detail: 'simple', name: '', folderId: '', own: false, brand: '', saving: false };
+}
+
+function newPart(name) {
+  return { id: nextPartId++, name, base: null, family: PART_FAMILY[name] || '', query: '', open: '', swaps: {} };
+}
+
+const includeLow = () => RT.loadMatchPrefs().includeLow;
+const ownedKeys = () => new Set(RT.ownedPaints(includeLow()).map(paintKey));
+
+// The brand to show and buy from first: what you last picked, else the one you own most.
+function preferredBrand() {
+  if (draft.brand) return draft.brand;
+  const counts = new Map();
+  RT.ownedPaints(true).forEach(p => counts.set(p.brand, (counts.get(p.brand) || 0) + 1));
+  const top = [...counts].sort((a, b) => b[1] - a[1]).find(([b]) => MASTER_PAINTS.some(p => p.brand === b));
+  return top ? top[0] : 'Citadel / Warhammer';
+}
+
+const brandFirst = brand => [...MASTER_PAINTS.filter(p => p.brand === brand), ...MASTER_PAINTS.filter(p => p.brand !== brand)];
+
+// Base first, then each step with what the painter chose or what the rules suggest.
+function partSteps(part) {
+  if (!part.base) return [];
+  const owned = RT.ownedPaints(includeLow());
+  const keys = ownedKeys();
+  const single = paint => ({ paints: [{ paint, parts: 1 }], hex: paint.hex, owned: keys.has(paintKey(paint)) });
+  const seen = {};
+  const steps = suggestLadder(part.base, owned, brandFirst(part.base.brand), draft.detail).map(s => {
+    seen[s.role] = (seen[s.role] || 0) + 1;
+    const key = `${s.role}${seen[s.role]}`;
+    const swap = part.swaps[key];
+    return { ...s, key, pick: swap === undefined ? s.pick : swap && single(swap) };
+  });
+  const base = { key: 'base', role: 'base', label: 'Base', technique: 'Basecoat', pick: single(part.base) };
+  return [base, ...steps];
+}
+
+const pickName = pick => pick.paints.length > 1
+  ? pick.paints.map(c => `${c.parts} ${c.paint.name}`).join(' + ')
+  : pick.paints[0].paint.name;
+
+const ribbonOf = steps => ribbonHtml(steps.filter(s => s.pick).map(s => ({ hex: normalizeHex(s.pick.hex) })), { label: steps.filter(s => s.pick).map(s => `${s.label}: ${pickName(s.pick)}`).join(', ') });
+
+function paintRowHtml(p, i, keys) {
+  return `<button type="button" class="wz-paint" data-wz-paint="${i}">
+    <span class="swatch-dot" style="background:${esc(normalizeHex(p.hex))};"></span>
+    <span class="wz-paint-text"><span>${esc(p.name)}</span><span class="sub">${esc(p.brand)}${isWashPaint(p) ? ', wash' : ''}</span></span>
+    <span class="sub">${keys.has(paintKey(p)) ? 'Yours' : ''}</span>
+  </button>`;
+}
+const isWashPaint = p => p.paintType === 'Shade';
+
+// Rack paints first, then the catalog, each paint once.
+function uniquePaints(lists) {
+  const seen = new Set();
+  return lists.flat().filter(p => {
+    const k = paintKey(p);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+const textMatch = q => {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return p => { const hay = `${p.name} ${p.brand} ${p.productNumber || ''}`.toLowerCase(); return words.every(w => hay.includes(w)); };
+};
+
+// A color's paints: yours, then the brand's basecoats, then its other paints.
+function familyPaints(part) {
+  const brand = preferredBrand();
+  const inFamily = p => canBeBase(p) && colorFamily(p) === part.family;
+  const rank = p => (p.brand === brand ? 0 : 2) + (p.paintType === 'Base' || p.paintType === 'Metallic' ? 0 : 1);
+  const inOrder = (a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name);
+  const shop = MASTER_PAINTS.filter(p => p.brand === brand && inFamily(p)).sort(inOrder);
+  return {
+    mine: RT.ownedPaints(includeLow()).filter(inFamily).sort(inOrder),
+    bases: shop.filter(p => rank(p) === 0),
+    rest: shop.filter(p => rank(p) !== 0)
+  };
+}
+
+// The paints listed in the open chooser of a part.
+function chooserPaints(part) {
+  const brand = preferredBrand();
+  const rack = [...store.state.paints].sort((a, b) => a.name.localeCompare(b.name));
+  const query = part.query.trim();
+  if (part.open === 'base') {
+    if (query) return uniquePaints([rack, brandFirst(brand)]).filter(textMatch(query)).filter(canBeBase).slice(0, 20);
+    if (!part.family) return [];
+    const { mine, bases, rest } = familyPaints(part);
+    return uniquePaints([mine, bases, part.more || !bases.length ? rest : []]);
+  }
+  if (query) return uniquePaints([rack, brandFirst(brand)]).filter(textMatch(query)).slice(0, 20);
+  const step = partSteps(part).find(s => s.key === part.open);
+  if (!step) return [];
+  const pool = uniquePaints([RT.ownedPaints(includeLow()), brandFirst(part.base.brand)]);
+  const best = s => rankStep(s, part.base, pool).slice(0, 6).map(r => r.paints[0].paint);
+  // A shade can be a wash or a darker paint: offer both, the suggested kind first.
+  if (step.role !== 'shade') return best(step);
+  const other = step.kind === 'wash'
+    ? { ...step, kind: 'paint', target: darker(part.base) }
+    : { ...step, kind: 'wash' };
+  return uniquePaints([best(step).slice(0, 4), best(other).slice(0, 3)]);
+}
+
+function darker(base) {
+  const l = __modules['src/utils/color.js'].hexToLab(base.hex);
+  return { L: Math.max(5, l.L - 18), a: l.a * 0.6, b: l.b * 0.6 };
+}
+
+function chooserListHtml(part) {
+  const list = chooserPaints(part);
+  const keys = ownedKeys();
+  if (!list.length) {
+    return `<p class="sub wz-none">${part.query.trim() ? 'No paint by that name.' : part.family ? 'No paints in this color. Try another brand or search.' : 'Tap a color, or search by name.'}</p>`;
+  }
+  let more = '';
+  if (part.open === 'base' && !part.query.trim() && !part.more) {
+    const { bases, rest } = familyPaints(part);
+    const hidden = bases.length ? rest.filter(p => !list.some(x => paintKey(x) === paintKey(p))).length : 0;
+    if (hidden) more = `<button type="button" class="btn btn-sm btn-ghost" data-wz-more data-wz-key="m${part.id}">Show ${hidden} more</button>`;
+  }
+  return list.map((p, i) => paintRowHtml(p, i, keys)).join('') + more;
+}
+
+function chooserHtml(part) {
+  const isBase = part.open === 'base';
+  return `<div class="wz-chooser">
+    ${isBase ? `<div class="wz-families" role="group" aria-label="Color">${FAMILIES.map(f =>
+      `<button type="button" class="wz-family" data-wz-family="${f.value}" data-wz-key="f${part.id}-${f.value}" aria-pressed="${part.family === f.value && !part.query}"><i style="background:${f.hex};"></i>${f.label}</button>`).join('')}</div>` : ''}
+    <div class="wz-find">
+      <input type="search" class="input input-sm" data-wz-search data-wz-key="q${part.id}" value="${esc(part.query)}" placeholder="Search all paints" aria-label="Search all paints" autocomplete="off" />
+      ${isBase ? `<select class="select select-sm" data-wz-brand data-wz-key="b${part.id}" aria-label="Brand">${[...new Set(MASTER_PAINTS.map(p => p.brand))].map(b =>
+        `<option value="${esc(b)}" ${preferredBrand() === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>` : ''}
+    </div>
+    <div class="wz-list">${chooserListHtml(part)}</div>
+    ${isBase ? '' : `<button type="button" class="btn btn-sm btn-ghost" data-wz-skip>Leave this step out</button>`}
+  </div>`;
+}
+
+function swatchHtml(part, step) {
+  const pick = step.pick;
+  return `<button type="button" class="wz-swatch${step.role === 'base' ? ' is-base' : ''}" data-wz-open="${step.key}" data-wz-key="s${part.id}-${step.key}" aria-expanded="${part.open === step.key}" aria-label="${esc(`${part.name} ${step.label}: ${pick ? pickName(pick) : 'left out'}. Change`)}">
+    <i ${pick ? `style="background:${esc(normalizeHex(pick.hex))};"` : 'class="none"'}></i>
+    <span>${pick ? esc(pickName(pick)) : 'Left out'}</span>
+    <span class="sub">${step.label}${pick && !pick.owned ? ', to buy' : ''}</span>
+  </button>`;
+}
+
+function partsScreenHtml() {
+  const chosen = draft.parts.map(p => p.name);
+  const names = [...PART_NAMES, ...chosen.filter(n => !PART_NAMES.includes(n))];
+  return `
+    <h3 class="wz-title">What are you painting?</h3>
+    <p class="sub">Tap the parts in the order you'll paint them.</p>
+    <div class="wz-parts">${names.map(n => {
+      const at = chosen.indexOf(n);
+      return `<button type="button" class="wz-chip" data-wz-part="${esc(n)}" data-wz-key="p-${esc(n)}" aria-pressed="${at >= 0}">${at >= 0 ? `<b class="num">${at + 1}</b>` : ''}${esc(n)}</button>`;
+    }).join('')}</div>
+    <form class="wz-find" data-wz-own-form>
+      <input class="input input-sm" data-wz-own-part data-wz-key="own" maxlength="40" placeholder="Another part" aria-label="Another part name" autocomplete="off" />
+      <button type="submit" class="btn btn-secondary btn-sm">Add part</button>
+    </form>
+    <div class="wz-foot">
+      <button type="button" class="btn btn-primary" data-wz-go="colors" ${chosen.length ? '' : 'disabled'}>Pick colors</button>
+    </div>`;
+}
+
+function colorsScreenHtml() {
+  const left = draft.parts.filter(p => !p.base).length;
+  return `
+    <button type="button" class="btn btn-ghost btn-sm wz-back" data-wz-go="parts">‹ Parts</button>
+    ${draft.parts.map(part => `
+      <section class="wz-card" data-wz-card="${part.id}" aria-label="${esc(part.name)}">
+        <div class="wz-card-head"><h3>${esc(part.name)}</h3>${part.base ? '' : '<span class="sub">Pick a base color</span>'}</div>
+        ${part.base ? `<div class="wz-swatches">${partSteps(part).map(s => swatchHtml(part, s)).join('')}</div>` : ''}
+        ${part.open ? chooserHtml(part) : ''}
+      </section>`).join('')}
+    ${draft.parts.some(p => p.base) ? '<p class="sub">Tap a swatch to change its paint.</p>' : ''}
+    <div class="wz-foot">
+      <button type="button" class="btn btn-primary" data-wz-go="review" ${left ? 'disabled' : ''}>${left ? `Pick ${left} more ${left === 1 ? 'color' : 'colors'}` : 'Review recipe'}</button>
+    </div>`;
+}
+
+// Paints the recipe needs that aren't in your rack yet or are out.
+function missingPaints() {
+  const keys = ownedKeys();
+  const listed = new Set(store.state.paints.map(paintKey));
+  const need = new Map();
+  draft.parts.forEach(part => partSteps(part).forEach(s => (s.pick?.paints || []).forEach(c => {
+    const k = paintKey(c.paint);
+    if (!keys.has(k)) need.set(k, { paint: c.paint, inRack: listed.has(k) });
+  })));
+  return [...need.values()];
+}
+
+function defaultName() {
+  const first = draft.parts[0];
+  if (!first?.base) return 'New recipe';
+  const family = FAMILIES.find(f => f.value === colorFamily(first.base));
+  return `${family.label} ${first.name.toLowerCase()}`;
+}
+
+function folderId() {
+  const folders = store.state.folders;
+  return [draft.folderId, store.recipesFilters.folder].find(id => folders.some(f => f.id === id)) || folders[0]?.id || '';
+}
+
+function reviewScreenHtml() {
+  const missing = missingPaints();
+  const fresh = missing.filter(m => !m.inRack).length;
+  return `
+    <button type="button" class="btn btn-ghost btn-sm wz-back" data-wz-go="colors">‹ Colors</button>
+    <label class="field-label" for="wz-name">Recipe name</label>
+    <input id="wz-name" class="input" data-wz-name data-wz-key="name" maxlength="120" value="${esc(draft.name)}" placeholder="${esc(defaultName())}" autocomplete="off" />
+    <label class="field-label" for="wz-folder">Folder</label>
+    <select id="wz-folder" class="select" data-wz-folder data-wz-key="folder">${store.state.folders.map(f => `<option value="${esc(f.id)}" ${folderId() === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
+    ${segHtml([{ value: 'simple', label: 'Simple' }, { value: 'detailed', label: 'Detailed' }], draft.detail, 'wz-detail', 'Steps per part')}
+    ${draft.parts.map(part => {
+      const steps = partSteps(part).filter(s => s.pick);
+      return `<section class="wz-card" aria-label="${esc(part.name)}">
+        <div class="wz-card-head"><h3>${esc(part.name)}</h3><span class="sub num">${steps.length} ${steps.length === 1 ? 'step' : 'steps'}</span></div>
+        ${ribbonOf(steps)}
+        <ol class="wz-steps">${steps.map(s => `<li><span class="sub">${s.technique}</span><span>${esc(pickName(s.pick))}</span></li>`).join('')}</ol>
+      </section>`;
+    }).join('')}
+    <p class="sub">${missing.length ? `Not in your rack: ${missing.map(m => esc(m.paint.name)).join(', ')}.` : 'All the paints are in your rack.'}</p>
+    ${fresh ? `<label class="cl-check"><input type="checkbox" data-wz-have data-wz-key="have" ${draft.own ? 'checked' : ''} /> I already own ${fresh === 1 ? 'the new one' : 'the new ones'}</label>
+    <p class="sub">${draft.own ? 'New paints are added to your rack as in stock.' : 'New paints go on your shopping list.'}</p>` : ''}
+    <div class="wz-foot">
+      <button type="button" class="btn btn-primary" data-wz-save>Save recipe</button>
+      <button type="button" class="btn btn-secondary" data-wz-save="apply">Save and apply to a task</button>
+    </div>`;
+}
+
+function screenHtml() {
+  const body = draft.screen === 'colors' ? colorsScreenHtml() : draft.screen === 'review' ? reviewScreenHtml() : partsScreenHtml();
+  const reset = draft.parts.length ? '<button type="button" class="btn btn-ghost btn-sm wz-reset" data-wz-reset>Start over</button>' : '';
+  return `${body}${reset}`;
+}
+
+function wizardHtml() {
+  return `<div class="wz" id="wz">${screenHtml()}</div>`;
+}
+
+async function save(onSaved, apply) {
+  if (draft.saving) return;
+  draft.saving = true;
+  const spec = {
+    name: draft.name.trim() || defaultName(),
+    sections: draft.parts.map(part => ({
+      partName: part.name,
+      steps: partSteps(part).filter(s => s.pick).map(s => ({
+        technique: s.technique,
+        paints: s.pick.paints.map(c => ({
+          ...(store.getPaint(c.paint.id) === c.paint ? { paintId: c.paint.id } : {}),
+          brand: c.paint.brand, name: c.paint.name, hex: c.paint.hex, paintType: c.paint.paintType,
+          productNumber: c.paint.productNumber, setName: c.paint.setName, parts: c.parts
+        }))
+      }))
+    }))
+  };
+  store.nameUndo(`Add recipe "${spec.name}"`);
+  const { recipe } = RT.buildRecipeFromSpec(spec, { folderId: folderId(), missingStock: draft.own ? 'in_stock' : 'out' });
+  store.state.recipes.unshift(recipe);
+  draft = newDraft();
+  await store.persist();
+  onSaved(recipe.id, apply);
+}
+
+function bindWizard({ onSaved }) {
+  const root = document.getElementById('wz');
+  if (!root) return;
+
+  const redraw = ({ top = false } = {}) => {
+    const key = document.activeElement?.dataset?.wzKey;
+    root.innerHTML = screenHtml();
+    if (top) window.scrollTo({ top: 0 });
+    else if (key) root.querySelector(`[data-wz-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+  };
+  const partOf = el => draft.parts.find(p => String(p.id) === el.closest('[data-wz-card]')?.dataset.wzCard);
+  const addPart = name => {
+    if (!draft.parts.some(p => p.name.toLowerCase() === name.toLowerCase())) draft.parts.push(newPart(name));
+  };
+  // Open the next part that still needs a color.
+  const openNext = () => {
+    const next = draft.parts.find(p => !p.base);
+    draft.parts.forEach(p => { p.open = ''; });
+    if (next) next.open = 'base';
+    return next;
+  };
+
+  root.onclick = e => {
+    const btn = e.target.closest('button');
+    if (!btn || btn.disabled) return;
+    const d = btn.dataset;
+    const part = partOf(btn);
+    if (d.wzPart !== undefined) {
+      const at = draft.parts.findIndex(p => p.name === d.wzPart);
+      if (at >= 0) draft.parts.splice(at, 1); else addPart(d.wzPart);
+      redraw();
+    } else if (d.wzGo) {
+      draft.screen = d.wzGo;
+      if (d.wzGo === 'colors' && !draft.parts.some(p => p.open)) openNext();
+      redraw({ top: true });
+    } else if (d.wzFamily) {
+      part.family = d.wzFamily;
+      part.query = '';
+      part.more = false;
+      redraw();
+    } else if (d.wzOpen) {
+      const was = part.open === d.wzOpen;
+      draft.parts.forEach(p => { p.open = ''; });
+      part.open = was ? '' : d.wzOpen;
+      part.query = '';
+      redraw();
+    } else if (d.wzPaint !== undefined) {
+      const paint = chooserPaints(part)[Number(d.wzPaint)];
+      if (!paint) return;
+      if (part.open === 'base') {
+        part.base = paint;
+        part.swaps = {};
+        part.family = colorFamily(paint);
+        draft.brand = paint.brand;
+        const next = openNext();
+        redraw();
+        if (next) root.querySelector(`[data-wz-card="${next.id}"]`)?.scrollIntoView({ block: 'nearest' });
+      } else {
+        part.swaps[part.open] = paint;
+        part.open = '';
+        redraw();
+      }
+    } else if (d.wzMore !== undefined) {
+      part.more = true;
+      redraw();
+    } else if (d.wzSkip !== undefined) {
+      part.swaps[part.open] = null;
+      part.open = '';
+      redraw();
+    } else if (d.wzDetail) {
+      draft.detail = d.wzDetail;
+      redraw();
+    } else if (d.wzReset !== undefined) {
+      draft = newDraft();
+      redraw({ top: true });
+    } else if (d.wzSave !== undefined) {
+      save(onSaved, d.wzSave === 'apply');
+    }
+  };
+  root.onsubmit = e => {
+    e.preventDefault();
+    const input = root.querySelector('[data-wz-own-part]');
+    const name = input.value.trim();
+    if (!name) return;
+    addPart(name);
+    redraw();
+    root.querySelector('[data-wz-own-part]')?.focus({ preventScroll: true });
+  };
+  // Typing redraws only the list, so the keyboard stays up.
+  root.oninput = e => {
+    if (e.target.matches('[data-wz-search]')) {
+      const part = partOf(e.target);
+      part.query = e.target.value;
+      e.target.closest('.wz-chooser').querySelector('.wz-list').innerHTML = chooserListHtml(part);
+    } else if (e.target.matches('[data-wz-name]')) draft.name = e.target.value;
+  };
+  root.onchange = e => {
+    if (e.target.matches('[data-wz-brand]')) { draft.brand = e.target.value; redraw(); }
+    else if (e.target.matches('[data-wz-folder]')) draft.folderId = e.target.value;
+    else if (e.target.matches('[data-wz-have]')) { draft.own = e.target.checked; redraw(); }
+  };
+}
+
+  return { wizardHtml, bindWizard };
+})();
 // --- Module: src/views/recipesView.js ---
 __modules['src/views/recipesView.js'] = (function () {
 const { paintKey } = __modules['src/utils/paintKey.js'];
@@ -22278,6 +22912,7 @@ const { uid } = __modules['src/db/storage.js'];
 const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, notice, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon, ribbonHtml, tileHtml, jobColors } = __modules['src/state/store.js'];
 const { buildRecipeFromSpec, openConvertModal } = __modules['src/state/recipeTools.js'];
 const { openPhotoRecipeWizard } = __modules['src/views/photoRecipe.js'];
+const { wizardHtml, bindWizard } = __modules['src/views/recipeWizard.js'];
 const { SAMPLE_TEXT_RECIPE, inferTechniqueFromPaint, parsePlainTextRecipe } = __modules['src/utils/recipeParser.js'];
 let studioSelectedId = null;
 let pendingQaFocusIdx = null;
@@ -22533,7 +23168,8 @@ function renderRecipesView() {
 
   const listPanel = () => `
     <div class="rec-list-panel">
-      ${segHtml([{ value: 'recipes', label: 'Recipes' }, { value: 'palettes', label: 'Palettes' }], rf.subtab, 'rec-subtab', 'Recipe views')}
+      ${segHtml([{ value: 'recipes', label: 'Recipes' }, { value: 'palettes', label: 'Palettes' }, { value: 'wizard', label: 'Wizard' }], rf.subtab, 'rec-subtab', 'Recipe views')}
+      ${rf.subtab === 'wizard' ? wizardHtml() : `
       <div class="search-row">
         <div class="search-wrap">
           ${UI_ICONS.search}
@@ -22547,7 +23183,7 @@ function renderRecipesView() {
         <button id="btn-rec-presets" type="button" class="btn btn-secondary">${icon('book')}Preset schemes</button>
         <button id="btn-rec-photo" type="button" class="btn btn-secondary">${icon('camera')}Recipe from photo</button>
       </div>` : ''}
-      <div id="rec-list-body">${renderListBodyHtml()}</div>
+      <div id="rec-list-body">${renderListBodyHtml()}</div>`}
     </div>
   `;
   const pane = () => `<div id="rec-studio-pane" class="rec-editor">${renderStudioEditorHtml(activeRec)}</div>`;
@@ -22604,8 +23240,9 @@ function renderRecipesView() {
 
   bindListBody();
 
-  // A recipe saved from either button opens straight away.
+  // A recipe saved from either button or the wizard opens straight away.
   const showSaved = id => { selectRecipe(id); renderRecipesView(); window.scrollTo({ top: 0 }); };
+  bindWizard({ onSaved: (id, apply) => { showSaved(id); if (apply) openApplyRecipeModal(id); } });
   document.getElementById('btn-rec-presets')?.addEventListener('click', () => openPresetRecipesModal({ onSaved: showSaved }));
   document.getElementById('btn-rec-photo')?.addEventListener('click', () => openPhotoRecipe({ onSaved: showSaved }));
 

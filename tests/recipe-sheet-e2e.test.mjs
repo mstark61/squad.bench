@@ -51,7 +51,8 @@ async function sheet({ parts, steps, note = 'note', partName = 'Part', title = '
       }))
     };
     const model = share.buildRecipeCardModel(rec);
-    const pages = share.layoutRecipeSheet(model, 739, 979).map(ops => {
+    const laid = share.layoutRecipeSheet(model);
+    const pages = laid.pages.map(ops => {
       const words = []; let lowest = 0, widest = 0;
       const real = document.createElement('canvas').getContext('2d');
       const ctx = new Proxy({}, {
@@ -68,18 +69,18 @@ async function sheet({ parts, steps, note = 'note', partName = 'Part', title = '
       ops.forEach(draw => draw(ctx));
       return { text: words.join(' '), lowest, widest };
     });
-    return { pages, canvases: share.renderRecipeSheet(rec).length };
+    return { pages, scale: laid.scale, canvases: share.renderRecipeSheet(rec).length };
   }, { parts, steps, note, partName, title });
 }
 
-function assertNothingMissing({ pages }, parts, steps) {
+function assertNothingMissing({ pages, scale }, parts, steps) {
   const all = pages.map(p => p.text).join(' ');
   for (let p = 0; p < parts; p++) {
     for (let i = 0; i < steps; i++) assert.ok(all.includes(`end${p}_${i}`), `step ${p}/${i} is on the sheet`);
   }
   for (const pg of pages) {
-    assert.ok(pg.lowest <= 979, `text stays on the page: ${pg.lowest}`);
-    assert.ok(pg.widest <= 741, `text stays inside the width: ${pg.widest}`);
+    assert.ok(pg.lowest <= 979 / scale + 1, `text stays on the page: ${pg.lowest}`);
+    assert.ok(pg.widest <= 739 / scale + 2, `text stays inside the width: ${pg.widest}`);
   }
 }
 
@@ -87,7 +88,15 @@ test('a short recipe is one page with every step', async () => {
   const out = await sheet({ parts: 2, steps: 4 });
   assert.equal(out.pages.length, 1);
   assert.equal(out.canvases, 1);
+  assert.ok(out.scale > 1, `a short recipe is drawn bigger: ${out.scale}`);
   assertNothingMissing(out, 2, 4);
+});
+
+test('one long part splits across both columns of one page', async () => {
+  const out = await sheet({ parts: 1, steps: 16 });
+  assert.equal(out.pages.length, 1);
+  assert.match(out.pages[0].text, /\(continued\)/);
+  assertNothingMissing(out, 1, 16);
 });
 
 test('a long recipe runs onto more pages and keeps every step', async () => {

@@ -235,10 +235,12 @@ A task opens in a panel: from the right on computers, full height from the botto
 - For detached heads, magnetized weapons, rubble bases and similar parts.
 
 **Photos tab**
-- Each photo is labelled WIP, Finished or Reference / Box Art.
+- Each photo is labelled Progress, Finished or Reference / Box Art. You can change the label afterwards.
+- A Progress photo can be linked to one of the task's Parts.
+- Each photo has its own notes.
 - **Take photo** uses the camera; **Upload** picks a file.
 - Photos are compressed automatically to at most 1280 px at JPEG quality 0.82.
-- Each thumbnail shows its pin count.
+- A photo with recipe pins shows how many.
 
 **Delete and duplicate**
 - **Delete Task** asks for confirmation, stops any timer running on that task, and can be undone.
@@ -610,8 +612,8 @@ All recipe tools share an **owned-first matching engine**:
 
 - **📱 Share** opens a Share sheet with a preview of the **recipe card**: a white paint-chip style card with the name, folder and tags, notes, a swatch chip for each paint (with its brand), and numbered steps for each part with technique, medium and note.
   - **🖼 Share card image** makes a PNG of the card. On phones and tablets it opens the share sheet; on computers it downloads.
-  - **📄 Save PDF** makes the **recipe sheet** as a US Letter PDF, shared or downloaded the same way. The sheet lists the paints to pull down the left, each with its brand, product number and a box to tick. On the right, each part has a color strip and numbered color blocks, with the paint, technique, note, mix ratios and a box to tick for each step.
-  - **🖨 Print Card** prints the same sheet. It fits one page, shrinking a little if needed, and long recipes continue on more pages.
+  - **📄 Save PDF** makes the **recipe sheet** as a US Letter PDF, shared or downloaded the same way. Each part has a color strip and numbered color blocks, in two columns, with the paint, brand and product number, technique, note, mix ratios and a box to tick for each step.
+  - **🖨 Print Card** prints the same sheet. It fits one page, with the type made bigger or a little smaller to fill it, and long recipes continue on more pages.
   - **📋 Copy Link** copies the `#recipe=` link, compressed with deflate and Base64URL. Links contain no IDs or stock information.
   - Recipes have no QR code. Send the link or the JSON file instead (palettes still have a QR code).
 - **Opening a shared link**: an import preview shows each paint marked "In Rack" or "New (Out)". **Import Recipe** then adds the recipe and any missing paints.

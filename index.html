@@ -665,10 +665,12 @@ button.resume-title:hover { color: var(--accent-text); }
 .jm-sub input:checked + span { color: var(--text-muted); text-decoration: line-through; }
 
 .jm-photo-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: -14px; }
-.jm-photo-bar .select { flex: 1 1 180px; width: auto; }
+.jm-photo-bar .select { flex: 1 1 140px; width: auto; min-width: 0; }
+.jm-photo-bar .select.hidden { display: none; }
 .jm-photo-bar .btn { flex: 1 0 auto; cursor: pointer; }
-.jm-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: -14px; }
-.jm-photo { margin: 0; min-width: 0; }
+.jm-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 18px 14px; margin-top: -14px; }
+.jm-photo { display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; }
+.jm-photo .select, .jm-photo .textarea { width: 100%; min-width: 0; }
 .jm-photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); background: var(--bg-inset); cursor: pointer; }
 .jm-photo figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13.5px; color: var(--text-secondary); }
 
@@ -10200,6 +10202,8 @@ function migrateStateToV2(raw) {
       id: ph.id || uid('ph'),
       label: ph.label === 'finished' ? 'finished' : ph.label === 'reference' ? 'reference' : 'wip',
       dataUrl: safePhotoUrl(ph.dataUrl),
+      part: String(ph.part || ''),
+      note: String(ph.note || ''),
       createdAt: ph.createdAt || Date.now(),
       pins: (Array.isArray(ph.pins) ? ph.pins : []).map(pin => ({
         ...pin,
@@ -20972,12 +20976,12 @@ function buildRecipeCardModel(rec) {
       const comps = (st.components && st.components.length) ? st.components : (st.paintId ? [{ paintId: st.paintId, parts: 1 }] : []);
       comps.forEach(c => {
         const p = store.getPaint(c.paintId);
-        if (p && !paintMap.has(p.id)) paintMap.set(p.id, { name: p.name, brand: p.brand, productNumber: p.productNumber, hex: p.hex });
+        if (p && !paintMap.has(p.id)) paintMap.set(p.id, { name: p.name, brand: p.brand, hex: p.hex });
       });
       const mix = info.isMix ? info.detailed.map(d => ({ name: d.paint.name, brand: d.paint.brand, hex: d.paint.hex, parts: d.parts })) : [];
       return {
         label: info.label, name: info.isMix ? `${info.detailed.map(d => d.parts).join(' : ')} mix` : info.label,
-        brand: info.isMix ? '' : (info.detailed.find(d => d.paint)?.paint.brand || ''), mix,
+        brand: info.isMix ? '' : [info.detailed.find(d => d.paint)?.paint.brand, info.detailed.find(d => d.paint)?.paint.productNumber].filter(Boolean).join(' · '), mix,
         hex: info.swatchHex, technique: st.technique || '', medium: st.medium || '', note: st.note || ''
       };
     })
@@ -21117,16 +21121,19 @@ function recipeCardFileName(rec, ext = 'png') {
 }
 
 // --- Recipe sheet (Print card and Save PDF) ---
-// The "paint shelf" layout: paints to pull down the left, numbered steps on the right.
+// The "paint shelf" layout: numbered color blocks in two columns, with a color strip for each part.
 // It is drawn once, as pages of pixels, so the printed card and the PDF are the same and
 // no browser's print layout can drop part of a recipe.
 // One page is the area inside 0.4 in margins on US Letter, measured in 1/96 in.
 const SHEET_W = 739, SHEET_H = 979, SHEET_PIXELS = 1540;
 const SHEET_SANS = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-// Lays the sheet out on pages of W x H units. Returns, for each page, a list of drawing calls.
-function layoutRecipeSheet(m, W, H) {
-  const ASIDE = 172, MAIN_X = ASIDE + 22, MAIN_W = W - MAIN_X, FOOT = 30;
+// Lays the sheet out on pages of W x H units with two columns a page. Returns, for each page, a
+// list of drawing calls. With `limit`, columns are that tall at most, parts may break across them
+// and everything goes on one page; returns null if it doesn't fit. Without it, pages are added as
+// needed, and a part moves to the next column rather than break near the foot of this one.
+function drawRecipeSheet(m, W, H, { limit = 0 } = {}) {
+  const GUTTER = 24, MAIN_W = (W - GUTTER) / 2, FOOT = 30;
   const BOTTOM = H - FOOT;
   const measure = document.createElement('canvas').getContext('2d');
   const font = (size, weight = 400, style = '') => `${style} ${weight} ${size}px ${SHEET_SANS}`.trim();
@@ -21183,26 +21190,10 @@ function layoutRecipeSheet(m, W, H) {
     return p;
   };
 
-  // Left column: every paint once, with a box to tick as it comes off the shelf.
-  let ai = 0, ay = firstTop;
-  const shelfHead = () => { openPage(ai).push(text('Paints to pull', 0, ay + 16, font(16, 700))); ay += 26; };
-  if (m.paints.length) shelfHead();
-  for (const p of m.paints) {
-    const name = wrap(p.name, font(12), ASIDE - 52, { max: 4 });
-    const sub = wrap([p.brand, p.productNumber].filter(Boolean).join(' · '), font(10.5), ASIDE - 52, { max: 3 });
-    const h = name.length * 15 + sub.length * 13 + 10;
-    if (ay + h > BOTTOM) { ai++; ay = topOf(ai); shelfHead(); }
-    const ops = openPage(ai);
-    ops.push(tickBox(0, ay + 3), paintBox(19, ay + 2, 14, 14, 4, p.hex));
-    name.forEach((l, k) => ops.push(text(l, 40, ay + 13 + k * 15, font(12))));
-    sub.forEach((l, k) => ops.push(text(l, 40, ay + 13 + name.length * 15 - 1 + k * 13, font(10.5), '#6b6556')));
-    ay += h;
-  }
-
-  // Right column: the steps of each part, in painting order.
-  const TEXT_X = MAIN_X + 58, TEXT_W = MAIN_W - 58 - 24;
+  // The steps of each part, in painting order, down the left column and then the right.
+  const TEXT_W = MAIN_W - 56 - 22;
   // One step as rows of [height, draw(yTop) -> calls].
-  const stepRows = s => {
+  const stepRows = (s, TEXT_X) => {
     const rows = [];
     const brandW = s.brand ? widthOf(s.brand, font(11)) + 6 : 0;
     const name = wrap(s.name, font(14.5, 700), TEXT_W);
@@ -21228,64 +21219,98 @@ function layoutRecipeSheet(m, W, H) {
     return rows;
   };
 
-  let mi = 0, my = firstTop;
+  // Columns are counted across pages: column 0 and 1 are on page 1, 2 and 3 on page 2.
+  let col = 0, my = firstTop, tallest = 0;
+  const pageOf = () => col >> 1;
+  const colX = () => (col % 2) * (MAIN_W + GUTTER);
+  const floor = () => (limit ? Math.min(BOTTOM, topOf(pageOf()) + limit) : BOTTOM);
+  const room = () => floor() - topOf(pageOf());
+  const nextColumn = () => { col++; my = topOf(pageOf()); };
   for (const part of m.parts) {
     const steps = part.steps.map((s, i) => {
-      const rows = stepRows(s);
-      return { s, n: i + 1, rows, h: Math.max(44, rows.reduce((n, r) => n + r[0], 0)) + 13 };
+      const rows = stepRows(s, 0);
+      return { s, n: i + 1, h: Math.max(44, rows.reduce((n, r) => n + r[0], 0)) + 13 };
     });
     const heading = continued => {
       const lines = wrap(part.name + (continued ? ' (continued)' : ''), font(16, 700), MAIN_W, { max: 3 });
       const h = lines.length * 20 + (part.steps.length ? 24 : 6);
       return { h, draw: () => {
-        const ops = openPage(mi);
-        lines.forEach((l, k) => ops.push(text(l, MAIN_X, my + 16 + k * 20, font(16, 700))));
+        const ops = openPage(pageOf()), x = colX();
+        lines.forEach((l, k) => ops.push(text(l, x, my + 16 + k * 20, font(16, 700))));
         if (part.steps.length) {
           const ry = my + lines.length * 20 + 4, gap = 2;
           const w = (MAIN_W - gap * (part.steps.length - 1)) / part.steps.length;
-          part.steps.forEach((s, i) => ops.push(paintBox(MAIN_X + i * (w + gap), ry, Math.max(1, w), 12, 0, s.hex)));
+          part.steps.forEach((s, i) => ops.push(paintBox(x + i * (w + gap), ry, Math.max(1, w), 12, 0, s.hex)));
         }
         my += h;
       } };
     };
-    const turnPage = () => { mi++; my = topOf(mi); openPage(mi); };
-    // A heading never sits alone at the foot of a page.
-    let head = heading(false);
-    if (my + head.h + (steps[0]?.h || 0) > BOTTOM && my > topOf(mi)) turnPage();
+    const head = heading(false);
+    const partH = head.h + steps.reduce((n, st) => n + st.h, 0);
+    const used = my > topOf(pageOf());
+    // Start a new column for a part that fits in one but not in what is left of this one,
+    // and never leave a heading alone at the foot.
+    if (used && ((!limit && my + partH > floor() && partH <= room() && floor() - my < room() / 4) || my + head.h + (steps[0]?.h || 0) > floor())) nextColumn();
+    if (limit && my + head.h + (steps[0]?.h || 0) > floor()) return null;
     head.draw();
     for (const st of steps) {
-      if (my + st.h > BOTTOM) { turnPage(); heading(true).draw(); }
-      const ops = openPage(mi);
-      ops.push(paintBox(MAIN_X, my + 6, 44, 44, 8, st.s.hex),
-        text(String(st.n), MAIN_X + 22, my + 34, font(17, 800), inkOn(st.s.hex), 'center'),
-        tickBox(W - 12, my + 8));
+      if (my + st.h > floor()) {
+        nextColumn();
+        const again = heading(true);
+        if (limit && my + again.h + st.h > floor()) return null;
+        again.draw();
+      }
+      if (limit && col > 1) return null;
+      const ops = openPage(pageOf()), x = colX();
+      ops.push(paintBox(x, my + 6, 44, 44, 8, st.s.hex),
+        text(String(st.n), x + 22, my + 34, font(17, 800), inkOn(st.s.hex), 'center'),
+        tickBox(x + MAIN_W - 12, my + 8));
       let ry = my + 6;
-      for (const [h, draw] of st.rows) { ops.push(...draw(ry)); ry += h; }
+      for (const [h, draw] of stepRows(st.s, x + 56)) { ops.push(...draw(ry)); ry += h; }
       my += st.h;
-      ops.push(rect(MAIN_X, my - 1, MAIN_W, 1, '#e2dccd'));
+      ops.push(rect(x, my - 1, MAIN_W, 1, '#e2dccd'));
+      tallest = Math.max(tallest, my - topOf(pageOf()));
     }
+    if (limit && col > 1) return null;
     my += 8;
   }
 
   pages.forEach((ops, i) => {
-    ops.push(rect(MAIN_X - 12, topOf(i), 1, BOTTOM - topOf(i), '#d8cfba'),
-      rect(0, H - 20, W, 1, '#d8cfba'),
+    ops.push(rect(0, H - 20, W, 1, '#d8cfba'),
       text('Squad Bench', 0, H - 5, font(11), '#6b6556'),
       text('squadbench.mstark.app', W, H - 5, font(11), '#6b6556', 'right'));
     if (pages.length > 1) ops.push(text(`Page ${i + 1} of ${pages.length}`, W / 2, H - 5, font(11), '#6b6556', 'center'));
   });
+  pages.tallest = tallest;
   return pages;
 }
 
-// The sheet as one canvas per page. A recipe that only just spills over is shrunk to fit one page.
-function renderRecipeSheet(rec) {
-  const m = buildRecipeCardModel(rec);
-  let scale = 1, pages;
-  for (const s of [1, 0.94, 0.88, 0.82]) {
-    const fitted = layoutRecipeSheet(m, SHEET_W / s, SHEET_H / s);
-    if (!pages || fitted.length === 1) { scale = s; pages = fitted; }
-    if (fitted.length === 1) break;
+// Both columns on one page, as level as they can be. Null if the recipe doesn't fit.
+function balanceRecipeSheet(m, W, H) {
+  let best = drawRecipeSheet(m, W, H, { limit: H });
+  if (!best) return null;
+  let low = 0, high = best.tallest;
+  while (high - low > 4) {
+    const mid = (low + high) / 2;
+    const tried = drawRecipeSheet(m, W, H, { limit: mid });
+    if (tried) { best = tried; high = Math.min(mid, tried.tallest); } else low = mid;
   }
+  return best;
+}
+
+// Picks the size. One page wherever possible, filled by making a short recipe bigger. A long
+// recipe runs onto more pages at normal size.
+function layoutRecipeSheet(m) {
+  for (const scale of [1.35, 1.25, 1.16, 1.08, 1, 0.94, 0.88, 0.82]) {
+    const pages = balanceRecipeSheet(m, SHEET_W / scale, SHEET_H / scale);
+    if (pages) return { scale, pages };
+  }
+  return { scale: 1, pages: drawRecipeSheet(m, SHEET_W, SHEET_H) };
+}
+
+// The sheet as one canvas per page.
+function renderRecipeSheet(rec) {
+  const { scale, pages } = layoutRecipeSheet(buildRecipeCardModel(rec));
   return pages.map(ops => {
     const c = document.createElement('canvas');
     c.width = SHEET_PIXELS; c.height = Math.round(SHEET_PIXELS * SHEET_H / SHEET_W);
@@ -26812,7 +26837,21 @@ function openNewJobModal(opts) {
 // ==========================================================================
 // Task drawer
 // ==========================================================================
-const PHOTO_LABELS = { wip: 'WIP', finished: 'Finished', reference: 'Reference' };
+// 'wip' is the stored name of Progress: keeping it means older photos and other devices still match.
+const PHOTO_LABELS = { wip: 'Progress', finished: 'Finished', reference: 'Reference' };
+
+function photoLabelOptions(selected) {
+  return [['wip', 'Progress'], ['finished', 'Finished'], ['reference', 'Reference / box art']]
+    .map(([value, name]) => `<option value="${value}" ${value === selected ? 'selected' : ''}>${name}</option>`).join('');
+}
+
+// The task's Part names, plus the one already saved on a photo if its recipe has since changed.
+function photoPartOptions(job, selected = '') {
+  const names = [...new Set(store.getFlattenedJobSteps(job).map(s => s.partName).filter(Boolean))];
+  if (selected && !names.includes(selected)) names.push(selected);
+  return [['', names.length ? 'No part' : 'No parts yet'], ...names.map(n => [n, n])]
+    .map(([value, name]) => `<option value="${esc(value)}" ${value === selected ? 'selected' : ''}>${esc(name)}</option>`).join('');
+}
 let jmTab = 'steps';
 let jmTabJob = null;
 
@@ -26980,10 +27019,9 @@ function jmPhotosHtml(job) {
   return `
     <div class="jm-photo-bar">
       <select id="jm-photo-label" class="select" aria-label="Label for the next photo">
-        <option value="wip">WIP</option>
-        <option value="finished">Finished</option>
-        <option value="reference">Reference / box art</option>
+        ${photoLabelOptions('wip')}
       </select>
+      <select id="jm-photo-part" class="select" aria-label="Part for the next photo">${photoPartOptions(job)}</select>
       <label class="btn btn-secondary" title="Take a photo with this device's camera">
         ${icon('camera')}<span>Take photo</span>
         <input id="jm-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
@@ -27000,9 +27038,12 @@ function jmPhotosHtml(job) {
           <figure class="jm-photo">
             <img src="${esc(ph.dataUrl)}" alt="${esc(PHOTO_LABELS[ph.label] || ph.label)} photo" data-open-studio-photo="${esc(ph.id)}" tabindex="0" role="button" />
             <figcaption>
-              <span>${esc(PHOTO_LABELS[ph.label] || ph.label)}${(ph.pins || []).length ? ` · <span class="num">${ph.pins.length}</span> pin${ph.pins.length === 1 ? '' : 's'}` : ''}</span>
+              <select class="select" data-photo-label="${esc(ph.id)}" aria-label="Photo type">${photoLabelOptions(ph.label)}</select>
               <button type="button" data-del-photo="${esc(ph.id)}" class="btn btn-ghost icon-btn" aria-label="Delete photo">${icon('trash')}</button>
             </figcaption>
+            ${ph.label === 'wip' ? `<select class="select" data-photo-part="${esc(ph.id)}" aria-label="Part in this photo">${photoPartOptions(job, ph.part || '')}</select>` : ''}
+            <textarea class="textarea" rows="2" data-photo-note="${esc(ph.id)}" aria-label="Notes for this photo" placeholder="Notes">${esc(ph.note || '')}</textarea>
+            ${(ph.pins || []).length ? `<p class="sub num">${ph.pins.length} pin${ph.pins.length === 1 ? '' : 's'}</p>` : ''}
           </figure>`).join('')}
       </div>
     ` : `<div class="empty-state"><p>No photos yet</p><p class="sub">Photos are compressed and kept on this device.</p></div>`}
@@ -27387,7 +27428,8 @@ function bindJobModalEvents(job) {
     try {
       const { dataUrl } = await compressImageFile(file, { maxDim: 1280, quality: 0.82 });
       job.photos = job.photos || [];
-      job.photos.push({ id: uid('ph'), label, dataUrl, createdAt: Date.now(), pins: [] });
+      const part = label === 'wip' ? document.getElementById('jm-photo-part').value : '';
+      job.photos.push({ id: uid('ph'), label, part, note: '', dataUrl, createdAt: Date.now(), pins: [] });
       job.updatedAt = Date.now();
       await store.persist();
       store.notify();
@@ -27398,6 +27440,33 @@ function bindJobModalEvents(job) {
   };
   document.getElementById('jm-photo-input').addEventListener('change', handleJobPhotoUpload);
   document.getElementById('jm-camera-input')?.addEventListener('change', handleJobPhotoUpload);
+
+  // Part only applies to progress photos.
+  const nextLabelSelect = document.getElementById('jm-photo-label');
+  nextLabelSelect.addEventListener('change', () => {
+    document.getElementById('jm-photo-part').classList.toggle('hidden', nextLabelSelect.value !== 'wip');
+  });
+  const savePhoto = async (id, field, value) => {
+    const photo = (job.photos || []).find(p => p.id === id);
+    if (!photo) return false;
+    photo[field] = value;
+    job.updatedAt = Date.now();
+    await store.persist();
+    store.notify();
+    return true;
+  };
+  body.querySelectorAll('[data-photo-label]').forEach(sel => sel.addEventListener('change', async () => {
+    if (await savePhoto(sel.dataset.photoLabel, 'label', sel.value)) openJobModal(job.id);
+  }));
+  body.querySelectorAll('[data-photo-part]').forEach(sel => sel.addEventListener('change', () => savePhoto(sel.dataset.photoPart, 'part', sel.value)));
+  // Notes keep every keystroke in memory, so closing the drawer can't drop them; saved on leaving the box.
+  body.querySelectorAll('[data-photo-note]').forEach(area => {
+    area.addEventListener('input', () => {
+      const photo = (job.photos || []).find(p => p.id === area.dataset.photoNote);
+      if (photo) photo.note = area.value;
+    });
+    area.addEventListener('change', () => savePhoto(area.dataset.photoNote, 'note', area.value));
+  });
 
   document.getElementById('jm-duplicate-job')?.addEventListener('click', async () => {
     const cloned = {
@@ -28254,7 +28323,7 @@ const ACHIEVEMENTS = [
   { id: 'photo_1',       cat: 'photos', tier: 'bronze', icon: '📷', name: 'Say Cheese',     desc: 'Add a photo to a task.',                           target: 1,  value: c => c.photoCount },
   { id: 'photo_5',       cat: 'photos', tier: 'bronze', icon: '📸', name: 'Shutterbug',     desc: 'Add 5 photos across your tasks.',                  target: 5,  value: c => c.photoCount },
   { id: 'photo_25',      cat: 'photos', tier: 'silver', icon: '🎞️', name: 'Photo Archivist', desc: 'Add 25 photos across your tasks.',                target: 25, value: c => c.photoCount },
-  { id: 'photo_ba',      cat: 'photos', tier: 'silver', icon: '🖼️', name: 'Before & After', desc: 'Have WIP and finished photos on the same task.',   target: 1,  value: c => c.beforeAfter },
+  { id: 'photo_ba',      cat: 'photos', tier: 'silver', icon: '🖼️', name: 'Before & After', desc: 'Have progress and finished photos on the same task.',   target: 1,  value: c => c.beforeAfter },
   { id: 'photo_10',      cat: 'photos', tier: 'gold',   icon: '🏞️', name: 'Gallery Wall',   desc: 'Add 10 finished photos.',                         target: 10, value: c => c.finishedPhotos },
   { id: 'photo_pins',    cat: 'photos', tier: 'bronze', icon: '📍', name: 'Pin Pointer',    desc: 'Drop 3 or more pins on one photo.',               target: 3,  value: c => c.maxPins },
   { id: 'photo_pins_10', cat: 'photos', tier: 'silver', icon: '📌', name: 'Cartographer',   desc: 'Drop 10 or more total pins across your photos.',  target: 10, value: c => c.totalPins },

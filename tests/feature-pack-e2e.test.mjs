@@ -1,5 +1,5 @@
 // End-to-end Playwright tests for the new feature pack:
-// 1. Session Prep / "Pull These Paints" Tray (Job Studio + Desk Focus Mode)
+// 1. Session Prep / "Pull These Paints" Tray (task panel)
 // 2. Paint Rack Coverage Map & Duplicate Detector
 // 4. Photo Studio Contrast & Value Analyzer (Notan, Saturation, Squint + Readout)
 // 5. Pile of Potential Added vs. Painted Chart & Clearance Forecast
@@ -29,7 +29,7 @@ async function openApp(url = APP_URL) {
   return { page, errors, context };
 }
 
-test('Session Prep Pull Paints tray: check-off, swap owned sub, and Desk Mode access', async () => {
+test('Session Prep Pull Paints tray: check-off and swap owned sub', async () => {
   const { page, errors, context } = await openApp();
 
   // Open first seed job (Ultramarines Intercessor Squad)

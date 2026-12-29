@@ -49,7 +49,7 @@ It only sees the opening screens with sample data. So also:
 ## 4. Before a PR
 
 ```sh
-cd tests && node run-tests.mjs all     # about 4 minutes
+cd tests && node run-tests.mjs all     # a minute or two
 ```
 
 - A new behavior needs a test. A bug fix needs one that fails without the fix. Files named `*.test.mjs` are picked up automatically, and `*-e2e.test.mjs` means it needs a browser.

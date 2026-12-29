@@ -27340,9 +27340,9 @@ const ACHIEVEMENTS = [
   { id: 'step_25',       cat: 'time',    tier: 'silver', icon: '📊', name: 'Data-Driven Painter',  desc: 'Record 25 measured step time samples.',                                target: 25,  value: c => c.stepSampleCount },
   { id: 'step_100',      cat: 'time',    tier: 'gold',   icon: '⌛', name: 'Time Lord',            desc: 'Record 100 measured step time samples.',                               target: 100, value: c => c.stepSampleCount },
   { id: 'step_tech_5',   cat: 'time',    tier: 'silver', icon: '🧪', name: 'Technique Profiler',   desc: 'Measure step times across 5 different techniques.',                    target: 5,   value: c => c.sampledTechniques },
-  { id: 'step_batch_10', cat: 'time',    tier: 'silver', icon: '📐', name: 'Batch Benchmarker',    desc: 'Measure a batch step across 10 or more models.',                       target: 10,  value: c => c.maxSampledBatch },
-  { id: 'mini_20',       cat: 'time',    tier: 'bronze', icon: '⚡', name: 'Twenty-Minute Hero',   desc: 'Log 5 quick painting sessions of 25 minutes or less.',                 target: 5,   value: c => c.shortSessions },
-  { id: 'mini_25',       cat: 'time',    tier: 'silver', icon: '🏃', name: 'Micro-Session Master', desc: 'Log 25 quick painting sessions of 25 minutes or less.',                target: 25,  value: c => c.shortSessions },
+  { id: 'step_batch_10', cat: 'time',    tier: 'silver', icon: '📐', name: 'Batch Benchmarker',    desc: 'Time a step on a task with 10 or more models.',                       target: 10,  value: c => c.maxSampledBatch },
+  { id: 'mini_20',       cat: 'time',    tier: 'bronze', icon: '⚡', name: 'Twenty-Minute Hero',   desc: 'Log 5 painting sessions of 25 minutes or less.',                 target: 5,   value: c => c.shortSessions },
+  { id: 'mini_25',       cat: 'time',    tier: 'silver', icon: '🏃', name: 'Micro-Session Master', desc: 'Log 25 painting sessions of 25 minutes or less.',                target: 25,  value: c => c.shortSessions },
   { id: 'varnish_1',     cat: 'jobs',    tier: 'bronze', icon: '🛡️', name: 'Sealed & Protected',   desc: 'Finish a varnish step on a paint task.',                                 target: 1,   value: c => c.varnishedJobs },
   { id: 'varnish_10',    cat: 'jobs',    tier: 'silver', icon: '✨', name: 'Matte Coat Veteran',   desc: 'Finish a varnish step on 10 paint tasks.',                        target: 10,  value: c => c.varnishedJobs },
   { id: 'juggler_2',     cat: 'jobs',    tier: 'bronze', icon: '🤹', name: 'Juggler',              desc: 'Log painting time on 2 or more different tasks in one day.',            target: 2,   value: c => c.maxJobsInOneDay },
@@ -28126,7 +28126,7 @@ __modules['src/views/welcomeTour.js'] = (function () {
 // First-visit welcome sheet and the 5-step guided tour.
 // The welcome only appears when nothing was saved on this device before, so
 // anyone with a saved paint inventory never sees it. The tour can be replayed
-// from Tools › Settings.
+// from Tools › Help.
 // ==========================================================================
 const { store, icon, notice, showModal, closeModal, createBlankState } = __modules['src/state/store.js'];
 
@@ -28135,7 +28135,7 @@ const TOUR_STEPS = [
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe on the Tools tab to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Tasks', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'This tab lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
   { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a color or a task. Tap play and every model ready for that color joins one run. An alarm is optional.' },
-  { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Up next card opens At the Desk: one model and paint at a time with a live timer and Done · Next to move through your run.' }
+  { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Continue painting card opens At the Desk: one step at a time with a live timer. Tap Done, next step to move on.' }
 ];
 
 // ---------------------------------------------------------------- Welcome
@@ -28993,7 +28993,7 @@ const TOOL_SECTIONS = [
   ] },
   { label: 'Your painting', tools: [
     { id: 'tool-stats', name: 'Stats & achievements', desc: 'Your streak, painting history and unlocked medals.', icon: 'stats' },
-    { id: 'tool-paint-times', name: 'Time per model', desc: 'Your logged painting time by model size and Part.', icon: 'session' }
+    { id: 'tool-paint-times', name: 'Time per model', desc: 'Your logged painting time by model size.', icon: 'session' }
   ] },
   { label: 'Add tasks', tools: [
     { id: 'tool-mass-add', name: 'Paste / write list of tasks', desc: 'Several tasks at once from a list.', icon: 'list' },

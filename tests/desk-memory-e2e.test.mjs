@@ -1,4 +1,4 @@
-// Playwright E2E tests for Phase 4: Multi-job Desk Mode, Color Run Banners, Suggested Order, old saved dry data
+// Playwright E2E tests for the painting screen's memory and old saved desk data
 // Run: cd tests && node --test desk-memory-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

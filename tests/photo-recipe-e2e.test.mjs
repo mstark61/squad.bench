@@ -1,5 +1,5 @@
 // End-to-end test of Recipe from Photo and Convert to My Paints in the real app.
-// Run: cd tests && npm install && npx playwright install chromium && npm run test:photo-e2e
+// Run: cd tests && npm install && npx playwright install chromium && node --test photo-recipe-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

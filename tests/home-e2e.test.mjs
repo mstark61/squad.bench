@@ -18,7 +18,7 @@ async function openApp(opts = {}) {
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   return { page, errors };
 }
-const cardTitle = page => page.locator('.resume-title').textContent();
+const cardTitle = page => page.locator('[data-resume] .resume-title').textContent();
 const listed = page => page.$$eval('[data-task-row] .task-name', els => els.map(e => e.textContent.trim()));
 
 test('tasks are listed by last painted, then newest, with finished ones last', async () => {
@@ -30,7 +30,7 @@ test('tasks are listed by last painted, then newest, with finished ones last', a
   await open.last().locator('[data-open-job]').click();
   await page.click('#jm-open-desk');
   await page.click('#desk-leave');
-  await page.waitForFunction(t => document.querySelector('.resume-title').textContent === t, last);
+  await page.waitForFunction(t => document.querySelector('[data-resume] .resume-title').textContent === t, last);
   assert.equal((await listed(page))[0], last);
   const done = await page.$$eval('[data-task-row]', els => els.map(e => e.classList.contains('done')));
   assert.deepEqual(done, [...done].sort(), 'finished tasks come last');
@@ -63,7 +63,7 @@ test('Start painting runs the timer and opens the desk, from Home and from a tas
     await page.waitForSelector('#global-timer-pill:not(.hidden)');
     assert.match(await page.textContent('[data-start-painting]'), /Back to the desk/);
 
-    await page.locator('.resume-title').click();
+    await page.locator('[data-resume] .resume-title').click();
     assert.match(await page.textContent('#jm-open-desk'), /Back to the desk/);
     await page.keyboard.press('Escape');
 
@@ -81,11 +81,11 @@ test('Start painting runs the timer and opens the desk, from Home and from a tas
 
 test('marking a step done on Home moves to the next step', async () => {
   const { page } = await openApp();
-  const step = await page.locator('.resume').textContent();
+  const step = await page.locator('[data-resume]').textContent();
   await page.click('[data-home-step-done]');
-  await page.waitForFunction(t => document.querySelector('.resume').textContent !== t, step);
+  await page.waitForFunction(t => document.querySelector('[data-resume]').textContent !== t, step);
   await page.locator('#btn-undo').click();
-  await page.waitForFunction(t => document.querySelector('.resume').textContent === t, step);
+  await page.waitForFunction(t => document.querySelector('[data-resume]').textContent === t, step);
   await page.context().close();
 });
 

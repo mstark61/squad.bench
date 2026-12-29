@@ -123,13 +123,13 @@ test('undo restores a deleted task, and the undone delete survives a reload', as
 test('undo takes back a step done from Tasks and from the painting screen', async () => {
   const { context, page, errors } = await openApp();
   const before = await doneSteps(page);
-  const upNext = await page.locator('.resume').textContent();
+  const upNext = await page.locator('[data-resume]').textContent();
 
   await page.click('[data-home-step-done]');
-  await page.waitForFunction(t => document.querySelector('.resume').textContent !== t, upNext);
+  await page.waitForFunction(t => document.querySelector('[data-resume]').textContent !== t, upNext);
   assert.notDeepEqual(await doneSteps(page), before);
   await undoBtn(page).click();
-  await page.waitForFunction(t => document.querySelector('.resume').textContent === t, upNext);
+  await page.waitForFunction(t => document.querySelector('[data-resume]').textContent === t, upNext);
   assert.deepEqual(await doneSteps(page), before);
 
   // With no timer running, the painting screen has its own Undo.

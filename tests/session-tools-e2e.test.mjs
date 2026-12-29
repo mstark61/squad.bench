@@ -51,7 +51,7 @@ test('Design A1 Desktop: Continue painting, Session tab, At the Desk, and 3-butt
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
 
   // Desktop shows the Continue painting card beside the tasks; no duplicate #btn-start-session
-  await page.locator('.home-bench .resume').waitFor();
+  await page.locator('.home-bench [data-resume]').waitFor();
   assert.equal(await page.locator('#btn-start-session').count(), 0, 'no duplicate Start Session banner');
 
   // The Session tab lists colors; play starts the run.

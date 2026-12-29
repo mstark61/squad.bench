@@ -152,6 +152,7 @@ test('Convert to My Paints: preset uses owned paints, brand + slider change resu
   await page.click('[data-nav-tab="recipes"]');
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
   await page.click('#tool-preset-recipes');
+  await page.click('[data-preset-group="Warhammer 40,000"] > summary');
   await page.click('[data-convert-preset="pre_blood_angels"]');
   await page.waitForSelector('#cv-root');
   const text = await page.locator('#cv-root').innerText();
@@ -220,6 +221,7 @@ test('Preset loading still works after the refactor', async () => {
   const before = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.recipes.length);
   await page.locator('[data-nav-tab="tools"]:visible').first().click();
   await page.click('#tool-preset-recipes');
+  await page.click('[data-preset-group="Warhammer 40,000"] > summary');
   await page.click('[data-load-preset="pre_black_templars"]');
   await page.waitForSelector('#modal-root.hidden', { state: 'attached' });
   const after = await page.evaluate(() => {

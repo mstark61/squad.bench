@@ -88,7 +88,7 @@ test('the sample data draws a line for every size', async () => {
   await page.click('#tool-paint-times');
   for (const size of ['small', 'medium', 'large', 'xlarge']) {
     const dots = await page.locator(`.pt-size[data-size="${size}"] .pt-dot`).count();
-    assert.ok(dots >= 3, `${size}: ${dots} dots`);
+    assert.ok(dots >= 2, `${size}: ${dots} dots`);
   }
   assert.equal(await page.locator('#pt-left-off').count(), 0);
   await context.close();

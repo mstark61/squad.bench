@@ -485,24 +485,42 @@ input[type="range"] { accent-color: var(--accent); }
 .home-goals { display: none; }
 .home[data-home-view="goals"] .home-goals { display: block; }
 
-.resume { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border-radius: 20px; padding: 13px 18px 12px; }
-.resume-title { display: block; margin-top: 3px; font-size: 22px; line-height: 1.16; font-weight: 740; letter-spacing: -0.022em; text-align: left; text-wrap: balance; }
+.resume { --ribbon-bg: var(--bg-surface); background: var(--bg-surface); border-radius: 18px; padding: 10px 14px; }
+.resume-title { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 22px; font-weight: 740; letter-spacing: -0.02em; text-align: left; }
 button.resume-title:hover { color: var(--accent-text); }
-.resume > .sub { margin-top: 1px; }
-.resume .ribbon { margin: 10px 0 0; height: 32px; }
-.resume-step { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 10px; }
-.resume-step-text { min-width: 0; }
-.resume-paint { font-size: 16px; font-weight: 660; line-height: 1.3; }
-.resume-meta { flex: none; text-align: right; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
-.resume-warn { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 550; color: var(--bad-t); }
-.resume-note { margin-top: 16px; font-size: 14.5px; color: var(--text-secondary); }
-.resume-cta { display: flex; gap: 10px; margin-top: 11px; }
+.resume > .sub, .resume-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px; }
+.resume .ribbon { margin: 6px 0 0; height: 16px; }
+.resume-line { margin-top: 5px; font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.resume-line b { font-weight: 660; color: var(--text-primary); }
+.resume-line.warn { display: flex; align-items: center; gap: 6px; font-weight: 550; color: var(--bad-t); }
+.resume-cta { display: flex; gap: 10px; margin-top: 6px; }
 .resume-cta .btn-lg { min-height: 44px; height: 44px; }
 .resume-cta .btn-primary { flex: 1; }
 .resume-cta .btn-secondary { background: transparent; border-color: var(--border-subtle); padding: 0 17px; }
 .resume-cta .icon-btn { width: 44px; padding: 0; }
 .resume-cta .icon-btn .ico { width: 21px; height: 21px; }
 .resume-picks { margin-top: 14px; }
+
+/* Continue painting and the goals, taking turns. Every card shares one cell, so
+   the tallest sets the height and nothing below jumps when they change. */
+.bench-cards { flex: none; }
+.bench-view { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 20px; touch-action: pan-y pinch-zoom; }
+.bench-slide { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; visibility: hidden; }
+.bench-slide > .resume { flex: 1; display: flex; flex-direction: column; }
+.bench-slide .resume-title { align-self: flex-start; }
+.bench-slide > .resume > .resume-cta { margin-top: auto; padding-top: 6px; }
+.bench-slide.is-on, .bench-slide.is-moving { visibility: visible; }
+.bench-slide.is-moving { transition: transform 0.55s cubic-bezier(0.45, 0, 0.2, 1); }
+.bench-nav { display: flex; align-items: center; justify-content: center; }
+.bench-dot { width: 32px; height: 28px; display: grid; place-items: center; }
+.bench-dot span { width: 7px; height: 7px; border-radius: 99px; background: var(--text-muted); opacity: 0.55; transition: width 0.25s ease, opacity 0.25s ease; }
+.bench-dot[aria-current="true"] span { width: 18px; opacity: 1; background: var(--text-primary); }
+.bench-pause { width: 32px; height: 28px; margin-left: 4px; display: grid; place-items: center; color: var(--text-muted); }
+.bench-pause .ico { width: 16px; height: 16px; }
+.goal-slide .progress-track { margin-top: 10px; }
+.goal-slide .progress-fill { background: var(--c, var(--accent)); box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.goal-slide .resume-line { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .bench-slide.is-moving, .bench-dot span { transition: none; } .bench-pause { display: none; } }
 
 /* A task, wherever one is listed */
 .task-text { min-width: 0; flex: 1; display: block; text-align: left; }
@@ -567,8 +585,11 @@ button.resume-title:hover { color: var(--accent-text); }
 @media (min-width: 900px) {
   .home { --home-stick: calc(var(--topbar-h) + 1px); padding: 0; display: grid; grid-template-columns: clamp(320px, 27vw, 400px) minmax(0, 1fr); align-items: start; }
   .home-bench { position: sticky; top: var(--home-stick); height: calc(100vh - var(--home-stick)); height: calc(100dvh - var(--home-stick)); padding: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; overflow-y: auto; }
-  .resume { --ribbon-bg: var(--bg-canvas); flex: none; background: none; border-radius: 0; padding: 20px 28px 18px; border-bottom: 1px solid var(--line); }
-  .resume-title { font-size: 24px; text-wrap: wrap; }
+  .resume { --ribbon-bg: var(--bg-canvas); flex: none; background: none; border-radius: 0; padding: 14px 28px 12px; border-bottom: 1px solid var(--line); }
+  .bench-nav { padding-bottom: 4px; }
+  .bench-view { border-radius: 0; }
+  .bench-cards { border-bottom: 1px solid var(--line); }
+  .bench-cards .resume { border-bottom: 0; }
 
   .home-list { min-width: 0; }
   .home-bar { display: flex; align-items: center; gap: 24px; padding: 24px 32px 12px; }
@@ -1180,6 +1201,14 @@ button.rec-row:hover { background: var(--bg-elevated); }
 .rec-foot-split { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .rec-foot-split > .modal-foot { margin-left: auto; }
 .ribbon.rec-modal-ribbon { height: 30px; flex: none; }
+.rec-preset-group { border-bottom: 1px solid var(--border-subtle); }
+.rec-preset-group > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; list-style: none; }
+.rec-preset-group > summary::-webkit-details-marker { display: none; }
+.rec-preset-group > summary .ico { color: var(--text-muted); transition: transform 0.18s ease; }
+.rec-preset-group[open] > summary .ico { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .rec-preset-group > summary .ico { transition: none; } }
+.rec-preset-group-name { flex: 1; font-size: 16px; font-weight: 700; }
+.rec-preset-group > .row-list { padding-left: 28px; }
 .rec-preset { display: flex; flex-direction: column; gap: 8px; padding: 18px 0; }
 .rec-preset-name { font-size: 16px; font-weight: 680; }
 .rec-preset-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
@@ -2541,7 +2570,7 @@ const RAW_CATALOG = [
   ['Vallejo', 'Middle Stone', '70.882', 'Model Color', 'Base', '#968B56'],
   ['Vallejo', 'Sand Yellow', '70.916', 'Model Color', 'Layer', '#D6B86E'],
   ['Vallejo', 'Yellow Green', '70.954', 'Model Color', 'Layer', '#8FBD48'],
-  ['Vallejo', 'Transparent Yellow', '70.936', 'Model Color', 'Layer', '#E6C229'],
+  ['Vallejo', 'Transparent Green', '70.936', 'Model Color', 'Layer', '#2FA641'],
   ['Vallejo', 'Flat Brown', '70.984', 'Model Color', 'Base', '#5E3D2B'],
   ['Vallejo', 'Burnt Umber', '70.941', 'Model Color', 'Base', '#4A3428'],
   ['Vallejo', 'German Camo Black Brown', '70.822', 'Model Color', 'Base', '#362B24'],
@@ -2576,7 +2605,7 @@ const RAW_CATALOG = [
   ['Vallejo', 'New Wood', '70.770', 'Model Color', 'Layer', '#A87C4F'],
   ['Vallejo', 'Mahogany Ink', '70.828', 'Model Color', 'Shade', '#4A2418'],
   ['Vallejo', 'Flat Earth', '70.983', 'Model Color', 'Base', '#6B5038'],
-  ['Vallejo', 'Umber', '70.903', 'Model Color', 'Base', '#4A3828'],
+  ['Vallejo', 'Intermediate Blue', '70.903', 'Model Color', 'Base', '#575C5C'],
   ['Vallejo', 'Light Brown', '70.929', 'Model Color', 'Layer', '#9E6E46'],
   ['Vallejo', 'Orange Brown', '70.981', 'Model Color', 'Base', '#8C4E2B'],
   ['Vallejo', 'Flat Green', '70.968', 'Model Color', 'Base', '#3D6E3B'],
@@ -2627,7 +2656,7 @@ const RAW_CATALOG = [
   ['Vallejo', 'Green Sky', '70.974', 'Model Color', 'Layer', '#9BB8A8'],
   ['Vallejo', 'Military Green', '70.975', 'Model Color', 'Base', '#4A5E3B'],
   ['Vallejo', 'German Camo Dark Green', '70.979', 'Model Color', 'Base', '#32422F'],
-  ['Vallejo', 'Transparent Green', '70.938', 'Model Color', 'Layer', '#2E8C54'],
+  ['Vallejo', 'Transparent Blue', '70.938', 'Model Color', 'Layer', '#202F59'],
   ['Vallejo', 'Blue', '70.925', 'Model Color', 'Base', '#1D4E8C'],
   ['Vallejo', 'Ultramarine', '70.839', 'Model Color', 'Base', '#243D8C'],
   ['Vallejo', 'Royal Blue', '70.809', 'Model Color', 'Base', '#1F4287'],
@@ -3012,234 +3041,234 @@ const RAW_CATALOG = [
 
   // --- AK INTERACTIVE (3rd Gen, Quick Gen & Enamel Washes/Effects) ---
   ['AK Interactive', 'White', 'AK11001', '3rd Gen Intense', 'Base', '#FFFFFF'],
-  ['AK Interactive', 'Offwhite', 'AK11002', '3rd Gen', 'Layer', '#F0EFE6'],
-  ['AK Interactive', 'White Grey', 'AK11003', '3rd Gen', 'Layer', '#E4E6E5'],
-  ['AK Interactive', 'Ivory', 'AK11004', '3rd Gen', 'Layer', '#EDE4C7'],
-  ['AK Interactive', 'Greenish White', 'AK11005', '3rd Gen', 'Layer', '#E2EAE3'],
-  ['AK Interactive', 'Silver Grey', 'AK11006', '3rd Gen', 'Layer', '#CED2D4'],
-  ['AK Interactive', 'Rock Grey', 'AK11007', '3rd Gen', 'Layer', '#B5B8B6'],
-  ['AK Interactive', 'Grimy Grey', 'AK11008', '3rd Gen', 'Layer', '#A5A39B'],
-  ['AK Interactive', 'Warm Grey', 'AK11009', '3rd Gen', 'Layer', '#999287'],
-  ['AK Interactive', 'Medium Grey', 'AK11010', '3rd Gen', 'Layer', '#84888C'],
-  ['AK Interactive', 'Blue-Grey', 'AK11011', '3rd Gen', 'Layer', '#778896'],
-  ['AK Interactive', 'Sky Grey', 'AK11012', '3rd Gen', 'Layer', '#B2BBC2'],
-  ['AK Interactive', 'Pale Grey', 'AK11013', '3rd Gen', 'Layer', '#C2C7CA'],
-  ['AK Interactive', 'Medium Sea Grey', 'AK11014', '3rd Gen', 'Layer', '#7C858B'],
-  ['AK Interactive', 'Dark Sea Grey', 'AK11015', '3rd Gen', 'Base', '#5B646B'],
-  ['AK Interactive', 'Grey-Green', 'AK11016', '3rd Gen', 'Base', '#6C7A6E'],
-  ['AK Interactive', 'Reddish Grey', 'AK11017', '3rd Gen', 'Base', '#7A6E6E'],
-  ['AK Interactive', 'Neutral Grey', 'AK11018', '3rd Gen', 'Base', '#6D7175'],
-  ['AK Interactive', 'Graphite', 'AK11019', '3rd Gen', 'Base', '#46494D'],
-  ['AK Interactive', 'English Grey', 'AK11020', '3rd Gen', 'Layer', '#8D877D'],
-  ['AK Interactive', 'Basalt Grey', 'AK11021', '3rd Gen', 'Base', '#54585C'],
-  ['AK Interactive', 'Dark Grey', 'AK11022', '3rd Gen', 'Base', '#414548'],
-  ['AK Interactive', 'Lead Grey', 'AK11023', '3rd Gen', 'Base', '#4B5056'],
-  ['AK Interactive', 'Ash Grey', 'AK11024', '3rd Gen', 'Base', '#626568'],
-  ['AK Interactive', 'German Grey', 'AK11025', '3rd Gen', 'Base', '#32363A'],
-  ['AK Interactive', 'Tenebrous Grey', 'AK11026', '3rd Gen', 'Base', '#2D2B2E'],
-  ['AK Interactive', 'Rubber Black', 'AK11027', '3rd Gen', 'Base', '#262729'],
-  ['AK Interactive', 'Smoke Black', 'AK11028', '3rd Gen', 'Base', '#1E1F21'],
-  ['AK Interactive', 'Black', 'AK11029', '3rd Gen Intense', 'Base', '#161618'],
-  ['AK Interactive', 'Beige', 'AK11030', '3rd Gen', 'Layer', '#D8C7A8'],
-  ['AK Interactive', 'Buff', 'AK11031', '3rd Gen', 'Layer', '#D4BE92'],
-  ['AK Interactive', 'Pale Sand', 'AK11032', '3rd Gen', 'Layer', '#E0CEA0'],
-  ['AK Interactive', 'Dark Sand', 'AK11033', '3rd Gen', 'Base', '#B59B6B'],
-  ['AK Interactive', 'Medium Sand', 'AK11034', '3rd Gen', 'Layer', '#C9B17E'],
-  ['AK Interactive', 'Sand Yellow', 'AK11035', '3rd Gen', 'Layer', '#D6B769'],
-  ['AK Interactive', 'Ice Yellow', 'AK11036', '3rd Gen', 'Layer', '#FCEB92'],
-  ['AK Interactive', 'Pastel Yellow', 'AK11037', '3rd Gen Pastel', 'Layer', '#F7EC9C'],
-  ['AK Interactive', 'Pale Yellow', 'AK11038', '3rd Gen', 'Layer', '#F6DF76'],
-  ['AK Interactive', 'Purulent Yellow', 'AK11039', '3rd Gen', 'Layer', '#D6C744'],
-  ['AK Interactive', 'Sahara Yellow', 'AK11040', '3rd Gen', 'Base', '#D4A542'],
-  ['AK Interactive', 'Golden Yellow', 'AK11041', '3rd Gen', 'Base', '#F2B818'],
-  ['AK Interactive', 'Volcanic Yellow', 'AK11042', '3rd Gen', 'Layer', '#F5CC1D'],
-  ['AK Interactive', 'Dirty Yellow', 'AK11043', '3rd Gen', 'Base', '#C49A28'],
-  ['AK Interactive', 'Yellow', 'AK11044', '3rd Gen', 'Layer', '#F7D214'],
-  ['AK Interactive', 'Deep Yellow', 'AK11045', '3rd Gen Intense', 'Base', '#F8C300'],
-  ['AK Interactive', 'Radiant Yellow', 'AK11046', '3rd Gen', 'Layer', '#FDE126'],
-  ['AK Interactive', 'Lemon Yellow', 'AK11047', '3rd Gen', 'Layer', '#F5EA2E'],
-  ['AK Interactive', 'Laser Yellow', 'AK11048', '3rd Gen', 'Layer', '#F2F538'],
+  ['AK Interactive', 'Offwhite', 'AK11002', '3rd Gen', 'Layer', '#E7E8D8'],
+  ['AK Interactive', 'White Grey', 'AK11003', '3rd Gen', 'Layer', '#F2F3E7'],
+  ['AK Interactive', 'Ivory', 'AK11004', '3rd Gen', 'Layer', '#EDECB3'],
+  ['AK Interactive', 'Greenish White', 'AK11005', '3rd Gen', 'Layer', '#DBF0BC'],
+  ['AK Interactive', 'Silver Grey', 'AK11006', '3rd Gen', 'Layer', '#DBD1A5'],
+  ['AK Interactive', 'Rock Grey', 'AK11007', '3rd Gen', 'Layer', '#B2AF84'],
+  ['AK Interactive', 'Grimy Grey', 'AK11008', '3rd Gen', 'Layer', '#D6C184'],
+  ['AK Interactive', 'Warm Grey', 'AK11009', '3rd Gen', 'Layer', '#A59D7A'],
+  ['AK Interactive', 'Medium Grey', 'AK11010', '3rd Gen', 'Layer', '#A8B293'],
+  ['AK Interactive', 'Blue-Grey', 'AK11011', '3rd Gen', 'Layer', '#BBCAC2'],
+  ['AK Interactive', 'Sky Grey', 'AK11012', '3rd Gen', 'Layer', '#ADAFA9'],
+  ['AK Interactive', 'Pale Grey', 'AK11013', '3rd Gen', 'Layer', '#A1A5AA'],
+  ['AK Interactive', 'Medium Sea Grey', 'AK11014', '3rd Gen', 'Layer', '#909073'],
+  ['AK Interactive', 'Dark Sea Grey', 'AK11015', '3rd Gen', 'Base', '#6A6C67'],
+  ['AK Interactive', 'Grey-Green', 'AK11016', '3rd Gen', 'Base', '#6D755A'],
+  ['AK Interactive', 'Reddish Grey', 'AK11017', '3rd Gen', 'Base', '#685C46'],
+  ['AK Interactive', 'Neutral Grey', 'AK11018', '3rd Gen', 'Base', '#58635E'],
+  ['AK Interactive', 'Graphite', 'AK11019', '3rd Gen', 'Base', '#5C6356'],
+  ['AK Interactive', 'English Grey', 'AK11020', '3rd Gen', 'Layer', '#5D615A'],
+  ['AK Interactive', 'Basalt Grey', 'AK11021', '3rd Gen', 'Base', '#4D5552'],
+  ['AK Interactive', 'Dark Grey', 'AK11022', '3rd Gen', 'Base', '#3B3E3B'],
+  ['AK Interactive', 'Lead Grey', 'AK11023', '3rd Gen', 'Base', '#383B37'],
+  ['AK Interactive', 'Ash Grey', 'AK11024', '3rd Gen', 'Base', '#34362F'],
+  ['AK Interactive', 'German Grey', 'AK11025', '3rd Gen', 'Base', '#2C2D27'],
+  ['AK Interactive', 'Tenebrous Grey', 'AK11026', '3rd Gen', 'Base', '#26231B'],
+  ['AK Interactive', 'Rubber Black', 'AK11027', '3rd Gen', 'Base', '#201E17'],
+  ['AK Interactive', 'Smoke Black', 'AK11028', '3rd Gen', 'Base', '#21221B'],
+  ['AK Interactive', 'Black', 'AK11029', '3rd Gen Intense', 'Base', '#0F0F0D'],
+  ['AK Interactive', 'Beige', 'AK11030', '3rd Gen', 'Layer', '#DAB23B'],
+  ['AK Interactive', 'Buff', 'AK11031', '3rd Gen', 'Layer', '#C6A24D'],
+  ['AK Interactive', 'Pale Sand', 'AK11032', '3rd Gen', 'Layer', '#E9D26A'],
+  ['AK Interactive', 'Dark Sand', 'AK11033', '3rd Gen', 'Base', '#DEB446'],
+  ['AK Interactive', 'Medium Sand', 'AK11034', '3rd Gen', 'Layer', '#C0902D'],
+  ['AK Interactive', 'Sand Yellow', 'AK11035', '3rd Gen', 'Layer', '#E1B62F'],
+  ['AK Interactive', 'Ice Yellow', 'AK11036', '3rd Gen', 'Layer', '#FAF273'],
+  ['AK Interactive', 'Pastel Yellow', 'AK11037', '3rd Gen Pastel', 'Layer', '#FAD65C'],
+  ['AK Interactive', 'Pale Yellow', 'AK11038', '3rd Gen', 'Layer', '#F8DB43'],
+  ['AK Interactive', 'Purulent Yellow', 'AK11039', '3rd Gen', 'Layer', '#E2D031'],
+  ['AK Interactive', 'Sahara Yellow', 'AK11040', '3rd Gen', 'Base', '#A28B19'],
+  ['AK Interactive', 'Golden Yellow', 'AK11041', '3rd Gen', 'Base', '#F8A53D'],
+  ['AK Interactive', 'Volcanic Yellow', 'AK11042', '3rd Gen', 'Layer', '#F2861C'],
+  ['AK Interactive', 'Dirty Yellow', 'AK11043', '3rd Gen', 'Base', '#EA9E1F'],
+  ['AK Interactive', 'Yellow', 'AK11044', '3rd Gen', 'Layer', '#F9AE1A'],
+  ['AK Interactive', 'Deep Yellow', 'AK11045', '3rd Gen Intense', 'Base', '#FBBF16'],
+  ['AK Interactive', 'Radiant Yellow', 'AK11046', '3rd Gen', 'Layer', '#FCD018'],
+  ['AK Interactive', 'Lemon Yellow', 'AK11047', '3rd Gen', 'Layer', '#F9E31F'],
+  ['AK Interactive', 'Laser Yellow', 'AK11048', '3rd Gen', 'Layer', '#E3EC30'],
   ['AK Interactive', 'Fluorescent Yellow', 'AK11049', '3rd Gen Fluo', 'Technical', '#E8FF1A'],
-  ['AK Interactive', 'Light Flesh', 'AK11050', '3rd Gen', 'Layer', '#F2C6B0'],
-  ['AK Interactive', 'Luminous Flesh', 'AK11051', '3rd Gen', 'Layer', '#F5D0BC'],
-  ['AK Interactive', 'Basic Skin Tone', 'AK11052', '3rd Gen', 'Layer', '#DF9E82'],
-  ['AK Interactive', 'Radiant Flesh', 'AK11053', '3rd Gen', 'Layer', '#E8AE92'],
-  ['AK Interactive', 'Medium Flesh Tone', 'AK11054', '3rd Gen', 'Base', '#C98569'],
-  ['AK Interactive', 'Sunny Skin Tone', 'AK11055', '3rd Gen', 'Layer', '#E8AD7B'],
-  ['AK Interactive', 'Dark Flesh', 'AK11056', '3rd Gen', 'Base', '#9E5E48'],
-  ['AK Interactive', 'Vampiric Flesh', 'AK11057', '3rd Gen', 'Layer', '#D9CFC9'],
-  ['AK Interactive', 'Decomposed Flesh', 'AK11058', '3rd Gen', 'Layer', '#B8B899'],
-  ['AK Interactive', 'Pastel Pink', 'AK11059', '3rd Gen Pastel', 'Layer', '#F0B6C8'],
-  ['AK Interactive', 'Sickly Pink', 'AK11060', '3rd Gen', 'Layer', '#D48FA2'],
-  ['AK Interactive', 'Salmon', 'AK11061', '3rd Gen', 'Layer', '#E38B7D'],
-  ['AK Interactive', 'Old Rose', 'AK11062', '3rd Gen', 'Layer', '#C46E7C'],
-  ['AK Interactive', 'Brown Rose', 'AK11063', '3rd Gen', 'Base', '#965A5C'],
-  ['AK Interactive', 'Beige Red', 'AK11064', '3rd Gen', 'Layer', '#BA7C74'],
-  ['AK Interactive', 'Intense Pink', 'AK11065', '3rd Gen Intense', 'Layer', '#DF4284'],
-  ['AK Interactive', 'Laser Magenta', 'AK11066', '3rd Gen', 'Layer', '#D92682'],
-  ['AK Interactive', 'Magenta', 'AK11067', '3rd Gen', 'Layer', '#B81D65'],
+  ['AK Interactive', 'Light Flesh', 'AK11050', '3rd Gen', 'Layer', '#FCD49E'],
+  ['AK Interactive', 'Luminous Flesh', 'AK11051', '3rd Gen', 'Layer', '#E9B66A'],
+  ['AK Interactive', 'Basic Skin Tone', 'AK11052', '3rd Gen', 'Layer', '#F8A467'],
+  ['AK Interactive', 'Radiant Flesh', 'AK11053', '3rd Gen', 'Layer', '#F8A247'],
+  ['AK Interactive', 'Medium Flesh Tone', 'AK11054', '3rd Gen', 'Base', '#C2762C'],
+  ['AK Interactive', 'Sunny Skin Tone', 'AK11055', '3rd Gen', 'Layer', '#F79745'],
+  ['AK Interactive', 'Dark Flesh', 'AK11056', '3rd Gen', 'Base', '#EA9A30'],
+  ['AK Interactive', 'Vampiric Flesh', 'AK11057', '3rd Gen', 'Layer', '#C2B36E'],
+  ['AK Interactive', 'Decomposed Flesh', 'AK11058', '3rd Gen', 'Layer', '#AA9952'],
+  ['AK Interactive', 'Pastel Pink', 'AK11059', '3rd Gen Pastel', 'Layer', '#F9B097'],
+  ['AK Interactive', 'Sickly Pink', 'AK11060', '3rd Gen', 'Layer', '#F89D80'],
+  ['AK Interactive', 'Salmon', 'AK11061', '3rd Gen', 'Layer', '#F78D64'],
+  ['AK Interactive', 'Old Rose', 'AK11062', '3rd Gen', 'Layer', '#F57E6E'],
+  ['AK Interactive', 'Brown Rose', 'AK11063', '3rd Gen', 'Base', '#D57258'],
+  ['AK Interactive', 'Beige Red', 'AK11064', '3rd Gen', 'Layer', '#DA844E'],
+  ['AK Interactive', 'Intense Pink', 'AK11065', '3rd Gen Intense', 'Layer', '#EE588D'],
+  ['AK Interactive', 'Laser Magenta', 'AK11066', '3rd Gen', 'Layer', '#5F0D2C'],
+  ['AK Interactive', 'Magenta', 'AK11067', '3rd Gen', 'Layer', '#AC2460'],
   ['AK Interactive', 'Fluorescent Magenta', 'AK11068', '3rd Gen Fluo', 'Technical', '#FF2693'],
-  ['AK Interactive', 'Pastel Violet', 'AK11069', '3rd Gen Pastel', 'Layer', '#B89FD4'],
-  ['AK Interactive', 'Blue Violet', 'AK11070', '3rd Gen', 'Base', '#4E448A'],
-  ['AK Interactive', 'Lilac', 'AK11071', '3rd Gen', 'Layer', '#8F6FA8'],
-  ['AK Interactive', 'Deep Violet', 'AK11072', '3rd Gen Intense', 'Base', '#411D6B'],
-  ['AK Interactive', 'Purple', 'AK11073', '3rd Gen', 'Base', '#6B2D7E'],
-  ['AK Interactive', 'Deep Purple', 'AK11074', '3rd Gen Intense', 'Base', '#4B195E'],
-  ['AK Interactive', 'Violet Red', 'AK11075', '3rd Gen', 'Base', '#7A224E'],
-  ['AK Interactive', 'Pastel Peach', 'AK11076', '3rd Gen Pastel', 'Layer', '#F5B895'],
-  ['AK Interactive', 'Light Orange', 'AK11077', '3rd Gen', 'Layer', '#F7923E'],
-  ['AK Interactive', 'Medium Orange', 'AK11078', '3rd Gen', 'Layer', '#F07224'],
-  ['AK Interactive', 'Burn Orange', 'AK11079', '3rd Gen', 'Layer', '#ED5E1F'],
-  ['AK Interactive', 'Deep Orange', 'AK11080', '3rd Gen Intense', 'Base', '#D94314'],
+  ['AK Interactive', 'Pastel Violet', 'AK11069', '3rd Gen Pastel', 'Layer', '#FCDBEF'],
+  ['AK Interactive', 'Blue Violet', 'AK11070', '3rd Gen', 'Base', '#7D61AA'],
+  ['AK Interactive', 'Lilac', 'AK11071', '3rd Gen', 'Layer', '#58556D'],
+  ['AK Interactive', 'Deep Violet', 'AK11072', '3rd Gen Intense', 'Base', '#634868'],
+  ['AK Interactive', 'Purple', 'AK11073', '3rd Gen', 'Base', '#4A3947'],
+  ['AK Interactive', 'Deep Purple', 'AK11074', '3rd Gen Intense', 'Base', '#6B3E66'],
+  ['AK Interactive', 'Violet Red', 'AK11075', '3rd Gen', 'Base', '#48272D'],
+  ['AK Interactive', 'Pastel Peach', 'AK11076', '3rd Gen Pastel', 'Layer', '#F68946'],
+  ['AK Interactive', 'Light Orange', 'AK11077', '3rd Gen', 'Layer', '#F46B37'],
+  ['AK Interactive', 'Medium Orange', 'AK11078', '3rd Gen', 'Layer', '#F25A33'],
+  ['AK Interactive', 'Burn Orange', 'AK11079', '3rd Gen', 'Layer', '#DE5331'],
+  ['AK Interactive', 'Deep Orange', 'AK11080', '3rd Gen Intense', 'Base', '#F25429'],
   ['AK Interactive', 'Fluorescent Orange', 'AK11081', '3rd Gen Fluo', 'Technical', '#FF6614'],
-  ['AK Interactive', 'Luminous Orange', 'AK11082', '3rd Gen', 'Layer', '#FA8228'],
-  ['AK Interactive', 'Dead Red', 'AK11083', '3rd Gen', 'Base', '#9E3838'],
-  ['AK Interactive', 'Ruby', 'AK11084', '3rd Gen', 'Layer', '#B51B36'],
-  ['AK Interactive', 'Cadmium Red', 'AK11085', '3rd Gen', 'Layer', '#D42824'],
-  ['AK Interactive', 'Amaranth Red', 'AK11086', '3rd Gen', 'Layer', '#C92434'],
-  ['AK Interactive', 'Scarlet Red', 'AK11087', '3rd Gen', 'Layer', '#C41E22'],
-  ['AK Interactive', 'Deep Red', 'AK11088', '3rd Gen Intense', 'Base', '#A3161C'],
-  ['AK Interactive', 'Blood Red', 'AK11089', '3rd Gen', 'Layer', '#BE1E24'],
-  ['AK Interactive', 'Vermillion', 'AK11090', '3rd Gen', 'Layer', '#DE3521'],
-  ['AK Interactive', 'Carmine', 'AK11091', '3rd Gen', 'Base', '#8F1928'],
-  ['AK Interactive', 'Matt Red', 'AK11092', '3rd Gen', 'Base', '#AE2426'],
-  ['AK Interactive', 'Brick Red', 'AK11093', '3rd Gen', 'Base', '#8A2E26'],
-  ['AK Interactive', 'Bordeaux Red', 'AK11094', '3rd Gen', 'Base', '#681921'],
-  ['AK Interactive', 'Dirty Red', 'AK11095', '3rd Gen', 'Base', '#7A2A2A'],
-  ['AK Interactive', 'Wine Red', 'AK11096', '3rd Gen', 'Base', '#591632'],
-  ['AK Interactive', 'Burnt Red', 'AK11097', '3rd Gen', 'Base', '#6E1E1E'],
-  ['AK Interactive', 'Black Red', 'AK11098', '3rd Gen', 'Base', '#3B1518'],
-  ['AK Interactive', 'Ocher Orange', 'AK11099', '3rd Gen', 'Layer', '#C9702C'],
-  ['AK Interactive', 'Light Brown', 'AK11100', '3rd Gen', 'Layer', '#9E6842'],
-  ['AK Interactive', 'Orange Brown', 'AK11101', '3rd Gen', 'Base', '#8F4E26'],
-  ['AK Interactive', 'Deep Brown', 'AK11102', '3rd Gen Intense', 'Base', '#4F2D1D'],
-  ['AK Interactive', 'Medium Rust', 'AK11103', '3rd Gen', 'Base', '#7D3B22'],
-  ['AK Interactive', 'Saddle Brown', 'AK11104', '3rd Gen', 'Base', '#6E4228'],
-  ['AK Interactive', 'Light Rust', 'AK11105', '3rd Gen', 'Layer', '#A64D26'],
-  ['AK Interactive', 'Mahogany Brown', 'AK11106', '3rd Gen', 'Base', '#542A22'],
-  ['AK Interactive', 'Dark Rust', 'AK11107', '3rd Gen', 'Base', '#5E2B1E'],
-  ['AK Interactive', 'Hull Red', 'AK11108', '3rd Gen', 'Base', '#4D2320'],
-  ['AK Interactive', 'Dark Brown', 'AK11109', '3rd Gen', 'Base', '#3B2820'],
-  ['AK Interactive', 'Leather Brown', 'AK11110', '3rd Gen', 'Base', '#5E3D2A'],
-  ['AK Interactive', 'Burnt Umber', 'AK11111', '3rd Gen', 'Base', '#422C22'],
-  ['AK Interactive', 'Grim Brown', 'AK11112', '3rd Gen', 'Base', '#332621'],
-  ['AK Interactive', 'Chocolate (Chipping)', 'AK11113', '3rd Gen', 'Base', '#3E2B24'],
-  ['AK Interactive', 'Deck Tan', 'AK11114', '3rd Gen', 'Layer', '#C4B89E'],
-  ['AK Interactive', 'Light Earth', 'AK11115', '3rd Gen', 'Layer', '#B59B76'],
-  ['AK Interactive', 'Tan Yellow', 'AK11116', '3rd Gen', 'Layer', '#C4A366'],
-  ['AK Interactive', 'Golden Brown', 'AK11117', '3rd Gen', 'Base', '#9E7338'],
-  ['AK Interactive', 'Ochre', 'AK11118', '3rd Gen', 'Base', '#B58438'],
-  ['AK Interactive', 'Cork', 'AK11119', '3rd Gen', 'Layer', '#A88962'],
-  ['AK Interactive', 'Mud Brown', 'AK11120', '3rd Gen', 'Base', '#6B553E'],
-  ['AK Interactive', 'Tan Earth', 'AK11121', '3rd Gen', 'Base', '#8C7452'],
-  ['AK Interactive', 'Green Ochre', 'AK11122', '3rd Gen', 'Base', '#8F8248'],
-  ['AK Interactive', 'Japanese Brown', 'AK11123', '3rd Gen', 'Base', '#594230'],
-  ['AK Interactive', 'Middle Stone', 'AK11124', '3rd Gen', 'Base', '#8A8054'],
-  ['AK Interactive', 'Grey Brown', 'AK11125', '3rd Gen', 'Base', '#665D4E'],
-  ['AK Interactive', 'Green Brown', 'AK11126', '3rd Gen', 'Base', '#59543B'],
-  ['AK Interactive', 'British Khaki', 'AK11127', '3rd Gen', 'Base', '#6E6648'],
-  ['AK Interactive', 'Luminous Green', 'AK11128', '3rd Gen', 'Layer', '#9EE042'],
+  ['AK Interactive', 'Luminous Orange', 'AK11082', '3rd Gen', 'Layer', '#F57A18'],
+  ['AK Interactive', 'Dead Red', 'AK11083', '3rd Gen', 'Base', '#F03B4D'],
+  ['AK Interactive', 'Ruby', 'AK11084', '3rd Gen', 'Layer', '#CF3C4A'],
+  ['AK Interactive', 'Cadmium Red', 'AK11085', '3rd Gen', 'Layer', '#EF4D2F'],
+  ['AK Interactive', 'Amaranth Red', 'AK11086', '3rd Gen', 'Layer', '#D1462B'],
+  ['AK Interactive', 'Scarlet Red', 'AK11087', '3rd Gen', 'Layer', '#D1362F'],
+  ['AK Interactive', 'Deep Red', 'AK11088', '3rd Gen Intense', 'Base', '#E22527'],
+  ['AK Interactive', 'Blood Red', 'AK11089', '3rd Gen', 'Layer', '#C92527'],
+  ['AK Interactive', 'Vermillion', 'AK11090', '3rd Gen', 'Layer', '#C44336'],
+  ['AK Interactive', 'Carmine', 'AK11091', '3rd Gen', 'Base', '#B7372B'],
+  ['AK Interactive', 'Matt Red', 'AK11092', '3rd Gen', 'Base', '#B22E24'],
+  ['AK Interactive', 'Brick Red', 'AK11093', '3rd Gen', 'Base', '#963A2B'],
+  ['AK Interactive', 'Bordeaux Red', 'AK11094', '3rd Gen', 'Base', '#9A3132'],
+  ['AK Interactive', 'Dirty Red', 'AK11095', '3rd Gen', 'Base', '#771719'],
+  ['AK Interactive', 'Wine Red', 'AK11096', '3rd Gen', 'Base', '#5E1217'],
+  ['AK Interactive', 'Burnt Red', 'AK11097', '3rd Gen', 'Base', '#44251F'],
+  ['AK Interactive', 'Black Red', 'AK11098', '3rd Gen', 'Base', '#341D19'],
+  ['AK Interactive', 'Ocher Orange', 'AK11099', '3rd Gen', 'Layer', '#F7974E'],
+  ['AK Interactive', 'Light Brown', 'AK11100', '3rd Gen', 'Layer', '#C97435'],
+  ['AK Interactive', 'Orange Brown', 'AK11101', '3rd Gen', 'Base', '#AA4E21'],
+  ['AK Interactive', 'Deep Brown', 'AK11102', '3rd Gen Intense', 'Base', '#773D26'],
+  ['AK Interactive', 'Medium Rust', 'AK11103', '3rd Gen', 'Base', '#943F2F'],
+  ['AK Interactive', 'Saddle Brown', 'AK11104', '3rd Gen', 'Base', '#5B2E27'],
+  ['AK Interactive', 'Light Rust', 'AK11105', '3rd Gen', 'Layer', '#DD4F1E'],
+  ['AK Interactive', 'Mahogany Brown', 'AK11106', '3rd Gen', 'Base', '#552214'],
+  ['AK Interactive', 'Dark Rust', 'AK11107', '3rd Gen', 'Base', '#451D14'],
+  ['AK Interactive', 'Hull Red', 'AK11108', '3rd Gen', 'Base', '#291511'],
+  ['AK Interactive', 'Dark Brown', 'AK11109', '3rd Gen', 'Base', '#432D16'],
+  ['AK Interactive', 'Leather Brown', 'AK11110', '3rd Gen', 'Base', '#37251A'],
+  ['AK Interactive', 'Burnt Umber', 'AK11111', '3rd Gen', 'Base', '#201711'],
+  ['AK Interactive', 'Grim Brown', 'AK11112', '3rd Gen', 'Base', '#18120E'],
+  ['AK Interactive', 'Chocolate (Chipping)', 'AK11113', '3rd Gen', 'Base', '#261811'],
+  ['AK Interactive', 'Deck Tan', 'AK11114', '3rd Gen', 'Layer', '#C1BB9F'],
+  ['AK Interactive', 'Light Earth', 'AK11115', '3rd Gen', 'Layer', '#C4AA6B'],
+  ['AK Interactive', 'Tan Yellow', 'AK11116', '3rd Gen', 'Layer', '#CA8C3D'],
+  ['AK Interactive', 'Golden Brown', 'AK11117', '3rd Gen', 'Base', '#9F6C1A'],
+  ['AK Interactive', 'Ochre', 'AK11118', '3rd Gen', 'Base', '#BC8A2A'],
+  ['AK Interactive', 'Cork', 'AK11119', '3rd Gen', 'Layer', '#93663D'],
+  ['AK Interactive', 'Mud Brown', 'AK11120', '3rd Gen', 'Base', '#5E452A'],
+  ['AK Interactive', 'Tan Earth', 'AK11121', '3rd Gen', 'Base', '#6C4C2C'],
+  ['AK Interactive', 'Green Ochre', 'AK11122', '3rd Gen', 'Base', '#967630'],
+  ['AK Interactive', 'Japanese Brown', 'AK11123', '3rd Gen', 'Base', '#86621C'],
+  ['AK Interactive', 'Middle Stone', 'AK11124', '3rd Gen', 'Base', '#796525'],
+  ['AK Interactive', 'Grey Brown', 'AK11125', '3rd Gen', 'Base', '#5E4C32'],
+  ['AK Interactive', 'Green Brown', 'AK11126', '3rd Gen', 'Base', '#5E4D1F'],
+  ['AK Interactive', 'British Khaki', 'AK11127', '3rd Gen', 'Base', '#56401C'],
+  ['AK Interactive', 'Luminous Green', 'AK11128', '3rd Gen', 'Layer', '#B8DF3B'],
   ['AK Interactive', 'Fluorescent Green', 'AK11129', '3rd Gen Fluo', 'Technical', '#39FF14'],
-  ['AK Interactive', 'Pistachio', 'AK11130', '3rd Gen', 'Layer', '#A5C97D'],
-  ['AK Interactive', 'Pastel Green', 'AK11131', '3rd Gen Pastel', 'Layer', '#9ED4A4'],
-  ['AK Interactive', 'Green Gray', 'AK11132', '3rd Gen', 'Layer', '#7B8A78'],
-  ['AK Interactive', 'Dark Green Grey', 'AK11133', '3rd Gen', 'Base', '#4D594B'],
-  ['AK Interactive', 'Green Sky', 'AK11134', '3rd Gen', 'Layer', '#8AA88E'],
-  ['AK Interactive', 'Faded Green', 'AK11135', '3rd Gen', 'Layer', '#6C8F68'],
-  ['AK Interactive', 'Frog Green', 'AK11136', '3rd Gen', 'Layer', '#6BB344'],
-  ['AK Interactive', 'Lime Green', 'AK11137', '3rd Gen', 'Layer', '#82C43C'],
-  ['AK Interactive', 'Interior Yellow Green', 'AK11138', '3rd Gen', 'Layer', '#9AB054'],
-  ['AK Interactive', 'Golden Olive', 'AK11139', '3rd Gen', 'Base', '#6F7D38'],
-  ['AK Interactive', 'Grass Green', 'AK11140', '3rd Gen', 'Layer', '#549E3B'],
-  ['AK Interactive', 'Light Green', 'AK11141', '3rd Gen', 'Layer', '#64B856'],
-  ['AK Interactive', 'Deep Green', 'AK11142', '3rd Gen Intense', 'Base', '#165E2E'],
-  ['AK Interactive', 'Mint Green', 'AK11143', '3rd Gen', 'Layer', '#6AC496'],
-  ['AK Interactive', 'Emerald Green', 'AK11144', '3rd Gen', 'Layer', '#14854E'],
-  ['AK Interactive', 'Lizard Green', 'AK11145', '3rd Gen', 'Layer', '#3E8C44'],
-  ['AK Interactive', 'Dark Green', 'AK11146', '3rd Gen', 'Base', '#1D4D2B'],
-  ['AK Interactive', 'Olive Green', 'AK11147', '3rd Gen', 'Base', '#576C35'],
-  ['AK Interactive', 'Medium Olive Green', 'AK11148', '3rd Gen', 'Base', '#495C2E'],
-  ['AK Interactive', 'Intermediate Green', 'AK11149', '3rd Gen', 'Base', '#4B6E44'],
-  ['AK Interactive', 'Gunship Green', 'AK11150', '3rd Gen', 'Base', '#3B4F3B'],
-  ['AK Interactive', 'Brownish Green', 'AK11151', '3rd Gen', 'Base', '#4D5236'],
-  ['AK Interactive', 'Alga Green', 'AK11152', '3rd Gen', 'Base', '#2D4B43'],
-  ['AK Interactive', 'Extra Dark Green', 'AK11153', '3rd Gen', 'Base', '#183022'],
-  ['AK Interactive', 'German Field Grey', 'AK11154', '3rd Gen', 'Base', '#465242'],
-  ['AK Interactive', 'Command Green', 'AK11155', '3rd Gen', 'Base', '#3B5436'],
-  ['AK Interactive', 'Camouflage Green', 'AK11156', '3rd Gen', 'Base', '#4B633E'],
-  ['AK Interactive', 'US Dark Green', 'AK11157', '3rd Gen', 'Base', '#2F4229'],
-  ['AK Interactive', 'Reflective Green', 'AK11158', '3rd Gen', 'Base', '#445938'],
-  ['AK Interactive', 'Russian Green', 'AK11159', '3rd Gen', 'Base', '#3E5230'],
-  ['AK Interactive', 'Black Green', 'AK11160', '3rd Gen', 'Base', '#1D2920'],
-  ['AK Interactive', 'Pale Blue', 'AK11161', '3rd Gen', 'Layer', '#A2C4D9'],
-  ['AK Interactive', 'Spectrum Blue', 'AK11162', '3rd Gen', 'Layer', '#4C8EB8'],
-  ['AK Interactive', 'Intermediate Blue', 'AK11163', '3rd Gen', 'Layer', '#4D6E8A'],
-  ['AK Interactive', 'Dark Blue-Grey', 'AK11164', '3rd Gen', 'Base', '#3B4D5E'],
-  ['AK Interactive', 'Grey-Blue', 'AK11165', '3rd Gen', 'Layer', '#5D758A'],
-  ['AK Interactive', 'French Blue', 'AK11166', '3rd Gen', 'Layer', '#3A6B9E'],
-  ['AK Interactive', 'Anthracite Grey', 'AK11167', '3rd Gen', 'Base', '#313942'],
-  ['AK Interactive', 'Pastel Blue', 'AK11168', '3rd Gen Pastel', 'Layer', '#8FC4E3'],
-  ['AK Interactive', 'Blue-Green', 'AK11169', '3rd Gen', 'Base', '#186E78'],
-  ['AK Interactive', 'Aquatic Turquoise', 'AK11170', '3rd Gen', 'Layer', '#209EA8'],
-  ['AK Interactive', 'Turquoise', 'AK11171', '3rd Gen', 'Layer', '#168E9E'],
-  ['AK Interactive', 'Archaic Turquoise', 'AK11172', '3rd Gen', 'Layer', '#2A8F9D'],
-  ['AK Interactive', 'Ocean Blue', 'AK11173', '3rd Gen', 'Base', '#12648A'],
-  ['AK Interactive', 'Snow Blue', 'AK11174', '3rd Gen', 'Layer', '#B5D6EB'],
-  ['AK Interactive', 'Sky Blue', 'AK11175', '3rd Gen', 'Layer', '#5EA9DE'],
-  ['AK Interactive', 'Deep Sky Blue', 'AK11176', '3rd Gen', 'Layer', '#2E86C9'],
-  ['AK Interactive', 'Ducat Blue', 'AK11177', '3rd Gen', 'Layer', '#1D74B8'],
+  ['AK Interactive', 'Pistachio', 'AK11130', '3rd Gen', 'Layer', '#CCD426'],
+  ['AK Interactive', 'Pastel Green', 'AK11131', '3rd Gen Pastel', 'Layer', '#99D98A'],
+  ['AK Interactive', 'Green Gray', 'AK11132', '3rd Gen', 'Layer', '#D3E4AB'],
+  ['AK Interactive', 'Dark Green Grey', 'AK11133', '3rd Gen', 'Base', '#2F4436'],
+  ['AK Interactive', 'Green Sky', 'AK11134', '3rd Gen', 'Layer', '#79B479'],
+  ['AK Interactive', 'Faded Green', 'AK11135', '3rd Gen', 'Layer', '#6C8268'],
+  ['AK Interactive', 'Frog Green', 'AK11136', '3rd Gen', 'Layer', '#83C128'],
+  ['AK Interactive', 'Lime Green', 'AK11137', '3rd Gen', 'Layer', '#71A22C'],
+  ['AK Interactive', 'Interior Yellow Green', 'AK11138', '3rd Gen', 'Layer', '#99A01E'],
+  ['AK Interactive', 'Golden Olive', 'AK11139', '3rd Gen', 'Base', '#617626'],
+  ['AK Interactive', 'Grass Green', 'AK11140', '3rd Gen', 'Layer', '#53832D'],
+  ['AK Interactive', 'Light Green', 'AK11141', '3rd Gen', 'Layer', '#509834'],
+  ['AK Interactive', 'Deep Green', 'AK11142', '3rd Gen Intense', 'Base', '#24622E'],
+  ['AK Interactive', 'Mint Green', 'AK11143', '3rd Gen', 'Layer', '#2F9466'],
+  ['AK Interactive', 'Emerald Green', 'AK11144', '3rd Gen', 'Layer', '#206043'],
+  ['AK Interactive', 'Lizard Green', 'AK11145', '3rd Gen', 'Layer', '#205632'],
+  ['AK Interactive', 'Dark Green', 'AK11146', '3rd Gen', 'Base', '#203F1D'],
+  ['AK Interactive', 'Olive Green', 'AK11147', '3rd Gen', 'Base', '#3D5A23'],
+  ['AK Interactive', 'Medium Olive Green', 'AK11148', '3rd Gen', 'Base', '#32491E'],
+  ['AK Interactive', 'Intermediate Green', 'AK11149', '3rd Gen', 'Base', '#446B31'],
+  ['AK Interactive', 'Gunship Green', 'AK11150', '3rd Gen', 'Base', '#394930'],
+  ['AK Interactive', 'Brownish Green', 'AK11151', '3rd Gen', 'Base', '#453B15'],
+  ['AK Interactive', 'Alga Green', 'AK11152', '3rd Gen', 'Base', '#455720'],
+  ['AK Interactive', 'Extra Dark Green', 'AK11153', '3rd Gen', 'Base', '#1C2823'],
+  ['AK Interactive', 'German Field Grey', 'AK11154', '3rd Gen', 'Base', '#333220'],
+  ['AK Interactive', 'Command Green', 'AK11155', '3rd Gen', 'Base', '#252516'],
+  ['AK Interactive', 'Camouflage Green', 'AK11156', '3rd Gen', 'Base', '#3D351A'],
+  ['AK Interactive', 'US Dark Green', 'AK11157', '3rd Gen', 'Base', '#342E16'],
+  ['AK Interactive', 'Reflective Green', 'AK11158', '3rd Gen', 'Base', '#292515'],
+  ['AK Interactive', 'Russian Green', 'AK11159', '3rd Gen', 'Base', '#1F2015'],
+  ['AK Interactive', 'Black Green', 'AK11160', '3rd Gen', 'Base', '#131A14'],
+  ['AK Interactive', 'Pale Blue', 'AK11161', '3rd Gen', 'Layer', '#A7C0AB'],
+  ['AK Interactive', 'Spectrum Blue', 'AK11162', '3rd Gen', 'Layer', '#A6B7B2'],
+  ['AK Interactive', 'Intermediate Blue', 'AK11163', '3rd Gen', 'Layer', '#575C5C'],
+  ['AK Interactive', 'Dark Blue-Grey', 'AK11164', '3rd Gen', 'Base', '#3E544B'],
+  ['AK Interactive', 'Grey-Blue', 'AK11165', '3rd Gen', 'Layer', '#525D6A'],
+  ['AK Interactive', 'French Blue', 'AK11166', '3rd Gen', 'Layer', '#454A49'],
+  ['AK Interactive', 'Anthracite Grey', 'AK11167', '3rd Gen', 'Base', '#182326'],
+  ['AK Interactive', 'Pastel Blue', 'AK11168', '3rd Gen Pastel', 'Layer', '#ADE1AB'],
+  ['AK Interactive', 'Blue-Green', 'AK11169', '3rd Gen', 'Base', '#3C8776'],
+  ['AK Interactive', 'Aquatic Turquoise', 'AK11170', '3rd Gen', 'Layer', '#216355'],
+  ['AK Interactive', 'Turquoise', 'AK11171', '3rd Gen', 'Layer', '#174347'],
+  ['AK Interactive', 'Archaic Turquoise', 'AK11172', '3rd Gen', 'Layer', '#113133'],
+  ['AK Interactive', 'Ocean Blue', 'AK11173', '3rd Gen', 'Base', '#1B2E2E'],
+  ['AK Interactive', 'Snow Blue', 'AK11174', '3rd Gen', 'Layer', '#BDE6D7'],
+  ['AK Interactive', 'Sky Blue', 'AK11175', '3rd Gen', 'Layer', '#7EC6C6'],
+  ['AK Interactive', 'Deep Sky Blue', 'AK11176', '3rd Gen', 'Layer', '#68B9C3'],
+  ['AK Interactive', 'Ducat Blue', 'AK11177', '3rd Gen', 'Layer', '#44879E'],
   ['AK Interactive', 'Fluorescent Blue', 'AK11178', '3rd Gen Fluo', 'Technical', '#00B8FF'],
-  ['AK Interactive', 'Ultramarine', 'AK11179', '3rd Gen', 'Base', '#18479E'],
-  ['AK Interactive', 'Imperial Blue', 'AK11180', '3rd Gen', 'Base', '#163B82'],
-  ['AK Interactive', 'Dark Blue', 'AK11181', '3rd Gen', 'Base', '#122E6B'],
-  ['AK Interactive', 'Deep Blue', 'AK11182', '3rd Gen Intense', 'Base', '#0F2559'],
-  ['AK Interactive', 'Amethyst Blue', 'AK11183', '3rd Gen', 'Base', '#2D387A'],
-  ['AK Interactive', 'Medium Blue', 'AK11184', '3rd Gen', 'Layer', '#2A5EA8'],
-  ['AK Interactive', 'Star Blue', 'AK11185', '3rd Gen', 'Layer', '#3E75BA'],
-  ['AK Interactive', 'Light Prussian Blue', 'AK11186', '3rd Gen', 'Layer', '#285E82'],
-  ['AK Interactive', 'Strong Dark Blue', 'AK11187', '3rd Gen', 'Base', '#0E244D'],
-  ['AK Interactive', 'Oxford', 'AK11188', '3rd Gen', 'Base', '#142B47'],
-  ['AK Interactive', 'Dark Prussian Blue', 'AK11189', '3rd Gen', 'Base', '#08085A'],
-  ['AK Interactive', 'Dark Sea Blue', 'AK11190', '3rd Gen', 'Base', '#143042'],
-  ['AK Interactive', 'Gold', 'AK11191', '3rd Gen Metallic', 'Metallic', '#C99B3B'],
-  ['AK Interactive', 'Old Gold', 'AK11192', '3rd Gen Metallic', 'Metallic', '#B0893D'],
-  ['AK Interactive', 'Rusty Gold', 'AK11193', '3rd Gen Metallic', 'Metallic', '#9E7338'],
-  ['AK Interactive', 'Brass', 'AK11194', '3rd Gen Metallic', 'Metallic', '#B8964A'],
-  ['AK Interactive', 'Rusty Brass', 'AK11195', '3rd Gen Metallic', 'Metallic', '#8F713D'],
-  ['AK Interactive', 'Bronze', 'AK11196', '3rd Gen Metallic', 'Metallic', '#9A6842'],
-  ['AK Interactive', 'Copper', 'AK11197', '3rd Gen Metallic', 'Metallic', '#B86A43'],
-  ['AK Interactive', 'Burnt Tin', 'AK11198', '3rd Gen Metallic', 'Metallic', '#6E5B52'],
-  ['AK Interactive', 'Metallic Blue', 'AK11199', '3rd Gen Metallic', 'Metallic', '#2E5B8C'],
-  ['AK Interactive', 'Astral Beryllium', 'AK11200', '3rd Gen Metallic', 'Metallic', '#428A8A'],
-  ['AK Interactive', 'Cobalt Blue', 'AK11201', '3rd Gen Metallic', 'Metallic', '#264E8A'],
-  ['AK Interactive', 'Anodized Violet', 'AK11202', '3rd Gen Metallic', 'Metallic', '#62387A'],
-  ['AK Interactive', 'Foundry Red', 'AK11203', '3rd Gen Metallic', 'Metallic', '#9E3135'],
-  ['AK Interactive', 'Emerald Metallic Green', 'AK11204', '3rd Gen Metallic', 'Metallic', '#267A4E'],
-  ['AK Interactive', 'Metallic Green', 'AK11205', '3rd Gen Metallic', 'Metallic', '#387A44'],
-  ['AK Interactive', 'Pearl', 'AK11206', '3rd Gen Metallic', 'Metallic', '#E6E8EB'],
-  ['AK Interactive', 'Aluminum', 'AK11207', '3rd Gen Metallic', 'Metallic', '#B8BEC4'],
-  ['AK Interactive', 'Dark Aluminum', 'AK11208', '3rd Gen Metallic', 'Metallic', '#858B91'],
-  ['AK Interactive', 'Silver', 'AK11209', '3rd Gen Metallic', 'Metallic', '#CFD4D9'],
-  ['AK Interactive', 'Natural Steel', 'AK11210', '3rd Gen Metallic', 'Metallic', '#989EA4'],
-  ['AK Interactive', 'Oily Steel', 'AK11211', '3rd Gen Metallic', 'Metallic', '#7C8288'],
-  ['AK Interactive', 'Gun Metal', 'AK11212', '3rd Gen Metallic', 'Metallic', '#54595E'],
-  ['AK Interactive', 'Clear Red', 'AK11213', '3rd Gen Clear', 'Contrast', '#B81B22'],
-  ['AK Interactive', 'Clear Blue', 'AK11214', '3rd Gen Clear', 'Contrast', '#155AB5'],
-  ['AK Interactive', 'Clear Smoke', 'AK11215', '3rd Gen Clear', 'Contrast', '#383A3E'],
-  ['AK Interactive', 'Clear Green', 'AK11216', '3rd Gen Clear', 'Contrast', '#1E7E3E'],
-  ['AK Interactive', 'Clear Yellow', 'AK11217', '3rd Gen Clear', 'Contrast', '#E8B800'],
-  ['AK Interactive', 'Clear Orange', 'AK11218', '3rd Gen Clear', 'Contrast', '#E05A14'],
-  ['AK Interactive', 'Sepia Ink', 'AK11219', '3rd Gen Ink', 'Shade', '#5E4226'],
-  ['AK Interactive', 'Turquoise Ink', 'AK11220', '3rd Gen Ink', 'Contrast', '#0E8A96'],
-  ['AK Interactive', 'Skin Ink', 'AK11221', '3rd Gen Ink', 'Shade', '#B86E56'],
-  ['AK Interactive', 'Sooty Black Ink', 'AK11222', '3rd Gen Ink', 'Shade', '#242528'],
-  ['AK Interactive', 'Carbon Black Ink', 'AK11223', '3rd Gen Ink', 'Shade', '#141517'],
-  ['AK Interactive', 'Purple Ink', 'AK11224', '3rd Gen Ink', 'Contrast', '#5E247A'],
-  ['AK Interactive', 'Luminous Green Ink', 'AK11225', '3rd Gen Ink', 'Contrast', '#4BB838'],
-  ['AK Interactive', 'Dark Green Ink', 'AK11226', '3rd Gen Ink', 'Contrast', '#16522B'],
-  ['AK Interactive', 'Penetrating Red Ink', 'AK11227', '3rd Gen Ink', 'Contrast', '#B3161E'],
-  ['AK Interactive', 'Night Blue Ink', 'AK11228', '3rd Gen Ink', 'Contrast', '#122959'],
-  ['AK Interactive', 'Burn Umber Ink', 'AK11229', '3rd Gen Ink', 'Shade', '#4A3121'],
+  ['AK Interactive', 'Ultramarine', 'AK11179', '3rd Gen', 'Base', '#273E81'],
+  ['AK Interactive', 'Imperial Blue', 'AK11180', '3rd Gen', 'Base', '#1E284E'],
+  ['AK Interactive', 'Dark Blue', 'AK11181', '3rd Gen', 'Base', '#1B2C48'],
+  ['AK Interactive', 'Deep Blue', 'AK11182', '3rd Gen Intense', 'Base', '#204169'],
+  ['AK Interactive', 'Amethyst Blue', 'AK11183', '3rd Gen', 'Base', '#292643'],
+  ['AK Interactive', 'Medium Blue', 'AK11184', '3rd Gen', 'Layer', '#1A3443'],
+  ['AK Interactive', 'Star Blue', 'AK11185', '3rd Gen', 'Layer', '#1A455E'],
+  ['AK Interactive', 'Light Prussian Blue', 'AK11186', '3rd Gen', 'Layer', '#122532'],
+  ['AK Interactive', 'Strong Dark Blue', 'AK11187', '3rd Gen', 'Base', '#09131A'],
+  ['AK Interactive', 'Oxford', 'AK11188', '3rd Gen', 'Base', '#2A303A'],
+  ['AK Interactive', 'Dark Prussian Blue', 'AK11189', '3rd Gen', 'Base', '#0A0E15'],
+  ['AK Interactive', 'Dark Sea Blue', 'AK11190', '3rd Gen', 'Base', '#0E1413'],
+  ['AK Interactive', 'Gold', 'AK11191', '3rd Gen Metallic', 'Metallic', '#AC9430'],
+  ['AK Interactive', 'Old Gold', 'AK11192', '3rd Gen Metallic', 'Metallic', '#A4963A'],
+  ['AK Interactive', 'Rusty Gold', 'AK11193', '3rd Gen Metallic', 'Metallic', '#5B4F24'],
+  ['AK Interactive', 'Brass', 'AK11194', '3rd Gen Metallic', 'Metallic', '#885B1D'],
+  ['AK Interactive', 'Rusty Brass', 'AK11195', '3rd Gen Metallic', 'Metallic', '#8A4E1B'],
+  ['AK Interactive', 'Bronze', 'AK11196', '3rd Gen Metallic', 'Metallic', '#83731A'],
+  ['AK Interactive', 'Copper', 'AK11197', '3rd Gen Metallic', 'Metallic', '#8C401D'],
+  ['AK Interactive', 'Burnt Tin', 'AK11198', '3rd Gen Metallic', 'Metallic', '#301D13'],
+  ['AK Interactive', 'Metallic Blue', 'AK11199', '3rd Gen Metallic', 'Metallic', '#4C8E94'],
+  ['AK Interactive', 'Astral Beryllium', 'AK11200', '3rd Gen Metallic', 'Metallic', '#426F6A'],
+  ['AK Interactive', 'Cobalt Blue', 'AK11201', '3rd Gen Metallic', 'Metallic', '#0F202F'],
+  ['AK Interactive', 'Anodized Violet', 'AK11202', '3rd Gen Metallic', 'Metallic', '#8D748C'],
+  ['AK Interactive', 'Foundry Red', 'AK11203', '3rd Gen Metallic', 'Metallic', '#C52F38'],
+  ['AK Interactive', 'Emerald Metallic Green', 'AK11204', '3rd Gen Metallic', 'Metallic', '#2B783D'],
+  ['AK Interactive', 'Metallic Green', 'AK11205', '3rd Gen Metallic', 'Metallic', '#64994B'],
+  ['AK Interactive', 'Pearl', 'AK11206', '3rd Gen Metallic', 'Metallic', '#F7F5CD'],
+  ['AK Interactive', 'Aluminum', 'AK11207', '3rd Gen Metallic', 'Metallic', '#9EA2A1'],
+  ['AK Interactive', 'Dark Aluminum', 'AK11208', '3rd Gen Metallic', 'Metallic', '#65686A'],
+  ['AK Interactive', 'Silver', 'AK11209', '3rd Gen Metallic', 'Metallic', '#889799'],
+  ['AK Interactive', 'Natural Steel', 'AK11210', '3rd Gen Metallic', 'Metallic', '#949890'],
+  ['AK Interactive', 'Oily Steel', 'AK11211', '3rd Gen Metallic', 'Metallic', '#94957E'],
+  ['AK Interactive', 'Gun Metal', 'AK11212', '3rd Gen Metallic', 'Metallic', '#3C3E3D'],
+  ['AK Interactive', 'Clear Red', 'AK11213', '3rd Gen Clear', 'Contrast', '#CA1E25'],
+  ['AK Interactive', 'Clear Blue', 'AK11214', '3rd Gen Clear', 'Contrast', '#202F59'],
+  ['AK Interactive', 'Clear Smoke', 'AK11215', '3rd Gen Clear', 'Contrast', '#654020'],
+  ['AK Interactive', 'Clear Green', 'AK11216', '3rd Gen Clear', 'Contrast', '#2FA641'],
+  ['AK Interactive', 'Clear Yellow', 'AK11217', '3rd Gen Clear', 'Contrast', '#F68917'],
+  ['AK Interactive', 'Clear Orange', 'AK11218', '3rd Gen Clear', 'Contrast', '#F2541B'],
+  ['AK Interactive', 'Sepia Ink', 'AK11219', '3rd Gen Ink', 'Shade', '#190E0D'],
+  ['AK Interactive', 'Turquoise Ink', 'AK11220', '3rd Gen Ink', 'Contrast', '#205A5A'],
+  ['AK Interactive', 'Skin Ink', 'AK11221', '3rd Gen Ink', 'Shade', '#8B2F1E'],
+  ['AK Interactive', 'Sooty Black Ink', 'AK11222', '3rd Gen Ink', 'Shade', '#4E503E'],
+  ['AK Interactive', 'Carbon Black Ink', 'AK11223', '3rd Gen Ink', 'Shade', '#0D0C0B'],
+  ['AK Interactive', 'Purple Ink', 'AK11224', '3rd Gen Ink', 'Contrast', '#A86881'],
+  ['AK Interactive', 'Luminous Green Ink', 'AK11225', '3rd Gen Ink', 'Contrast', '#63C433'],
+  ['AK Interactive', 'Dark Green Ink', 'AK11226', '3rd Gen Ink', 'Contrast', '#1F6642'],
+  ['AK Interactive', 'Penetrating Red Ink', 'AK11227', '3rd Gen Ink', 'Contrast', '#B2392A'],
+  ['AK Interactive', 'Night Blue Ink', 'AK11228', '3rd Gen Ink', 'Contrast', '#0E1921'],
+  ['AK Interactive', 'Burn Umber Ink', 'AK11229', '3rd Gen Ink', 'Shade', '#15110E'],
   ['AK Interactive', 'Titanium White Ink', 'AK11230', '3rd Gen Ink', 'Layer', '#FFFFFF'],
   ['AK Interactive', 'Black Purple', 'AK11270', '3rd Gen Color Punch', 'Base', '#2D1A3B'],
   ['AK Interactive', 'King Purple', 'AK11271', '3rd Gen Color Punch', 'Layer', '#62288A'],
@@ -3251,126 +3280,126 @@ const RAW_CATALOG = [
   ['AK Interactive', 'Russet Shadow', 'AK11277', '3rd Gen Color Punch', 'Base', '#6E3626'],
   ['AK Interactive', 'Beast Brown', 'AK11278', '3rd Gen Color Punch', 'Base', '#593A28'],
   ['AK Interactive', 'Sun Red', 'AK11279', '3rd Gen Color Punch', 'Layer', '#DE2A22'],
-  ['AK Interactive', 'WWI British Khaki Brown Base', 'AK11301', '3rd Gen AFV', 'Base', '#6E6146'],
-  ['AK Interactive', 'WWI French Milky Coffee', 'AK11302', '3rd Gen AFV', 'Base', '#8C7559'],
-  ['AK Interactive', 'WWI French Artillery Grey', 'AK11303', '3rd Gen AFV', 'Base', '#6A757A'],
-  ['AK Interactive', 'WWI French Brown', 'AK11304', '3rd Gen AFV', 'Base', '#5E4636'],
-  ['AK Interactive', 'WWI French Green 1', 'AK11305', '3rd Gen AFV', 'Base', '#4E5C3E'],
-  ['AK Interactive', 'WWI French Green 2', 'AK11306', '3rd Gen AFV', 'Base', '#3E4D34'],
-  ['AK Interactive', 'RAL 7009 Hellgrau', 'AK11307', '3rd Gen AFV', 'Base', '#5B615A'],
-  ['AK Interactive', 'RAL 6007 Grün', 'AK11308', '3rd Gen AFV', 'Base', '#3B4736'],
-  ['AK Interactive', 'RAL 6003 Olivgrün opt.1', 'AK11309', '3rd Gen AFV', 'Base', '#4E583E'],
-  ['AK Interactive', 'RAL 6003 Olivgrün opt.2', 'AK11310', '3rd Gen AFV', 'Base', '#586246'],
-  ['AK Interactive', 'RAL 6011 Resedagrün', 'AK11311', '3rd Gen AFV', 'Base', '#68785A'],
-  ['AK Interactive', 'RAL 6011B Resedagrün', 'AK11312', '3rd Gen AFV', 'Base', '#728264'],
-  ['AK Interactive', 'RAL 7008 Graugrün', 'AK11313', '3rd Gen AFV', 'Base', '#7A7254'],
-  ['AK Interactive', 'RAL 7008 Graugrün Opt 2', 'AK11314', '3rd Gen AFV', 'Base', '#827A5C'],
-  ['AK Interactive', 'RAL 7017 Dunkelbraun', 'AK11315', '3rd Gen AFV', 'Base', '#4A423A'],
-  ['AK Interactive', 'RAL 7021 Dunkelgrau', 'AK11316', '3rd Gen AFV', 'Base', '#383C40'],
-  ['AK Interactive', 'RAL 7027 Grau', 'AK11317', '3rd Gen AFV', 'Base', '#736E61'],
-  ['AK Interactive', 'RAL 7028 Dunkelgelb (Initial)', 'AK11318', '3rd Gen AFV', 'Base', '#B5A168'],
-  ['AK Interactive', 'RAL 7028 Dunkelgelb Ausgabe 1944', 'AK11319', '3rd Gen AFV', 'Base', '#C2B078'],
-  ['AK Interactive', 'RAL 7028 Dunkelgelb (Variant)', 'AK11320', '3rd Gen AFV', 'Base', '#A8945C'],
-  ['AK Interactive', 'RAL 6040 F9 Helloliv', 'AK11323', '3rd Gen AFV', 'Base', '#6C7250'],
-  ['AK Interactive', 'RAL 1039 F9 Sandbeige', 'AK11325', '3rd Gen AFV', 'Base', '#B8A882'],
-  ['AK Interactive', 'RAL 8031 F9 Sandbraun', 'AK11326', '3rd Gen AFV', 'Base', '#7D6A4E'],
-  ['AK Interactive', 'RAL 8000 Gelbbraun', 'AK11327', '3rd Gen AFV', 'Base', '#8C7448'],
-  ['AK Interactive', 'RAL 8012 Rotbraun', 'AK11328', '3rd Gen AFV', 'Base', '#5E342A'],
-  ['AK Interactive', 'RAL 8013 Rotbraun', 'AK11329', '3rd Gen AFV', 'Base', '#6A3D32'],
-  ['AK Interactive', 'RAL 8017 Rotbraun', 'AK11330', '3rd Gen AFV', 'Base', '#4D322A'],
-  ['AK Interactive', 'RAL 8020 Braun', 'AK11331', '3rd Gen AFV', 'Base', '#8F7A54'],
-  ['AK Interactive', 'Cremeweiss', 'AK11333', '3rd Gen AFV', 'Layer', '#E8E0C8'],
-  ['AK Interactive', 'Olive Drab Base', 'AK11334', '3rd Gen AFV', 'Base', '#4E5438'],
-  ['AK Interactive', 'No1 Light Green (FS34151)', 'AK11335', '3rd Gen AFV', 'Layer', '#7C9468'],
-  ['AK Interactive', 'No5 Earth Brown (FS30099)', 'AK11336', '3rd Gen AFV', 'Base', '#544032'],
-  ['AK Interactive', 'No6 Earth Yellow (FS30257)', 'AK11337', '3rd Gen AFV', 'Base', '#A89260'],
-  ['AK Interactive', 'No8 Earth Red (FS30117)', 'AK11338', '3rd Gen AFV', 'Base', '#6E3B2E'],
-  ['AK Interactive', 'No9 Olive Drab (FS33070)', 'AK11339', '3rd Gen AFV', 'Base', '#424732'],
-  ['AK Interactive', 'No13 Desert Sand (FS30279)', 'AK11340', '3rd Gen AFV', 'Layer', '#C2B088'],
-  ['AK Interactive', 'Ocean Gray (FS35164)', 'AK11341', '3rd Gen AFV', 'Base', '#5C6C78'],
-  ['AK Interactive', 'Dark Green (FS34102)', 'AK11342', '3rd Gen AFV', 'Base', '#3B5438'],
-  ['AK Interactive', 'MERDC Sand (FS30277)', 'AK11343', '3rd Gen AFV', 'Layer', '#B5A67E'],
-  ['AK Interactive', 'Field Drab (FS30118)', 'AK11344', '3rd Gen AFV', 'Base', '#63533C'],
-  ['AK Interactive', 'APC Interior Light Green (FS24533)', 'AK11345', '3rd Gen AFV', 'Layer', '#B8CFA8'],
-  ['AK Interactive', 'Forest Green (FS34079)', 'AK11346', '3rd Gen AFV', 'Base', '#364A32'],
-  ['AK Interactive', 'Australian Camouflage Brown', 'AK11347', '3rd Gen AFV', 'Base', '#594232'],
-  ['AK Interactive', 'Australian Camouflage Green', 'AK11348', '3rd Gen AFV', 'Base', '#4A573B'],
-  ['AK Interactive', 'CARC Tan 686A (FS33446)', 'AK11349', '3rd Gen AFV', 'Layer', '#BFA880'],
-  ['AK Interactive', 'Modern Spanish Green', 'AK11350', '3rd Gen AFV', 'Base', '#46543A'],
-  ['AK Interactive', 'Wood Base', 'AK11351', '3rd Gen AFV', 'Base', '#7A5B3E'],
-  ['AK Interactive', 'IDF Modern Grey', 'AK11352', '3rd Gen AFV', 'Base', '#7C786C'],
-  ['AK Interactive', 'IDF Sand Grey 1970s-1980s', 'AK11353', '3rd Gen AFV', 'Base', '#948B76'],
-  ['AK Interactive', 'IDF Early Sand Yellow', 'AK11354', '3rd Gen AFV', 'Base', '#A69872'],
-  ['AK Interactive', 'IDF Green', 'AK11355', '3rd Gen AFV', 'Base', '#5E6648'],
-  ['AK Interactive', 'SLA Blue', 'AK11356', '3rd Gen AFV', 'Base', '#54728A'],
-  ['AK Interactive', 'LAF Green', 'AK11357', '3rd Gen AFV', 'Base', '#5C6E4E'],
-  ['AK Interactive', 'NATO Green', 'AK11358', '3rd Gen AFV', 'Base', '#3B4A32'],
-  ['AK Interactive', 'NATO Brown', 'AK11359', '3rd Gen AFV', 'Base', '#543D30'],
-  ['AK Interactive', 'NATO Black', 'AK11360', '3rd Gen AFV', 'Base', '#242628'],
-  ['AK Interactive', 'New Iraqi Army Sand', 'AK11361', '3rd Gen AFV', 'Base', '#A8946E'],
-  ['AK Interactive', 'British Sand Yellow', 'AK11362', '3rd Gen AFV', 'Base', '#B59E6E'],
-  ['AK Interactive', 'French Army Desert Sand', 'AK11363', '3rd Gen AFV', 'Base', '#C2AE82'],
-  ['AK Interactive', 'French Army Green', 'AK11364', '3rd Gen AFV', 'Base', '#445238'],
-  ['AK Interactive', 'French Army Grey-Blue', 'AK11365', '3rd Gen AFV', 'Base', '#5C6C7A'],
-  ['AK Interactive', 'Mustard Yellow', 'AK11366', '3rd Gen AFV', 'Base', '#B89B42'],
-  ['AK Interactive', 'Base Green (Protective)', 'AK11367', '3rd Gen AFV', 'Base', '#4A5C36'],
-  ['AK Interactive', 'Russian Green 4BO', 'AK11368', '3rd Gen AFV', 'Base', '#4A5734'],
-  ['AK Interactive', 'Russian Dark Brown 6K', 'AK11369', '3rd Gen AFV', 'Base', '#523E2E'],
-  ['AK Interactive', 'Russian Sand 7K', 'AK11370', '3rd Gen AFV', 'Base', '#A89668'],
-  ['AK Interactive', 'Protective Green 1920s-1930s', 'AK11371', '3rd Gen AFV', 'Base', '#3E4F32'],
-  ['AK Interactive', 'Washable White Paint', 'AK11372', '3rd Gen AFV', 'Layer', '#EBEBE6'],
-  ['AK Interactive', 'Khaki Green No.3', 'AK11373', '3rd Gen AFV', 'Base', '#595E3E'],
-  ['AK Interactive', 'Silver Grey No.28', 'AK11374', '3rd Gen AFV', 'Layer', '#969E9A'],
-  ['AK Interactive', 'Slate No.34', 'AK11375', '3rd Gen AFV', 'Base', '#5C6466'],
-  ['AK Interactive', 'Light Stone No.61', 'AK11377', '3rd Gen AFV', 'Layer', '#C4B68C'],
-  ['AK Interactive', 'Portland Stone No.64', 'AK11378', '3rd Gen AFV', 'Layer', '#CEC6A6'],
-  ['AK Interactive', 'British Dark Olive Green PFI', 'AK11381', '3rd Gen AFV', 'Base', '#404A32'],
-  ['AK Interactive', 'British Desert Pink ZI', 'AK11382', '3rd Gen AFV', 'Layer', '#CFA896'],
-  ['AK Interactive', 'British Light Mud', 'AK11383', '3rd Gen AFV', 'Base', '#8C8066'],
-  ['AK Interactive', 'S.C.C. No.1A Very Dark Brown', 'AK11384', '3rd Gen AFV', 'Base', '#3E322A'],
-  ['AK Interactive', 'S.C.C. No.2 Brown', 'AK11385', '3rd Gen AFV', 'Base', '#5E4B38'],
-  ['AK Interactive', 'S.C.C. No.15 Olive Drab', 'AK11386', '3rd Gen AFV', 'Base', '#4E5438'],
-  ['AK Interactive', '3B AU/ZB AU', 'AK11387', '3rd Gen AFV', 'Base', '#4C593A'],
-  ['AK Interactive', 'Base Flesh', 'AK11401', '3rd Gen Figures', 'Base', '#C9896E'],
-  ['AK Interactive', 'Light Flesh', 'AK11402', '3rd Gen Figures', 'Layer', '#E8B59B'],
-  ['AK Interactive', 'Highlight Flesh', 'AK11403', '3rd Gen Figures', 'Layer', '#F2CCB8'],
-  ['AK Interactive', 'Shadow Flesh', 'AK11404', '3rd Gen Figures', 'Base', '#9E5E4A'],
-  ['AK Interactive', 'Dark Shadow Flesh', 'AK11405', '3rd Gen Figures', 'Base', '#733E32'],
-  ['AK Interactive', 'Reddish Black', 'AK11406', '3rd Gen Figures', 'Base', '#2B1D1E'],
-  ['AK Interactive', 'Black Uniform Base', 'AK11407', '3rd Gen Figures', 'Base', '#242629'],
-  ['AK Interactive', 'Dot44 Brown Base', 'AK11408', '3rd Gen Figures', 'Base', '#5C4436'],
-  ['AK Interactive', 'Orange Tan', 'AK11409', '3rd Gen Figures', 'Layer', '#C27A4E'],
-  ['AK Interactive', 'Dark Green', 'AK11410', '3rd Gen Figures', 'Base', '#2B422E'],
-  ['AK Interactive', 'Light Green', 'AK11411', '3rd Gen Figures', 'Layer', '#628A54'],
-  ['AK Interactive', 'Medium Green', 'AK11412', '3rd Gen Figures', 'Base', '#466640'],
-  ['AK Interactive', 'Denison Tan Base', 'AK11413', '3rd Gen Figures', 'Base', '#9E855E'],
-  ['AK Interactive', 'Splittermuster Base', 'AK11414', '3rd Gen Figures', 'Base', '#8A7E58'],
-  ['AK Interactive', 'Splittermuster Green Spots', 'AK11415', '3rd Gen Figures', 'Layer', '#4E6340'],
-  ['AK Interactive', 'Waffen Brown Grey', 'AK11416', '3rd Gen Figures', 'Base', '#665D50'],
-  ['AK Interactive', 'Waffen Brown', 'AK11417', '3rd Gen Figures', 'Base', '#544032'],
-  ['AK Interactive', 'Brown Black', 'AK11418', '3rd Gen Figures', 'Base', '#2E231E'],
-  ['AK Interactive', 'Waffen Red Brown', 'AK11419', '3rd Gen Figures', 'Base', '#66382E'],
-  ['AK Interactive', 'Waffen Green', 'AK11420', '3rd Gen Figures', 'Base', '#3B4D36'],
-  ['AK Interactive', 'Dark Olive Green', 'AK11421', '3rd Gen Figures', 'Base', '#3D4730'],
-  ['AK Interactive', 'Ocher Khaki', 'AK11422', '3rd Gen Figures', 'Base', '#968252'],
-  ['AK Interactive', 'Field Grey Base #2 (Grey Uniform)', 'AK11423', '3rd Gen Figures', 'Base', '#59615C'],
-  ['AK Interactive', 'Grey Green', 'AK11424', '3rd Gen Figures', 'Base', '#5E6B5E'],
-  ['AK Interactive', 'Field Grey Base #1 (Green Uniform)', 'AK11425', '3rd Gen Figures', 'Base', '#4D594A'],
-  ['AK Interactive', 'Grey Blue', 'AK11426', '3rd Gen Figures', 'Base', '#4A5968'],
-  ['AK Interactive', 'Green Uniform Base', 'AK11427', '3rd Gen Figures', 'Base', '#44543C'],
-  ['AK Interactive', 'Light Green Uniform', 'AK11428', '3rd Gen Figures', 'Layer', '#687A5C'],
-  ['AK Interactive', 'Russian Uniform Lights', 'AK11429', '3rd Gen Figures', 'Layer', '#8A845C'],
-  ['AK Interactive', 'Russian Uniform Base', 'AK11430', '3rd Gen Figures', 'Base', '#66603E'],
-  ['AK Interactive', 'Russian Blue Lights', 'AK11431', '3rd Gen Figures', 'Layer', '#5C728A'],
-  ['AK Interactive', 'Russian Blue Base', 'AK11432', '3rd Gen Figures', 'Base', '#3B4D63'],
-  ['AK Interactive', 'US Olive Base Uniform', 'AK11433', '3rd Gen Figures', 'Base', '#595E3E'],
-  ['AK Interactive', 'Red Brown', 'AK11434', '3rd Gen Figures', 'Base', '#6E3B2E'],
-  ['AK Interactive', 'Field Drab', 'AK11435', '3rd Gen Figures', 'Base', '#665640'],
-  ['AK Interactive', 'Canvas Tone', 'AK11436', '3rd Gen Figures', 'Layer', '#9E9276'],
-  ['AK Interactive', 'British Uniform Base', 'AK11437', '3rd Gen Figures', 'Base', '#665A3E'],
-  ['AK Interactive', 'British Uniform Lights', 'AK11438', '3rd Gen Figures', 'Layer', '#8C7E5C'],
-  ['AK Interactive', 'French Greyish Blue', 'AK11439', '3rd Gen Figures', 'Base', '#5E7285'],
-  ['AK Interactive', 'Desert Uniform Base', 'AK11440', '3rd Gen Figures', 'Base', '#B59E72'],
+  ['AK Interactive', 'WWI British Khaki Brown Base', 'AK11301', '3rd Gen AFV', 'Base', '#433426'],
+  ['AK Interactive', 'WWI French Milky Coffee', 'AK11302', '3rd Gen AFV', 'Base', '#8A6E43'],
+  ['AK Interactive', 'WWI French Artillery Grey', 'AK11303', '3rd Gen AFV', 'Base', '#485466'],
+  ['AK Interactive', 'WWI French Brown', 'AK11304', '3rd Gen AFV', 'Base', '#402017'],
+  ['AK Interactive', 'WWI French Green 1', 'AK11305', '3rd Gen AFV', 'Base', '#2A3526'],
+  ['AK Interactive', 'WWI French Green 2', 'AK11306', '3rd Gen AFV', 'Base', '#211F17'],
+  ['AK Interactive', 'RAL 7009 Hellgrau', 'AK11307', '3rd Gen AFV', 'Base', '#6B612D'],
+  ['AK Interactive', 'RAL 6007 Grün', 'AK11308', '3rd Gen AFV', 'Base', '#375D30'],
+  ['AK Interactive', 'RAL 6003 Olivgrün opt.1', 'AK11309', '3rd Gen AFV', 'Base', '#3F4A20'],
+  ['AK Interactive', 'RAL 6003 Olivgrün opt.2', 'AK11310', '3rd Gen AFV', 'Base', '#2E2D18'],
+  ['AK Interactive', 'RAL 6011 Resedagrün', 'AK11311', '3rd Gen AFV', 'Base', '#52673A'],
+  ['AK Interactive', 'RAL 6011B Resedagrün', 'AK11312', '3rd Gen AFV', 'Base', '#495C30'],
+  ['AK Interactive', 'RAL 7008 Graugrün', 'AK11313', '3rd Gen AFV', 'Base', '#706630'],
+  ['AK Interactive', 'RAL 7008 Graugrün Opt 2', 'AK11314', '3rd Gen AFV', 'Base', '#5B7034'],
+  ['AK Interactive', 'RAL 7017 Dunkelbraun', 'AK11315', '3rd Gen AFV', 'Base', '#3F2F25'],
+  ['AK Interactive', 'RAL 7021 Dunkelgrau', 'AK11316', '3rd Gen AFV', 'Base', '#181A1A'],
+  ['AK Interactive', 'RAL 7027 Grau', 'AK11317', '3rd Gen AFV', 'Base', '#60573D'],
+  ['AK Interactive', 'RAL 7028 Dunkelgelb (Initial)', 'AK11318', '3rd Gen AFV', 'Base', '#887E47'],
+  ['AK Interactive', 'RAL 7028 Dunkelgelb Ausgabe 1944', 'AK11319', '3rd Gen AFV', 'Base', '#A89666'],
+  ['AK Interactive', 'RAL 7028 Dunkelgelb (Variant)', 'AK11320', '3rd Gen AFV', 'Base', '#A58F4A'],
+  ['AK Interactive', 'RAL 6040 F9 Helloliv', 'AK11323', '3rd Gen AFV', 'Base', '#544B2A'],
+  ['AK Interactive', 'RAL 1039 F9 Sandbeige', 'AK11325', '3rd Gen AFV', 'Base', '#AF9053'],
+  ['AK Interactive', 'RAL 8031 F9 Sandbraun', 'AK11326', '3rd Gen AFV', 'Base', '#7E582E'],
+  ['AK Interactive', 'RAL 8000 Gelbbraun', 'AK11327', '3rd Gen AFV', 'Base', '#735C32'],
+  ['AK Interactive', 'RAL 8012 Rotbraun', 'AK11328', '3rd Gen AFV', 'Base', '#621B19'],
+  ['AK Interactive', 'RAL 8013 Rotbraun', 'AK11329', '3rd Gen AFV', 'Base', '#461316'],
+  ['AK Interactive', 'RAL 8017 Rotbraun', 'AK11330', '3rd Gen AFV', 'Base', '#2F1D19'],
+  ['AK Interactive', 'RAL 8020 Braun', 'AK11331', '3rd Gen AFV', 'Base', '#9F774A'],
+  ['AK Interactive', 'Cremeweiss', 'AK11333', '3rd Gen AFV', 'Layer', '#DFDA98'],
+  ['AK Interactive', 'Olive Drab Base', 'AK11334', '3rd Gen AFV', 'Base', '#474A29'],
+  ['AK Interactive', 'No1 Light Green (FS34151)', 'AK11335', '3rd Gen AFV', 'Layer', '#4C591F'],
+  ['AK Interactive', 'No5 Earth Brown (FS30099)', 'AK11336', '3rd Gen AFV', 'Base', '#402D20'],
+  ['AK Interactive', 'No6 Earth Yellow (FS30257)', 'AK11337', '3rd Gen AFV', 'Base', '#855523'],
+  ['AK Interactive', 'No8 Earth Red (FS30117)', 'AK11338', '3rd Gen AFV', 'Base', '#5F3022'],
+  ['AK Interactive', 'No9 Olive Drab (FS33070)', 'AK11339', '3rd Gen AFV', 'Base', '#2F3520'],
+  ['AK Interactive', 'No13 Desert Sand (FS30279)', 'AK11340', '3rd Gen AFV', 'Layer', '#987554'],
+  ['AK Interactive', 'Ocean Gray (FS35164)', 'AK11341', '3rd Gen AFV', 'Base', '#425364'],
+  ['AK Interactive', 'Dark Green (FS34102)', 'AK11342', '3rd Gen AFV', 'Base', '#28331C'],
+  ['AK Interactive', 'MERDC Sand (FS30277)', 'AK11343', '3rd Gen AFV', 'Layer', '#D3BA87'],
+  ['AK Interactive', 'Field Drab (FS30118)', 'AK11344', '3rd Gen AFV', 'Base', '#48341B'],
+  ['AK Interactive', 'APC Interior Light Green (FS24533)', 'AK11345', '3rd Gen AFV', 'Layer', '#BBCA92'],
+  ['AK Interactive', 'Forest Green (FS34079)', 'AK11346', '3rd Gen AFV', 'Base', '#212C19'],
+  ['AK Interactive', 'Australian Camouflage Brown', 'AK11347', '3rd Gen AFV', 'Base', '#997F4B'],
+  ['AK Interactive', 'Australian Camouflage Green', 'AK11348', '3rd Gen AFV', 'Base', '#4C591F'],
+  ['AK Interactive', 'CARC Tan 686A (FS33446)', 'AK11349', '3rd Gen AFV', 'Layer', '#A98554'],
+  ['AK Interactive', 'Modern Spanish Green', 'AK11350', '3rd Gen AFV', 'Base', '#404D29'],
+  ['AK Interactive', 'Wood Base', 'AK11351', '3rd Gen AFV', 'Base', '#948A5B'],
+  ['AK Interactive', 'IDF Modern Grey', 'AK11352', '3rd Gen AFV', 'Base', '#5B4B29'],
+  ['AK Interactive', 'IDF Sand Grey 1970s-1980s', 'AK11353', '3rd Gen AFV', 'Base', '#635833'],
+  ['AK Interactive', 'IDF Early Sand Yellow', 'AK11354', '3rd Gen AFV', 'Base', '#7F7341'],
+  ['AK Interactive', 'IDF Green', 'AK11355', '3rd Gen AFV', 'Base', '#262C1B'],
+  ['AK Interactive', 'SLA Blue', 'AK11356', '3rd Gen AFV', 'Base', '#3C5855'],
+  ['AK Interactive', 'LAF Green', 'AK11357', '3rd Gen AFV', 'Base', '#25281E'],
+  ['AK Interactive', 'NATO Green', 'AK11358', '3rd Gen AFV', 'Base', '#233522'],
+  ['AK Interactive', 'NATO Brown', 'AK11359', '3rd Gen AFV', 'Base', '#3A281F'],
+  ['AK Interactive', 'NATO Black', 'AK11360', '3rd Gen AFV', 'Base', '#1C1C1E'],
+  ['AK Interactive', 'New Iraqi Army Sand', 'AK11361', '3rd Gen AFV', 'Base', '#CFB36B'],
+  ['AK Interactive', 'British Sand Yellow', 'AK11362', '3rd Gen AFV', 'Base', '#DB9932'],
+  ['AK Interactive', 'French Army Desert Sand', 'AK11363', '3rd Gen AFV', 'Base', '#C89B5D'],
+  ['AK Interactive', 'French Army Green', 'AK11364', '3rd Gen AFV', 'Base', '#3F4F44'],
+  ['AK Interactive', 'French Army Grey-Blue', 'AK11365', '3rd Gen AFV', 'Base', '#283E3F'],
+  ['AK Interactive', 'Mustard Yellow', 'AK11366', '3rd Gen AFV', 'Base', '#BE8E2A'],
+  ['AK Interactive', 'Base Green (Protective)', 'AK11367', '3rd Gen AFV', 'Base', '#2A2C1E'],
+  ['AK Interactive', 'Russian Green 4BO', 'AK11368', '3rd Gen AFV', 'Base', '#324325'],
+  ['AK Interactive', 'Russian Dark Brown 6K', 'AK11369', '3rd Gen AFV', 'Base', '#2D2415'],
+  ['AK Interactive', 'Russian Sand 7K', 'AK11370', '3rd Gen AFV', 'Base', '#755628'],
+  ['AK Interactive', 'Protective Green 1920s-1930s', 'AK11371', '3rd Gen AFV', 'Base', '#1E2E1D'],
+  ['AK Interactive', 'Washable White Paint', 'AK11372', '3rd Gen AFV', 'Layer', '#FFFFFF'],
+  ['AK Interactive', 'Khaki Green No.3', 'AK11373', '3rd Gen AFV', 'Base', '#413629'],
+  ['AK Interactive', 'Silver Grey No.28', 'AK11374', '3rd Gen AFV', 'Layer', '#888D53'],
+  ['AK Interactive', 'Slate No.34', 'AK11375', '3rd Gen AFV', 'Base', '#3E4128'],
+  ['AK Interactive', 'Light Stone No.61', 'AK11377', '3rd Gen AFV', 'Layer', '#C4993A'],
+  ['AK Interactive', 'Portland Stone No.64', 'AK11378', '3rd Gen AFV', 'Layer', '#DEB976'],
+  ['AK Interactive', 'British Dark Olive Green PFI', 'AK11381', '3rd Gen AFV', 'Base', '#3B3928'],
+  ['AK Interactive', 'British Desert Pink ZI', 'AK11382', '3rd Gen AFV', 'Layer', '#F37D52'],
+  ['AK Interactive', 'British Light Mud', 'AK11383', '3rd Gen AFV', 'Base', '#707441'],
+  ['AK Interactive', 'S.C.C. No.1A Very Dark Brown', 'AK11384', '3rd Gen AFV', 'Base', '#33231C'],
+  ['AK Interactive', 'S.C.C. No.2 Brown', 'AK11385', '3rd Gen AFV', 'Base', '#704227'],
+  ['AK Interactive', 'S.C.C. No.15 Olive Drab', 'AK11386', '3rd Gen AFV', 'Base', '#333624'],
+  ['AK Interactive', '3B AU/ZB AU', 'AK11387', '3rd Gen AFV', 'Base', '#1E1410'],
+  ['AK Interactive', 'Base Flesh', 'AK11401', '3rd Gen Figures', 'Base', '#733E2B'],
+  ['AK Interactive', 'Light Flesh', 'AK11402', '3rd Gen Figures', 'Layer', '#CB846D'],
+  ['AK Interactive', 'Highlight Flesh', 'AK11403', '3rd Gen Figures', 'Layer', '#FBC38F'],
+  ['AK Interactive', 'Shadow Flesh', 'AK11404', '3rd Gen Figures', 'Base', '#873538'],
+  ['AK Interactive', 'Dark Shadow Flesh', 'AK11405', '3rd Gen Figures', 'Base', '#4D2021'],
+  ['AK Interactive', 'Reddish Black', 'AK11406', '3rd Gen Figures', 'Base', '#2F1A1C'],
+  ['AK Interactive', 'Black Uniform Base', 'AK11407', '3rd Gen Figures', 'Base', '#0F0F0F'],
+  ['AK Interactive', 'Dot44 Brown Base', 'AK11408', '3rd Gen Figures', 'Base', '#443829'],
+  ['AK Interactive', 'Orange Tan', 'AK11409', '3rd Gen Figures', 'Layer', '#C27F40'],
+  ['AK Interactive', 'Dark Green', 'AK11410', '3rd Gen Figures', 'Base', '#1A261E'],
+  ['AK Interactive', 'Light Green', 'AK11411', '3rd Gen Figures', 'Layer', '#658E41'],
+  ['AK Interactive', 'Medium Green', 'AK11412', '3rd Gen Figures', 'Base', '#21341D'],
+  ['AK Interactive', 'Denison Tan Base', 'AK11413', '3rd Gen Figures', 'Base', '#815D3C'],
+  ['AK Interactive', 'Splittermuster Base', 'AK11414', '3rd Gen Figures', 'Base', '#615F3C'],
+  ['AK Interactive', 'Splittermuster Green Spots', 'AK11415', '3rd Gen Figures', 'Layer', '#253422'],
+  ['AK Interactive', 'Waffen Brown Grey', 'AK11416', '3rd Gen Figures', 'Base', '#3C2D26'],
+  ['AK Interactive', 'Waffen Brown', 'AK11417', '3rd Gen Figures', 'Base', '#543622'],
+  ['AK Interactive', 'Brown Black', 'AK11418', '3rd Gen Figures', 'Base', '#1B120F'],
+  ['AK Interactive', 'Waffen Red Brown', 'AK11419', '3rd Gen Figures', 'Base', '#3E221E'],
+  ['AK Interactive', 'Waffen Green', 'AK11420', '3rd Gen Figures', 'Base', '#28371F'],
+  ['AK Interactive', 'Dark Olive Green', 'AK11421', '3rd Gen Figures', 'Base', '#222D19'],
+  ['AK Interactive', 'Ocher Khaki', 'AK11422', '3rd Gen Figures', 'Base', '#927A34'],
+  ['AK Interactive', 'Field Grey Base #2 (Grey Uniform)', 'AK11423', '3rd Gen Figures', 'Base', '#34382E'],
+  ['AK Interactive', 'Grey Green', 'AK11424', '3rd Gen Figures', 'Base', '#898A46'],
+  ['AK Interactive', 'Field Grey Base #1 (Green Uniform)', 'AK11425', '3rd Gen Figures', 'Base', '#343220'],
+  ['AK Interactive', 'Grey Blue', 'AK11426', '3rd Gen Figures', 'Base', '#636D6E'],
+  ['AK Interactive', 'Green Uniform Base', 'AK11427', '3rd Gen Figures', 'Base', '#252F1C'],
+  ['AK Interactive', 'Light Green Uniform', 'AK11428', '3rd Gen Figures', 'Layer', '#455729'],
+  ['AK Interactive', 'Russian Uniform Lights', 'AK11429', '3rd Gen Figures', 'Layer', '#5C6D23'],
+  ['AK Interactive', 'Russian Uniform Base', 'AK11430', '3rd Gen Figures', 'Base', '#485521'],
+  ['AK Interactive', 'Russian Blue Lights', 'AK11431', '3rd Gen Figures', 'Layer', '#1B222E'],
+  ['AK Interactive', 'Russian Blue Base', 'AK11432', '3rd Gen Figures', 'Base', '#0F141B'],
+  ['AK Interactive', 'US Olive Base Uniform', 'AK11433', '3rd Gen Figures', 'Base', '#42411C'],
+  ['AK Interactive', 'Red Brown', 'AK11434', '3rd Gen Figures', 'Base', '#6C342C'],
+  ['AK Interactive', 'Field Drab', 'AK11435', '3rd Gen Figures', 'Base', '#6E4A2F'],
+  ['AK Interactive', 'Canvas Tone', 'AK11436', '3rd Gen Figures', 'Layer', '#413E24'],
+  ['AK Interactive', 'British Uniform Base', 'AK11437', '3rd Gen Figures', 'Base', '#604428'],
+  ['AK Interactive', 'British Uniform Lights', 'AK11438', '3rd Gen Figures', 'Layer', '#7D5C27'],
+  ['AK Interactive', 'French Greyish Blue', 'AK11439', '3rd Gen Figures', 'Base', '#38464E'],
+  ['AK Interactive', 'Desert Uniform Base', 'AK11440', '3rd Gen Figures', 'Base', '#8D6018'],
   ['AK Interactive', 'WWI German Fokker Grey', 'AK11801', '3rd Gen Air', 'Air', '#6E757A'],
   ['AK Interactive', 'WWI German Light Green', 'AK11802', '3rd Gen Air', 'Air', '#688254'],
   ['AK Interactive', 'WWI German Dark Green', 'AK11803', '3rd Gen Air', 'Air', '#3B4F34'],
@@ -3650,185 +3679,228 @@ const RAW_CATALOG = [
 
   // --- PRO ACRYL (Monument Hobbies) ---
   ['Pro Acryl', 'Bold Titanium White', 'MPA-001', 'Core', 'Base', '#FFFFFF'],
-  ['Pro Acryl', 'Coal Black', 'MPA-002', 'Core', 'Base', '#1C1E21'],
-  ['Pro Acryl', 'Bold Pyrrole Red', 'MPA-003', 'Core', 'Base', '#D31C1F'],
-  ['Pro Acryl', 'Green', 'MPA-004', 'Core', 'Base', '#237A3B'],
-  ['Pro Acryl', 'Blue', 'MPA-005', 'Core', 'Base', '#17509C'],
-  ['Pro Acryl', 'Golden Yellow', 'MPA-006', 'Core', 'Base', '#F7B516'],
-  ['Pro Acryl', 'Orange', 'MPA-007', 'Core', 'Layer', '#F0641E'],
-  ['Pro Acryl', 'Burnt Red', 'MPA-008', 'Core', 'Base', '#741C21'],
-  ['Pro Acryl', 'Mahogany', 'MPA-009', 'Core', 'Base', '#462624'],
-  ['Pro Acryl', 'Purple', 'MPA-010', 'Core', 'Base', '#5B2B78'],
-  ['Pro Acryl', 'Magenta', 'MPA-011', 'Core', 'Layer', '#C1267B'],
-  ['Pro Acryl', 'Sky Blue', 'MPA-012', 'Core', 'Layer', '#4FA8DE'],
-  ['Pro Acryl', 'Faded Ultramarine', 'MPA-013', 'Core', 'Layer', '#4A6FA5'],
-  ['Pro Acryl', 'Dark Grey Blue', 'MPA-014', 'Core', 'Base', '#334858'],
-  ['Pro Acryl', 'Bright Warm Grey', 'MPA-015', 'Core', 'Layer', '#B5AEA3'],
-  ['Pro Acryl', 'Dark Warm Grey', 'MPA-016', 'Core', 'Base', '#5A554E'],
-  ['Pro Acryl', 'Golden Brown', 'MPA-017', 'Core', 'Base', '#9A6B2F'],
-  ['Pro Acryl', 'Light Umber', 'MPA-018', 'Core', 'Layer', '#7B5C43'],
-  ['Pro Acryl', 'Dark Umber', 'MPA-019', 'Core', 'Base', '#3B2B22'],
-  ['Pro Acryl', 'Camo Green', 'MPA-020', 'Core', 'Base', '#4D5D3B'],
-  ['Pro Acryl', 'Jade', 'MPA-021', 'Core', 'Base', '#187B70'],
-  ['Pro Acryl', 'Bright Ivory', 'MPA-022', 'Core', 'Layer', '#F2EBD4'],
-  ['Pro Acryl', 'Ivory', 'MPA-023', 'Core', 'Layer', '#DDD0AF'],
-  ['Pro Acryl', 'Tan Flesh', 'MPA-024', 'Core', 'Base', '#BD8A6A'],
-  ['Pro Acryl', 'Silver', 'MPA-025', 'Metallics', 'Metallic', '#B5BCC2'],
-  ['Pro Acryl', 'Light Bronze', 'MPA-026', 'Metallics', 'Metallic', '#C5A276'],
-  ['Pro Acryl', 'Copper', 'MPA-027', 'Metallics', 'Metallic', '#B86F48'],
-  ['Pro Acryl', 'Rich Gold', 'MPA-028', 'Metallics', 'Metallic', '#C89B3C'],
-  ['Pro Acryl', 'White Gold', 'MPA-029', 'Metallics', 'Metallic', '#DFC98A'],
-  ['Pro Acryl', 'Dark Silver', 'MPA-030', 'Metallics', 'Metallic', '#686D73'],
-  ['Pro Acryl', 'Bright Gold', 'MPA-031', 'Metallics', 'Metallic', '#E3BF54'],
-  ['Pro Acryl', 'Bronze', 'MPA-032', 'Metallics', 'Metallic', '#9A6B47'],
-  ['Pro Acryl', 'Metallic Medium', 'MPA-033', 'Metallics', 'Technical', '#C8CDD1'],
-  ['Pro Acryl', 'Dark Blue', 'MPA-034', 'Core', 'Base', '#122B59'],
-  ['Pro Acryl', 'Dark Purple', 'MPA-035', 'Core', 'Base', '#3B1E54'],
-  ['Pro Acryl', 'Dark Camo Green', 'MPA-036', 'Core', 'Base', '#2D3A24'],
-  ['Pro Acryl', 'Burnt Orange', 'MPA-037', 'Core', 'Layer', '#C94B1C'],
-  ['Pro Acryl', 'Yellow Ochre', 'MPA-038', 'Core', 'Base', '#C88D2A'],
-  ['Pro Acryl', 'Bright Yellow Green', 'MPA-039', 'Core', 'Layer', '#8ED138'],
-  ['Pro Acryl', 'Black Brown', 'MPA-040', 'Core', 'Base', '#291E1B'],
-  ['Pro Acryl', 'Olive Flesh', 'MPA-041', 'Core', 'Base', '#8B8964'],
-  ['Pro Acryl', 'Shadow Flesh', 'MPA-042', 'Core', 'Base', '#6C4A46'],
-  ['Pro Acryl', 'Pale Pink', 'MPA-043', 'Core', 'Layer', '#E8B7BA'],
-  ['Pro Acryl', 'Dark Neutral Grey', 'MPA-044', 'Core', 'Base', '#4B4E52'],
-  ['Pro Acryl', 'Bright Neutral Grey', 'MPA-045', 'Core', 'Layer', '#9FA4A8'],
-  ['Pro Acryl', 'Transparent Blue', 'MPA-046', 'Transparent', 'Contrast', '#1158B5'],
-  ['Pro Acryl', 'Transparent Red', 'MPA-047', 'Transparent', 'Contrast', '#B81B22'],
-  ['Pro Acryl', 'Transparent Green', 'MPA-048', 'Transparent', 'Contrast', '#1E7E3E'],
-  ['Pro Acryl', 'Transparent Yellow', 'MPA-049', 'Transparent', 'Contrast', '#F2C200'],
-  ['Pro Acryl', 'Transparent Orange', 'MPA-050', 'Transparent', 'Contrast', '#E85D12'],
-  ['Pro Acryl', 'Transparent Purple', 'MPA-051', 'Transparent', 'Contrast', '#612582'],
-  ['Pro Acryl', 'Transparent Brown', 'MPA-052', 'Transparent', 'Contrast', '#633822'],
-  ['Pro Acryl', 'Transparent Black', 'MPA-053', 'Transparent', 'Contrast', '#1D1E21'],
-  ['Pro Acryl', 'Turquoise', 'MPA-054', 'Core', 'Layer', '#15919B'],
-  ['Pro Acryl', 'Grey Blue', 'MPA-055', 'Core', 'Layer', '#657C8C'],
-  ['Pro Acryl', 'Blue Black', 'MPA-056', 'Core', 'Base', '#1A2430'],
-  ['Pro Acryl', 'Black Green', 'MPA-057', 'Core', 'Base', '#182A21'],
-  ['Pro Acryl', 'Bright Pale Green', 'MPA-058', 'Core', 'Layer', '#A5C99A'],
-  ['Pro Acryl', 'Burnt Sienna', 'MPA-059', 'Core', 'Base', '#8A3E25'],
-  ['Pro Acryl', 'Pale Yellow', 'MPA-060', 'Core', 'Layer', '#F5E487'],
-  ['Pro Acryl', 'Khaki', 'MPA-061', 'Core', 'Base', '#A59571'],
-  ['Pro Acryl', 'Dark Golden Brown', 'MPA-062', 'Core', 'Base', '#6E491E'],
-  ['Pro Acryl', 'Faded Plum', 'MPA-063', 'Core', 'Layer', '#7F5977'],
-  ['Pro Acryl', 'Transparent White', 'MPA-064', 'Transparent', 'Layer', '#F4F6F8'],
-  ['Pro Acryl', 'Yellow Green', 'MPA-065', 'Core', 'Layer', '#5D9B37'],
-  ['Pro Acryl', 'Faded Green', 'MPA-066', 'Core', 'Layer', '#5F7F5B'],
-  ['Pro Acryl', 'Bright Jade', 'MPA-067', 'Core', 'Layer', '#33A997'],
-  ['Pro Acryl', 'Dark Flesh', 'MPA-068', 'Core', 'Base', '#7A463B'],
-  ['Pro Acryl', 'Burgundy', 'MPA-069', 'Core', 'Base', '#5E1A30'],
-  ['Pro Acryl', 'Plum', 'MPA-070', 'Core', 'Base', '#55294E'],
-  ['Pro Acryl', 'Pink', 'MPA-071', 'Core', 'Layer', '#DF5B8C'],
-  ['Pro Acryl', 'Warm Yellow', 'MPA-072', 'Core', 'Base', '#F2A918'],
-  ['Pro Acryl', 'Warm Flesh', 'MPA-073', 'Core', 'Layer', '#D89E7E'],
-  ['Pro Acryl', 'Warm Grey', 'MPA-074', 'Core', 'Base', '#867F75'],
-  ['Pro Acryl', 'Neutral Grey', 'MPA-075', 'Core', 'Base', '#727579'],
-  ['Pro Acryl', 'Black Wash', 'MPA-200', 'Wash', 'Shade', '#1C1D1F'],
-  ['Pro Acryl', 'Brown Wash', 'MPA-201', 'Wash', 'Shade', '#4A3623'],
-  ['Pro Acryl', 'Flesh Wash', 'MPA-202', 'Wash', 'Shade', '#7A3E2A'],
-  ['Pro Acryl', 'Fluorescent Red', 'MPA-F01', 'Fluorescent', 'Technical', '#FF2438'],
-  ['Pro Acryl', 'Fluorescent Orange', 'MPA-F02', 'Fluorescent', 'Technical', '#FF6A14'],
-  ['Pro Acryl', 'Fluorescent Yellow', 'MPA-F03', 'Fluorescent', 'Technical', '#E8FF1A'],
-  ['Pro Acryl', 'Fluorescent Green', 'MPA-F04', 'Fluorescent', 'Technical', '#29FF38'],
-  ['Pro Acryl', 'Fluorescent Purple', 'MPA-F05', 'Fluorescent', 'Technical', '#A126FF'],
-  ['Pro Acryl', 'Fluorescent Pink', 'MPA-F06', 'Fluorescent', 'Technical', '#FF269E'],
-  ['Pro Acryl', 'Vince Venturella Dark Jade', 'MPA-S01', 'Signature Series', 'Base', '#144D49'],
-  ['Pro Acryl', 'Vince Venturella Payne\'s Grey', 'MPA-S02', 'Signature Series', 'Base', '#2A3644'],
-  ['Pro Acryl', 'Vince Venturella Royal Purple', 'MPA-S03', 'Signature Series', 'Base', '#4B226E'],
-  ['Pro Acryl', 'Vince Venturella White Blue', 'MPA-S04', 'Signature Series', 'Layer', '#C8DCE8'],
-  ['Pro Acryl', 'Vince Venturella Beige Red', 'MPA-S05', 'Signature Series', 'Layer', '#B57B72'],
-  ['Pro Acryl', 'Vince Venturella Dark Yellow Green', 'MPA-S06', 'Signature Series', 'Base', '#415E24'],
-  ['Pro Acryl', 'Ninjon Dark Ivory', 'MPA-S07', 'Signature Series', 'Layer', '#C2B79B'],
-  ['Pro Acryl', 'Ninjon Dark Warm Flesh', 'MPA-S08', 'Signature Series', 'Base', '#8F5848'],
-  ['Pro Acryl', 'Ninjon Warm Brown', 'MPA-S09', 'Signature Series', 'Base', '#5E3D2E'],
-  ['Pro Acryl', 'Ninjon Dark Magenta', 'MPA-S10', 'Signature Series', 'Base', '#6E1848'],
-  ['Pro Acryl', 'Ninjon Dark Plum', 'MPA-S11', 'Signature Series', 'Base', '#421C3A'],
-  ['Pro Acryl', 'Ninjon Red Grey', 'MPA-S12', 'Signature Series', 'Layer', '#7B6767'],
-  ['Pro Acryl', 'Ben Komets Dark Sea Ben', 'MPA-S13', 'Signature Series', 'Base', '#163D4A'],
-  ['Pro Acryl', 'Ben Komets Petroleum Brown', 'MPA-S14', 'Signature Series', 'Base', '#3B2F26'],
-  ['Pro Acryl', 'Ben Komets Dark Burgundy', 'MPA-S15', 'Signature Series', 'Base', '#4A1224'],
-  ['Pro Acryl', 'Ben Komets Green Oxide', 'MPA-S16', 'Signature Series', 'Base', '#2C5C47'],
-  ['Pro Acryl', 'Ben Komets Advanced Flesh Tone', 'MPA-S17', 'Signature Series', 'Layer', '#D4987A'],
-  ['Pro Acryl', 'Ben Komets Heavy Warm White', 'MPA-S18', 'Signature Series', 'Layer', '#EFEBE0'],
-  ['Pro Acryl', 'Matt Cexwish Dark Crimson', 'MPA-S19', 'Signature Series', 'Base', '#5B111C'],
-  ['Pro Acryl', 'Matt Cexwish Dark Emerald', 'MPA-S20', 'Signature Series', 'Base', '#0F4435'],
-  ['Pro Acryl', 'Matt Cexwish Heavy Titanium White', 'MPA-S21', 'Signature Series', 'Layer', '#F7F8FA'],
-  ['Pro Acryl', 'Matt Cexwish Brown Grey', 'MPA-S22', 'Signature Series', 'Base', '#6B6259'],
-  ['Pro Acryl', 'Matt Cexwish Bone', 'MPA-S23', 'Signature Series', 'Layer', '#D8CEB2'],
-  ['Pro Acryl', 'Matt Cexwish Dark Bronze', 'MPA-S24', 'Signature Series', 'Metallic', '#6D4C34'],
-  ['Pro Acryl', 'Flameon Dark Green Brown', 'MPA-S25', 'Signature Series', 'Base', '#3C3D26'],
-  ['Pro Acryl', 'Flameon Dark Orange Brown', 'MPA-S26', 'Signature Series', 'Base', '#7A3B1E'],
-  ['Pro Acryl', 'Flameon Orange Brown', 'MPA-S27', 'Signature Series', 'Layer', '#B55B2B'],
-  ['Pro Acryl', 'Flameon Caramel Brown', 'MPA-S28', 'Signature Series', 'Layer', '#C97B3C'],
-  ['Pro Acryl', 'Flameon Bright Yellow Ochre', 'MPA-S29', 'Signature Series', 'Layer', '#DF9D38'],
-  ['Pro Acryl', 'Flameon Bright Pale Yellow', 'MPA-S30', 'Signature Series', 'Layer', '#F6E683'],
-  ['Pro Acryl', 'Rogue Hobbies Orange Red', 'MPA-S31', 'Signature Series', 'Layer', '#E83B1E'],
-  ['Pro Acryl', 'Rogue Hobbies Dark Hot Pink', 'MPA-S32', 'Signature Series', 'Layer', '#C91D6E'],
-  ['Pro Acryl', 'Rogue Hobbies Bright Green', 'MPA-S33', 'Signature Series', 'Layer', '#38B849'],
-  ['Pro Acryl', 'Rogue Hobbies Dark Turquoise', 'MPA-S34', 'Signature Series', 'Base', '#0E6B74'],
-  ['Pro Acryl', 'Rogue Hobbies Ultramarine', 'MPA-S35', 'Signature Series', 'Base', '#1D3E9E'],
-  ['Pro Acryl', 'Rogue Hobbies Bismuth Yellow', 'MPA-S36', 'Signature Series', 'Layer', '#F5D61D'],
-  ['Pro Acryl', 'AdeptiCon Red Oxide', 'MPA-S37', 'Signature Series', 'Base', '#7C2B22'],
-  ['Pro Acryl', 'AdeptiCon Orange Oxide', 'MPA-S38', 'Signature Series', 'Layer', '#BA5226'],
-  ['Pro Acryl', 'AdeptiCon Satin Black', 'MPA-S39', 'Signature Series', 'Base', '#1B1C1E'],
-  ['Pro Acryl', 'AdeptiCon Drab Brown', 'MPA-S40', 'Signature Series', 'Base', '#685942'],
-  ['Pro Acryl', 'AdeptiCon Bright Shadow Flesh', 'MPA-S41', 'Signature Series', 'Layer', '#A67A6E'],
-  ['Pro Acryl', 'AdeptiCon Magnesium', 'MPA-S42', 'Signature Series', 'Metallic', '#7B8086'],
-  ['Pro Acryl', 'PRIME Black', 'MPAP-002', 'Prime', 'Primer', '#1A1B1D'],
-  ['Pro Acryl', 'PRIME White', 'MPAP-003', 'Prime', 'Primer', '#F2F3F5'],
-  ['Pro Acryl', 'PRIME Dark Neutral Grey', 'MPAP-005', 'Prime', 'Primer', '#4A4D52'],
-  ['Pro Acryl', 'PRIME Dark Camo Green', 'MPAP-007', 'Prime', 'Primer', '#2D3A24'],
-  ['Pro Acryl', 'PRIME Black Brown', 'MPAP-011', 'Prime', 'Primer', '#291E1B'],
+  ['Pro Acryl', 'Coal Black', 'MPA-002', 'Core', 'Base', '#242221'],
+  ['Pro Acryl', 'Bold Pyrrole Red', 'MPA-003', 'Core', 'Base', '#D01C30'],
+  ['Pro Acryl', 'Green', 'MPA-004', 'Core', 'Base', '#258344'],
+  ['Pro Acryl', 'Blue', 'MPA-005', 'Core', 'Base', '#2D5AB1'],
+  ['Pro Acryl', 'Golden Yellow', 'MPA-006', 'Core', 'Base', '#F8D606'],
+  ['Pro Acryl', 'Orange', 'MPA-007', 'Core', 'Layer', '#F36620'],
+  ['Pro Acryl', 'Burnt Red', 'MPA-008', 'Core', 'Base', '#7B2A31'],
+  ['Pro Acryl', 'Mahogany', 'MPA-009', 'Core', 'Base', '#473333'],
+  ['Pro Acryl', 'Purple', 'MPA-010', 'Core', 'Base', '#77407D'],
+  ['Pro Acryl', 'Magenta', 'MPA-011', 'Core', 'Layer', '#BD3271'],
+  ['Pro Acryl', 'Sky Blue', 'MPA-012', 'Core', 'Layer', '#4FA1DE'],
+  ['Pro Acryl', 'Faded Ultramarine', 'MPA-013', 'Core', 'Layer', '#6685CC'],
+  ['Pro Acryl', 'Dark Grey Blue', 'MPA-014', 'Core', 'Base', '#20385E'],
+  ['Pro Acryl', 'Bright Warm Grey', 'MPA-015', 'Core', 'Layer', '#A9B49A'],
+  ['Pro Acryl', 'Dark Warm Grey', 'MPA-016', 'Core', 'Base', '#44474C'],
+  ['Pro Acryl', 'Golden Brown', 'MPA-017', 'Core', 'Base', '#D2A958'],
+  ['Pro Acryl', 'Light Umber', 'MPA-018', 'Core', 'Layer', '#674C40'],
+  ['Pro Acryl', 'Dark Umber', 'MPA-019', 'Core', 'Base', '#4A3936'],
+  ['Pro Acryl', 'Camo Green', 'MPA-020', 'Core', 'Base', '#495A43'],
+  ['Pro Acryl', 'Jade', 'MPA-021', 'Core', 'Base', '#215D5E'],
+  ['Pro Acryl', 'Bright Ivory', 'MPA-022', 'Core', 'Layer', '#FBF9DE'],
+  ['Pro Acryl', 'Ivory', 'MPA-023', 'Core', 'Layer', '#E6DBC6'],
+  ['Pro Acryl', 'Tan Flesh', 'MPA-024', 'Core', 'Base', '#E0AC9D'],
+  ['Pro Acryl', 'Silver', 'MPA-025', 'Metallics', 'Metallic', '#8E9393'],
+  ['Pro Acryl', 'Light Bronze', 'MPA-026', 'Metallics', 'Metallic', '#988A65'],
+  ['Pro Acryl', 'Copper', 'MPA-027', 'Metallics', 'Metallic', '#8C4F30'],
+  ['Pro Acryl', 'Rich Gold', 'MPA-028', 'Metallics', 'Metallic', '#A96D28'],
+  ['Pro Acryl', 'White Gold', 'MPA-029', 'Metallics', 'Metallic', '#979079'],
+  ['Pro Acryl', 'Dark Silver', 'MPA-030', 'Metallics', 'Metallic', '#444648'],
+  ['Pro Acryl', 'Bright Gold', 'MPA-031', 'Metallics', 'Metallic', '#C39354'],
+  ['Pro Acryl', 'Bronze', 'MPA-032', 'Metallics', 'Metallic', '#56402F'],
+  ['Pro Acryl', 'Metallic Medium', 'MPA-033', 'Metallics', 'Technical', '#98A49A'],
+  ['Pro Acryl', 'Dark Blue', 'MPA-034', 'Core', 'Base', '#192241'],
+  ['Pro Acryl', 'Dark Purple', 'MPA-035', 'Core', 'Base', '#212145'],
+  ['Pro Acryl', 'Dark Camo Green', 'MPA-036', 'Core', 'Base', '#484D42'],
+  ['Pro Acryl', 'Burnt Orange', 'MPA-037', 'Core', 'Layer', '#993834'],
+  ['Pro Acryl', 'Yellow Ochre', 'MPA-038', 'Core', 'Base', '#CB9438'],
+  ['Pro Acryl', 'Bright Yellow Green', 'MPA-039', 'Core', 'Layer', '#89C026'],
+  ['Pro Acryl', 'Black Brown', 'MPA-040', 'Core', 'Base', '#413B3B'],
+  ['Pro Acryl', 'Olive Flesh', 'MPA-041', 'Core', 'Base', '#C3B093'],
+  ['Pro Acryl', 'Shadow Flesh', 'MPA-042', 'Core', 'Base', '#9D5250'],
+  ['Pro Acryl', 'Pale Pink', 'MPA-043', 'Core', 'Layer', '#FAD2D4'],
+  ['Pro Acryl', 'Dark Neutral Grey', 'MPA-044', 'Core', 'Base', '#3C3E44'],
+  ['Pro Acryl', 'Bright Neutral Grey', 'MPA-045', 'Core', 'Layer', '#DCDAD9'],
+  ['Pro Acryl', 'Transparent Blue', 'MPA-046', 'Transparent', 'Contrast', '#2C3571'],
+  ['Pro Acryl', 'Transparent Red', 'MPA-047', 'Transparent', 'Contrast', '#922525'],
+  ['Pro Acryl', 'Transparent Green', 'MPA-048', 'Transparent', 'Contrast', '#1F4632'],
+  ['Pro Acryl', 'Transparent Yellow', 'MPA-049', 'Transparent', 'Contrast', '#969721'],
+  ['Pro Acryl', 'Transparent Orange', 'MPA-050', 'Transparent', 'Contrast', '#A06927'],
+  ['Pro Acryl', 'Transparent Purple', 'MPA-051', 'Transparent', 'Contrast', '#32284C'],
+  ['Pro Acryl', 'Transparent Brown', 'MPA-052', 'Transparent', 'Contrast', '#3B2E28'],
+  ['Pro Acryl', 'Transparent Black', 'MPA-053', 'Transparent', 'Contrast', '#151413'],
+  ['Pro Acryl', 'Turquoise', 'MPA-054', 'Core', 'Layer', '#3DA4B4'],
+  ['Pro Acryl', 'Grey Blue', 'MPA-055', 'Core', 'Layer', '#7FA0C2'],
+  ['Pro Acryl', 'Blue Black', 'MPA-056', 'Core', 'Base', '#3A404A'],
+  ['Pro Acryl', 'Black Green', 'MPA-057', 'Core', 'Base', '#333B36'],
+  ['Pro Acryl', 'Bright Pale Green', 'MPA-058', 'Core', 'Layer', '#BBE4C7'],
+  ['Pro Acryl', 'Burnt Sienna', 'MPA-059', 'Core', 'Base', '#6F2A23'],
+  ['Pro Acryl', 'Pale Yellow', 'MPA-060', 'Core', 'Layer', '#FDF2A0'],
+  ['Pro Acryl', 'Khaki', 'MPA-061', 'Core', 'Base', '#CFC58D'],
+  ['Pro Acryl', 'Dark Golden Brown', 'MPA-062', 'Core', 'Base', '#574018'],
+  ['Pro Acryl', 'Faded Plum', 'MPA-063', 'Core', 'Layer', '#9E82BA'],
+  ['Pro Acryl', 'Transparent White', 'MPA-064', 'Transparent', 'Layer', '#D3CECB'],
+  ['Pro Acryl', 'Yellow Green', 'MPA-065', 'Core', 'Layer', '#62733C'],
+  ['Pro Acryl', 'Faded Green', 'MPA-066', 'Core', 'Layer', '#92A986'],
+  ['Pro Acryl', 'Bright Jade', 'MPA-067', 'Core', 'Layer', '#46A388'],
+  ['Pro Acryl', 'Dark Flesh', 'MPA-068', 'Core', 'Base', '#5A3332'],
+  ['Pro Acryl', 'Burgundy', 'MPA-069', 'Core', 'Base', '#722636'],
+  ['Pro Acryl', 'Plum', 'MPA-070', 'Core', 'Base', '#843E8F'],
+  ['Pro Acryl', 'Pink', 'MPA-071', 'Core', 'Layer', '#F28BAC'],
+  ['Pro Acryl', 'Warm Yellow', 'MPA-072', 'Core', 'Base', '#FABB09'],
+  ['Pro Acryl', 'Warm Flesh', 'MPA-073', 'Core', 'Layer', '#FBC46E'],
+  ['Pro Acryl', 'Warm Grey', 'MPA-074', 'Core', 'Base', '#596165'],
+  ['Pro Acryl', 'Neutral Grey', 'MPA-075', 'Core', 'Base', '#505762'],
+  ['Pro Acryl', 'Black Wash', 'MPA-200', 'Wash', 'Shade', '#13100F'],
+  ['Pro Acryl', 'Brown Wash', 'MPA-201', 'Wash', 'Shade', '#281713'],
+  ['Pro Acryl', 'Flesh Wash', 'MPA-202', 'Wash', 'Shade', '#6E3631'],
+  ['Pro Acryl', 'Fluorescent Red', 'MPA-F01', 'Fluorescent', 'Technical', '#EE2834'],
+  ['Pro Acryl', 'Fluorescent Orange', 'MPA-F02', 'Fluorescent', 'Technical', '#F03A22'],
+  ['Pro Acryl', 'Fluorescent Yellow', 'MPA-F03', 'Fluorescent', 'Technical', '#ECE015'],
+  ['Pro Acryl', 'Fluorescent Green', 'MPA-F04', 'Fluorescent', 'Technical', '#43BA3B'],
+  ['Pro Acryl', 'Fluorescent Purple', 'MPA-F05', 'Fluorescent', 'Technical', '#A01489'],
+  ['Pro Acryl', 'Fluorescent Pink', 'MPA-F06', 'Fluorescent', 'Technical', '#EE1A7C'],
+  ['Pro Acryl', 'Vince Venturella Dark Jade', 'MPA-S01', 'Signature Series', 'Base', '#2B3F47'],
+  ['Pro Acryl', 'Vince Venturella Payne\'s Grey', 'MPA-S02', 'Signature Series', 'Base', '#2F354E'],
+  ['Pro Acryl', 'Vince Venturella Royal Purple', 'MPA-S03', 'Signature Series', 'Base', '#482F5D'],
+  ['Pro Acryl', 'Vince Venturella White Blue', 'MPA-S04', 'Signature Series', 'Layer', '#C8ECEC'],
+  ['Pro Acryl', 'Vince Venturella Beige Red', 'MPA-S05', 'Signature Series', 'Layer', '#AC7875'],
+  ['Pro Acryl', 'Vince Venturella Dark Yellow Green', 'MPA-S06', 'Signature Series', 'Base', '#4D5237'],
+  ['Pro Acryl', 'Ninjon Dark Ivory', 'MPA-S07', 'Signature Series', 'Layer', '#B9B8A5'],
+  ['Pro Acryl', 'Ninjon Dark Warm Flesh', 'MPA-S08', 'Signature Series', 'Base', '#DDAA59'],
+  ['Pro Acryl', 'Ninjon Warm Brown', 'MPA-S09', 'Signature Series', 'Base', '#844339'],
+  ['Pro Acryl', 'Ninjon Dark Magenta', 'MPA-S10', 'Signature Series', 'Base', '#7F142F'],
+  ['Pro Acryl', 'Ninjon Dark Plum', 'MPA-S11', 'Signature Series', 'Base', '#3C1E28'],
+  ['Pro Acryl', 'Ninjon Red Grey', 'MPA-S12', 'Signature Series', 'Layer', '#6A525A'],
+  ['Pro Acryl', 'Ben Komets Dark Sea Ben', 'MPA-S13', 'Signature Series', 'Base', '#132431'],
+  ['Pro Acryl', 'Ben Komets Petroleum Brown', 'MPA-S14', 'Signature Series', 'Base', '#3F2419'],
+  ['Pro Acryl', 'Ben Komets Dark Burgundy', 'MPA-S15', 'Signature Series', 'Base', '#2F1B1B'],
+  ['Pro Acryl', 'Ben Komets Green Oxide', 'MPA-S16', 'Signature Series', 'Base', '#246B5E'],
+  ['Pro Acryl', 'Ben Komets Advanced Flesh Tone', 'MPA-S17', 'Signature Series', 'Layer', '#975A49'],
+  ['Pro Acryl', 'Ben Komets Heavy Warm White', 'MPA-S18', 'Signature Series', 'Layer', '#FDDC9F'],
+  ['Pro Acryl', 'Matt Cexwish Dark Crimson', 'MPA-S19', 'Signature Series', 'Base', '#3E1818'],
+  ['Pro Acryl', 'Matt Cexwish Dark Emerald', 'MPA-S20', 'Signature Series', 'Base', '#20444A'],
+  ['Pro Acryl', 'Matt Cexwish Heavy Titanium White', 'MPA-S21', 'Signature Series', 'Layer', '#FFFFFF'],
+  ['Pro Acryl', 'Matt Cexwish Brown Grey', 'MPA-S22', 'Signature Series', 'Base', '#4B4A47'],
+  ['Pro Acryl', 'Matt Cexwish Bone', 'MPA-S23', 'Signature Series', 'Layer', '#9E938A'],
+  ['Pro Acryl', 'Matt Cexwish Dark Bronze', 'MPA-S24', 'Signature Series', 'Metallic', '#3F2A23'],
+  ['Pro Acryl', 'Flameon Dark Green Brown', 'MPA-S25', 'Signature Series', 'Base', '#392B1D'],
+  ['Pro Acryl', 'Flameon Dark Orange Brown', 'MPA-S26', 'Signature Series', 'Base', '#5A3C25'],
+  ['Pro Acryl', 'Flameon Orange Brown', 'MPA-S27', 'Signature Series', 'Layer', '#87531D'],
+  ['Pro Acryl', 'Flameon Caramel Brown', 'MPA-S28', 'Signature Series', 'Layer', '#785635'],
+  ['Pro Acryl', 'Flameon Bright Yellow Ochre', 'MPA-S29', 'Signature Series', 'Layer', '#DA9E46'],
+  ['Pro Acryl', 'Flameon Bright Pale Yellow', 'MPA-S30', 'Signature Series', 'Layer', '#FEF9C2'],
+  ['Pro Acryl', 'Rogue Hobbies Orange Red', 'MPA-S31', 'Signature Series', 'Layer', '#E6273C'],
+  ['Pro Acryl', 'Rogue Hobbies Dark Hot Pink', 'MPA-S32', 'Signature Series', 'Layer', '#C41C58'],
+  ['Pro Acryl', 'Rogue Hobbies Bright Green', 'MPA-S33', 'Signature Series', 'Layer', '#32A85C'],
+  ['Pro Acryl', 'Rogue Hobbies Dark Turquoise', 'MPA-S34', 'Signature Series', 'Base', '#327C98'],
+  ['Pro Acryl', 'Rogue Hobbies Ultramarine', 'MPA-S35', 'Signature Series', 'Base', '#4056AF'],
+  ['Pro Acryl', 'Rogue Hobbies Bismuth Yellow', 'MPA-S36', 'Signature Series', 'Layer', '#F6D94A'],
+  ['Pro Acryl', 'AdeptiCon Red Oxide', 'MPA-S37', 'Signature Series', 'Base', '#822A2D'],
+  ['Pro Acryl', 'AdeptiCon Orange Oxide', 'MPA-S38', 'Signature Series', 'Layer', '#7B402B'],
+  ['Pro Acryl', 'AdeptiCon Satin Black', 'MPA-S39', 'Signature Series', 'Base', '#181514'],
+  ['Pro Acryl', 'AdeptiCon Drab Brown', 'MPA-S40', 'Signature Series', 'Base', '#473724'],
+  ['Pro Acryl', 'AdeptiCon Bright Shadow Flesh', 'MPA-S41', 'Signature Series', 'Layer', '#F6896F'],
+  ['Pro Acryl', 'AdeptiCon Magnesium', 'MPA-S42', 'Signature Series', 'Metallic', '#3F362A'],
+  ['Pro Acryl', 'NOVA Orange', 'MPA-S49', 'Signature Series', 'Layer', '#F35D21'],
+  ['Pro Acryl', 'PRIME Black', 'MPAP-002', 'Prime', 'Primer', '#151413'],
+  ['Pro Acryl', 'PRIME White', 'MPAP-003', 'Prime', 'Primer', '#F9F8F1'],
+  ['Pro Acryl', 'PRIME Dark Neutral Grey', 'MPAP-005', 'Prime', 'Primer', '#3C3E44'],
+  ['Pro Acryl', 'PRIME Dark Camo Green', 'MPAP-007', 'Prime', 'Primer', '#484D42'],
+  ['Pro Acryl', 'PRIME Black Brown', 'MPAP-011', 'Prime', 'Primer', '#413B3B'],
   ['Pro Acryl', 'PRIME Brush-On White', 'MPAP-013', 'Prime', 'Primer', '#F2F3F5'],
   ['Pro Acryl', 'PRIME Brush-On Black', 'MPAP-017', 'Prime', 'Primer', '#1A1B1D'],
-  ['Pro Acryl', 'PRIME Red Oxide', 'MPAP-019', 'Prime', 'Primer', '#7C2B22'],
-  ['Pro Acryl', 'PRIME Dark Purple', 'MPAP-023', 'Prime', 'Primer', '#3B1E54'],
-  ['Pro Acryl', 'PRIME Taupe', 'MPAP-029', 'Prime', 'Primer', '#786A5C'],
+  ['Pro Acryl', 'PRIME Red Oxide', 'MPAP-019', 'Prime', 'Primer', '#5D2122'],
+  ['Pro Acryl', 'PRIME Dark Purple', 'MPAP-023', 'Prime', 'Primer', '#211A32'],
+  ['Pro Acryl', 'PRIME Taupe', 'MPAP-029', 'Prime', 'Primer', '#9D907D'],
   ['Pro Acryl', 'Spray Matte Black Primer', 'MPAR-P02', 'Spray Primer', 'Primer', '#1A1B1D'],
   ['Pro Acryl', 'Spray Matte White Primer', 'MPAR-P03', 'Spray Primer', 'Primer', '#F2F3F5'],
   ['Pro Acryl', 'Spray Matte Grey Primer', 'MPAR-P05', 'Spray Primer', 'Primer', '#4A4D52'],
   // Pro Acryl 1-Step (Set #1: MPA-500 – MPA-511)
-  ['Pro Acryl', 'Blue', 'MPA-500', '1-Step · Set 1', 'Contrast', '#1A5BB5'],
-  ['Pro Acryl', 'Royal Purple', 'MPA-501', '1-Step · Set 1', 'Contrast', '#5E2B85'],
-  ['Pro Acryl', 'Crimson', 'MPA-502', '1-Step · Set 1', 'Contrast', '#9E1B24'],
-  ['Pro Acryl', 'Dark Blue Black', 'MPA-503', '1-Step · Set 1', 'Contrast', '#1B2430'],
-  ['Pro Acryl', 'Warm Yellow', 'MPA-504', '1-Step · Set 1', 'Contrast', '#E8A817'],
-  ['Pro Acryl', 'Dark Green', 'MPA-505', '1-Step · Set 1', 'Contrast', '#1B5E32'],
-  ['Pro Acryl', 'Shadow Flesh', 'MPA-506', '1-Step · Set 1', 'Contrast', '#A66E5E'],
-  ['Pro Acryl', 'Graphite Green', 'MPA-507', '1-Step · Set 1', 'Contrast', '#415249'],
-  ['Pro Acryl', 'Graphite Grey', 'MPA-508', '1-Step · Set 1', 'Contrast', '#4D5259'],
-  ['Pro Acryl', 'Dark Green Brown', 'MPA-509', '1-Step · Set 1', 'Contrast', '#4A472D'],
-  ['Pro Acryl', 'Warm Brown', 'MPA-510', '1-Step · Set 1', 'Contrast', '#7A482A'],
-  ['Pro Acryl', 'Orange', 'MPA-511', '1-Step · Set 1', 'Contrast', '#E05A1E'],
+  ['Pro Acryl', 'Blue', 'MPA-500', '1-Step · Set 1', 'Contrast', '#116CAA'],
+  ['Pro Acryl', 'Royal Purple', 'MPA-501', '1-Step · Set 1', 'Contrast', '#631968'],
+  ['Pro Acryl', 'Crimson', 'MPA-502', '1-Step · Set 1', 'Contrast', '#B82533'],
+  ['Pro Acryl', 'Dark Blue Black', 'MPA-503', '1-Step · Set 1', 'Contrast', '#1D2B36'],
+  ['Pro Acryl', 'Warm Yellow', 'MPA-504', '1-Step · Set 1', 'Contrast', '#F8BD07'],
+  ['Pro Acryl', 'Dark Green', 'MPA-505', '1-Step · Set 1', 'Contrast', '#194519'],
+  ['Pro Acryl', 'Shadow Flesh', 'MPA-506', '1-Step · Set 1', 'Contrast', '#BE6058'],
+  ['Pro Acryl', 'Graphite Green', 'MPA-507', '1-Step · Set 1', 'Contrast', '#406E5A'],
+  ['Pro Acryl', 'Graphite Grey', 'MPA-508', '1-Step · Set 1', 'Contrast', '#515254'],
+  ['Pro Acryl', 'Dark Green Brown', 'MPA-509', '1-Step · Set 1', 'Contrast', '#56523E'],
+  ['Pro Acryl', 'Warm Brown', 'MPA-510', '1-Step · Set 1', 'Contrast', '#662817'],
+  ['Pro Acryl', 'Orange', 'MPA-511', '1-Step · Set 1', 'Contrast', '#EA412A'],
   // Pro Acryl 1-Step (Set #2: MPA-512 – MPA-523)
-  ['Pro Acryl', 'Rust', 'MPA-512', '1-Step · Set 2', 'Contrast', '#9A3D1C'],
-  ['Pro Acryl', 'Scarlet Red', 'MPA-513', '1-Step · Set 2', 'Contrast', '#CC2420'],
-  ['Pro Acryl', 'Olive Yellow', 'MPA-514', '1-Step · Set 2', 'Contrast', '#9A9632'],
-  ['Pro Acryl', 'Dark Purple', 'MPA-515', '1-Step · Set 2', 'Contrast', '#3D1E52'],
-  ['Pro Acryl', 'Dark Brown', 'MPA-516', '1-Step · Set 2', 'Contrast', '#472B1E'],
-  ['Pro Acryl', 'Dark Green Blue', 'MPA-517', '1-Step · Set 2', 'Contrast', '#1C4E57'],
-  ['Pro Acryl', 'Bright Slate Grey', 'MPA-518', '1-Step · Set 2', 'Contrast', '#85909C'],
-  ['Pro Acryl', 'Yellow Green', 'MPA-519', '1-Step · Set 2', 'Contrast', '#6BA32E'],
-  ['Pro Acryl', 'Deep Blue', 'MPA-520', '1-Step · Set 2', 'Contrast', '#143375'],
-  ['Pro Acryl', 'Bronze Yellow', 'MPA-521', '1-Step · Set 2', 'Contrast', '#B3892A'],
-  ['Pro Acryl', 'Dark Turquoise', 'MPA-522', '1-Step · Set 2', 'Contrast', '#0F6B75'],
-  ['Pro Acryl', 'Black', 'MPA-523', '1-Step · Set 2', 'Contrast', '#222428'],
+  ['Pro Acryl', 'Rust', 'MPA-512', '1-Step · Set 2', 'Contrast', '#98381A'],
+  ['Pro Acryl', 'Scarlet Red', 'MPA-513', '1-Step · Set 2', 'Contrast', '#881D1D'],
+  ['Pro Acryl', 'Olive Yellow', 'MPA-514', '1-Step · Set 2', 'Contrast', '#947D25'],
+  ['Pro Acryl', 'Dark Purple', 'MPA-515', '1-Step · Set 2', 'Contrast', '#32346B'],
+  ['Pro Acryl', 'Dark Brown', 'MPA-516', '1-Step · Set 2', 'Contrast', '#765B4A'],
+  ['Pro Acryl', 'Dark Green Blue', 'MPA-517', '1-Step · Set 2', 'Contrast', '#3C4F52'],
+  ['Pro Acryl', 'Bright Slate Grey', 'MPA-518', '1-Step · Set 2', 'Contrast', '#99A6AA'],
+  ['Pro Acryl', 'Yellow Green', 'MPA-519', '1-Step · Set 2', 'Contrast', '#738E28'],
+  ['Pro Acryl', 'Deep Blue', 'MPA-520', '1-Step · Set 2', 'Contrast', '#26477B'],
+  ['Pro Acryl', 'Bronze Yellow', 'MPA-521', '1-Step · Set 2', 'Contrast', '#8D6830'],
+  ['Pro Acryl', 'Dark Turquoise', 'MPA-522', '1-Step · Set 2', 'Contrast', '#2B6A81'],
+  ['Pro Acryl', 'Black', 'MPA-523', '1-Step · Set 2', 'Contrast', '#4B494B'],
   // Pro Acryl 1-Step (Set #3: MPA-524 – MPA-535)
-  ['Pro Acryl', 'Dark Golden Brown', 'MPA-524', '1-Step · Set 3', 'Contrast', '#7A5424'],
-  ['Pro Acryl', 'Khaki', 'MPA-525', '1-Step · Set 3', 'Contrast', '#A69672'],
-  ['Pro Acryl', 'Burnt Orange', 'MPA-526', '1-Step · Set 3', 'Contrast', '#B84B1C'],
-  ['Pro Acryl', 'Camo Green', 'MPA-527', '1-Step · Set 3', 'Contrast', '#54663E'],
-  ['Pro Acryl', 'Dark Plum', 'MPA-528', '1-Step · Set 3', 'Contrast', '#542038'],
-  ['Pro Acryl', 'Faded Lavender', 'MPA-529', '1-Step · Set 3', 'Contrast', '#8C7BA6'],
-  ['Pro Acryl', 'Dark Grey Blue', 'MPA-530', '1-Step · Set 3', 'Contrast', '#3A4A5E'],
-  ['Pro Acryl', 'Jade', 'MPA-531', '1-Step · Set 3', 'Contrast', '#1E8A72'],
-  ['Pro Acryl', 'Bright Brown Grey', 'MPA-532', '1-Step · Set 3', 'Contrast', '#9C9488'],
-  ['Pro Acryl', 'Tan Flesh', 'MPA-533', '1-Step · Set 3', 'Contrast', '#C99672'],
-  ['Pro Acryl', 'Magenta', 'MPA-534', '1-Step · Set 3', 'Contrast', '#B5226A'],
-  ['Pro Acryl', 'Faded Green', 'MPA-535', '1-Step · Set 3', 'Contrast', '#6B8566'],
+  ['Pro Acryl', 'Dark Golden Brown', 'MPA-524', '1-Step · Set 3', 'Contrast', '#8E5816'],
+  ['Pro Acryl', 'Khaki', 'MPA-525', '1-Step · Set 3', 'Contrast', '#BAA243'],
+  ['Pro Acryl', 'Burnt Orange', 'MPA-526', '1-Step · Set 3', 'Contrast', '#B34312'],
+  ['Pro Acryl', 'Camo Green', 'MPA-527', '1-Step · Set 3', 'Contrast', '#809658'],
+  ['Pro Acryl', 'Dark Plum', 'MPA-528', '1-Step · Set 3', 'Contrast', '#320B18'],
+  ['Pro Acryl', 'Faded Lavender', 'MPA-529', '1-Step · Set 3', 'Contrast', '#939BC2'],
+  ['Pro Acryl', 'Dark Grey Blue', 'MPA-530', '1-Step · Set 3', 'Contrast', '#5A7594'],
+  ['Pro Acryl', 'Jade', 'MPA-531', '1-Step · Set 3', 'Contrast', '#23827F'],
+  ['Pro Acryl', 'Bright Brown Grey', 'MPA-532', '1-Step · Set 3', 'Contrast', '#886C5B'],
+  ['Pro Acryl', 'Tan Flesh', 'MPA-533', '1-Step · Set 3', 'Contrast', '#EAA885'],
+  ['Pro Acryl', 'Magenta', 'MPA-534', '1-Step · Set 3', 'Contrast', '#DB2798'],
+  ['Pro Acryl', 'Faded Green', 'MPA-535', '1-Step · Set 3', 'Contrast', '#98B466'],
   // Pro Acryl 1-Step Medium
   ['Pro Acryl', '1-Step Special Sauce Medium', 'MPAM-005', '1-Step · Medium', 'Technical', '#E2E8F0'],
+  // Pro Acryl AMP Colors
+  ['Pro Acryl', 'Cool Grey', 'MPA-AMP-002', 'AMP', 'Base', '#7A7D80'],
+  ['Pro Acryl', 'Black Red', 'MPA-AMP-004', 'AMP', 'Base', '#5E2625'],
+  ['Pro Acryl', 'Dark Navy Blue', 'MPA-AMP-005', 'AMP', 'Base', '#222337'],
+  ['Pro Acryl', 'Beige Grey', 'MPA-AMP-006', 'AMP', 'Base', '#9A7053'],
+  ['Pro Acryl', 'Orange Yellow', 'MPA-AMP-007', 'AMP', 'Base', '#F48F18'],
+  ['Pro Acryl', 'Peach Flesh', 'MPA-AMP-008', 'AMP', 'Base', '#F4AD7F'],
+  ['Pro Acryl', 'Bright Green Blue', 'MPA-AMP-009', 'AMP', 'Base', '#8FA49A'],
+  ['Pro Acryl', 'Steel', 'MPA-AMP-010', 'AMP', 'Metallic', '#5D5E60'],
+  ['Pro Acryl', 'Magenta Wash', 'MPA-AMP-011', 'AMP', 'Shade', '#D01359'],
+  ['Pro Acryl', 'Petroleum Brown Wash', 'MPA-AMP-012', 'AMP', 'Shade', '#643F19'],
+  ['Pro Acryl', 'Slate Grey', 'MPA-AMP-013', 'AMP', 'Base', '#3F3F48'],
+  ['Pro Acryl', 'Red Orange', 'MPA-AMP-017', 'AMP', 'Base', '#EE3520'],
+  ['Pro Acryl', 'Burnt Umber', 'MPA-AMP-018', 'AMP', 'Base', '#793E31'],
+  ['Pro Acryl', 'Green Brown', 'MPA-AMP-020', 'AMP', 'Base', '#896043'],
+  ['Pro Acryl', 'Bright Brown Grey', 'MPA-AMP-021', 'AMP', 'Base', '#867365'],
+  ['Pro Acryl', 'Grey Green', 'MPA-AMP-022', 'AMP', 'Base', '#5C544B'],
+  ['Pro Acryl', 'Brown Grey Wash', 'MPA-AMP-023', 'AMP', 'Shade', '#564D44'],
+  ['Pro Acryl', 'Payne\'s Grey Wash', 'MPA-AMP-024', 'AMP', 'Shade', '#374051'],
+  // Pro Acryl Expert Artist Acrylics
+  ['Pro Acryl', 'Titanium White', 'MEA-001', 'Expert Artist', 'Base', '#FFFFFF'],
+  ['Pro Acryl', 'Carbon Black', 'MEA-002', 'Expert Artist', 'Base', '#242221'],
+  ['Pro Acryl', 'Pyrrole Red', 'MEA-003', 'Expert Artist', 'Base', '#EE2B2F'],
+  ['Pro Acryl', 'Permanent Green Light', 'MEA-004', 'Expert Artist', 'Base', '#258444'],
+  ['Pro Acryl', 'Prussian Blue', 'MEA-005', 'Expert Artist', 'Base', '#252863'],
+  ['Pro Acryl', 'Pyrrole Orange', 'MEA-006', 'Expert Artist', 'Base', '#EF3C1F'],
+  ['Pro Acryl', 'Burnt Umber', 'MEA-007', 'Expert Artist', 'Base', '#422A23'],
+  ['Pro Acryl', 'Dioxazine Violet', 'MEA-008', 'Expert Artist', 'Base', '#341D4A'],
+  ['Pro Acryl', 'Sap Green', 'MEA-009', 'Expert Artist', 'Base', '#194229'],
+  ['Pro Acryl', 'Burnt Sienna', 'MEA-010', 'Expert Artist', 'Base', '#762C20'],
+  ['Pro Acryl', 'Nickel Azo Yellow', 'MEA-011', 'Expert Artist', 'Base', '#A05F25'],
+  ['Pro Acryl', 'Sepia', 'MEA-012', 'Expert Artist', 'Base', '#362416'],
+  ['Pro Acryl', 'Payne\'s Grey', 'MEA-013', 'Expert Artist', 'Base', '#212834'],
+  ['Pro Acryl', 'Primary Cyan', 'MEA-014', 'Expert Artist', 'Base', '#333A9A'],
+  ['Pro Acryl', 'Primary Magenta', 'MEA-015', 'Expert Artist', 'Base', '#C01B38'],
+  ['Pro Acryl', 'Primary Yellow', 'MEA-016', 'Expert Artist', 'Base', '#F9BB0B'],
+  ['Pro Acryl', 'Chrome Oxide Green', 'MEA-017', 'Expert Artist', 'Base', '#519538'],
+  ['Pro Acryl', 'Red Oxide Tint', 'MEA-018', 'Expert Artist', 'Base', '#D29E7A'],
+  ['Pro Acryl', 'Pthalo Turquoise Light', 'MEA-019', 'Expert Artist', 'Base', '#5B8E9F'],
+  ['Pro Acryl', 'Quinacridone Magenta', 'MEA-020', 'Expert Artist', 'Base', '#9D1B6A'],
+  ['Pro Acryl', 'Arylide Yellow Deep', 'MEA-021', 'Expert Artist', 'Base', '#FAB60A'],
+  ['Pro Acryl', 'Alizarin Crimson Hue', 'MEA-022', 'Expert Artist', 'Base', '#912A32'],
 
 
   // --- ARMY PAINTER (Warpaints Fanatic & Speedpaint 2.0) ---
@@ -5039,6 +5111,7 @@ __modules['src/data/presetRecipes.js'] = (function () {
 const PRESET_RECIPES = [
   {
     presetId: 'pre_black_templars',
+    game: 'Warhammer 40,000',
     system: 'Warhammer 40K',
     name: 'Black Templars Cold Grimdark Armor',
     tags: ['black-templars', 'black-armor', 'space-marines', 'grimdark'],
@@ -5065,6 +5138,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_blood_angels',
+    game: 'Warhammer 40,000',
     system: 'Warhammer 40K',
     name: 'Blood Angels Radiant Crimson Armor',
     tags: ['blood-angels', 'red-armor', 'space-marines'],
@@ -5091,6 +5165,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_tyranid_leviathan',
+    game: 'Warhammer 40,000',
     system: 'Warhammer 40K',
     name: 'Hive Fleet Leviathan (Speed + Batch Ready)',
     tags: ['tyranids', 'leviathan', 'swarm', 'contrast'],
@@ -5116,6 +5191,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_sw_clone_trooper',
+    game: 'Star Wars: Legion',
     system: 'Star Wars: Legion / Shatterpoint',
     name: 'Republic Clone Trooper Plastoid White',
     tags: ['star-wars', 'legion', 'clones', 'white-armor'],
@@ -5140,6 +5216,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_plasma_osl',
+    game: 'Techniques',
     system: 'Universal Technique',
     name: 'Superheated Blue Plasma Coil & OSL Glow',
     tags: ['plasma', 'osl', 'glow', 'weapons'],
@@ -5158,6 +5235,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_nmm_gold',
+    game: 'Techniques',
     system: 'Universal Technique',
     name: 'Display-Grade Non-Metallic Metal (NMM) Warm Gold',
     tags: ['nmm', 'gold', 'character', 'display'],
@@ -5176,6 +5254,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_ultramarines',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · 40K",
     name: "Ultramarines (Box Art)",
     tags: ['eavy-archive', 'ultramarines', 'blue-armor', 'space-marines'],
@@ -5216,6 +5295,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_dark_angels',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · 40K",
     name: "Dark Angels (Box Art)",
     tags: ['eavy-archive', 'dark-angels', 'green-armor', 'space-marines'],
@@ -5257,6 +5337,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_imperial_fists',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · 40K",
     name: "Imperial Fists (Box Art)",
     tags: ['eavy-archive', 'imperial-fists', 'yellow-armor', 'space-marines'],
@@ -5296,6 +5377,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_space_wolves',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · 40K",
     name: "Space Wolves (Box Art)",
     tags: ['eavy-archive', 'space-wolves', 'grey-armor', 'space-marines'],
@@ -5333,6 +5415,7 @@ const PRESET_RECIPES = [
   }  ,
   {
     presetId: 'pre_ea_cadians',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Astra Militarum",
     name: "Cadian Shock Troops (Box Art)",
     tags: ['eavy-archive', 'astra-militarum', 'cadian', 'green-armor'],
@@ -5374,6 +5457,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_krieg',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Astra Militarum",
     name: "Death Korps of Krieg (Box Art)",
     tags: ['eavy-archive', 'astra-militarum', 'krieg', 'grey-cloth'],
@@ -5411,6 +5495,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_blood_angels',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Space Marines",
     name: "Blood Angels (Box Art)",
     tags: ['eavy-archive', 'blood-angels', 'red-armor', 'space-marines'],
@@ -5450,6 +5535,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_black_templars',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Space Marines",
     name: "Black Templars (Box Art)",
     tags: ['eavy-archive', 'black-templars', 'black-armor', 'space-marines'],
@@ -5490,6 +5576,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_salamanders',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Space Marines",
     name: "Salamanders (Box Art)",
     tags: ['eavy-archive', 'salamanders', 'green-armor', 'space-marines'],
@@ -5520,6 +5607,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_raven_guard',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Space Marines",
     name: "Raven Guard (Box Art)",
     tags: ['eavy-archive', 'raven-guard', 'black-armor', 'space-marines'],
@@ -5548,6 +5636,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_black_legion',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Chaos Space Marines",
     name: "Black Legion (Box Art)",
     tags: ['eavy-archive', 'chaos-space-marines', 'black-legion', 'black-armor', 'gold'],
@@ -5586,6 +5675,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_death_guard',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Chaos Space Marines",
     name: "Death Guard (Box Art)",
     tags: ['eavy-archive', 'chaos-space-marines', 'death-guard', 'nurgle', 'green-armor'],
@@ -5623,6 +5713,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_thousand_sons',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Chaos Space Marines",
     name: "Thousand Sons (Box Art)",
     tags: ['eavy-archive', 'chaos-space-marines', 'thousand-sons', 'tzeentch', 'blue-armor'],
@@ -5660,6 +5751,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_alpha_legion',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Chaos Space Marines",
     name: "Alpha Legion (Box Art)",
     tags: ['eavy-archive', 'chaos-space-marines', 'alpha-legion', 'teal-armor'],
@@ -5688,6 +5780,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_tau_sept',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · T'au Empire",
     name: "T'au Sept (Classic Ochre Box Art)",
     tags: ['eavy-archive', 'tau-empire', 'tau-sept', 'ochre'],
@@ -5717,6 +5810,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_viorla_sept',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · T'au Empire",
     name: "Vior'la Sept (White & Red Box Art)",
     tags: ['eavy-archive', 'tau-empire', 'viorla', 'white-armor'],
@@ -5753,6 +5847,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_farsight',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · T'au Empire",
     name: "Farsight Enclaves (Box Art)",
     tags: ['eavy-archive', 'tau-empire', 'farsight', 'red-armor'],
@@ -5781,6 +5876,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_leviathan',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Tyranids",
     name: "Hive Fleet Leviathan (Box Art)",
     tags: ['eavy-archive', 'tyranids', 'leviathan', 'purple'],
@@ -5810,6 +5906,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_behemoth',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Tyranids",
     name: "Hive Fleet Behemoth (Box Art)",
     tags: ['eavy-archive', 'tyranids', 'behemoth', 'red-skin'],
@@ -5839,6 +5936,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_kraken',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Tyranids",
     name: "Hive Fleet Kraken (Box Art)",
     tags: ['eavy-archive', 'tyranids', 'kraken', 'bone'],
@@ -5868,6 +5966,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_martyred_lady',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Adepta Sororitas",
     name: "Order of Our Martyred Lady (Box Art)",
     tags: ['eavy-archive', 'adepta-sororitas', 'sisters-of-battle', 'black-armor', 'red-cloth'],
@@ -5906,6 +6005,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_szarekhan_necrons',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Necrons",
     name: "Szarekhan Dynasty (Box Art)",
     tags: ['eavy-archive', 'necrons', 'szarekhan', 'brass', 'green'],
@@ -5941,6 +6041,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_ghazghkull_orks',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Orks",
     name: "Ghazghkull / Goff Orks (Box Art)",
     tags: ['eavy-archive', 'orks', 'goff', 'ork-skin', 'black-armor'],
@@ -5979,6 +6080,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_admech_mars',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Adeptus Mechanicus",
     name: "Mars Forge World (Box Art)",
     tags: ['eavy-archive', 'adeptus-mechanicus', 'admech', 'mars', 'red-cloak', 'copper'],
@@ -6027,6 +6129,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_votann_gtl',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Leagues of Votann",
     name: "Greater Thurian League (Box Art)",
     tags: ['eavy-archive', 'leagues-of-votann', 'votann', 'teal', 'pale-armor'],
@@ -6066,6 +6169,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_drukhari_black_heart',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Drukhari",
     name: "Kabal of the Black Heart (Box Art)",
     tags: ['eavy-archive', 'drukhari', 'dark-eldar', 'kabalite', 'teal', 'pale-skin'],
@@ -6104,6 +6208,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_stormcast_hammers',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Stormcast Eternals",
     name: "Hammers of Sigmar (Box Art)",
     tags: ['eavy-archive', 'aos', 'stormcast-eternals', 'gold', 'blue', 'red'],
@@ -6143,6 +6248,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_soulblight_blood_knights',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Soulblight Gravelords",
     name: "Blood Knights & Vampires (Box Art)",
     tags: ['eavy-archive', 'aos', 'soulblight-gravelords', 'vampire', 'crimson', 'black-armor'],
@@ -6182,6 +6288,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_cities_of_sigmar',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Cities of Sigmar",
     name: "Freeguild Steelhelms (Box Art)",
     tags: ['eavy-archive', 'aos', 'cities-of-sigmar', 'steel', 'brass', 'wood'],
@@ -6219,6 +6326,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_slaves_to_darkness',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Slaves to Darkness",
     name: "Chaos Warriors (Box Art)",
     tags: ['eavy-archive', 'aos', 'slaves-to-darkness', 'chaos', 'black-armor', 'fire'],
@@ -6260,6 +6368,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_seraphon_saurus',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Seraphon",
     name: "Saurus & Temple Stone (Box Art)",
     tags: ['eavy-archive', 'aos', 'seraphon', 'lizardmen', 'bone', 'sandstone', 'gold'],
@@ -6299,6 +6408,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_fyreslayers_vostarg',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Fyreslayers",
     name: "Vostarg Lodge (Box Art)",
     tags: ['eavy-archive', 'aos', 'fyreslayers', 'duardin', 'skin', 'red-cloth'],
@@ -6331,6 +6441,257 @@ const PRESET_RECIPES = [
           { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Warm rune recess shade' },
           { paints: [{ brand: 'Citadel / Warhammer', name: 'Liberator Gold', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Rune edge highlight' },
           { paints: [{ brand: 'Citadel / Warhammer', name: 'Stormhost Silver', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Hot metallic glint' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_sw_imperial',
+    game: 'Star Wars: Legion',
+    system: 'Star Wars: Legion',
+    name: 'Imperial Armour',
+    tags: ['star-wars', 'legion', 'empire', 'white-armor'],
+    notes: 'Crisp parade-ground white over a black bodysuit. Shade only the gaps so the armor stays bright.',
+    sections: [
+      {
+        partName: 'White Armour',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Corax White', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Two thin coats, let the first dry fully' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Apothecary White', parts: 1 }], technique: 'Recess Shade', medium: 'Contrast Medium 1:1', note: 'Run into panel gaps only, never flat plates' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ulthuan Grey', parts: 1 }], technique: 'Layer', medium: '', note: 'Tidy any shade that strayed onto the plates' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'White Scar', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Helmet brow, shoulder tops and knees' }
+        ]
+      },
+      {
+        partName: 'Undersuit & Weapons',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Abaddon Black', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Joints, lenses and blasters' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Eshin Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Bodysuit ribs and helmet vents' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Mechanicus Standard Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Blaster edges and barrel tip' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_sw_rebel',
+    game: 'Star Wars: Legion',
+    system: 'Star Wars: Legion',
+    name: 'Rebel Fatigues',
+    tags: ['star-wars', 'legion', 'rebels'],
+    notes: 'Practical, mismatched field gear. Swap the vest color from model to model so the squad looks scavenged.',
+    sections: [
+      {
+        partName: 'Fatigues',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Zandri Dust', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Trousers and shirts' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Agrax Earthshade', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Settles into folds and seams' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Zandri Dust', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds, leaving shade in the creases' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ushabti Bone', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Knees, elbows and collar' }
+        ]
+      },
+      {
+        partName: 'Vests & Gear',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Steel Legion Drab', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Vests and pouches' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rhinox Hide', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Boots, belts and holsters' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Gorthor Brown', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Scuffs on boot toes and strap edges' }
+        ]
+      },
+      {
+        partName: 'Skin & Blasters',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Bugmans Glow', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Faces and hands' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Eyes, nose and between fingers' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Cadian Flesh', parts: 1 }], technique: 'Layer', medium: '', note: 'Nose, cheeks and knuckles' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Abaddon Black', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Blasters' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Drybrush', medium: '', note: 'A light touch for worn metal' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_ba_us',
+    game: 'Bolt Action',
+    system: 'Bolt Action',
+    name: 'US Infantry 1944',
+    tags: ['bolt-action', 'ww2', 'us-army'],
+    notes: 'Late-war European theater kit: olive helmet, khaki-brown uniform and pale webbing. Matte varnish ties it together.',
+    sections: [
+      {
+        partName: 'Uniform',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'English Uniform', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Jacket' },
+          { paints: [{ brand: 'Vallejo', name: 'US Field Drab', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Trousers' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Agrax Earthshade', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Folds, seams and around the kit' },
+          { paints: [{ brand: 'Vallejo', name: 'English Uniform', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds on sleeves and back' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Collar, cuffs and pocket flaps' }
+        ]
+      },
+      {
+        partName: 'Helmet & Kit',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'US Olive Drab', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Helmet and packs' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki', parts: 1 }], technique: 'Layer', medium: '', note: 'Webbing, gaiters and straps' },
+          { paints: [{ brand: 'Vallejo', name: 'Green Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Helmet rim and pack flaps' }
+        ]
+      },
+      {
+        partName: 'Skin & Weapons',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'Flat Flesh', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Face and hands' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Eye sockets and fingers' },
+          { paints: [{ brand: 'Vallejo', name: 'Flat Brown', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Rifle stocks' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Barrels and bayonets' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_ba_german',
+    game: 'Bolt Action',
+    system: 'Bolt Action',
+    name: 'German Infantry Field Grey',
+    tags: ['bolt-action', 'ww2', 'german-army'],
+    notes: 'Field grey wool with a darker helmet and black-brown leather. A muted, weathered finish reads best.',
+    sections: [
+      {
+        partName: 'Uniform',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'German Fieldgrey', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Tunic and trousers' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Nuln Oil', parts: 1 }], technique: 'Recess Shade', medium: '', note: 'Folds, seams and belt line' },
+          { paints: [{ brand: 'Vallejo', name: 'German Fieldgrey', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds' },
+          { paints: [{ brand: 'Vallejo', name: 'Green Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Collar, cuffs and knees' }
+        ]
+      },
+      {
+        partName: 'Helmet & Kit',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'German Grey', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Helmet' },
+          { paints: [{ brand: 'Vallejo', name: 'German Camo Black Brown', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Boots and ammo pouches' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki Grey', parts: 1 }], technique: 'Layer', medium: '', note: 'Bread bags and straps' },
+          { paints: [{ brand: 'Vallejo', name: 'German Fieldgrey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'A thin line around the helmet rim' }
+        ]
+      },
+      {
+        partName: 'Skin & Weapons',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'Flat Flesh', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Face and hands' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Eye sockets and fingers' },
+          { paints: [{ brand: 'Vallejo', name: 'Flat Brown', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Rifle stocks' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Barrels and bolt handles' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_tc_pilgrims',
+    game: 'Trench Crusade',
+    system: 'Trench Crusade',
+    name: 'Penitent Sackcloth and Rust',
+    tags: ['trench-crusade', 'pilgrims'],
+    notes: 'Filthy penitent cloth, rusted chains and a few bright relics. Messy is correct here.',
+    sections: [
+      {
+        partName: 'Robes',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Steel Legion Drab', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Sackcloth' },
+          { paints: [{ brand: 'Army Painter', name: 'Strong Tone', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Heavy coat, let it pool in the folds' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Steel Legion Drab', parts: 1 }], technique: 'Layer', medium: '', note: 'Re-establish the raised folds' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ushabti Bone', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Frayed edges and hems' }
+        ]
+      },
+      {
+        partName: 'Iron & Relics',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Armour and chains' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Nuln Oil', parts: 1 }], technique: 'Wash', medium: '', note: 'Darken between links and plates' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ryza Rust', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Heavy on the lower plates' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Retributor Armour', parts: 1 }], technique: 'Layer', medium: '', note: 'Icons and reliquaries' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Stormhost Silver', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'A few scratches on exposed corners' }
+        ]
+      },
+      {
+        partName: 'Purity Red',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Khorne Red', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Sashes and wax seals' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Mephiston Red', parts: 1 }], technique: 'Layer', medium: '', note: 'Upper folds and the raised middle of seals' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Evil Sunz Scarlet', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'A tiny catch of light on each seal' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_tc_heretic',
+    game: 'Trench Crusade',
+    system: 'Trench Crusade',
+    name: 'Heretic Blackened Iron',
+    tags: ['trench-crusade', 'heretics'],
+    notes: 'Soot-black iron, rotten bronze and pallid skin, with deep red cloth as the only strong color.',
+    sections: [
+      {
+        partName: 'Greatcoats',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rhinox Hide', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Two thin coats' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Nuln Oil', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Darkens the whole coat' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rhinox Hide', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds only' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Gorthor Brown', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Collar, cuffs and torn hem' }
+        ]
+      },
+      {
+        partName: 'Armour',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Basecoat', medium: '', note: 'All plates and weapons' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Agrax Earthshade', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Grimy, not shiny' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Warplock Bronze', parts: 1 }], technique: 'Layer', medium: '', note: 'Trim and icons' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ryza Rust', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Rivets and lower edges' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Stormhost Silver', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Blade edges only' }
+        ]
+      },
+      {
+        partName: 'Flesh & Cloth',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rakarth Flesh', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Sickly skin' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Carroburg Crimson', parts: 1 }], technique: 'Wash', medium: '', note: 'Around eyes, mouth and wounds' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Pallid Wych Flesh', parts: 1 }], technique: 'Layer', medium: '', note: 'Brow, nose and knuckles' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Khorne Red', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Banners and hoods' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Mephiston Red', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Folds and torn edges' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_ba_british',
+    game: 'Bolt Action',
+    system: 'Bolt Action',
+    name: 'British Infantry 1944',
+    tags: ['bolt-action', 'ww2', 'british-army'],
+    notes: 'Brown khaki battledress with paler webbing and a green-brown helmet. Keep the webbing lighter than the uniform so it stands out.',
+    sections: [
+      {
+        partName: 'Battledress',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'English Uniform', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Blouse and trousers' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Agrax Earthshade', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Folds, seams and around the webbing' },
+          { paints: [{ brand: 'Vallejo', name: 'English Uniform', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds on sleeves and legs' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Collar, pocket flaps and knees' }
+        ]
+      },
+      {
+        partName: 'Helmet & Webbing',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'Russian Uniform', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Helmet and netting' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Webbing, pouches and gaiters' },
+          { paints: [{ brand: 'Vallejo', name: 'Green Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Strap edges and helmet rim' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rhinox Hide', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Boots' }
+        ]
+      },
+      {
+        partName: 'Skin & Weapons',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'Flat Flesh', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Face and hands' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Eye sockets and fingers' },
+          { paints: [{ brand: 'Vallejo', name: 'Flat Brown', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Rifle stocks' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Barrels and bayonets' }
         ]
       }
     ]
@@ -8538,6 +8899,125 @@ return {
   clientToImageNorm, zoomAroundPoint, clampCropRect
 };
 })();
+// --- Module: src/data/paintFixes.js ---
+__modules['src/data/paintFixes.js'] = (function () {
+// Painters' racks and shopping lists hold their own copy of each paint. When the
+// catalog turns out to be wrong, this brings those copies up to date. A copy is
+// only changed while it still holds exactly what the old catalog said, so a
+// color or name the painter set themselves is left alone.
+const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
+
+// AK 3rd Gen colors before they were matched to AK's chart: SKU number + old hex.
+const AK_OLD = `
+11006CED2D4 11066D92682 111688FC4E3
+11002F0EFE6 11003E4E6E5 11004EDE4C7 11005E2EAE3 11007B5B8B6 11008A5A39B 11009999287 1101084888C
+11011778896 11012B2BBC2 11013C2C7CA 110147C858B 110155B646B 110166C7A6E 110177A6E6E 110186D7175
+1101946494D 110208D877D 1102154585C 11022414548 110234B5056 11024626568 1102532363A 110262D2B2E
+11027262729 110281E1F21 11029161618 11030D8C7A8 11031D4BE92 11032E0CEA0 11033B59B6B 11034C9B17E
+11035D6B769 11036FCEB92 11037F7EC9C 11038F6DF76 11039D6C744 11040D4A542 11041F2B818 11042F5CC1D
+11043C49A28 11044F7D214 11045F8C300 11046FDE126 11047F5EA2E 11048F2F538 11050F2C6B0 11051F5D0BC
+11052DF9E82 11053E8AE92 11054C98569 11055E8AD7B 110569E5E48 11057D9CFC9 11058B8B899 11059F0B6C8
+11060D48FA2 11061E38B7D 11062C46E7C 11063965A5C 11064BA7C74 11065DF4284 11067B81D65 11069B89FD4
+110704E448A 110718F6FA8 11072411D6B 110736B2D7E 110744B195E 110757A224E 11076F5B895 11077F7923E
+11078F07224 11079ED5E1F 11080D94314 11082FA8228 110839E3838 11084B51B36 11085D42824 11086C92434
+11087C41E22 11088A3161C 11089BE1E24 11090DE3521 110918F1928 11092AE2426 110938A2E26 11094681921
+110957A2A2A 11096591632 110976E1E1E 110983B1518 11099C9702C 111009E6842 111018F4E26 111024F2D1D
+111037D3B22 111046E4228 11105A64D26 11106542A22 111075E2B1E 111084D2320 111093B2820 111105E3D2A
+11111422C22 11112332621 111133E2B24 11114C4B89E 11115B59B76 11116C4A366 111179E7338 11118B58438
+11119A88962 111206B553E 111218C7452 111228F8248 11123594230 111248A8054 11125665D4E 1112659543B
+111276E6648 111289EE042 11130A5C97D 111319ED4A4 111327B8A78 111334D594B 111348AA88E 111356C8F68
+111366BB344 1113782C43C 111389AB054 111396F7D38 11140549E3B 1114164B856 11142165E2E 111436AC496
+1114414854E 111453E8C44 111461D4D2B 11147576C35 11148495C2E 111494B6E44 111503B4F3B 111514D5236
+111522D4B43 11153183022 11154465242 111553B5436 111564B633E 111572F4229 11158445938 111593E5230
+111601D2920 11161A2C4D9 111624C8EB8 111634D6E8A 111643B4D5E 111655D758A 111663A6B9E 11167313942
+11169186E78 11170209EA8 11171168E9E 111722A8F9D 1117312648A 11174B5D6EB 111755EA9DE 111762E86C9
+111771D74B8 1117918479E 11180163B82 11181122E6B 111820F2559 111832D387A 111842A5EA8 111853E75BA
+11186285E82 111870E244D 11188142B47 1118908085A 11190143042 11191C99B3B 11192B0893D 111939E7338
+11194B8964A 111958F713D 111969A6842 11197B86A43 111986E5B52 111992E5B8C 11200428A8A 11201264E8A
+1120262387A 112039E3135 11204267A4E 11205387A44 11206E6E8EB 11207B8BEC4 11208858B91 11209CFD4D9
+11210989EA4 112117C8288 1121254595E 11213B81B22 11214155AB5 11215383A3E 112161E7E3E 11217E8B800
+11218E05A14 112195E4226 112200E8A96 11221B86E56 11222242528 11223141517 112245E247A 112254BB838
+1122616522B 11227B3161E 11228122959 112294A3121 113016E6146 113028C7559 113036A757A 113045E4636
+113054E5C3E 113063E4D34 113075B615A 113083B4736 113094E583E 11310586246 1131168785A 11312728264
+113137A7254 11314827A5C 113154A423A 11316383C40 11317736E61 11318B5A168 11319C2B078 11320A8945C
+113236C7250 11325B8A882 113267D6A4E 113278C7448 113285E342A 113296A3D32 113304D322A 113318F7A54
+11333E8E0C8 113344E5438 113357C9468 11336544032 11337A89260 113386E3B2E 11339424732 11340C2B088
+113415C6C78 113423B5438 11343B5A67E 1134463533C 11345B8CFA8 11346364A32 11347594232 113484A573B
+11349BFA880 1135046543A 113517A5B3E 113527C786C 11353948B76 11354A69872 113555E6648 1135654728A
+113575C6E4E 113583B4A32 11359543D30 11360242628 11361A8946E 11362B59E6E 11363C2AE82 11364445238
+113655C6C7A 11366B89B42 113674A5C36 113684A5734 11369523E2E 11370A89668 113713E4F32 11372EBEBE6
+11373595E3E 11374969E9A 113755C6466 11377C4B68C 11378CEC6A6 11381404A32 11382CFA896 113838C8066
+113843E322A 113855E4B38 113864E5438 113874C593A 11401C9896E 11402E8B59B 11403F2CCB8 114049E5E4A
+11405733E32 114062B1D1E 11407242629 114085C4436 11409C27A4E 114102B422E 11411628A54 11412466640
+114139E855E 114148A7E58 114154E6340 11416665D50 11417544032 114182E231E 1141966382E 114203B4D36
+114213D4730 11422968252 1142359615C 114245E6B5E 114254D594A 114264A5968 1142744543C 11428687A5C
+114298A845C 1143066603E 114315C728A 114323B4D63 11433595E3E 114346E3B2E 11435665640 114369E9276
+11437665A3E 114388C7E5C 114395E7285 11440B59E72`;
+
+// Pro Acryl colors before they were matched to the maker's swatch list: SKU:old hex.
+const PRO_ACRYL_OLD = `
+MPA-002:1C1E21 MPA-003:D31C1F MPA-004:237A3B MPA-005:17509C MPA-006:F7B516 MPA-007:F0641E
+MPA-008:741C21 MPA-009:462624 MPA-010:5B2B78 MPA-011:C1267B MPA-012:4FA8DE MPA-013:4A6FA5
+MPA-014:334858 MPA-015:B5AEA3 MPA-016:5A554E MPA-017:9A6B2F MPA-018:7B5C43 MPA-019:3B2B22
+MPA-020:4D5D3B MPA-021:187B70 MPA-022:F2EBD4 MPA-023:DDD0AF MPA-024:BD8A6A MPA-025:B5BCC2
+MPA-026:C5A276 MPA-027:B86F48 MPA-028:C89B3C MPA-029:DFC98A MPA-030:686D73 MPA-031:E3BF54
+MPA-032:9A6B47 MPA-033:C8CDD1 MPA-034:122B59 MPA-035:3B1E54 MPA-036:2D3A24 MPA-037:C94B1C
+MPA-038:C88D2A MPA-039:8ED138 MPA-040:291E1B MPA-041:8B8964 MPA-042:6C4A46 MPA-043:E8B7BA
+MPA-044:4B4E52 MPA-045:9FA4A8 MPA-046:1158B5 MPA-047:B81B22 MPA-048:1E7E3E MPA-049:F2C200
+MPA-050:E85D12 MPA-051:612582 MPA-052:633822 MPA-053:1D1E21 MPA-054:15919B MPA-055:657C8C
+MPA-056:1A2430 MPA-057:182A21 MPA-058:A5C99A MPA-059:8A3E25 MPA-060:F5E487 MPA-061:A59571
+MPA-062:6E491E MPA-063:7F5977 MPA-064:F4F6F8 MPA-065:5D9B37 MPA-066:5F7F5B MPA-067:33A997
+MPA-068:7A463B MPA-069:5E1A30 MPA-070:55294E MPA-071:DF5B8C MPA-072:F2A918 MPA-073:D89E7E
+MPA-074:867F75 MPA-075:727579 MPA-200:1C1D1F MPA-201:4A3623 MPA-202:7A3E2A MPA-500:1A5BB5
+MPA-501:5E2B85 MPA-502:9E1B24 MPA-503:1B2430 MPA-504:E8A817 MPA-505:1B5E32 MPA-506:A66E5E
+MPA-507:415249 MPA-508:4D5259 MPA-509:4A472D MPA-510:7A482A MPA-511:E05A1E MPA-512:9A3D1C
+MPA-513:CC2420 MPA-514:9A9632 MPA-515:3D1E52 MPA-516:472B1E MPA-517:1C4E57 MPA-518:85909C
+MPA-519:6BA32E MPA-520:143375 MPA-521:B3892A MPA-522:0F6B75 MPA-523:222428 MPA-524:7A5424
+MPA-525:A69672 MPA-526:B84B1C MPA-527:54663E MPA-528:542038 MPA-529:8C7BA6 MPA-530:3A4A5E
+MPA-531:1E8A72 MPA-532:9C9488 MPA-533:C99672 MPA-534:B5226A MPA-535:6B8566 MPA-F01:FF2438
+MPA-F02:FF6A14 MPA-F03:E8FF1A MPA-F04:29FF38 MPA-F05:A126FF MPA-F06:FF269E MPA-S01:144D49
+MPA-S02:2A3644 MPA-S03:4B226E MPA-S04:C8DCE8 MPA-S05:B57B72 MPA-S06:415E24 MPA-S07:C2B79B
+MPA-S08:8F5848 MPA-S09:5E3D2E MPA-S10:6E1848 MPA-S11:421C3A MPA-S12:7B6767 MPA-S13:163D4A
+MPA-S14:3B2F26 MPA-S15:4A1224 MPA-S16:2C5C47 MPA-S17:D4987A MPA-S18:EFEBE0 MPA-S19:5B111C
+MPA-S20:0F4435 MPA-S21:F7F8FA MPA-S22:6B6259 MPA-S23:D8CEB2 MPA-S24:6D4C34 MPA-S25:3C3D26
+MPA-S26:7A3B1E MPA-S27:B55B2B MPA-S28:C97B3C MPA-S29:DF9D38 MPA-S30:F6E683 MPA-S31:E83B1E
+MPA-S32:C91D6E MPA-S33:38B849 MPA-S34:0E6B74 MPA-S35:1D3E9E MPA-S36:F5D61D MPA-S37:7C2B22
+MPA-S38:BA5226 MPA-S39:1B1C1E MPA-S40:685942 MPA-S41:A67A6E MPA-S42:7B8086 MPAP-002:1A1B1D
+MPAP-003:F2F3F5 MPAP-005:4A4D52 MPAP-007:2D3A24 MPAP-011:291E1B MPAP-019:7C2B22 MPAP-023:3B1E54
+MPAP-029:786A5C`;
+
+// [brand, SKU on the saved copy, old name, old hex, correct SKU]
+const OLD_COPIES = [
+  ['Vallejo', '70.936', 'Transparent Yellow', '#E6C229', '70.936'],
+  ['Vallejo', '70.938', 'Transparent Green', '#2E8C54', '70.938'],
+  ['Vallejo', '70.903', 'Umber', '#4A3828', '70.903'],
+  // The sample rack once listed this paint under another paint's number.
+  ['AK Interactive', 'AK11112', 'Dark Prussian Blue', '#08085A', 'AK11189'],
+  ...PRO_ACRYL_OLD.trim().split(/\s+/).map(e => e.split(':')).map(([sku, hex]) => ['Pro Acryl', sku, null, '#' + hex, sku]),
+  ...AK_OLD.trim().split(/\s+/).map(e => ['AK Interactive', 'AK' + e.slice(0, 5), null, '#' + e.slice(5), 'AK' + e.slice(0, 5)])
+];
+
+const bySku = new Map(MASTER_PAINTS.map(p => [`${p.brand}::${p.productNumber}`, p]));
+const fixes = new Map();
+for (const [brand, sku, name, hex, rightSku] of OLD_COPIES) {
+  const key = `${brand}::${sku}`;
+  if (!fixes.has(key)) fixes.set(key, []);
+  fixes.get(key).push({ name, hex, right: bySku.get(`${brand}::${rightSku}`) });
+}
+
+function fixPaintCopy(p) {
+  const list = p && fixes.get(`${p.brand}::${p.productNumber}`);
+  if (!list) return p;
+  const hex = String(p.hex || '').toUpperCase();
+  const fix = list.find(f => f.right && f.hex === hex && (!f.name || f.name === p.name));
+  if (!fix) return p;
+  const { name, productNumber, hex: rightHex } = fix.right;
+  return { ...p, ...(fix.name ? { name, productNumber } : {}), hex: rightHex };
+}
+
+return { fixPaintCopy };
+})();
+
 // --- Module: src/utils/paintKey.js ---
 __modules['src/utils/paintKey.js'] = (function () {
 // One key per distinct paint. Use it wherever paints are matched for ownership,
@@ -9242,6 +9722,7 @@ __modules['src/db/storage.js'] = (function () {
 // File System Access API ("Link Local Sync File")
 // ==========================================================================
 const { normalizeHex } = __modules['src/utils/color.js'];
+const { fixPaintCopy } = __modules['src/data/paintFixes.js'];
 const { mergeSyncStates, createTracker, normalizeMeta } = __modules['src/sync/engine.js'];
 const syncTracker = createTracker();
 const DB_NAME = 'SquadBenchDB';
@@ -9481,7 +9962,7 @@ function migrateStateToV2(raw) {
     paintType: inferPaintType(p),
     hex: normalizeHex(p.hex),
     stock: ['in_stock', 'low', 'out'].includes(p.stock) ? p.stock : 'in_stock'
-  }));
+  })).map(fixPaintCopy);
 
   const recipes = (Array.isArray(raw.recipes) ? raw.recipes : []).map(r => ({
     ...r,
@@ -9618,7 +10099,7 @@ function migrateStateToV2(raw) {
     paints,
     recipes,
     jobs,
-    shoppingExtras: Array.isArray(raw.shoppingExtras) ? raw.shoppingExtras : [],
+    shoppingExtras: (Array.isArray(raw.shoppingExtras) ? raw.shoppingExtras : []).map(fixPaintCopy),
     palettes,
     goals: normalizeGoals(raw.goals),
     journal: normalizeJournal(raw.journal),
@@ -10891,16 +11372,11 @@ const DEMO_ARMY = [
 // every size: [key, title, size, models, minutes a model, days since finished].
 const DEMO_FINISHED = [
   ['scouts', 'Scout Squad', 'small', 5, 142, 330],
-  ['infiltrators', 'Infiltrator Squad', 'small', 5, 126, 215],
   ['incursors', 'Incursor Squad', 'small', 5, 131, 120],
   ['intercessors', 'Intercessor Squad', 'medium', 5, 305, 300],
-  ['deathco', 'Death Company', 'medium', 5, 262, 185],
-  ['sanguinary', 'Sanguinary Guard', 'medium', 3, 248, 75],
   ['terminators', 'Terminator Squad', 'large', 5, 540, 270],
-  ['outriders', 'Outrider Squad', 'large', 3, 455, 150],
   ['aggressors', 'Aggressor Squad', 'large', 3, 470, 45],
   ['landraider', 'Land Raider Redeemer', 'xlarge', 1, 990, 240],
-  ['stormraven', 'Stormraven Gunship', 'xlarge', 1, 915, 130],
   ['predator', 'Baal Predator', 'xlarge', 1, 850, 20]
 ];
 
@@ -10938,74 +11414,50 @@ function addFinishedUnits({ folders, recipes, jobs }) {
 }
 
 // Sample armies from other games, so the sample data isn't only Warhammer.
-// Each has one scheme shared by its units. A step is [paint, technique, note];
-// paints are 'brand letter:name' from the catalog.
-const DEMO_BRANDS = { c: 'Citadel / Warhammer', v: 'Vallejo', a: 'Army Painter' };
+// Each has one preset scheme shared by its units.
 const DEMO_GAMES = [
   { key: 'clone', folderId: 'fld_sw', folder: 'Star Wars / Legion Clones', preset: 'pre_sw_clone_trooper', units: [
     { key: 'clonetroop', title: 'Phase II Clone Troopers', models: 7, points: 62, stepsDone: 2, minutes: 55,
       notes: 'White is on. Undersuit and visors next.' }
   ] },
   { key: 'empire', folderId: 'fld_sw_emp', folder: 'Star Wars / Galactic Empire', tags: ['legion', 'empire'],
-    scheme: 'Imperial Armour', parts: [
-      ['White Armour', [['c:Corax White', 'Basecoat', 'Two thin coats'], ['c:Apothecary White', 'Recess Shade', 'Only in the gaps']]],
-      ['Undersuit & Weapons', [['c:Abaddon Black', 'Basecoat', 'Joints, lenses and blasters'], ['c:Mechanicus Standard Grey', 'Edge Highlight', 'Blaster edges']]]
-    ], units: [
-      { key: 'storm', title: 'Stormtroopers', models: 7, points: 48, stepsDone: 3, minutes: 80, notes: 'Pick out the blaster edges and they are done.' },
-      { key: 'snow', title: 'Snowtroopers', models: 7, points: 52, stepsDone: 4, doneDaysAgo: 24, notes: 'Snow texture on the bases.' },
+    preset: 'pre_sw_imperial', units: [
+      { key: 'storm', title: 'Stormtroopers', models: 7, points: 48, stepsDone: 6, minutes: 80, notes: 'Pick out the blaster edges and they are done.' },
+      { key: 'snow', title: 'Snowtroopers', models: 7, points: 52, doneDaysAgo: 24, notes: 'Snow texture on the bases.' },
       { key: 'scout', title: 'Scout Troopers', models: 4, points: 40, notes: 'Still on the sprue.' }
     ] },
   { key: 'rebel', folderId: 'fld_sw_reb', folder: 'Star Wars / Rebel Alliance', tags: ['legion', 'rebels'],
-    scheme: 'Rebel Fatigues', parts: [
-      ['Fatigues', [['c:Zandri Dust', 'Basecoat', 'Trousers and shirts'], ['c:Agrax Earthshade', 'All-Over Wash', '']]],
-      ['Vests & Gear', [['c:Steel Legion Drab', 'Basecoat', 'Vests and pouches'], ['c:Rhinox Hide', 'Basecoat', 'Boots and belts']]],
-      ['Skin & Blasters', [['c:Bugmans Glow', 'Basecoat', 'Faces and hands'], ['c:Abaddon Black', 'Basecoat', 'Blasters']]]
-    ], units: [
-      { key: 'rebels', title: 'Rebel Troopers', models: 7, points: 44, stepsDone: 2, minutes: 45, notes: 'Mix up the vest colours a little.' },
+    preset: 'pre_sw_rebel', units: [
+      { key: 'rebels', title: 'Rebel Troopers', models: 7, points: 44, stepsDone: 4, minutes: 45, notes: 'Mix up the vest colours a little.' },
       { key: 'fleet', title: 'Fleet Troopers', models: 7, points: 48, notes: 'Primed grey.' },
       { key: 'commando', title: 'Rebel Commandos', models: 7, points: 60, unbuilt: true, recipe: false, notes: 'Build the sniper team separately.' }
     ] },
   { key: 'usa', folderId: 'fld_ba_us', folder: 'Bolt Action / US Army', tags: ['bolt-action', 'ww2'],
-    scheme: 'US Infantry 1944', parts: [
-      ['Uniform', [['v:English Uniform', 'Basecoat', 'Jacket'], ['v:US Field Drab', 'Basecoat', 'Trousers'], ['c:Agrax Earthshade', 'All-Over Wash', '']]],
-      ['Helmet & Kit', [['v:US Olive Drab', 'Basecoat', 'Helmet and packs'], ['v:Khaki', 'Layer', 'Webbing']]],
-      ['Skin & Weapons', [['v:Flat Flesh', 'Basecoat', ''], ['v:Flat Brown', 'Basecoat', 'Rifle stocks']]]
-    ], units: [
-      { key: 'usrifle', title: 'US Rifle Squad', models: 12, points: 132, stepsDone: 3, minutes: 100, notes: 'NCO gets a helmet stripe.' },
+    preset: 'pre_ba_us', units: [
+      { key: 'usrifle', title: 'US Rifle Squad', models: 12, points: 132, stepsDone: 5, minutes: 100, notes: 'NCO gets a helmet stripe.' },
       { key: 'usmmg', title: 'US .30 Cal Machine Gun Team', models: 3, points: 50, notes: 'Base all three on one stand.' }
     ] },
   { key: 'ger', folderId: 'fld_ba_de', folder: 'Bolt Action / German Army', tags: ['bolt-action', 'ww2'],
-    scheme: 'German Infantry Field Grey', parts: [
-      ['Uniform', [['v:German Fieldgrey', 'Basecoat', 'Tunic and trousers'], ['c:Nuln Oil', 'Recess Shade', '']]],
-      ['Helmet & Kit', [['v:German Grey', 'Basecoat', 'Helmet'], ['v:German Camo Black Brown', 'Basecoat', 'Boots and ammo pouches'], ['v:Khaki Grey', 'Layer', 'Bread bags']]],
-      ['Skin & Weapons', [['v:Flat Flesh', 'Basecoat', ''], ['v:Flat Brown', 'Basecoat', 'Rifle stocks']]]
-    ], units: [
-      { key: 'grenadier', title: 'Grenadier Squad', models: 10, points: 110, stepsDone: 7, doneDaysAgo: 52, notes: 'Varnished and based.' },
-      { key: 'mg42', title: 'MG42 Team', models: 3, points: 50, stepsDone: 1, minutes: 15, notes: '' }
+    preset: 'pre_ba_german', units: [
+      { key: 'grenadier', title: 'Grenadier Squad', models: 10, points: 110, doneDaysAgo: 52, notes: 'Varnished and based.' },
+      { key: 'mg42', title: 'MG42 Team', models: 3, points: 50, stepsDone: 2, minutes: 15, notes: '' }
     ] },
-  { key: 'brit', folderId: 'fld_ba_uk', folder: 'Bolt Action / British Army', tags: ['bolt-action', 'ww2'], units: [
-    { key: 'british', title: 'British Infantry Section', models: 10, points: 110, unbuilt: true, recipe: false, notes: 'Clean mould lines and glue heads on.' }
+  { key: 'brit', folderId: 'fld_ba_uk', folder: 'Bolt Action / British Army', tags: ['bolt-action', 'ww2'],
+    preset: 'pre_ba_british', units: [
+    { key: 'british', title: 'British Infantry Section', models: 10, points: 110, unbuilt: true, notes: 'Clean mould lines and glue heads on.' }
   ] },
   { key: 'pilgrim', folderId: 'fld_tc_pil', folder: 'Trench Crusade / Trench Pilgrims', tags: ['trench-crusade', 'pilgrims'],
-    scheme: 'Penitent Sackcloth and Rust', parts: [
-      ['Robes', [['c:Steel Legion Drab', 'Basecoat', 'Sackcloth'], ['a:Strong Tone', 'All-Over Wash', ''], ['c:Ushabti Bone', 'Drybrush', 'Frayed edges']]],
-      ['Iron & Relics', [['c:Leadbelcher', 'Basecoat', 'Armour and chains'], ['c:Ryza Rust', 'Drybrush', 'Heavy on the lower plates'], ['c:Retributor Armour', 'Layer', 'Icons and reliquaries']]],
-      ['Purity Red', [['c:Khorne Red', 'Basecoat', 'Sashes and wax seals']]]
-    ], units: [
-      { key: 'prophet', title: 'War Prophet', models: 1, points: 90, stepsDone: 4, minutes: 65, tags: ['character'], notes: 'Freehand scripture on the banner.' },
+    preset: 'pre_tc_pilgrims', units: [
+      { key: 'prophet', title: 'War Prophet', models: 1, points: 90, stepsDone: 7, minutes: 65, tags: ['character'], notes: 'Freehand scripture on the banner.' },
       { key: 'castigator', title: 'Castigator', models: 1, points: 50, notes: '' },
-      { key: 'pilgrims', title: 'Trench Pilgrims', models: 5, points: 150, stepsDone: 2, minutes: 40, notes: 'Vary the robe browns.' },
+      { key: 'pilgrims', title: 'Trench Pilgrims', models: 5, points: 150, stepsDone: 4, minutes: 40, notes: 'Vary the robe browns.' },
       { key: 'prisoners', title: 'Ecclesiastic Prisoners', models: 3, points: 60, unbuilt: true, recipe: false, notes: 'Magnetise onto movement trays?' },
       { key: 'nuns', title: 'Stigmatic Nuns', models: 2, points: 120, notes: 'Primed black.' }
     ] },
   { key: 'heretic', folderId: 'fld_tc_her', folder: 'Trench Crusade / Heretic Legion', tags: ['trench-crusade', 'heretics'],
-    scheme: 'Heretic Blackened Iron', parts: [
-      ['Greatcoats', [['c:Rhinox Hide', 'Basecoat', ''], ['c:Nuln Oil', 'All-Over Wash', '']]],
-      ['Armour', [['c:Leadbelcher', 'Basecoat', ''], ['c:Agrax Earthshade', 'All-Over Wash', 'Grimy, not shiny'], ['c:Warplock Bronze', 'Layer', 'Trim and icons']]],
-      ['Flesh & Cloth', [['c:Rakarth Flesh', 'Basecoat', 'Sickly skin'], ['c:Khorne Red', 'Basecoat', 'Banners and hoods']]]
-    ], units: [
-      { key: 'priest', title: 'Heretic Priest', models: 1, points: 80, stepsDone: 7, doneDaysAgo: 9, tags: ['character'], notes: 'Glow on the censer.' },
-      { key: 'heretics', title: 'Heretic Troopers', models: 5, points: 150, stepsDone: 2, minutes: 50, notes: 'Coats done on all five.' },
+    preset: 'pre_tc_heretic', units: [
+      { key: 'priest', title: 'Heretic Priest', models: 1, points: 80, doneDaysAgo: 9, tags: ['character'], notes: 'Glow on the censer.' },
+      { key: 'heretics', title: 'Heretic Troopers', models: 5, points: 150, stepsDone: 4, minutes: 50, notes: 'Coats done on all five.' },
       { key: 'anointed', title: 'Anointed Heavy Infantry', models: 2, points: 190, notes: '' },
       { key: 'warwolf', title: 'War Wolf Assault Beast', models: 1, points: 140, unbuilt: true, recipe: false, notes: 'Pin the legs before gluing.' }
     ] }
@@ -11015,30 +11467,27 @@ function addDemoGames({ folders, paints, recipes, jobs }, paintIdFor) {
   let age = 0;
   DEMO_GAMES.forEach(army => {
     const preset = army.preset && PRESET_RECIPES.find(r => r.presetId === army.preset);
-    const parts = preset
-      ? preset.sections.map(sec => [sec.partName, sec.steps.map(st => [st.paints, st.technique, st.note, st.medium])])
-      : army.parts || [];
+    const parts = preset ? preset.sections : [];
     if (!folders.some(f => f.id === army.folderId)) folders.push({ id: army.folderId, name: army.folder, targetPoints: 500 });
     let n = 0;
-    const sections = parts.map(([partName, list], s) => ({
+    const sections = parts.map((sec, s) => ({
       id: `sec_${army.key}_${s + 1}`,
-      partName,
-      steps: list.map(([paint, technique, note, medium]) => {
-        const refs = Array.isArray(paint) ? paint
-          : [{ brand: DEMO_BRANDS[paint[0]], name: paint.slice(2) }];
-        const components = refs.map(c => ({ paintId: paintIdFor(c), parts: c.parts || 1 }));
-        return { id: `st_${army.key}_${++n}`, paintId: components[0].paintId, components, technique, medium: medium || '', note: note || '' };
+      partName: sec.partName,
+      steps: sec.steps.map(st => {
+        const components = st.paints.map(c => ({ paintId: paintIdFor(c), parts: c.parts || 1 }));
+        return { id: `st_${army.key}_${++n}`, paintId: components[0].paintId, components,
+          technique: st.technique, medium: st.medium || '', note: st.note || '' };
       })
     }));
     const steps = sections.flatMap(sec => sec.steps);
     const recipeId = `rec_demo_${army.key}`;
     if (steps.length) {
-      recipes.push({ id: recipeId, name: preset ? preset.name : army.scheme, folderId: army.folderId,
-        tags: preset ? [...preset.tags] : [...army.tags], notes: preset ? preset.notes : '', sections });
+      recipes.push({ id: recipeId, name: preset.name, folderId: army.folderId, tags: [...preset.tags], notes: preset.notes, sections });
     }
     army.units.forEach(unit => {
       const applied = unit.recipe !== false && steps.length > 0;
-      const done = applied ? steps.slice(0, unit.stepsDone || 0) : [];
+      // A unit with a finish date has every step ticked.
+      const done = !applied ? [] : unit.doneDaysAgo ? steps : steps.slice(0, unit.stepsDone || 0);
       const finished = done.length > 0 && done.length === steps.length;
       // Older than the 40K tasks, so those stay at the top of the list.
       const at = Date.now() - 86400000 * (15 + age++);
@@ -11138,8 +11587,8 @@ function createSeedState() {
     { id: 'pnt_7', brand: 'Citadel / Warhammer', name: 'Nuln Oil', productNumber: '24-14', setName: 'Shade', paintType: 'Shade', hex: '#141414', stock: 'low' },
     { id: 'pnt_8', brand: 'Pro Acryl', name: 'Bold Titanium White', productNumber: 'MPA-001', setName: 'Core', paintType: 'Base', hex: '#FFFFFF', stock: 'in_stock' },
     { id: 'pnt_9', brand: 'Vallejo', name: 'Black', productNumber: '70.950', setName: 'Model Color', paintType: 'Base', hex: '#181818', stock: 'in_stock' },
-    { id: 'pnt_10', brand: 'AK Interactive', name: 'Dark Prussian Blue', productNumber: 'AK11112', setName: '3rd Gen', paintType: 'Base', hex: '#08085A', stock: 'in_stock' },
-    { id: 'pnt_11', brand: 'AK Interactive', name: 'Ice Yellow', productNumber: 'AK11036', setName: '3rd Gen', paintType: 'Layer', hex: '#FCEB92', stock: 'out' },
+    { id: 'pnt_10', brand: 'AK Interactive', name: 'Dark Prussian Blue', productNumber: 'AK11189', setName: '3rd Gen', paintType: 'Base', hex: '#0A0E15', stock: 'in_stock' },
+    { id: 'pnt_11', brand: 'AK Interactive', name: 'Ice Yellow', productNumber: 'AK11036', setName: '3rd Gen', paintType: 'Layer', hex: '#FAF273', stock: 'out' },
     { id: 'pnt_12', brand: 'Citadel / Warhammer', name: 'Calgar Blue', productNumber: '22-16', setName: 'Layer', paintType: 'Layer', hex: '#4272B8', stock: 'in_stock' },
     { id: 'pnt_13', brand: 'Army Painter', name: 'Army Green', productNumber: 'WP1110', setName: 'Warpaints', paintType: 'Base', hex: '#434F38', stock: 'in_stock' },
     { id: 'pnt_14', brand: 'Citadel / Warhammer', name: 'Agrax Earthshade', productNumber: '24-15', setName: 'Shade', paintType: 'Shade', hex: '#453624', stock: 'in_stock' }
@@ -11282,11 +11731,21 @@ function createSeedState() {
 
   addDemoArmy({ folders, paints, recipes, jobs });
 
+  // Example goals: one squad by a date, points by a date, and hours with no date.
+  const goal = (id, type, name, color, extra) => ({ id, type, name, color, start: isoDaysAgo(30), due: '', target: 0,
+    taskIds: [], recipeIds: [], paintIds: [], folderId: '', createdAt: Date.now() - 86400000 * 30, updatedAt: Date.now(), ...extra });
+  const goals = [
+    goal('goal_demo_squad', 'task', 'Finish the Intercessors', '#38bdf8', { taskIds: ['job_1'], due: isoDaysAgo(-30) }),
+    goal('goal_demo_points', 'points', '500 points painted', '#f59e0b', { target: 500, due: isoDaysAgo(-90) }),
+    goal('goal_demo_hours', 'time', '40 hours at the bench', '#10b981', { target: 40 })
+  ];
+
   return migrateStateToV2({
     folders,
     paints,
     recipes,
     jobs,
+    goals,
     shoppingExtras: [],
     activeTimer: null
   });
@@ -11459,9 +11918,12 @@ const store = {
     this.dropUnusedRecipePaints();
     const wasSaving = this.storageMode !== 'Session Memory';
     // Saving stamps the state before its first await, so record right after it starts.
+    const save = this.lastSave = (this.lastSave || 0) + 1;
     const saving = savePersistedState(this.state);
     this.recordUndo(opts.undo);
-    this.storageMode = await saving;
+    const mode = await saving;
+    // Saves can finish out of order: only the newest says how saving is going.
+    if (save === this.lastSave) this.storageMode = mode;
     // Warn once when saving stops working, not on every edit after that.
     if (this.storageMode === 'Session Memory' && wasSaving) {
       notice('Your changes are not being saved: this device may be out of space. Open Sync and save a sync file before closing.', 'error', { page: true });
@@ -23380,6 +23842,20 @@ function openApplyRecipeModal(recipeId) {
 // ==========================================================================
 // Starter Faction & Technique Preset Library Modal
 // ==========================================================================
+// Which categories are open, so they stay that way until the app is closed.
+const openPresetGroups = new Set();
+
+// [[game, presets]], both in alphabetical order.
+function presetGroups() {
+  const groups = new Map();
+  PRESET_RECIPES.forEach(pr => {
+    if (!groups.has(pr.game)) groups.set(pr.game, []);
+    groups.get(pr.game).push(pr);
+  });
+  const byText = (a, b) => a.localeCompare(b);
+  return [...groups.keys()].sort(byText).map(game => [game, groups.get(game).sort((a, b) => byText(a.name, b.name))]);
+}
+
 function openPresetRecipesModal(opts = {}) {
   // The color a preset step will have: your paint if you own it, else the catalog's.
   const owned = new Map(store.state.paints.map(p => [paintKey(p), p]));
@@ -23409,8 +23885,12 @@ function openPresetRecipesModal(opts = {}) {
         </div>
       </div>
 
-      <div class="row-list">
-        ${PRESET_RECIPES.map(pr => {
+      <div>
+        ${presetGroups().map(([game, list]) => `
+          <details class="rec-preset-group" data-preset-group="${esc(game)}" ${openPresetGroups.has(game) ? 'open' : ''}>
+            <summary>${icon('chevR')}<span class="rec-preset-group-name">${esc(game)}</span><span class="sub num">${list.length}</span></summary>
+            <div class="row-list">
+        ${list.map(pr => {
           const steps = pr.sections.flatMap(s => s.steps.map(st => ({ hex: stepHex(st) })));
           return `
           <div class="rec-preset">
@@ -23424,9 +23904,19 @@ function openPresetRecipesModal(opts = {}) {
             </div>
           </div>
         `; }).join('')}
+            </div>
+          </details>
+        `).join('')}
       </div>
     </div>
   `, { xl: true });
+
+  document.getElementById('modal-body').querySelectorAll('[data-preset-group]').forEach(group => {
+    group.addEventListener('toggle', () => {
+      if (group.open) openPresetGroups.add(group.dataset.presetGroup);
+      else openPresetGroups.delete(group.dataset.presetGroup);
+    });
+  });
 
   document.getElementById('modal-body').querySelectorAll('[data-load-preset]').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -24427,12 +24917,175 @@ return {
   parseCsv, jobsToCsv, planCsvImport, applyCsvImport, openCsvModal
 };
 })();
+// --- Module: src/views/benchCards.js ---
+__modules['src/views/benchCards.js'] = (function () {
+// ==========================================================================
+// Tasks: Continue painting, then a card for each unfinished goal. They slide
+// by on their own, loop without rewinding, and can be swiped or picked.
+// ==========================================================================
+const { esc, icon } = __modules['src/state/store.js'];
+
+const REST_MS = 6000;
+const GAP = 16;
+const TICK = 250;
+
+// Kept between redraws: which card is up, how long it has rested, and Pause.
+const memo = { key: 'resume', rested: 0, paused: false };
+let interval = null;
+
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function goalSlideHtml(g) {
+  return `
+    <section class="resume goal-slide" aria-label="Goal: ${esc(g.name)}" style="--c:${esc(g.color)}">
+      <button type="button" class="resume-title" data-bench-goal="${esc(g.id)}">${esc(g.name)}</button>
+      <p class="sub"><span class="goal-state ${g.st}">${g.status}</span> · ${esc(g.line)}</p>
+      <div class="progress-track"><div class="progress-fill" style="width:${g.pct}%"></div></div>
+      <p class="resume-line num">Goal · <b>${esc(g.count)}</b></p>
+      <div class="resume-cta"><button type="button" class="btn btn-secondary btn-lg" data-bench-goal="${esc(g.id)}">View goal</button></div>
+    </section>`;
+}
+
+// With no unfinished goal, this is only the Continue painting card.
+function benchHtml(resume, goals) {
+  if (!goals.length) return resume;
+  const slides = [{ key: 'resume', name: 'Continue painting', html: resume },
+    ...goals.map(g => ({ key: g.id, name: `goal: ${g.name}`, html: goalSlideHtml(g) }))];
+  if (!slides.some(s => s.key === memo.key)) Object.assign(memo, { key: 'resume', rested: 0 });
+  return `
+    <div class="bench-cards" role="group" aria-roledescription="carousel" aria-label="Continue painting and goals">
+      <div class="bench-view">
+        ${slides.map(s => `<div class="bench-slide${s.key === memo.key ? ' is-on' : ''}" data-bench-key="${esc(s.key)}">${s.html}</div>`).join('')}
+      </div>
+      <div class="bench-nav">
+        ${slides.map(s => `<button type="button" class="bench-dot" data-bench-dot="${esc(s.key)}" aria-label="Show ${esc(s.name)}" aria-current="${s.key === memo.key}"><span></span></button>`).join('')}
+        <button type="button" class="bench-pause" data-bench-pause></button>
+      </div>
+    </div>`;
+}
+
+function bindBench(root) {
+  clearInterval(interval);
+  const box = root.querySelector('.bench-cards');
+  if (!box) return;
+  const view = box.querySelector('.bench-view');
+  const slides = [...box.querySelectorAll('.bench-slide')];
+  const dots = [...box.querySelectorAll('.bench-dot')];
+  const pauseBtn = box.querySelector('[data-bench-pause]');
+  let at = Math.max(0, slides.findIndex(s => s.dataset.benchKey === memo.key));
+  let held = false, hovered = false, drag = null, settle = null, swallowClick = false;
+
+  const span = () => view.clientWidth + GAP;
+  const wrap = i => (i + slides.length) % slides.length;
+  const place = (slide, x) => { slide.style.transform = x ? `translateX(${x}px)` : ''; };
+
+  function rest() {
+    clearTimeout(settle);
+    slides.forEach((s, i) => { s.classList.remove('is-moving'); s.classList.toggle('is-on', i === at); place(s, 0); });
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === at)));
+  }
+
+  // Slide `to` in from the right (dir 1) or left (dir -1), starting `offset`
+  // pixels into the move when a finger has already dragged part of the way.
+  function go(to, dir, offset = 0) {
+    memo.rested = 0;
+    if (to === at) return rest();
+    const from = slides[at], next = slides[to], w = span();
+    rest();
+    at = to;
+    memo.key = next.dataset.benchKey;
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === at)));
+    if (calm()) return rest();
+    from.classList.add('is-on');
+    place(from, offset);
+    next.classList.add('is-on');
+    place(next, dir * w + offset);
+    void view.offsetWidth; // start from here, then animate
+    from.classList.add('is-moving');
+    next.classList.add('is-moving');
+    place(from, -dir * w);
+    place(next, 0);
+    settle = setTimeout(rest, 600);
+  }
+
+  function labelPause() {
+    pauseBtn.innerHTML = icon(memo.paused ? 'play' : 'pause');
+    pauseBtn.setAttribute('aria-label', memo.paused ? 'Play the cards' : 'Pause the cards');
+    pauseBtn.title = memo.paused ? 'Play' : 'Pause';
+  }
+  labelPause();
+  pauseBtn.addEventListener('click', () => { memo.paused = !memo.paused; memo.rested = 0; labelPause(); });
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i, i > at ? 1 : -1)));
+  box.querySelectorAll('[data-bench-goal]').forEach(b => b.addEventListener('click',
+    () => __modules['src/views/goalsView.js'].openGoalDetail(b.dataset.benchGoal)));
+
+  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hovered = true; });
+  box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hovered = false; memo.rested = 0; } });
+
+  view.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    held = true;
+    swallowClick = false;
+    memo.rested = 0;
+    if (e.pointerType !== 'mouse') drag = { x: e.clientX, y: e.clientY, dx: 0, on: false };
+  });
+  view.addEventListener('pointermove', e => {
+    if (!drag || !e.isPrimary) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.on) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+      drag.on = true;
+      rest();
+      view.setPointerCapture(e.pointerId);
+    }
+    drag.dx = dx;
+    const side = dx < 0 ? 1 : -1;
+    slides.forEach((s, i) => { s.classList.toggle('is-on', i === at || i === wrap(at + side)); place(s, 0); });
+    place(slides[at], dx);
+    place(slides[wrap(at + side)], side * span() + dx);
+  });
+  const release = e => {
+    held = false;
+    memo.rested = 0;
+    const d = drag;
+    drag = null;
+    if (!d?.on) return;
+    swallowClick = true; // a swipe that ends on a button is not a tap
+    const dir = d.dx < 0 ? 1 : -1;
+    if (e.type === 'pointerup' && Math.abs(d.dx) > 45) go(wrap(at + dir), dir, d.dx);
+    else rest();
+  };
+  view.addEventListener('pointerup', release);
+  view.addEventListener('pointercancel', release);
+  view.addEventListener('click', e => {
+    if (!swallowClick) return;
+    swallowClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  interval = setInterval(() => {
+    if (!box.isConnected) return clearInterval(interval);
+    // Wait while anyone is using the cards, or they can't be seen.
+    const busy = memo.paused || held || hovered || calm() || document.hidden || !box.offsetParent
+      || box.querySelector(':focus-visible')
+      || !document.getElementById('modal-root').classList.contains('hidden')
+      || !document.getElementById('desk-overlay-root').classList.contains('hidden');
+    if (busy) { memo.rested = 0; return; }
+    memo.rested += TICK;
+    if (memo.rested >= REST_MS) go(wrap(at + 1), 1);
+  }, TICK);
+}
+
+return { benchHtml, bindBench };
+})();
 // --- Module: src/views/catalogView.js ---
 __modules['src/views/catalogView.js'] = (function () {
 // ==========================================================================
 // Catalog View, Job Detail Studio, Batch Assembly-Line Matrix, Sub-Assemblies,
 // Photo Studio Lightbox (Value Filters, Pins, Eyedropper Triad, Wipe Slider),
 // ==========================================================================
+const benchCards = __modules['src/views/benchCards.js'];
 const { SIZES, DEFAULT_SIZE, sizeOf } = __modules['src/utils/paintTimes.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color.js'];
@@ -24497,24 +25150,15 @@ function resumeHtml() {
   const info = __modules['src/views/deskMode.js'].getDeskStepInfo(job.id);
   const step = info?.step;
   const out = step ? step.info.outPaints || [] : [];
-  const n = job.modelCount ?? 1;
   return `
     <section class="resume" aria-label="Continue painting" data-resume="${esc(job.id)}">
-      <p class="eyebrow">${timing ? '<span class="pulse-dot"></span>' : ''}${eyebrow}</p>
       <button type="button" class="resume-title" data-open-job="${esc(job.id)}">${esc(job.title)}</button>
-      <p class="sub">${esc(store.getFolderName(job.folderId))} · ${plural(n, 'model')}</p>
+      <p class="sub">${timing ? '<span class="pulse-dot"></span> ' : ''}${eyebrow}${step ? ` · <span class="num">Step ${info.idx + 1} of ${info.steps.length}</span>` : ''}</p>
       ${info ? jobRibbonHtml(job, { nowIdx: info.idx }) : ''}
-      ${step ? `
-        <div class="resume-step">
-          <div class="resume-step-text">
-            <p class="resume-paint">${esc(step.info.label)}</p>
-            <p class="sub">${esc([step.step.technique, step.partName].filter(Boolean).join(', '))}</p>
-          </div>
-          <p class="resume-meta num">Step ${info.idx + 1} of ${info.steps.length}</p>
-        </div>
-        ${out.length ? `<p class="resume-warn">${icon('alert')}${esc(out[0].name)} is out of stock</p>` : ''}`
-      : info ? '<p class="resume-note">Every step is checked off. Open the task to mark it complete.</p>'
-      : '<p class="resume-note">No recipe yet. Open the task to attach one and get a step-by-step list.</p>'}
+      ${out.length ? `<p class="resume-line warn">${icon('alert')}<span class="truncate">${esc(out[0].name)} is out of stock</span></p>`
+      : step ? `<p class="resume-line"><b>${esc(step.info.label)}</b> ${esc([step.step.technique, step.partName].filter(Boolean).join(', '))}</p>`
+      : info ? '<p class="resume-line">All steps done. Open it to mark it complete.</p>'
+      : '<p class="resume-line">No recipe yet. Open the task to add one.</p>'}
       <div class="resume-cta">
         <button type="button" class="btn btn-primary btn-lg" data-start-painting="${esc(job.id)}">${icon('play')}${timing ? 'Back to the desk' : 'Start painting'}</button>
         ${step ? `<button type="button" class="btn btn-secondary btn-lg icon-btn" data-home-step-done="${esc(job.id)}" aria-label="Mark ${esc(step.info.label)} done" title="Mark this step done">${icon('check')}</button>` : ''}
@@ -24702,7 +25346,7 @@ function renderCatalogView() {
   root.innerHTML = `
     <div class="home" data-home-view="${store.homeSub}">
       <div class="home-bench">
-        ${resumeHtml()}
+        ${store.homeSub === 'jobs' ? benchCards.benchHtml(resumeHtml(), __modules['src/views/goalsView.js'].benchGoals()) : resumeHtml()}
       </div>
 
       <div class="home-list">
@@ -24794,6 +25438,7 @@ function renderCatalogView() {
     if (host) __modules['src/views/goalsView.js'].renderGoalsScreen(host);
   }
   bindHomeEvents(root);
+  benchCards.bindBench(root);
   restoreArmyStrip(root, store.catalogFilters.folder, homeStrip);
   root.querySelectorAll('[data-clear-filter]').forEach(btn => btn.addEventListener('click', () => {
     store.catalogFilters[btn.dataset.clearFilter] = 'all';
@@ -27923,15 +28568,33 @@ function summary() {
   return { active: infos.length, behind, nextDue: next ? next.f.dueDay : null };
 }
 
-function goalCard(i) {
-  const { g, f } = i, p = f.progress, pct = Math.round(p.fraction * 100);
+function goalSummaryLine(i, weekday = 'short') {
+  const { g, f } = i;
   const st = g.completedAt ? 'done' : f.state;
-  const due = () => fmtDay(f.dueDay, { weekday: 'short', month: 'short', day: 'numeric' });
+  const due = () => fmtDay(f.dueDay, { weekday, month: 'short', day: 'numeric' });
   let line;
   if (st === 'done') line = `Finished ${g.completedAt ? fmtDay(dayIndex(g.completedAt)) : ''}`;
   else if (st === 'risk') line = f.overdue ? `${days(f.lateDays)} past due (${due()})` : `Due ${due()}, projected ${fmtDay(f.projectedDay)}`;
   else if (f.dueDay !== null) line = `Due ${due()}` + (f.earlyDays > 0 ? `, ahead by ${days(f.earlyDays)}` : f.projectedDay === null ? ', no forecast yet' : '');
   else line = f.projectedDay !== null ? `Projected about ${fmtDay(f.projectedDay)}` : 'No forecast yet';
+  return { st, line };
+}
+
+// Unfinished goals for the cards beside Continue painting: soonest date first,
+// then the open-ended ones.
+function benchGoals() {
+  return goals().filter(g => !g.completedAt).map(g => infoFor(g)).filter(i => i.f.state !== 'done')
+    .sort((a, b) => (a.f.dueDay ?? Infinity) - (b.f.dueDay ?? Infinity))
+    .map(i => {
+      const { st, line } = goalSummaryLine(i, undefined);
+      return { id: i.g.id, name: i.g.name, color: i.g.color, st, status: STATUS_TEXT[st], line,
+        pct: Math.round(i.f.progress.fraction * 100), count: goalLabel(i.g, i.f.progress) };
+    });
+}
+
+function goalCard(i) {
+  const { g, f } = i, p = f.progress, pct = Math.round(p.fraction * 100);
+  const { st, line } = goalSummaryLine(i);
   return `<div class="card card-hover goal-card" data-goal-open="${esc(g.id)}" role="button" tabindex="0">
     <div class="goal-top"><span class="goal-icon">${typeIcon(g)}</span>
       <div class="goal-t"><b>${esc(g.name)}</b><p class="goal-status"><span class="goal-state ${st}">${STATUS_TEXT[st]}</span> · ${esc(line)}</p></div></div>
@@ -28192,7 +28855,7 @@ function openGoalSheet(id, startType = 'task') {
   draw();
 }
 
-return { renderGoalsScreen, summary, openGoalSheet };
+return { renderGoalsScreen, summary, openGoalSheet, openGoalDetail, benchGoals };
 })();
 // --- Module: src/views/paintTimesView.js ---
 __modules['src/views/paintTimesView.js'] = (function () {

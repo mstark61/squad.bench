@@ -17,7 +17,8 @@ const testHtml = join(workDir, 'index.html');
 writeFileSync(testHtml, readFileSync(INDEX_HTML, 'utf8').replace(
   'const __modules = Object.create(null);',
   'const __modules = Object.create(null); window.__modules = __modules;'
-));
+// Start without the sample goals: these tests add their own.
+).replace('    goals,\n    shoppingExtras', '    shoppingExtras'));
 const APP_URL = pathToFileURL(testHtml).href;
 
 let browser;

@@ -404,7 +404,7 @@ Opens from the **Session** tab or `S` / `T`. You pick a color or a task, and the
   - Recipes are **grouped by folder** (e.g. by army). Tap a group's header to fold it; groups always open while you search.
   - Each recipe shows the name, a strip of its paints in order, part and step counts, **Used by N** (tasks that use the recipe) and **N out** when a paint is out of stock.
   - Tap a recipe to open it. On computers the list stays beside the open recipe.
-- **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes, synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete).
+- **Sub-tabs** (segmented tabs, without counts): **Recipes**, **Palettes** (saved palettes, synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete) and **Wizard** (see Recipe Wizard below).
 - **Header buttons**:
   - **+ New recipe** creates a blank recipe and opens it. **Preset schemes** and **Recipe from photo** are also buttons under the search box. The **Tools** tab has: **Paste / write recipe** , 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (46), and ⬆ **Import scheme file**.
 - Other recipe tools are on the **Tools** tab (see §10).
@@ -416,6 +416,20 @@ Opens from the **Session** tab or `S` / `T`. You pick a color or a task, and the
   - **Apply to a task**.
   - **Parts**: Collapse all / Expand all. Each part card has a caret, its name, a dot for each step's colour (tap a dot to change that step's paint), and a ⋯ menu with Move part up / Move part down, Move to top / Move to bottom (each shown only where it applies) and Remove part. On desktop, drag a part by its grip (left of the caret) to drop it above or below another part. Collapse all first to see every part at once.
   - At the bottom: **+ Add part** and **Copy a part from…** (copies parts from any other recipe).
+
+**Recipe Wizard** (Recipes › Wizard)
+- Builds a new recipe from two choices: which parts you're painting, and a base color for each.
+- **Parts:** tap names such as Armor, Trim, Cloak or Skin in the order you'll paint them, or type your own.
+- **Colors:** tap a color (Red to White, plus Flesh, Gold and Silver) and then a paint, or search every paint by name. Your own paints are listed first. A **Brand** menu picks whose catalog paints are shown.
+- **Flesh** lists every paint with "flesh" in its name, including contrast paints but not washes or dry paints: yours and the chosen brand's first, other brands under **Show more**. A part named Skin opens there.
+- The shade and highlight appear at once, from general color rules (never copied from a preset):
+  - Shades are darker and duller. Highlights are lighter, leaning toward yellow for reds and oranges and toward cyan for greens, blues and purples.
+  - Metals and bone colors are shaded with a wash. Black gets two highlights instead of a shade.
+  - A paint you own is used when it's close, or a mix of the base with one of yours. Otherwise a paint to buy is shown, from the base paint's brand when it has one close enough.
+- Tap any swatch to change it, or leave the step out.
+- Each part has its own **Simple** (basecoat, shade, highlight) or **Detailed** (adds a layer) switch, on the Colors and Review screens.
+- **Review:** name the recipe and pick a folder. Paints you don't own go on the shopping list unless you tick **I already own them**.
+- **Save recipe** opens it in the editor. **Save and apply to a task** also asks which task.
 
 **Quick-add bar (on each part)**
 - Typeahead that searches up to 6 paints in your rack and 5 Master Catalog paints you don't own.
@@ -435,7 +449,7 @@ Opens from the **Session** tab or `S` / `T`. You pick a color or a task, and the
 - After each add, focus returns to the input so you can keep typing.
 
 **Step rows**
-- Each step is one row: number, swatch (overlapping swatches for a mix), the paint name (a mix reads "2 Calgar Blue + 1 Bold Titanium White"), the technique, then the note on its own line. Long names and notes wrap. An **Out** tag shows when the step uses an out-of-stock paint.
+- Each step is one row: number, swatch (the blended color for a mix), the paint name (a mix reads "2 Calgar Blue + 1 Bold Titanium White"), the technique, then the note on its own line. Long names and notes wrap. An **Out** tag shows when the step uses an out-of-stock paint.
 - Tap a row to edit it in place; tap again to close it. The editor has:
   - Each paint with its parts input and paint picker. A paint shows **Out of stock** only when it is out; in-stock paints show no label. ✕ removes a paint from a mix.
   - A swap button beside each paint lists similar in-stock paints from your rack, and can swap it in the recipe's other steps too.

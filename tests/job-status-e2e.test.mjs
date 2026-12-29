@@ -41,8 +41,8 @@ test('a task with a recipe lists its Parts plus Complete and saves a part key', 
   const info = await page.evaluate(() => {
     const { store } = window.__modules['src/state/store.js'];
     const job = store.state.jobs.find(j => (j.appliedRecipeIds || []).length);
-    const rec = store.state.recipes.find(r => r.id === job.appliedRecipeIds[0]);
-    return { id: job.id, parts: rec.sections.map(s => s.partName), secId: rec.sections[1].id };
+    const sections = job.appliedRecipeIds.flatMap(id => store.state.recipes.find(r => r.id === id).sections);
+    return { id: job.id, parts: sections.map(s => s.partName), secId: sections[1].id };
   });
   await page.locator(`[data-open-job="${info.id}"]`).first().click();
   const sel = page.locator('#jm-status');

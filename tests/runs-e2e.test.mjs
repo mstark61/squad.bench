@@ -37,6 +37,8 @@ async function open() {
   await page.evaluate(async () => {
     const s = window.__modules['src/state/store.js'].store;
     const a = s.state.jobs.find(j => j.id === 'job_1');
+    // The sample squad has models ticked and time logged already; these runs count from none.
+    Object.assign(a, { batchMatrix: {}, batchDoneAt: {}, timeLogs: [], stepSamples: [] });
     s.state.jobs.push({ ...structuredClone(a), id: 'job_beta', title: 'Squad Beta', modelCount: 10,
       completedSteps: ['st_u1', 'st_u2', 'st_u3'], batchMatrix: { st_u4: [0, 1] }, timeLogs: [] });
     await s.persist();

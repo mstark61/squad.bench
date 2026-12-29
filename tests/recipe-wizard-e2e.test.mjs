@@ -183,3 +183,35 @@ test('typing a color in the search suggests paints of that color', async () => {
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the brand menu starts on Any brand and picking one shows only that brand', async () => {
+  const { context, page, errors } = await openWizard();
+  await page.locator('[data-wz-part="Cloak"]').click();
+  await page.locator('[data-wz-go="colors"]').click();
+  const menu = page.locator('.wz-chooser [data-wz-brand]');
+  assert.equal(await menu.locator('option:checked').textContent(), 'Any brand');
+  const brands = () => page.locator('.wz-paint-text .sub').allTextContents();
+  await page.locator('.wz-chooser [data-wz-search]').fill('reddish purple');
+  assert.ok(new Set(await brands()).size > 1);
+
+  // The menu itself is left in place: replacing it makes iOS open it again.
+  await menu.evaluate(el => { el.dataset.same = '1'; });
+  await menu.selectOption('Army Painter');
+  assert.equal(await menu.getAttribute('data-same'), '1');
+  assert.ok((await brands()).every(b => b.startsWith('Army Painter')), (await brands()).join());
+  assert.equal(await page.locator('.wz-group').first().textContent(), 'Army Painter colors like reddish purple');
+  await page.locator('.wz-chooser [data-wz-search]').fill('vallejo dark red');
+  assert.match(await page.locator('.wz-none').textContent(), /No Army Painter paint .*Try Any brand/);
+
+  // Color taps and the step swaps keep to the brand too.
+  await page.locator('[data-wz-family="red"]').click();
+  assert.ok((await brands()).every(b => b.startsWith('Army Painter')), (await brands()).join());
+  await page.locator('.wz-paint').first().click();
+  await page.locator('[data-wz-open="highlight1"]').click();
+  assert.equal(await menu.locator('option:checked').textContent(), 'Army Painter');
+  assert.ok((await brands()).every(b => b.startsWith('Army Painter')), (await brands()).join());
+  await menu.selectOption('');
+  assert.ok((await brands()).length > 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

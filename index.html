@@ -22643,7 +22643,10 @@ function newPart(name) {
 const includeLow = () => RT.loadMatchPrefs().includeLow;
 const ownedKeys = () => new Set(RT.ownedPaints(includeLow()).map(paintKey));
 
-// The brand to show and buy from first: what you last picked, else the one you own most.
+// The brand dropdown: one brand's paints only, or '' for any brand.
+const fromBrand = p => !draft.brand || p.brand === draft.brand;
+
+// The brand to show and buy from first: the one you picked, else the one you own most.
 function preferredBrand() {
   if (draft.brand) return draft.brand;
   const counts = new Map();
@@ -22711,9 +22714,9 @@ function familyPaints(part) {
   const flesh = part.family === 'flesh';
   const rank = p => (p.brand === brand ? 0 : 2) + (flesh || p.paintType === 'Base' || p.paintType === 'Metallic' ? 0 : 1);
   const inOrder = (a, b) => rank(a) - rank(b) || a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name);
-  const shop = MASTER_PAINTS.filter(p => (flesh || p.brand === brand) && inFamily(p)).sort(inOrder);
+  const shop = MASTER_PAINTS.filter(p => fromBrand(p) && inFamily(p)).sort(inOrder);
   return {
-    mine: RT.ownedPaints(includeLow()).filter(inFamily).sort(inOrder),
+    mine: RT.ownedPaints(includeLow()).filter(p => fromBrand(p) && inFamily(p)).sort(inOrder),
     bases: shop.filter(p => rank(p) === 0),
     rest: shop.filter(p => rank(p) !== 0)
   };
@@ -22723,7 +22726,7 @@ function familyPaints(part) {
 function searchGroups(part, query) {
   const brand = preferredBrand();
   const rack = [...store.state.paints].sort((a, b) => a.name.localeCompare(b.name));
-  const all = uniquePaints([rack, brandFirst(brand)]);
+  const all = uniquePaints([rack, brandFirst(brand)]).filter(fromBrand);
   const allowed = part.open === 'base' ? p => canBeBase(p) || isFleshPaint(p) : () => true;
   const byName = all.filter(textMatch(query)).filter(allowed).slice(0, 20);
   const q = parseColorQuery(query);
@@ -22743,7 +22746,7 @@ function searchGroups(part, query) {
     .slice(0, 8).map(x => x.p);
   if (!byColor.length) return [{ title: '', paints: byName }];
   const shown = new Set(byColor.map(paintKey));
-  return [{ title: `Colors like ${q.label}`, paints: byColor },
+  return [{ title: `${draft.brand ? `${draft.brand} colors` : 'Colors'} like ${q.label}`, paints: byColor },
     { title: 'By name', paints: byName.filter(p => !shown.has(paintKey(p))).slice(0, 10) }];
 }
 
@@ -22761,7 +22764,7 @@ function chooserPaints(part) {
   }
   const step = partSteps(part).find(s => s.key === part.open);
   if (!step) return [];
-  const pool = uniquePaints([RT.ownedPaints(includeLow()), brandFirst(part.base.brand)]);
+  const pool = uniquePaints([RT.ownedPaints(includeLow()), brandFirst(part.base.brand)]).filter(fromBrand);
   const best = s => rankStep(s, part.base, pool).slice(0, 6).map(r => r.paints[0].paint);
   // A shade can be a wash or a darker paint: offer both, the suggested kind first.
   if (step.role !== 'shade') return best(step);
@@ -22780,7 +22783,13 @@ function chooserListHtml(part) {
   const list = chooserPaints(part);
   const keys = ownedKeys();
   if (!list.length) {
-    return `<p class="sub wz-none">${part.query.trim() ? 'No paint by that name or color.' : part.family ? 'No paints in this color. Try another brand or search.' : 'Tap a color, or search by name.'}</p>`;
+    const from = draft.brand ? `${esc(draft.brand)} ` : '';
+    const wider = draft.brand ? ' Try Any brand.' : '';
+    const none = part.query.trim() ? `No ${from}paint by that name or color.${wider}`
+      : part.open !== 'base' ? `No ${from}paint suits this step.${wider}`
+      : part.family ? `No ${from}paints in this color.${wider || ' Try a search.'}`
+      : 'Tap a color, or search by name.';
+    return `<p class="sub wz-none">${none}</p>`;
   }
   let more = '';
   if (part.open === 'base' && !part.query.trim() && !part.more) {
@@ -22803,8 +22812,8 @@ function chooserHtml(part) {
       `<button type="button" class="wz-family" data-wz-family="${f.value}" data-wz-key="f${part.id}-${f.value}" aria-pressed="${part.family === f.value && !part.query}"><i style="background:${f.hex};"></i>${f.label}</button>`).join('')}</div>` : ''}
     <div class="wz-find">
       <input type="search" class="input input-sm" data-wz-search data-wz-key="q${part.id}" value="${esc(part.query)}" placeholder="Name or color" aria-label="Search by paint name or color" autocomplete="off" />
-      ${isBase ? `<select class="select select-sm" data-wz-brand data-wz-key="b${part.id}" aria-label="Brand">${[...new Set(MASTER_PAINTS.map(p => p.brand))].map(b =>
-        `<option value="${esc(b)}" ${preferredBrand() === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>` : ''}
+      <select class="select select-sm" data-wz-brand data-wz-key="b${part.id}" aria-label="Brand">${['', ...new Set(MASTER_PAINTS.map(p => p.brand))].map(b =>
+        `<option value="${esc(b)}" ${draft.brand === b ? 'selected' : ''}>${esc(b || 'Any brand')}</option>`).join('')}</select>
     </div>
     <div class="wz-list">${chooserListHtml(part)}</div>
     ${isBase ? '' : `<button type="button" class="btn btn-sm btn-ghost" data-wz-skip>Leave this step out</button>`}
@@ -22999,7 +23008,6 @@ function bindWizard({ onSaved }) {
         part.base = paint;
         part.swaps = {};
         part.family = part.family === 'flesh' && isFleshPaint(paint) ? 'flesh' : colorFamily(paint);
-        draft.brand = paint.brand;
         const next = openNext();
         redraw();
         if (next) root.querySelector(`[data-wz-card="${next.id}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -23035,16 +23043,23 @@ function bindWizard({ onSaved }) {
     redraw();
     root.querySelector('[data-wz-own-part]')?.focus({ preventScroll: true });
   };
+  const redrawList = el => {
+    el.closest('.wz-chooser').querySelector('.wz-list').innerHTML = chooserListHtml(partOf(el));
+  };
   // Typing redraws only the list, so the keyboard stays up.
   root.oninput = e => {
     if (e.target.matches('[data-wz-search]')) {
-      const part = partOf(e.target);
-      part.query = e.target.value;
-      e.target.closest('.wz-chooser').querySelector('.wz-list').innerHTML = chooserListHtml(part);
+      partOf(e.target).query = e.target.value;
+      redrawList(e.target);
     } else if (e.target.matches('[data-wz-name]')) draft.name = e.target.value;
   };
   root.onchange = e => {
-    if (e.target.matches('[data-wz-brand]')) { draft.brand = e.target.value; redraw(); }
+    // Redrawing the dropdown itself would make iOS open it a second time.
+    if (e.target.matches('[data-wz-brand]')) {
+      draft.brand = e.target.value;
+      partOf(e.target).more = false;
+      redrawList(e.target);
+    }
     else if (e.target.matches('[data-wz-folder]')) draft.folderId = e.target.value;
     else if (e.target.matches('[data-wz-have]')) { draft.own = e.target.checked; redraw(); }
   };

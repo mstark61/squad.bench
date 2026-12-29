@@ -407,7 +407,7 @@ Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` 
   - Tap a recipe to open it. On computers the list stays beside the open recipe.
 - **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes) (synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete).
 - **Header buttons**:
-  - **+ New recipe** creates a blank recipe and opens it. **Preset schemes** and **Recipe from photo** are also buttons under the search box. The **Tools** tab has: **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (44), and ⬆ **Import scheme file**.
+  - **+ New recipe** creates a blank recipe and opens it. **Preset schemes** and **Recipe from photo** are also buttons under the search box. The **Tools** tab has: **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (45), and ⬆ **Import scheme file**.
 - **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §10).
 - **Recipe screen**, top to bottom (one layout that fits a phone, tablet or computer):
   - **‹ Recipes** goes back to the list, next to the recipe's folder.

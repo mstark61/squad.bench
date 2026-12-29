@@ -6657,6 +6657,43 @@ const PRESET_RECIPES = [
         ]
       }
     ]
+  },
+  {
+    presetId: 'pre_ba_british',
+    game: 'Bolt Action',
+    system: 'Bolt Action',
+    name: 'British Infantry 1944',
+    tags: ['bolt-action', 'ww2', 'british-army'],
+    notes: 'Brown khaki battledress with paler webbing and a green-brown helmet. Keep the webbing lighter than the uniform so it stands out.',
+    sections: [
+      {
+        partName: 'Battledress',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'English Uniform', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Blouse and trousers' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Agrax Earthshade', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Folds, seams and around the webbing' },
+          { paints: [{ brand: 'Vallejo', name: 'English Uniform', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds on sleeves and legs' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Collar, pocket flaps and knees' }
+        ]
+      },
+      {
+        partName: 'Helmet & Webbing',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'Russian Uniform', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Helmet and netting' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Webbing, pouches and gaiters' },
+          { paints: [{ brand: 'Vallejo', name: 'Green Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Strap edges and helmet rim' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rhinox Hide', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Boots' }
+        ]
+      },
+      {
+        partName: 'Skin & Weapons',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'Flat Flesh', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Face and hands' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Eye sockets and fingers' },
+          { paints: [{ brand: 'Vallejo', name: 'Flat Brown', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Rifle stocks' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Barrels and bayonets' }
+        ]
+      }
+    ]
   }
 ];
 
@@ -11404,8 +11441,9 @@ const DEMO_GAMES = [
       { key: 'grenadier', title: 'Grenadier Squad', models: 10, points: 110, doneDaysAgo: 52, notes: 'Varnished and based.' },
       { key: 'mg42', title: 'MG42 Team', models: 3, points: 50, stepsDone: 2, minutes: 15, notes: '' }
     ] },
-  { key: 'brit', folderId: 'fld_ba_uk', folder: 'Bolt Action / British Army', tags: ['bolt-action', 'ww2'], units: [
-    { key: 'british', title: 'British Infantry Section', models: 10, points: 110, unbuilt: true, recipe: false, notes: 'Clean mould lines and glue heads on.' }
+  { key: 'brit', folderId: 'fld_ba_uk', folder: 'Bolt Action / British Army', tags: ['bolt-action', 'ww2'],
+    preset: 'pre_ba_british', units: [
+    { key: 'british', title: 'British Infantry Section', models: 10, points: 110, unbuilt: true, notes: 'Clean mould lines and glue heads on.' }
   ] },
   { key: 'pilgrim', folderId: 'fld_tc_pil', folder: 'Trench Crusade / Trench Pilgrims', tags: ['trench-crusade', 'pilgrims'],
     preset: 'pre_tc_pilgrims', units: [

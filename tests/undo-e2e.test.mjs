@@ -66,7 +66,8 @@ test('a step done and an achievement unlock raise no pop-ups', async () => {
   await page.evaluate(async () => {
     const { store } = window.__modules['src/state/store.js'];
     const { MASTER_PAINTS } = window.__modules['src/data/masterPaints.js'];
-    for (let i = 0; i < 60; i++) store.state.paints.push({ ...MASTER_PAINTS[i * 20], id: `t${i}`, stock: 'in_stock' });
+    // Enough to pass the next rack milestone above what the sample data already holds
+    for (let i = 0; i < 200; i++) store.state.paints.push({ ...MASTER_PAINTS[i * 10], id: `t${i}`, stock: 'in_stock' });
     await store.persist();
     store.notify();
   });

@@ -227,7 +227,7 @@ A task opens in a panel: from the right on computers, full height from the botto
 - **Measured step times**: lists the per-step timing samples recorded during timed sessions, with inline **Edit** (override minutes) and **Exclude / Include** (both undoable).
 
 **Steps tab**
-- **Linked Paints (N)**: linked paints show inline as removable chips, with a recipe icon on paints an attached recipe also uses. The button opens a paint picker with search and brand filter, to link or unlink paints for the task, and a **Save as recipe** action that turns the linked paints into a new recipe.
+- **Linked Paints (N)** (only on a task with no recipe; with a recipe, the checklist below lists the paints): linked paints show inline as removable chips. The button opens a paint picker with search and brand filter, to link or unlink paints for the task, and a **Save as recipe** action that turns the linked paints into a new recipe.
 - Attach saved recipes. Attached recipes show as removable chips.
 - **Checklist**: every step from every attached recipe in one list, with swatch, technique and note. One tick per step covers the whole squad, whatever its model count. The checklist, the desk and the paint strip all share the same data.
 

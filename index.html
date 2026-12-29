@@ -648,9 +648,6 @@ button.resume-title:hover { color: var(--accent-text); }
 .jm-chip button { flex: none; width: 38px; height: 40px; display: grid; place-items: center; color: var(--text-muted); border-radius: 11px; }
 .jm-chip button:hover { color: var(--bad-t); }
 .jm-chip .ico { width: 15px; height: 15px; }
-.jm-from { display: inline-flex; color: var(--text-muted); }
-.jm-legend { display: flex; align-items: center; gap: 6px; }
-.jm-legend .ico { width: 15px; height: 15px; }
 .jm-attach { display: flex; gap: 8px; }
 .jm-attach > .select, .jm-attach > .input { flex: 1; min-width: 0; }
 .jm-part .group-head { margin-bottom: 4px; }
@@ -25920,7 +25917,6 @@ function jmStepsHtml(job) {
   const applied = (job.appliedRecipeIds || [])
     .map(rid => store.state.recipes.find(r => r.id === rid))
     .filter(Boolean);
-  const recipePaintIds = recipePaintIdSet(applied);
   const flatSteps = store.getFlattenedJobSteps(job);
   const subs = job.subAssemblies || [];
 
@@ -25943,6 +25939,7 @@ function jmStepsHtml(job) {
       ${flatSteps.length ? renderStepChecklistHtml(job, flatSteps) : ''}
     </section>
 
+    ${applied.length ? '' : `
     <section id="jm-linked-paints" class="jm-sec">
       <div class="section-head">
         <h3 class="section-title">Linked paints <span class="count">${paints.length}</span></h3>
@@ -25950,20 +25947,15 @@ function jmStepsHtml(job) {
       </div>
       ${paints.length ? `
         <div class="jm-chips">
-          ${paints.map(p => {
-            const fromRecipe = recipePaintIds.has(p.id);
-            return `
-            <span class="jm-chip" data-linked-paint="${esc(p.id)}" title="${esc(p.name)}, ${esc(p.brand)}${fromRecipe ? ' (used by an attached recipe)' : ''}">
+          ${paints.map(p => `
+            <span class="jm-chip" data-linked-paint="${esc(p.id)}" title="${esc(p.name)}, ${esc(p.brand)}">
               <span class="swatch-dot" style="background:${esc(p.hex)};"></span>
               <span class="truncate">${esc(p.name)}</span>
-              ${fromRecipe ? `<span class="jm-from" role="img" aria-label="from recipe">${icon('recipe')}</span>` : ''}
               <button type="button" data-unlink-job-paint="${esc(p.id)}" aria-label="Unlink ${esc(p.name)}">${icon('x')}</button>
-            </span>`;
-          }).join('')}
+            </span>`).join('')}
         </div>
-        ${recipePaintIds.size ? `<p class="sub jm-legend">${icon('recipe')}Also used by an attached recipe</p>` : ''}
       ` : `<p class="sub">No paints linked yet. Choose paints to pick from your rack.</p>`}
-    </section>
+    </section>`}
 
     <section class="jm-sec">
       <div class="section-head"><h3 class="section-title">Sub-assemblies <span class="count">${subs.length}</span></h3></div>
@@ -26355,7 +26347,7 @@ function bindJobModalEvents(job) {
     });
   });
 
-  document.getElementById('jm-pick-paints').addEventListener('click', () => openPaintPickerForJob(job.id));
+  document.getElementById('jm-pick-paints')?.addEventListener('click', () => openPaintPickerForJob(job.id));
   document.getElementById('jm-apply-recipe').addEventListener('click', async () => {
     const rid = document.getElementById('jm-recipe-select').value;
     if (!rid) return;

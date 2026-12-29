@@ -44,6 +44,15 @@ test('the Recipes tab has buttons for preset schemes and a recipe from a photo',
     const start = await count();
     await page.locator('#btn-rec-presets').click();
     assert.equal(await page.locator('#modal-title').textContent(), 'Preset schemes');
+    // Categories start closed, in alphabetical order, as do the schemes inside each
+    const groups = await page.locator('.rec-preset-group-name').allTextContents();
+    assert.deepEqual(groups, ['Bolt Action', 'Star Wars: Legion', 'Techniques', 'Trench Crusade', 'Warhammer 40,000', 'Warhammer Age of Sigmar']);
+    assert.equal(await page.locator('[data-load-preset]:visible').count(), 0);
+    for (const group of await page.locator('.rec-preset-group').all()) {
+      const names = await group.locator('.rec-preset-name').allTextContents();
+      assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)));
+    }
+    await page.locator('.rec-preset-group > summary').first().click();
     const name = await page.locator('.rec-preset-name').first().textContent();
     await page.locator('[data-load-preset]').first().click();
     await page.locator('#studio-rec-name').waitFor();

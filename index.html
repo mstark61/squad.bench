@@ -1201,6 +1201,13 @@ button.rec-row:hover { background: var(--bg-elevated); }
 .rec-foot-split { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .rec-foot-split > .modal-foot { margin-left: auto; }
 .ribbon.rec-modal-ribbon { height: 30px; flex: none; }
+.rec-preset-group { border-bottom: 1px solid var(--border-subtle); }
+.rec-preset-group > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; list-style: none; }
+.rec-preset-group > summary::-webkit-details-marker { display: none; }
+.rec-preset-group > summary .ico { color: var(--text-muted); transition: transform 0.18s ease; }
+.rec-preset-group[open] > summary .ico { transform: rotate(90deg); }
+.rec-preset-group-name { flex: 1; font-size: 16px; font-weight: 700; }
+.rec-preset-group > .row-list { padding-left: 28px; }
 .rec-preset { display: flex; flex-direction: column; gap: 8px; padding: 18px 0; }
 .rec-preset-name { font-size: 16px; font-weight: 680; }
 .rec-preset-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
@@ -5103,6 +5110,7 @@ __modules['src/data/presetRecipes.js'] = (function () {
 const PRESET_RECIPES = [
   {
     presetId: 'pre_black_templars',
+    game: 'Warhammer 40,000',
     system: 'Warhammer 40K',
     name: 'Black Templars Cold Grimdark Armor',
     tags: ['black-templars', 'black-armor', 'space-marines', 'grimdark'],
@@ -5129,6 +5137,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_blood_angels',
+    game: 'Warhammer 40,000',
     system: 'Warhammer 40K',
     name: 'Blood Angels Radiant Crimson Armor',
     tags: ['blood-angels', 'red-armor', 'space-marines'],
@@ -5155,6 +5164,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_tyranid_leviathan',
+    game: 'Warhammer 40,000',
     system: 'Warhammer 40K',
     name: 'Hive Fleet Leviathan (Speed + Batch Ready)',
     tags: ['tyranids', 'leviathan', 'swarm', 'contrast'],
@@ -5180,6 +5190,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_sw_clone_trooper',
+    game: 'Star Wars: Legion',
     system: 'Star Wars: Legion / Shatterpoint',
     name: 'Republic Clone Trooper Plastoid White',
     tags: ['star-wars', 'legion', 'clones', 'white-armor'],
@@ -5204,6 +5215,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_plasma_osl',
+    game: 'Techniques',
     system: 'Universal Technique',
     name: 'Superheated Blue Plasma Coil & OSL Glow',
     tags: ['plasma', 'osl', 'glow', 'weapons'],
@@ -5222,6 +5234,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_nmm_gold',
+    game: 'Techniques',
     system: 'Universal Technique',
     name: 'Display-Grade Non-Metallic Metal (NMM) Warm Gold',
     tags: ['nmm', 'gold', 'character', 'display'],
@@ -5240,6 +5253,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_ultramarines',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · 40K",
     name: "Ultramarines (Box Art)",
     tags: ['eavy-archive', 'ultramarines', 'blue-armor', 'space-marines'],
@@ -5280,6 +5294,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_dark_angels',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · 40K",
     name: "Dark Angels (Box Art)",
     tags: ['eavy-archive', 'dark-angels', 'green-armor', 'space-marines'],
@@ -5321,6 +5336,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_imperial_fists',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · 40K",
     name: "Imperial Fists (Box Art)",
     tags: ['eavy-archive', 'imperial-fists', 'yellow-armor', 'space-marines'],
@@ -5360,6 +5376,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_space_wolves',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · 40K",
     name: "Space Wolves (Box Art)",
     tags: ['eavy-archive', 'space-wolves', 'grey-armor', 'space-marines'],
@@ -5397,6 +5414,7 @@ const PRESET_RECIPES = [
   }  ,
   {
     presetId: 'pre_ea_cadians',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Astra Militarum",
     name: "Cadian Shock Troops (Box Art)",
     tags: ['eavy-archive', 'astra-militarum', 'cadian', 'green-armor'],
@@ -5438,6 +5456,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_krieg',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Astra Militarum",
     name: "Death Korps of Krieg (Box Art)",
     tags: ['eavy-archive', 'astra-militarum', 'krieg', 'grey-cloth'],
@@ -5475,6 +5494,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_blood_angels',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Space Marines",
     name: "Blood Angels (Box Art)",
     tags: ['eavy-archive', 'blood-angels', 'red-armor', 'space-marines'],
@@ -5514,6 +5534,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_black_templars',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Space Marines",
     name: "Black Templars (Box Art)",
     tags: ['eavy-archive', 'black-templars', 'black-armor', 'space-marines'],
@@ -5554,6 +5575,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_salamanders',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Space Marines",
     name: "Salamanders (Box Art)",
     tags: ['eavy-archive', 'salamanders', 'green-armor', 'space-marines'],
@@ -5584,6 +5606,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_raven_guard',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Space Marines",
     name: "Raven Guard (Box Art)",
     tags: ['eavy-archive', 'raven-guard', 'black-armor', 'space-marines'],
@@ -5612,6 +5635,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_black_legion',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Chaos Space Marines",
     name: "Black Legion (Box Art)",
     tags: ['eavy-archive', 'chaos-space-marines', 'black-legion', 'black-armor', 'gold'],
@@ -5650,6 +5674,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_death_guard',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Chaos Space Marines",
     name: "Death Guard (Box Art)",
     tags: ['eavy-archive', 'chaos-space-marines', 'death-guard', 'nurgle', 'green-armor'],
@@ -5687,6 +5712,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_thousand_sons',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Chaos Space Marines",
     name: "Thousand Sons (Box Art)",
     tags: ['eavy-archive', 'chaos-space-marines', 'thousand-sons', 'tzeentch', 'blue-armor'],
@@ -5724,6 +5750,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_alpha_legion',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Chaos Space Marines",
     name: "Alpha Legion (Box Art)",
     tags: ['eavy-archive', 'chaos-space-marines', 'alpha-legion', 'teal-armor'],
@@ -5752,6 +5779,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_tau_sept',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · T'au Empire",
     name: "T'au Sept (Classic Ochre Box Art)",
     tags: ['eavy-archive', 'tau-empire', 'tau-sept', 'ochre'],
@@ -5781,6 +5809,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_viorla_sept',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · T'au Empire",
     name: "Vior'la Sept (White & Red Box Art)",
     tags: ['eavy-archive', 'tau-empire', 'viorla', 'white-armor'],
@@ -5817,6 +5846,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_farsight',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · T'au Empire",
     name: "Farsight Enclaves (Box Art)",
     tags: ['eavy-archive', 'tau-empire', 'farsight', 'red-armor'],
@@ -5845,6 +5875,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_leviathan',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Tyranids",
     name: "Hive Fleet Leviathan (Box Art)",
     tags: ['eavy-archive', 'tyranids', 'leviathan', 'purple'],
@@ -5874,6 +5905,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_behemoth',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Tyranids",
     name: "Hive Fleet Behemoth (Box Art)",
     tags: ['eavy-archive', 'tyranids', 'behemoth', 'red-skin'],
@@ -5903,6 +5935,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_kraken',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Tyranids",
     name: "Hive Fleet Kraken (Box Art)",
     tags: ['eavy-archive', 'tyranids', 'kraken', 'bone'],
@@ -5932,6 +5965,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_martyred_lady',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Adepta Sororitas",
     name: "Order of Our Martyred Lady (Box Art)",
     tags: ['eavy-archive', 'adepta-sororitas', 'sisters-of-battle', 'black-armor', 'red-cloth'],
@@ -5970,6 +6004,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_szarekhan_necrons',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Necrons",
     name: "Szarekhan Dynasty (Box Art)",
     tags: ['eavy-archive', 'necrons', 'szarekhan', 'brass', 'green'],
@@ -6005,6 +6040,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_ghazghkull_orks',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Orks",
     name: "Ghazghkull / Goff Orks (Box Art)",
     tags: ['eavy-archive', 'orks', 'goff', 'ork-skin', 'black-armor'],
@@ -6043,6 +6079,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_admech_mars',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Adeptus Mechanicus",
     name: "Mars Forge World (Box Art)",
     tags: ['eavy-archive', 'adeptus-mechanicus', 'admech', 'mars', 'red-cloak', 'copper'],
@@ -6091,6 +6128,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_votann_gtl',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Leagues of Votann",
     name: "Greater Thurian League (Box Art)",
     tags: ['eavy-archive', 'leagues-of-votann', 'votann', 'teal', 'pale-armor'],
@@ -6130,6 +6168,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_drukhari_black_heart',
+    game: 'Warhammer 40,000',
     system: "'Eavy Archive · Drukhari",
     name: "Kabal of the Black Heart (Box Art)",
     tags: ['eavy-archive', 'drukhari', 'dark-eldar', 'kabalite', 'teal', 'pale-skin'],
@@ -6168,6 +6207,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_stormcast_hammers',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Stormcast Eternals",
     name: "Hammers of Sigmar (Box Art)",
     tags: ['eavy-archive', 'aos', 'stormcast-eternals', 'gold', 'blue', 'red'],
@@ -6207,6 +6247,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_soulblight_blood_knights',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Soulblight Gravelords",
     name: "Blood Knights & Vampires (Box Art)",
     tags: ['eavy-archive', 'aos', 'soulblight-gravelords', 'vampire', 'crimson', 'black-armor'],
@@ -6246,6 +6287,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_cities_of_sigmar',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Cities of Sigmar",
     name: "Freeguild Steelhelms (Box Art)",
     tags: ['eavy-archive', 'aos', 'cities-of-sigmar', 'steel', 'brass', 'wood'],
@@ -6283,6 +6325,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_slaves_to_darkness',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Slaves to Darkness",
     name: "Chaos Warriors (Box Art)",
     tags: ['eavy-archive', 'aos', 'slaves-to-darkness', 'chaos', 'black-armor', 'fire'],
@@ -6324,6 +6367,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_seraphon_saurus',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Seraphon",
     name: "Saurus & Temple Stone (Box Art)",
     tags: ['eavy-archive', 'aos', 'seraphon', 'lizardmen', 'bone', 'sandstone', 'gold'],
@@ -6363,6 +6407,7 @@ const PRESET_RECIPES = [
   },
   {
     presetId: 'pre_ea_fyreslayers_vostarg',
+    game: 'Warhammer Age of Sigmar',
     system: "'Eavy Archive · Fyreslayers",
     name: "Vostarg Lodge (Box Art)",
     tags: ['eavy-archive', 'aos', 'fyreslayers', 'duardin', 'skin', 'red-cloth'],
@@ -6395,6 +6440,220 @@ const PRESET_RECIPES = [
           { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Warm rune recess shade' },
           { paints: [{ brand: 'Citadel / Warhammer', name: 'Liberator Gold', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Rune edge highlight' },
           { paints: [{ brand: 'Citadel / Warhammer', name: 'Stormhost Silver', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Hot metallic glint' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_sw_imperial',
+    game: 'Star Wars: Legion',
+    system: 'Star Wars: Legion',
+    name: 'Imperial Armour',
+    tags: ['star-wars', 'legion', 'empire', 'white-armor'],
+    notes: 'Crisp parade-ground white over a black bodysuit. Shade only the gaps so the armor stays bright.',
+    sections: [
+      {
+        partName: 'White Armour',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Corax White', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Two thin coats, let the first dry fully' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Apothecary White', parts: 1 }], technique: 'Recess Shade', medium: 'Contrast Medium 1:1', note: 'Run into panel gaps only, never flat plates' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ulthuan Grey', parts: 1 }], technique: 'Layer', medium: '', note: 'Tidy any shade that strayed onto the plates' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'White Scar', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Helmet brow, shoulder tops and knees' }
+        ]
+      },
+      {
+        partName: 'Undersuit & Weapons',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Abaddon Black', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Joints, lenses and blasters' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Eshin Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Bodysuit ribs and helmet vents' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Mechanicus Standard Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Blaster edges and barrel tip' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_sw_rebel',
+    game: 'Star Wars: Legion',
+    system: 'Star Wars: Legion',
+    name: 'Rebel Fatigues',
+    tags: ['star-wars', 'legion', 'rebels'],
+    notes: 'Practical, mismatched field gear. Swap the vest color from model to model so the squad looks scavenged.',
+    sections: [
+      {
+        partName: 'Fatigues',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Zandri Dust', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Trousers and shirts' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Agrax Earthshade', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Settles into folds and seams' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Zandri Dust', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds, leaving shade in the creases' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ushabti Bone', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Knees, elbows and collar' }
+        ]
+      },
+      {
+        partName: 'Vests & Gear',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Steel Legion Drab', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Vests and pouches' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rhinox Hide', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Boots, belts and holsters' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Gorthor Brown', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Scuffs on boot toes and strap edges' }
+        ]
+      },
+      {
+        partName: 'Skin & Blasters',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Bugmans Glow', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Faces and hands' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Eyes, nose and between fingers' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Cadian Flesh', parts: 1 }], technique: 'Layer', medium: '', note: 'Nose, cheeks and knuckles' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Abaddon Black', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Blasters' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Drybrush', medium: '', note: 'A light touch for worn metal' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_ba_us',
+    game: 'Bolt Action',
+    system: 'Bolt Action',
+    name: 'US Infantry 1944',
+    tags: ['bolt-action', 'ww2', 'us-army'],
+    notes: 'Late-war European theater kit: olive helmet, khaki-brown uniform and pale webbing. Matte varnish ties it together.',
+    sections: [
+      {
+        partName: 'Uniform',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'English Uniform', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Jacket' },
+          { paints: [{ brand: 'Vallejo', name: 'US Field Drab', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Trousers' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Agrax Earthshade', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Folds, seams and around the kit' },
+          { paints: [{ brand: 'Vallejo', name: 'English Uniform', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds on sleeves and back' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Collar, cuffs and pocket flaps' }
+        ]
+      },
+      {
+        partName: 'Helmet & Kit',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'US Olive Drab', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Helmet and packs' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki', parts: 1 }], technique: 'Layer', medium: '', note: 'Webbing, gaiters and straps' },
+          { paints: [{ brand: 'Vallejo', name: 'Green Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Helmet rim and pack flaps' }
+        ]
+      },
+      {
+        partName: 'Skin & Weapons',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'Flat Flesh', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Face and hands' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Eye sockets and fingers' },
+          { paints: [{ brand: 'Vallejo', name: 'Flat Brown', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Rifle stocks' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Barrels and bayonets' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_ba_german',
+    game: 'Bolt Action',
+    system: 'Bolt Action',
+    name: 'German Infantry Field Grey',
+    tags: ['bolt-action', 'ww2', 'german-army'],
+    notes: 'Field grey wool with a darker helmet and black-brown leather. A muted, weathered finish reads best.',
+    sections: [
+      {
+        partName: 'Uniform',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'German Fieldgrey', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Tunic and trousers' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Nuln Oil', parts: 1 }], technique: 'Recess Shade', medium: '', note: 'Folds, seams and belt line' },
+          { paints: [{ brand: 'Vallejo', name: 'German Fieldgrey', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds' },
+          { paints: [{ brand: 'Vallejo', name: 'Green Grey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Collar, cuffs and knees' }
+        ]
+      },
+      {
+        partName: 'Helmet & Kit',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'German Grey', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Helmet' },
+          { paints: [{ brand: 'Vallejo', name: 'German Camo Black Brown', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Boots and ammo pouches' },
+          { paints: [{ brand: 'Vallejo', name: 'Khaki Grey', parts: 1 }], technique: 'Layer', medium: '', note: 'Bread bags and straps' },
+          { paints: [{ brand: 'Vallejo', name: 'German Fieldgrey', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'A thin line around the helmet rim' }
+        ]
+      },
+      {
+        partName: 'Skin & Weapons',
+        steps: [
+          { paints: [{ brand: 'Vallejo', name: 'Flat Flesh', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Face and hands' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Reikland Fleshshade', parts: 1 }], technique: 'Wash', medium: '', note: 'Eye sockets and fingers' },
+          { paints: [{ brand: 'Vallejo', name: 'Flat Brown', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Rifle stocks' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Barrels and bolt handles' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_tc_pilgrims',
+    game: 'Trench Crusade',
+    system: 'Trench Crusade',
+    name: 'Penitent Sackcloth and Rust',
+    tags: ['trench-crusade', 'pilgrims'],
+    notes: 'Filthy penitent cloth, rusted chains and a few bright relics. Messy is correct here.',
+    sections: [
+      {
+        partName: 'Robes',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Steel Legion Drab', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Sackcloth' },
+          { paints: [{ brand: 'Army Painter', name: 'Strong Tone', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Heavy coat, let it pool in the folds' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Steel Legion Drab', parts: 1 }], technique: 'Layer', medium: '', note: 'Re-establish the raised folds' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ushabti Bone', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Frayed edges and hems' }
+        ]
+      },
+      {
+        partName: 'Iron & Relics',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Armour and chains' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Nuln Oil', parts: 1 }], technique: 'Wash', medium: '', note: 'Darken between links and plates' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ryza Rust', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Heavy on the lower plates' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Retributor Armour', parts: 1 }], technique: 'Layer', medium: '', note: 'Icons and reliquaries' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Stormhost Silver', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'A few scratches on exposed corners' }
+        ]
+      },
+      {
+        partName: 'Purity Red',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Khorne Red', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Sashes and wax seals' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Mephiston Red', parts: 1 }], technique: 'Layer', medium: '', note: 'Upper folds and the raised middle of seals' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Evil Sunz Scarlet', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'A tiny catch of light on each seal' }
+        ]
+      }
+    ]
+  },
+  {
+    presetId: 'pre_tc_heretic',
+    game: 'Trench Crusade',
+    system: 'Trench Crusade',
+    name: 'Heretic Blackened Iron',
+    tags: ['trench-crusade', 'heretics'],
+    notes: 'Soot-black iron, rotten bronze and pallid skin, with deep red cloth as the only strong color.',
+    sections: [
+      {
+        partName: 'Greatcoats',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rhinox Hide', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'Two thin coats' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Nuln Oil', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Darkens the whole coat' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rhinox Hide', parts: 1 }], technique: 'Layer', medium: '', note: 'Raised folds only' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Gorthor Brown', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Collar, cuffs and torn hem' }
+        ]
+      },
+      {
+        partName: 'Armour',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Leadbelcher', parts: 1 }], technique: 'Basecoat', medium: '', note: 'All plates and weapons' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Agrax Earthshade', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Grimy, not shiny' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Warplock Bronze', parts: 1 }], technique: 'Layer', medium: '', note: 'Trim and icons' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Ryza Rust', parts: 1 }], technique: 'Drybrush', medium: '', note: 'Rivets and lower edges' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Stormhost Silver', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Blade edges only' }
+        ]
+      },
+      {
+        partName: 'Flesh & Cloth',
+        steps: [
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Rakarth Flesh', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Sickly skin' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Carroburg Crimson', parts: 1 }], technique: 'Wash', medium: '', note: 'Around eyes, mouth and wounds' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Pallid Wych Flesh', parts: 1 }], technique: 'Layer', medium: '', note: 'Brow, nose and knuckles' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Khorne Red', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Banners and hoods' },
+          { paints: [{ brand: 'Citadel / Warhammer', name: 'Mephiston Red', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Folds and torn edges' }
         ]
       }
     ]
@@ -11117,74 +11376,49 @@ function addFinishedUnits({ folders, recipes, jobs }) {
 }
 
 // Sample armies from other games, so the sample data isn't only Warhammer.
-// Each has one scheme shared by its units. A step is [paint, technique, note];
-// paints are 'brand letter:name' from the catalog.
-const DEMO_BRANDS = { c: 'Citadel / Warhammer', v: 'Vallejo', a: 'Army Painter' };
+// Each has one preset scheme shared by its units.
 const DEMO_GAMES = [
   { key: 'clone', folderId: 'fld_sw', folder: 'Star Wars / Legion Clones', preset: 'pre_sw_clone_trooper', units: [
     { key: 'clonetroop', title: 'Phase II Clone Troopers', models: 7, points: 62, stepsDone: 2, minutes: 55,
       notes: 'White is on. Undersuit and visors next.' }
   ] },
   { key: 'empire', folderId: 'fld_sw_emp', folder: 'Star Wars / Galactic Empire', tags: ['legion', 'empire'],
-    scheme: 'Imperial Armour', parts: [
-      ['White Armour', [['c:Corax White', 'Basecoat', 'Two thin coats'], ['c:Apothecary White', 'Recess Shade', 'Only in the gaps']]],
-      ['Undersuit & Weapons', [['c:Abaddon Black', 'Basecoat', 'Joints, lenses and blasters'], ['c:Mechanicus Standard Grey', 'Edge Highlight', 'Blaster edges']]]
-    ], units: [
-      { key: 'storm', title: 'Stormtroopers', models: 7, points: 48, stepsDone: 3, minutes: 80, notes: 'Pick out the blaster edges and they are done.' },
-      { key: 'snow', title: 'Snowtroopers', models: 7, points: 52, stepsDone: 4, doneDaysAgo: 24, notes: 'Snow texture on the bases.' },
+    preset: 'pre_sw_imperial', units: [
+      { key: 'storm', title: 'Stormtroopers', models: 7, points: 48, stepsDone: 6, minutes: 80, notes: 'Pick out the blaster edges and they are done.' },
+      { key: 'snow', title: 'Snowtroopers', models: 7, points: 52, doneDaysAgo: 24, notes: 'Snow texture on the bases.' },
       { key: 'scout', title: 'Scout Troopers', models: 4, points: 40, notes: 'Still on the sprue.' }
     ] },
   { key: 'rebel', folderId: 'fld_sw_reb', folder: 'Star Wars / Rebel Alliance', tags: ['legion', 'rebels'],
-    scheme: 'Rebel Fatigues', parts: [
-      ['Fatigues', [['c:Zandri Dust', 'Basecoat', 'Trousers and shirts'], ['c:Agrax Earthshade', 'All-Over Wash', '']]],
-      ['Vests & Gear', [['c:Steel Legion Drab', 'Basecoat', 'Vests and pouches'], ['c:Rhinox Hide', 'Basecoat', 'Boots and belts']]],
-      ['Skin & Blasters', [['c:Bugmans Glow', 'Basecoat', 'Faces and hands'], ['c:Abaddon Black', 'Basecoat', 'Blasters']]]
-    ], units: [
-      { key: 'rebels', title: 'Rebel Troopers', models: 7, points: 44, stepsDone: 2, minutes: 45, notes: 'Mix up the vest colours a little.' },
+    preset: 'pre_sw_rebel', units: [
+      { key: 'rebels', title: 'Rebel Troopers', models: 7, points: 44, stepsDone: 4, minutes: 45, notes: 'Mix up the vest colours a little.' },
       { key: 'fleet', title: 'Fleet Troopers', models: 7, points: 48, notes: 'Primed grey.' },
       { key: 'commando', title: 'Rebel Commandos', models: 7, points: 60, unbuilt: true, recipe: false, notes: 'Build the sniper team separately.' }
     ] },
   { key: 'usa', folderId: 'fld_ba_us', folder: 'Bolt Action / US Army', tags: ['bolt-action', 'ww2'],
-    scheme: 'US Infantry 1944', parts: [
-      ['Uniform', [['v:English Uniform', 'Basecoat', 'Jacket'], ['v:US Field Drab', 'Basecoat', 'Trousers'], ['c:Agrax Earthshade', 'All-Over Wash', '']]],
-      ['Helmet & Kit', [['v:US Olive Drab', 'Basecoat', 'Helmet and packs'], ['v:Khaki', 'Layer', 'Webbing']]],
-      ['Skin & Weapons', [['v:Flat Flesh', 'Basecoat', ''], ['v:Flat Brown', 'Basecoat', 'Rifle stocks']]]
-    ], units: [
-      { key: 'usrifle', title: 'US Rifle Squad', models: 12, points: 132, stepsDone: 3, minutes: 100, notes: 'NCO gets a helmet stripe.' },
+    preset: 'pre_ba_us', units: [
+      { key: 'usrifle', title: 'US Rifle Squad', models: 12, points: 132, stepsDone: 5, minutes: 100, notes: 'NCO gets a helmet stripe.' },
       { key: 'usmmg', title: 'US .30 Cal Machine Gun Team', models: 3, points: 50, notes: 'Base all three on one stand.' }
     ] },
   { key: 'ger', folderId: 'fld_ba_de', folder: 'Bolt Action / German Army', tags: ['bolt-action', 'ww2'],
-    scheme: 'German Infantry Field Grey', parts: [
-      ['Uniform', [['v:German Fieldgrey', 'Basecoat', 'Tunic and trousers'], ['c:Nuln Oil', 'Recess Shade', '']]],
-      ['Helmet & Kit', [['v:German Grey', 'Basecoat', 'Helmet'], ['v:German Camo Black Brown', 'Basecoat', 'Boots and ammo pouches'], ['v:Khaki Grey', 'Layer', 'Bread bags']]],
-      ['Skin & Weapons', [['v:Flat Flesh', 'Basecoat', ''], ['v:Flat Brown', 'Basecoat', 'Rifle stocks']]]
-    ], units: [
-      { key: 'grenadier', title: 'Grenadier Squad', models: 10, points: 110, stepsDone: 7, doneDaysAgo: 52, notes: 'Varnished and based.' },
-      { key: 'mg42', title: 'MG42 Team', models: 3, points: 50, stepsDone: 1, minutes: 15, notes: '' }
+    preset: 'pre_ba_german', units: [
+      { key: 'grenadier', title: 'Grenadier Squad', models: 10, points: 110, doneDaysAgo: 52, notes: 'Varnished and based.' },
+      { key: 'mg42', title: 'MG42 Team', models: 3, points: 50, stepsDone: 2, minutes: 15, notes: '' }
     ] },
   { key: 'brit', folderId: 'fld_ba_uk', folder: 'Bolt Action / British Army', tags: ['bolt-action', 'ww2'], units: [
     { key: 'british', title: 'British Infantry Section', models: 10, points: 110, unbuilt: true, recipe: false, notes: 'Clean mould lines and glue heads on.' }
   ] },
   { key: 'pilgrim', folderId: 'fld_tc_pil', folder: 'Trench Crusade / Trench Pilgrims', tags: ['trench-crusade', 'pilgrims'],
-    scheme: 'Penitent Sackcloth and Rust', parts: [
-      ['Robes', [['c:Steel Legion Drab', 'Basecoat', 'Sackcloth'], ['a:Strong Tone', 'All-Over Wash', ''], ['c:Ushabti Bone', 'Drybrush', 'Frayed edges']]],
-      ['Iron & Relics', [['c:Leadbelcher', 'Basecoat', 'Armour and chains'], ['c:Ryza Rust', 'Drybrush', 'Heavy on the lower plates'], ['c:Retributor Armour', 'Layer', 'Icons and reliquaries']]],
-      ['Purity Red', [['c:Khorne Red', 'Basecoat', 'Sashes and wax seals']]]
-    ], units: [
-      { key: 'prophet', title: 'War Prophet', models: 1, points: 90, stepsDone: 4, minutes: 65, tags: ['character'], notes: 'Freehand scripture on the banner.' },
+    preset: 'pre_tc_pilgrims', units: [
+      { key: 'prophet', title: 'War Prophet', models: 1, points: 90, stepsDone: 7, minutes: 65, tags: ['character'], notes: 'Freehand scripture on the banner.' },
       { key: 'castigator', title: 'Castigator', models: 1, points: 50, notes: '' },
-      { key: 'pilgrims', title: 'Trench Pilgrims', models: 5, points: 150, stepsDone: 2, minutes: 40, notes: 'Vary the robe browns.' },
+      { key: 'pilgrims', title: 'Trench Pilgrims', models: 5, points: 150, stepsDone: 4, minutes: 40, notes: 'Vary the robe browns.' },
       { key: 'prisoners', title: 'Ecclesiastic Prisoners', models: 3, points: 60, unbuilt: true, recipe: false, notes: 'Magnetise onto movement trays?' },
       { key: 'nuns', title: 'Stigmatic Nuns', models: 2, points: 120, notes: 'Primed black.' }
     ] },
   { key: 'heretic', folderId: 'fld_tc_her', folder: 'Trench Crusade / Heretic Legion', tags: ['trench-crusade', 'heretics'],
-    scheme: 'Heretic Blackened Iron', parts: [
-      ['Greatcoats', [['c:Rhinox Hide', 'Basecoat', ''], ['c:Nuln Oil', 'All-Over Wash', '']]],
-      ['Armour', [['c:Leadbelcher', 'Basecoat', ''], ['c:Agrax Earthshade', 'All-Over Wash', 'Grimy, not shiny'], ['c:Warplock Bronze', 'Layer', 'Trim and icons']]],
-      ['Flesh & Cloth', [['c:Rakarth Flesh', 'Basecoat', 'Sickly skin'], ['c:Khorne Red', 'Basecoat', 'Banners and hoods']]]
-    ], units: [
-      { key: 'priest', title: 'Heretic Priest', models: 1, points: 80, stepsDone: 7, doneDaysAgo: 9, tags: ['character'], notes: 'Glow on the censer.' },
-      { key: 'heretics', title: 'Heretic Troopers', models: 5, points: 150, stepsDone: 2, minutes: 50, notes: 'Coats done on all five.' },
+    preset: 'pre_tc_heretic', units: [
+      { key: 'priest', title: 'Heretic Priest', models: 1, points: 80, doneDaysAgo: 9, tags: ['character'], notes: 'Glow on the censer.' },
+      { key: 'heretics', title: 'Heretic Troopers', models: 5, points: 150, stepsDone: 4, minutes: 50, notes: 'Coats done on all five.' },
       { key: 'anointed', title: 'Anointed Heavy Infantry', models: 2, points: 190, notes: '' },
       { key: 'warwolf', title: 'War Wolf Assault Beast', models: 1, points: 140, unbuilt: true, recipe: false, notes: 'Pin the legs before gluing.' }
     ] }
@@ -11194,30 +11428,27 @@ function addDemoGames({ folders, paints, recipes, jobs }, paintIdFor) {
   let age = 0;
   DEMO_GAMES.forEach(army => {
     const preset = army.preset && PRESET_RECIPES.find(r => r.presetId === army.preset);
-    const parts = preset
-      ? preset.sections.map(sec => [sec.partName, sec.steps.map(st => [st.paints, st.technique, st.note, st.medium])])
-      : army.parts || [];
+    const parts = preset ? preset.sections : [];
     if (!folders.some(f => f.id === army.folderId)) folders.push({ id: army.folderId, name: army.folder, targetPoints: 500 });
     let n = 0;
-    const sections = parts.map(([partName, list], s) => ({
+    const sections = parts.map((sec, s) => ({
       id: `sec_${army.key}_${s + 1}`,
-      partName,
-      steps: list.map(([paint, technique, note, medium]) => {
-        const refs = Array.isArray(paint) ? paint
-          : [{ brand: DEMO_BRANDS[paint[0]], name: paint.slice(2) }];
-        const components = refs.map(c => ({ paintId: paintIdFor(c), parts: c.parts || 1 }));
-        return { id: `st_${army.key}_${++n}`, paintId: components[0].paintId, components, technique, medium: medium || '', note: note || '' };
+      partName: sec.partName,
+      steps: sec.steps.map(st => {
+        const components = st.paints.map(c => ({ paintId: paintIdFor(c), parts: c.parts || 1 }));
+        return { id: `st_${army.key}_${++n}`, paintId: components[0].paintId, components,
+          technique: st.technique, medium: st.medium || '', note: st.note || '' };
       })
     }));
     const steps = sections.flatMap(sec => sec.steps);
     const recipeId = `rec_demo_${army.key}`;
     if (steps.length) {
-      recipes.push({ id: recipeId, name: preset ? preset.name : army.scheme, folderId: army.folderId,
-        tags: preset ? [...preset.tags] : [...army.tags], notes: preset ? preset.notes : '', sections });
+      recipes.push({ id: recipeId, name: preset.name, folderId: army.folderId, tags: [...preset.tags], notes: preset.notes, sections });
     }
     army.units.forEach(unit => {
       const applied = unit.recipe !== false && steps.length > 0;
-      const done = applied ? steps.slice(0, unit.stepsDone || 0) : [];
+      // A unit with a finish date has every step ticked.
+      const done = !applied ? [] : unit.doneDaysAgo ? steps : steps.slice(0, unit.stepsDone || 0);
       const finished = done.length > 0 && done.length === steps.length;
       // Older than the 40K tasks, so those stay at the top of the list.
       const at = Date.now() - 86400000 * (15 + age++);
@@ -23572,6 +23803,20 @@ function openApplyRecipeModal(recipeId) {
 // ==========================================================================
 // Starter Faction & Technique Preset Library Modal
 // ==========================================================================
+// Which categories are open, so they stay that way until the app is closed.
+const openPresetGroups = new Set();
+
+// [[game, presets]], both in alphabetical order.
+function presetGroups() {
+  const groups = new Map();
+  PRESET_RECIPES.forEach(pr => {
+    if (!groups.has(pr.game)) groups.set(pr.game, []);
+    groups.get(pr.game).push(pr);
+  });
+  const byText = (a, b) => a.localeCompare(b);
+  return [...groups.keys()].sort(byText).map(game => [game, groups.get(game).sort((a, b) => byText(a.name, b.name))]);
+}
+
 function openPresetRecipesModal(opts = {}) {
   // The color a preset step will have: your paint if you own it, else the catalog's.
   const owned = new Map(store.state.paints.map(p => [paintKey(p), p]));
@@ -23601,8 +23846,12 @@ function openPresetRecipesModal(opts = {}) {
         </div>
       </div>
 
-      <div class="row-list">
-        ${PRESET_RECIPES.map(pr => {
+      <div>
+        ${presetGroups().map(([game, list]) => `
+          <details class="rec-preset-group" data-preset-group="${esc(game)}" ${openPresetGroups.has(game) ? 'open' : ''}>
+            <summary>${icon('chevR')}<span class="rec-preset-group-name">${esc(game)}</span><span class="sub num">${list.length}</span></summary>
+            <div class="row-list">
+        ${list.map(pr => {
           const steps = pr.sections.flatMap(s => s.steps.map(st => ({ hex: stepHex(st) })));
           return `
           <div class="rec-preset">
@@ -23616,9 +23865,19 @@ function openPresetRecipesModal(opts = {}) {
             </div>
           </div>
         `; }).join('')}
+            </div>
+          </details>
+        `).join('')}
       </div>
     </div>
   `, { xl: true });
+
+  document.getElementById('modal-body').querySelectorAll('[data-preset-group]').forEach(group => {
+    group.addEventListener('toggle', () => {
+      if (group.open) openPresetGroups.add(group.dataset.presetGroup);
+      else openPresetGroups.delete(group.dataset.presetGroup);
+    });
+  });
 
   document.getElementById('modal-body').querySelectorAll('[data-load-preset]').forEach(btn => {
     btn.addEventListener('click', async () => {

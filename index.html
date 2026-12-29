@@ -671,10 +671,6 @@ button.resume-title:hover { color: var(--accent-text); }
 .jm-note-head { display: flex; gap: 6px; }
 .jm-note-head .select { flex: 1; min-width: 0; }
 .jm-record { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-.rec-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
-.rec-pick { display: flex; flex-direction: column; gap: 4px; min-width: 0; cursor: pointer; }
-.rec-pick img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); background: var(--bg-inset); }
-.rec-pick > span { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13.5px; }
 .jm-photo-bar .btn { flex: 1 0 auto; cursor: pointer; }
 .jm-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 18px 14px; margin-top: -14px; }
 .jm-photo { display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; }
@@ -20494,7 +20490,7 @@ const { paintKey, sharesItsName } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 const { normalizeHex, mixPaintsHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml, inkOn, formatMinutes } = __modules['src/state/store.js'];
+const { store, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml, inkOn } = __modules['src/state/store.js'];
 
 // --- Minimal Standard QR Code Encoder (Byte Mode, Error Correction Level L, Versions 1..20) ---
 const QR_VER_L = [
@@ -21314,176 +21310,30 @@ async function deliverFile(prepared, filename) {
   return 'downloaded';
 }
 
-// --- Full record (PDF from a task) ---
-// The paint job from start to finish: the finished model, then each Part with its steps,
-// progress photos and notes, then any other finished shots. No dates.
-
-// What goes in the record. `photoIds` are the photos the painter ticked.
-function buildTaskRecordModel(job, photoIds) {
-  const picked = (job.photos || []).filter(p => photoIds.includes(p.id) && p.label !== 'reference')
-    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  const finished = picked.filter(p => p.label === 'finished');
-  const progress = picked.filter(p => p.label !== 'finished');
-  // Steps of every attached recipe, gathered by Part name.
-  const parts = new Map();
-  const partFor = name => {
-    if (!parts.has(name)) parts.set(name, { name, steps: [], photos: [], notes: [] });
-    return parts.get(name);
-  };
-  for (const s of store.getFlattenedJobSteps(job)) partFor(s.partName || 'Part').steps.push(recipeStepModel(s.step));
-  const whole = { name: 'Whole model', steps: [], photos: [], notes: [] };
-  const home = name => (name ? partFor(name) : whole);
-  progress.forEach(p => home(p.part).photos.push(p));
-  (job.recordNotes || []).filter(n => n.text.trim()).forEach(n => home(n.part).notes.push(n.text));
-  const models = job.modelCount ?? 1;
-  const minutes = store.jobTotalMinutes(job);
+// --- Export record (a task's data as one file) ---
+// Everything saved about the task, with the recipes and paints it points to, so another app can
+// read it on its own. The format is a draft and may still change.
+function buildTaskRecordData(job) {
+  const recipes = (job.appliedRecipeIds || []).map(id => store.state.recipes.find(r => r.id === id)).filter(Boolean);
+  const paintIds = new Set([
+    ...(job.paintIds || []),
+    ...recipes.flatMap(r => r.sections.flatMap(sec => (sec.steps || []).flatMap(st => [st.paintId, ...(st.components || []).map(c => c.paintId)]))),
+    ...(job.photos || []).flatMap(ph => (ph.pins || []).map(pin => pin.paintId))
+  ]);
   return {
-    title: job.title,
-    meta: [store.getFolderName(job.folderId), `${models} model${models === 1 ? '' : 's'}`, minutes ? `${formatMinutes(minutes)} painting` : ''].filter(Boolean).join(' · '),
-    hero: finished[finished.length - 1] || null,
-    sections: [whole, ...parts.values()].filter(p => p.steps.length || p.photos.length || p.notes.length),
-    more: finished.slice(0, -1)
+    kind: 'squadbench_task_record_draft',
+    exportedAt: new Date().toISOString(),
+    folder: store.getFolderName(job.folderId),
+    task: job,
+    recipes,
+    paints: store.state.paints.filter(p => paintIds.has(p.id)),
+    journal: (store.state.journal || []).filter(e => e.jobId === job.id)
   };
 }
 
-// The photos a new record starts with: finished ones, and the newest two progress photos of each Part.
-function defaultRecordPhotos(job) {
-  const taken = new Map();
-  return [...(job.photos || [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).filter(p => {
-    if (p.label === 'reference') return false;
-    if (p.label === 'finished') return true;
-    const n = (taken.get(p.part || '') || 0) + 1;
-    taken.set(p.part || '', n);
-    return n <= 2;
-  }).map(p => p.id);
-}
-
-// Stacks blocks down Letter pages. `sizes` maps a photo id to its { width, height, el }.
-function layoutTaskRecord(m, sizes) {
-  const W = SHEET_W, H = SHEET_H, BOTTOM = H - 30, GAP = 20, COL = (W - GAP) / 2;
-  const kit = sheetKit();
-  const { font, serif, wrap, text, rect, paintBox, stepRows } = kit;
-  const pages = [[]];
-  let y = 0;
-  const turnPage = () => {
-    pages.push([text(wrap(m.title, serif(16), W, { max: 1 })[0] || '', 0, 17, serif(16)), rect(0, 26, W, 2, '#1c1a16')]);
-    y = 38;
-  };
-  const top = () => (pages.length > 1 ? 38 : 0);
-  // Keeps `need` together with what follows it, on a fresh page if this one is too full.
-  const fit = need => { if (y + need > BOTTOM && y > top()) turnPage(); };
-  const put = (h, draw) => { fit(h); pages[pages.length - 1].push(...draw(y)); y += h; };
-
-  // A paragraph of notes, breaking across pages line by line.
-  const paragraph = (value, x, width) => {
-    for (const block of String(value).split(/\n+/).filter(b => b.trim())) {
-      for (const l of wrap(block, font(12.5), width, { max: 400 })) put(17, at => [text(l, x, at + 13, font(12.5), '#3a362d')]);
-    }
-    y += 5;
-  };
-  // A photo scaled to fit a box, with its own note underneath.
-  const photo = (p, boxW, boxH, centred = false) => {
-    const s = sizes[p.id] || { width: 4, height: 3 };
-    const k = Math.min(boxW / s.width, boxH / s.height);
-    const w = s.width * k, h = s.height * k;
-    const note = p.note ? wrap(p.note, font(12), boxW, { max: 12 }) : [];
-    return {
-      h: h + (note.length ? note.length * 16 + 4 : 0),
-      draw: (x, at) => [
-        c => { if (s.el) c.drawImage(s.el, x + (centred ? (boxW - w) / 2 : 0), at, w, h); },
-        ...note.map((l, i) => text(l, x, at + h + 16 + i * 16, font(12), '#3a362d'))
-      ]
-    };
-  };
-  const photoRows = photos => {
-    for (let i = 0; i < photos.length; i += 2) {
-      const row = photos.slice(i, i + 2);
-      let cells = row.map(p => photo(p, COL, 250));
-      // Rather than leave a gap and start a new page, draw the row smaller if it stays a fair size.
-      const spare = BOTTOM - y - 14;
-      const tall = Math.max(...cells.map(c => c.h));
-      if (tall > spare) {
-        const smaller = 250 - (tall - spare);
-        if (smaller >= 150) cells = row.map(p => photo(p, COL, smaller));
-      }
-      put(Math.max(...cells.map(c => c.h)) + 14, at => cells.flatMap((c, k) => c.draw(k * (COL + GAP), at)));
-    }
-  };
-  const heading = (title, steps, need) => {
-    const lines = wrap(title, font(16, 700), W, { max: 3 });
-    const h = lines.length * 20 + (steps.length ? 24 : 8);
-    y += 6;
-    fit(h + need);
-    put(h, at => {
-      const ops = lines.map((l, k) => text(l, 0, at + 16 + k * 20, font(16, 700)));
-      const gap = 2, w = (W - gap * (steps.length - 1)) / (steps.length || 1);
-      steps.forEach((s, i) => ops.push(paintBox(i * (w + gap), at + lines.length * 20 + 4, Math.max(1, w), 12, 0, s.hex)));
-      return ops;
-    });
-  };
-
-  for (const l of wrap(m.title, serif(27), W, { max: 3 })) put(31, at => [text(l, 0, at + 24, serif(27))]);
-  for (const l of wrap(m.meta, font(13), W, { max: 2 })) put(18, at => [text(l, 0, at + 15, font(13), '#5e584a')]);
-  y += 8;
-  put(12, at => [rect(0, at, W, 2, '#1c1a16')]);
-  if (m.hero) {
-    const hero = photo(m.hero, W, 400, true);
-    put(hero.h + 14, at => hero.draw(0, at));
-  }
-
-  for (const part of m.sections) {
-    heading(part.name, part.steps, part.steps.length ? 80 : 60);
-    // Steps two across, read left to right.
-    const cells = part.steps.map((s, i) => {
-      const rows = stepRows(s, COL - 56);
-      return { s, n: i + 1, rows, h: Math.max(44, rows.reduce((n, r) => n + r.h, 0)) + 13 };
-    });
-    for (let i = 0; i < cells.length; i += 2) {
-      const pair = cells.slice(i, i + 2);
-      const h = Math.max(...pair.map(c => c.h));
-      put(h, at => pair.flatMap((c, k) => {
-        const x = k * (COL + GAP);
-        const ops = [paintBox(x, at + 6, 44, 44, 8, c.s.hex),
-          text(String(c.n), x + 22, at + 34, font(17, 800), inkOn(c.s.hex), 'center'),
-          rect(x, at + h - 1, COL, 1, '#e2dccd')];
-        let ry = at + 6;
-        for (const row of c.rows) { ops.push(...row.draw(x + 56, ry)); ry += row.h; }
-        return ops;
-      }));
-    }
-    y += 10;
-    photoRows(part.photos);
-    part.notes.forEach(n => paragraph(n, 0, W));
-  }
-  if (m.more.length) {
-    heading('Finished', [], 200);
-    photoRows(m.more);
-  }
-
-  pages.forEach((ops, i) => {
-    ops.push(rect(0, H - 20, W, 1, '#d8cfba'),
-      text('Squad Bench', 0, H - 5, font(11), '#6b6556'),
-      text('squadbench.mstark.app', W, H - 5, font(11), '#6b6556', 'right'));
-    if (pages.length > 1) ops.push(text(`Page ${i + 1} of ${pages.length}`, W / 2, H - 5, font(11), '#6b6556', 'center'));
-  });
-  return pages;
-}
-
-async function buildTaskRecordPdf(job, photoIds) {
-  const model = buildTaskRecordModel(job, photoIds);
-  const used = [model.hero, ...model.sections.flatMap(s => s.photos), ...model.more].filter(Boolean);
-  const sizes = {};
-  await Promise.all(used.map(async p => {
-    const el = new Image();
-    el.src = p.dataUrl;
-    try { await el.decode(); } catch { return; } // a damaged photo leaves a gap, not a failed export
-    sizes[p.id] = { el, width: el.naturalWidth, height: el.naturalHeight };
-  }));
-  return pdfFromCanvases(layoutTaskRecord(model, sizes).map(ops => paintPage(ops, 1)));
-}
-
-function taskRecordFileName(job) {
-  return recipeCardFileName({ name: job.title }, 'pdf').replace(/_card\.pdf$/, '_record.pdf');
+function exportTaskRecord(job) {
+  const name = recipeCardFileName({ name: job.title }, 'json').replace(/_card\.json$/, '_record.json');
+  downloadFile(name, JSON.stringify(buildTaskRecordData(job), null, 2), 'application/json');
 }
 
 async function printRecipeCard(recipeId) {
@@ -21846,8 +21696,7 @@ async function checkIncomingSharedPalette({ onImported } = {}) {
 return {
   encodeQrMatrix, generateQrSvg, encodeRecipeToHash, decodeRecipeFromHash,
   buildRecipeCardModel, layoutRecipeSheet, renderRecipeSheet, renderRecipeImage,
-  buildTaskRecordModel, defaultRecordPhotos, layoutTaskRecord, buildTaskRecordPdf, taskRecordFileName,
-  prepareFile, deliverFile,
+  buildTaskRecordData, exportTaskRecord,
   printRecipeCard, openShareRecipeModal, checkIncomingSharedRecipe,
   encodePaletteToHash, decodePaletteFromHash, openSharePaletteModal, checkIncomingSharedPalette
 };
@@ -27585,7 +27434,10 @@ function bindJobModalEvents(job) {
     await saveNotes();
     openJobModal(job.id);
   }));
-  document.getElementById('jm-export-record').addEventListener('click', () => openRecordModal(job));
+  document.getElementById('jm-export-record').addEventListener('click', () => {
+    __modules['src/utils/recipeShare.js'].exportTaskRecord(job);
+    notice('Record saved', 'success');
+  });
 
   // Part only applies to progress photos.
   const nextLabelSelect = document.getElementById('jm-photo-label');
@@ -28178,51 +28030,6 @@ async function openPhotoStudioModal(jobId, photoId) {
 // ==========================================================================
 // Before / After Interactive Wipe Slider Modal
 // ==========================================================================
-// Pick the photos, then save the job from start to finish as a PDF.
-function openRecordModal(job) {
-  const share = __modules['src/utils/recipeShare.js'];
-  const photos = (job.photos || []).filter(p => p.label !== 'reference').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  const picked = new Set(share.defaultRecordPhotos(job));
-  const caption = p => (p.label === 'finished' ? 'Finished' : p.part || 'Whole model');
-  let file;
-  const prepare = () => { file = share.prepareFile(() => share.buildTaskRecordPdf(job, [...picked])); };
-
-  showModal(`Record: ${job.title}`, `
-    <div class="stack-md">
-      <p class="sub">A PDF of this paint job from start to finish, with its steps, notes and the photos ticked here.</p>
-      ${photos.length ? `<div class="rec-picks">
-        ${photos.map(p => `
-          <label class="rec-pick">
-            <img src="${esc(p.dataUrl)}" alt="" />
-            <span><input type="checkbox" data-record-photo="${esc(p.id)}" ${picked.has(p.id) ? 'checked' : ''} /><span class="truncate">${esc(caption(p))}</span></span>
-          </label>`).join('')}
-      </div>` : ''}
-      <div class="modal-foot">
-        <button id="rec-back" type="button" class="btn btn-ghost">Back to task</button>
-        <button id="rec-save" type="button" class="btn btn-primary">${icon('download')}Save PDF</button>
-      </div>
-    </div>
-  `);
-  tkScrollTop();
-  prepare();
-
-  document.querySelectorAll('[data-record-photo]').forEach(box => box.addEventListener('change', () => {
-    if (box.checked) picked.add(box.dataset.recordPhoto); else picked.delete(box.dataset.recordPhoto);
-    prepare();
-  }));
-  document.getElementById('rec-back').addEventListener('click', () => openJobModal(job.id));
-  document.getElementById('rec-save').addEventListener('click', async () => {
-    try {
-      const res = await share.deliverFile(file, share.taskRecordFileName(job));
-      if (res === 'downloaded') notice('Record saved', 'success');
-    } catch (err) {
-      console.error('Record export failed', err);
-      notice('Could not make the record. Try with fewer photos.', 'error');
-      prepare();
-    }
-  });
-}
-
 function openPhotoCompareModal(job) {
   const photos = job.photos || [];
   if (photos.length < 2) return;

@@ -238,7 +238,7 @@ A task opens in a panel: from the right on computers, full height from the botto
 - Each photo is labelled Progress, Finished or Reference / Box Art. You can change the label afterwards.
 - A Progress photo can be linked to one of the task's Parts, or left as Whole model.
 - Each photo has its own notes. **Add note** writes a note with no photo, for a Part or the whole model.
-- **Export record** makes a PDF of the paint job from start to finish: the newest finished photo, then progress by Part with its steps, photos and notes, then other finished shots. It shows the number of models and the painting time, and no dates. You tick which photos to include (finished ones and the newest two of each Part start ticked). Reference and box art are left out.
+- **Export record** saves a data file (JSON) of the task: its details, steps ticked, time logs, photos and notes, with the recipes and paints it uses. The format is a draft.
 - **Take photo** uses the camera; **Upload** picks a file.
 - Photos are compressed automatically to at most 1280 px at JPEG quality 0.82.
 - A photo with recipe pins shows how many.

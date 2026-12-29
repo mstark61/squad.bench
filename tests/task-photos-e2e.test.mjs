@@ -59,7 +59,7 @@ test('a progress photo keeps its part and notes; other labels have no part', asy
   await page.close();
 });
 
-test('notes without a photo, and the full record from the task', async () => {
+test('notes without a photo, and the exported record of a task', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const page = await context.newPage();
   const errors = [];
@@ -90,17 +90,18 @@ test('notes without a photo, and the full record from the task', async () => {
   assert.equal(await page.locator('[data-note-text]').inputValue(), 'Let the wash settle overnight');
   assert.equal(await page.locator('[data-note-part]').inputValue(), parts[0]);
 
-  // The picker offers no reference photo, and ticks the finished one and two of the three.
-  await page.click('#jm-export-record');
-  assert.equal(await page.locator('[data-record-photo]').count(), 4);
-  assert.equal(await page.locator('[data-record-photo]:checked').count(), 3);
-  const [pdf] = await Promise.all([page.waitForEvent('download'), page.click('#rec-save')]);
-  assert.match(pdf.suggestedFilename(), /^squadbench_.+_record\.pdf$/);
-  const text = readFileSync(await pdf.path()).toString('latin1');
-  assert.ok(text.startsWith('%PDF-') && text.trimEnd().endsWith('%%EOF'));
+  // Export record saves the task with its photos, notes, recipes and paints in one file.
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#jm-export-record')]);
+  assert.match(file.suggestedFilename(), /^squadbench_.+_record\.json$/);
+  const data = JSON.parse(readFileSync(await file.path(), 'utf8'));
+  assert.equal(data.task.photos.length, 5);
+  assert.ok(data.task.photos.every(ph => ph.dataUrl.startsWith('data:image/')));
+  assert.equal(data.task.recordNotes[0].text, 'Let the wash settle overnight');
+  assert.ok(data.recipes.length && data.folder);
+  const ids = new Set(data.paints.map(p => p.id));
+  const used = data.recipes.flatMap(r => r.sections.flatMap(sec => sec.steps.flatMap(st => (st.components || []).map(c => c.paintId))));
+  assert.ok(used.length && used.every(id => ids.has(id)), 'every paint in the steps comes with the file');
 
-  await page.click('#rec-back');
-  await openTab(page);
   await page.click('[data-del-note]');
   await page.locator('[data-note-text]').waitFor({ state: 'detached' });
   assert.deepEqual(errors, []);

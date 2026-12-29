@@ -33,7 +33,7 @@ const planState = page => page.evaluate(() => {
     running: t.isQuickSessionRunning(),
     plan: st.activePlan,
     countdown: st.countdown,
-    remMs: t.getCountdownRemainingMs(),
+    remMs: st.countdown ? st.countdown.endsAt - Date.now() : 0,
     activeTimer: s.state.activeTimer,
     deskOpen: s.deskState.open,
     deskJobId: s.deskState.jobId

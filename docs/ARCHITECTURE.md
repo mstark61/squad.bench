@@ -1,6 +1,6 @@
 # Squad Bench: architecture
 
-`index.html` is almost 30,000 lines. Don't read it from top to bottom. Use this map to find the part you need, then read only that.
+`index.html` is about 30,000 lines. Don't read it from top to bottom. Use this map to find the part you need, then read only that.
 
 ## Finding your way
 
@@ -92,7 +92,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/utils/recipeParser.js` | Turns pasted text into a recipe |
 | `src/views/paletteTools.js` | Palette from Photo and Palette Generator |
 | `src/views/recipesView.js` | Recipes tab |
-| `src/views/bulkJobs.js` | Mass Add and task CSV |
+| `src/views/bulkJobs.js` | Paste / write list of tasks, and task CSV |
 | `src/views/benchCards.js` | The Continue painting and goal cards that slide by on Tasks |
 | `src/views/catalogView.js` | Tasks tab, the task panel and Photo Studio |
 | `src/views/achievementsView.js` | Achievements |

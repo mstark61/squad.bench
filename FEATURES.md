@@ -55,15 +55,15 @@ Squad Bench tracks miniature painting projects and manages a paint inventory. Th
   - Shows an offline fallback page if nothing has been cached yet.
   - Deletes old caches automatically.
 - When a new version is found, a "A new version of Squad Bench is ready" banner appears with a Reload button. After an update, a "Squad Bench was updated" banner appears.
-- On phones and tablets (iPhone, iPad and Android) where the app isn't installed yet, **Tools › Help › Add to Home Screen** shows the steps for Safari or Chrome. It replaced the old one-time pop-up and is hidden once the app is installed.
+- On phones and tablets (iPhone, iPad and Android) where the app isn't installed yet, **Tools › Help › Add to Home Screen** shows the steps for Safari or Chrome. It is hidden once the app is installed.
 - The service worker only registers over HTTPS or localhost. Opening the file directly also works.
 
 ## 2. Navigation, header & shortcuts
 
 **Welcome & guided tour**
-- **Welcome sheet** on a first visit only: it appears when the app finds no saved data on this device, so anyone with a saved paint inventory never sees it. It shows four feature tiles (Tasks, Recipes, Paint rack, Focus desk), an offline/privacy note, a sign-off from Matthew, and three equal buttons:
+- **Welcome sheet** on a first visit only: it appears when the app finds no saved data on this device, so anyone with a saved paint inventory never sees it. It shows four feature tiles (Tasks, Recipes, Paint rack, Focus mode), an offline/privacy note, a sign-off from Matthew, and three buttons:
   - **Take the 1-minute tour**
-  - **Explore the sample army** (keeps the sample data: Warhammer 40K, Star Wars: Legion, Bolt Action and Trench Crusade armies)
+  - **Explore the sample army** (keeps the sample data: Warhammer 40K, Star Wars: Legion, Bolt Action and Trench Crusade armies and an RX-78-2 Gundam)
   - **Start with a clean slate**: clears the sample tasks, recipes, paints and achievements, keeps one "My Collection" folder and opens Paints. **Undo** reverses it.
 - The sample data's achievements are recorded but not announced over the welcome.
 - **5-step tour**: dims the app and spotlights one item per step: Paints → Recipes → Tasks → Session → Focus. The Session step spotlights the **Session** tab: pick a color or a task, tap play, and Focus opens with the timer running. Back / Next (or ← / →), Skip tour (or Escape), progress bar, focus kept inside the card, and the app's single-key shortcuts paused. Finishing returns to the Tasks tab. Replay it from Tools › Help.
@@ -182,9 +182,9 @@ It creates one task per pasted line. A line without a model count gets one model
 
 - Group options:
   - Stage
-  - Folder, with "+ New folder…"
+  - Folder, with "New folder"
   - Tags for every task
-  - **Recipes for every task**: a searchable multi-select with color-dot previews
+  - **Recipe for every task**: tap **Choose recipe** for a searchable list with color-dot previews; you can pick several
   - Skip names already in your tasks, which also skips duplicates within the pasted list
 - Your group settings are remembered.
 - A live preview shows the task count, total models, total points, how many lines were skipped, and each row (first 40 shown).
@@ -215,19 +215,19 @@ A task opens in a panel: from the right on computers, full height from the botto
 - **Status** menu (the task's Parts for a task with a recipe) and **›** to move to the next status.
 - The model size can be changed on the Details tab. Tasks from a pasted list or CSV, and tasks from before sizes, count as Medium.
 - The paint strip for the whole recipe.
-- **Start painting**, **Start painting** (starts the timer on this task), **Pull paints**, **Compare photos** (with two or more photos).
+- **Start painting** (starts the timer and opens the desk), a second, smaller **Start painting** that also uses your Session tab alarm, **Pull paints**, **Compare photos** (with two or more photos).
 
 **Details tab**
 - Title, folder, tags, models, army points and notes. Each saves when changed. Duplicate and Delete are here too.
 
 **Time tab**
-- Live timer: Start, Pause / Resume (paused intervals are tracked and subtracted), Stop & log, Discard.
+- Live timer: Start, Pause / Resume (paused intervals are tracked and subtracted), Stop and log, Discard.
 - Manual log: hours, minutes and a session note.
 - Log list, newest first, marked as timer or manual. Each entry can be deleted.
-- **Measured Step Samples**: lists the per-step timing samples recorded during timed sessions (plus any older batch-matrix samples kept from before the per-model Batch Matrix was removed), with inline **Edit** (override minutes) and **Exclude / Include** (both undoable).
+- **Measured step times**: lists the per-step timing samples recorded during timed sessions, with inline **Edit** (override minutes) and **Exclude / Include** (both undoable).
 
 **Steps tab**
-- **Linked Paints (N)**: linked paints show inline as removable chips, with a recipe icon on paints an attached recipe also uses. The button opens a paint picker with search and brand filter, to link or unlink paints for the task, and a **Save as Recipe…** action that turns the linked paints into a new recipe.
+- **Linked Paints (N)**: linked paints show inline as removable chips, with a recipe icon on paints an attached recipe also uses. The button opens a paint picker with search and brand filter, to link or unlink paints for the task, and a **Save as recipe** action that turns the linked paints into a new recipe.
 - Attach saved recipes. Attached recipes show as removable chips.
 - **Checklist**: every step from every attached recipe in one list, with swatch, technique and note. One tick per step covers the whole squad, whatever its model count. The checklist, the desk and the paint strip all share the same data.
 
@@ -268,12 +268,11 @@ Seven view modes:
 - **💧 Eyedropper Matcher**:
   - Averages a 5×5 pixel patch of the unfiltered photo.
   - Shows the closest 3 paints in your rack and the closest 3 in the Master Catalog.
-  - Suggests a Shadow, Midtone and Highlight trio from your rack, with **+ Link All 3 to Task**.
-  - **⇄ Full Cross-Brand Report** opens the full equivalents list.
+  - Suggests a Shadow, Midtone and Highlight trio from your rack, with **Link all 3**.
+  - **Compare brands** opens the full equivalents list.
 - **📍 Recipe Pins**:
   - Numbered pins on the photo, each with a label and an optional link to a recipe part.
-  - In Desk Mode, tapping a pin jumps to the linked step.
-- **🎨 Palette from Photo** extracts a 3–6 paint color palette from the photo (see §9).
+- **🎨 Palette from Photo** extracts a 3–6 paint color palette from the photo (see §10).
 - **📷 Build Recipe from This Photo** opens the photo recipe wizard with zoom/pan and pre-analysis crop (see §10).
 
 **Before / After slider**
@@ -332,9 +331,9 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - Below it: the task, model count and the recipe Part the step belongs to.
 - Mix steps show the **Mix Formula** with each paint's parts. The step's note is shown below.
 - If a step's paint is marked Out, a banner names the closest in-stock substitute from your rack.
-- A **Next up** cue shows the next step and says "Same paint next" or "Rinse next".
+- A cue shows the next step: **Same paint next**, or **Rinse, then** the next paint.
 - If the task has no recipe, you can pick one and **Attach Recipe** right here.
-- When every step is done, an "All N recipe steps complete!" banner offers **✓ Mark Complete**.
+- When every step is done, an "All N recipe steps done" banner offers **Mark complete**.
 
 **This run (right)**
 - Shown while a run is active (see §8): each task in the run with its models to go. Tap one to jump to it.
@@ -342,7 +341,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - When the run is done, a **What next?** banner offers the next runs.
 
 **Bottom dock**
-- Full width, like the app's tab bar, with a thin line along its top edge that fills as the session's steps get done.
+- Full width, like the app's tab bar, with a thin line along its top edge that fills as the task's steps get done.
 - **‹** and **›** step back and forward. The big button reads **Done, next step**, or lets you mark the step not done when the step is already done. With nothing left to paint it becomes **End & Log Session**.
 - Done marks the step for every model on the task. The time since your last Done comes from the timer and is split across the models.
 - Marking a step done records when it happened and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
@@ -355,25 +354,25 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 
 - One timer runs at a time, and it keeps running if you reload the page. Starting a timer on another task stops the first one and logs its time.
 - **Pause / Resume** pauses the timer without ending the session; paused intervals are recorded and subtracted from both the logged session and any measured step durations.
-- **Stop & Log** records the active session (at least 1 minute) with the note "Timed painting session". **Discard** throws it away.
+- **Stop and log** records the active session (at least 1 minute) with the note "Timed painting session". **Discard** throws it away.
 - Manual entries are supported.
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
   - Start from the **Session** tab (see below), **Start painting** on the Tasks tab or in a task, or the `S` / `T` key opens the tab.
-  - When time runs out the session stops by itself: the time is logged to the task (note "Session (N min)", or "Open session" for an open-ended one), Focus closes, and a line under the header says how long was logged and how many steps were done. This also works if the app was closed when the time ran out; only the session window is logged. **End now** does the same early, as does **End** on the Focus screen.
+  - When the alarm goes off, the timer pauses and you choose what to do (see **Time's up** below). If the app was closed, the session ends when you return: only the alarm window is logged (note "Quick session (N min)", or "Open session" for an open-ended one) and a line under the header says how long was logged and how many steps were done. **End** on the Focus screen ends a session early.
   - During a timed session the header timer pill shows time left and **Session**.
 - **Session countdown**:
-  - Warns at 5 minutes left ("Finish this step and rinse your brush.") and plays a distinct two-note chime at zero.
+  - Warns at 5 minutes left ("Finish this step and rinse your brush.") and plays a soft three-bell alarm at zero.
   - The countdown stores its end timestamp in `localStorage` so it survives page reloads and background throttling, firing a browser Notification if permission is already granted and always saying so on screen when you return.
 - **Step times**:
-  - Checklist ticks (`stepDoneAt`) record timestamps and sync across devices. Older batch-matrix ticks (`batchDoneAt`) are still read and synced so existing data keeps working, but no new ones are recorded.
+  - Checklist ticks (`stepDoneAt`) record timestamps and sync across devices. Ticks from older saves are still read and synced.
   - While the session timer is running on a task, step durations are measured between consecutive completions (and from session start to the first completion), subtracting paused time.
   - **Idle-gap exclusion**: gaps longer, per model, than `max(3 × running technique median, 45 min)` and gaps crossing a timer stop/start are automatically dropped.
   - Per-model time for a step is its measured step time divided by the task's model count.
   - Samples can be edited or excluded in the Task Detail Studio log list (undoable).
 ### The Session tab
 
-Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` / `T`. You pick a color or a task, and the run builds itself around it.
+Opens from the **Session** tab or `S` / `T`. You pick a color or a task, and the run builds itself around it.
 
 - **Color** (first choice): every color your unfinished tasks still need, with the parts and model count. The one you can put on the most models is first. Colors that wait on an earlier step are listed under **After an earlier step**.
 - **Task**: every unfinished task, last painted first. Tap one to see its colors. Tick the tasks you want (none are ticked to begin with) and tap **Start painting**. Ticks stay while you change folder or search, and **Unselect all** clears them. A task whose steps are all done keeps its own play button. The folder strip from the Tasks tab sits above the list; tap a folder to see only its tasks. Only folders with something left to paint are shown.
@@ -405,10 +404,10 @@ Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` 
   - Recipes are **grouped by folder** (e.g. by army). Tap a group's header to fold it; groups always open while you search.
   - Each recipe shows the name, a strip of its paints in order, part and step counts, **Used by N** (tasks that use the recipe) and **N out** when a paint is out of stock.
   - Tap a recipe to open it. On computers the list stays beside the open recipe.
-- **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes) (synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete).
+- **Sub-tabs** (segmented tabs, without counts): **Recipes** and **Palettes** (saved palettes, synced across devices via Smart Merge, with Open in Generator, Make Recipe, Share/QR, and Delete).
 - **Header buttons**:
-  - **+ New recipe** creates a blank recipe and opens it. **Preset schemes** and **Recipe from photo** are also buttons under the search box. The **Tools** tab has: **Paste / write recipe** (formerly the "Text" button), 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (46), and ⬆ **Import scheme file**.
-- **Tools tab**: the other recipe tools were moved out of the Recipes header into the Tools tab (see §10).
+  - **+ New recipe** creates a blank recipe and opens it. **Preset schemes** and **Recipe from photo** are also buttons under the search box. The **Tools** tab has: **Paste / write recipe** , 📷 **From a photo** (with shared zoom/pan/crop viewport — Free, 1:1, 4:5, 3:4 presets applied before ~110k-px analysis, undoable, stored with recipe thumbnail, optional "Remember crop" per task photo), 📚 **Preset schemes** (46), and ⬆ **Import scheme file**.
+- Other recipe tools are on the **Tools** tab (see §10).
 - **Recipe screen**, top to bottom (one layout that fits a phone, tablet or computer):
   - **‹ Recipes** goes back to the list, next to the recipe's folder.
   - **⋯ menu**: Convert to My Paints, Clone recipe, Print card, Share, and Delete recipe… (asks for confirmation first and says how many tasks use the recipe; can be undone).
@@ -421,7 +420,7 @@ Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` 
 **Quick-add bar (on each part)**
 - Typeahead that searches up to 6 paints in your rack and 5 Master Catalog paints you don't own.
 - Picking a catalog paint adds it to your rack as Out, which puts it on the Shopping List.
-- Technique "Auto (smart)":
+- Technique "Auto":
 
 | Paint type | Technique chosen |
 |---|---|
@@ -439,7 +438,8 @@ Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` 
 - Each step is one row: number, swatch (overlapping swatches for a mix), the paint name (a mix reads "2 Calgar Blue + 1 Bold Titanium White"), the technique, then the note on its own line. Long names and notes wrap. An **Out** tag shows when the step uses an out-of-stock paint.
 - Tap a row to edit it in place; tap again to close it. The editor has:
   - Each paint with its parts input and paint picker. A paint shows **Out of stock** only when it is out; in-stock paints show no label. ✕ removes a paint from a mix.
-  - **+ Mix in a paint**, and **Swap for a substitute** when a paint is out.
+  - A swap button beside each paint lists similar in-stock paints from your rack, and can swap it in the recipe's other steps too.
+  - **+ Mix in a paint**, **Find a mix**, and **Swap for a substitute** when a paint is out.
   - Technique, and a full-width **Note** box (note, thinning, tips).
   - ↑ Up / ↓ Down to reorder, and Delete step.
 
@@ -451,8 +451,8 @@ Opens from the **Session** tab, **Pick what to paint** on the Tasks tab, or `S` 
 - **Preset library**:
   - Schemes are grouped into collapsible categories (Bolt Action, Gundam, Star Wars: Legion, Techniques, Trench Crusade, Warhammer 40,000, Warhammer Age of Sigmar), listed alphabetically inside each.
   - Choose a target folder and how missing paints are stocked (marked Out, or all In Stock).
-  - **+ Load Scheme** loads the preset as written.
-  - **🔄 Load with My Paints** converts it to your own paints.
+  - **Load scheme** loads the preset as written.
+  - **Load with my paints** converts it to your own paints.
 - Recipes record where they came from. Photo recipes show the outlined photo thumbnail and the shadow/mid/highlight colors for each part. Converted recipes show "Converted from X".
 
 ## 10. Recipe tools
@@ -469,6 +469,7 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 | Plan a palette | Palette from Photo, Palette Generator |
 | Mix & blend | Mix Finder, Blend Ladder |
 | Your rack | Rack Map, Rack Audit, Paint CSV |
+| Your painting | Stats & achievements, Time per model |
 | Help | Read me, Take the tour, Send feedback, Add to Home Screen (phones and tablets, until installed) |
 
 - 🎨 **Palette from Photo**: camera, gallery, paste, or task photo through the shared zoom/pan/crop viewport; k-means++ with white balance, glare removal, and backdrop exclusion; 3–6 paints with Complementary / Split-Complementary / Analogous / Triadic harmony labels, 60-30-10 roles, L* value check, owned-first `Owned` / `Mix` / `Buy?` badges, Save Palette, Make Recipe, + Shopping List, and Open in Generator.
@@ -479,7 +480,7 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 - 🧭 **Take the tour**: replays the 5-step guided tour (see Welcome & guided tour).
 - 🎨 **Theme**: opens a sheet to pick the color scheme: the default Slate Amber (dark slate with amber) or a dark or light Amber, Sage, Clay or Steel scheme. It changes colors only, applies at once and is remembered on this device.
 - Saving a palette from Tools jumps to Recipes › Palettes. Saving a recipe from Mix Finder or Blend Ladder jumps to it in Recipes.
-- Recipe from Photo, Convert and the plain-language parser stay in Recipes (start them from **Tools → Add recipes**).
+- Start **Recipe from a photo** and **Paste / write recipe** from **Tools → Add recipes**. **Convert** is in a recipe's ⋯ menu and on preset schemes.
 
 
 All recipe tools share an **owned-first matching engine**:
@@ -628,21 +629,21 @@ All recipe tools share an **owned-first matching engine**:
 - **Stock**, **Finish** and **Brand** filters with counts sit beside the list on computers, and behind a **Filter** button on phones. Active filters show as removable chips.
 - **Sort** by Brand, Name, Color or Stock; your choice is remembered on this device.
 - The "Showing X of Y" line appears only when a search or filter is active.
-- Each row shows swatch, brand, set, finish, SKU and hex, with a **⋯** menu (Find substitutes, Edit, Delete). Tapping the stock badge still cycles stock.
+- Each row shows swatch, name, brand, finish, SKU and range, with a **⋯** menu that shows the hex and has Find substitutes, Edit and Delete. Tapping the stock badge still cycles stock.
 
 **🛒 Shopping List (built automatically)**
 - What goes on it: Out paints, Low paints, and wishlist extras added from the catalog.
-- A paint that a recipe added as Out leaves the list and the rack by itself once nothing uses it (no recipe, task, journal entry or saved palette), for example after a substitute, **Replace the original** or deleting the recipe. Paints you added or marked Out yourself stay.
-- For each paint it shows **"Needed for: …"**, the active tasks that need it. A note counts the urgent paints.
+- A paint that a recipe added as Out leaves the list and the rack by itself once nothing uses it (no recipe, task or saved palette), for example after a substitute, **Replace the original** or deleting the recipe. Paints you added or marked Out yourself stay.
+- For each paint it shows **"Needed by N tasks: …"**, the active tasks that need it. A note counts the urgent paints.
 - The list is grouped by brand.
 - Buttons:
-  - ✓ Bought sets the paint back to In Stock.
-  - ✓ Bought → Rack adds a wishlist paint to your rack.
-  - ⇄ Sub checks whether you already own an equivalent.
-  - ✕ takes any paint off the list. It stays in your rack with the same stock, and recipes don't change. It's listed again if its stock changes and it runs low or out again. **Undo** brings it back.
-- **📋 Copy Text List** copies a store checklist. If the clipboard isn't available, it downloads a `.txt` file instead.
+  - **Bought** sets the paint back to In Stock.
+  - On a wishlist paint, **Bought** adds it to your rack.
+  - **Substitute** (rack paints) checks whether you already own an equivalent.
+  - ✕ takes any paint off the list. A rack paint stays in your rack with the same stock, a wishlist paint is just removed, and recipes don't change. It's listed again if its stock changes and it runs low or out again. **Undo** brings it back.
+- **Copy list** copies a store checklist. If the clipboard isn't available, it downloads a `.txt` file instead.
 
-**📚 Master Catalog (2,831 paints)**
+**📚 Master Catalog (2,872 paints)**
 - Search, plus brand and finish filters.
 - Card buttons:
   - **+ Rack** adds the paint as In Stock. The card then shows "✓ In Rack".
@@ -657,11 +658,11 @@ All recipe tools share an **owned-first matching engine**:
 - The **8 closest Master Catalog paints from other brands**, with + Rack and + Shop buttons.
 - **Brand** limits both lists to one brand. Picking the paint's own brand shows its other colors from that brand.
 - **Color distance** slider: move it left to show only closer matches, from any distance up to 98% or better.
-- Opens from paint cards, the Shopping List, task palettes, recipe steps, Desk Mode and the Photo Studio.
+- Opens from a rack paint's ⋯ menu, catalog cards, the Shopping List, a recipe step with an Out paint, and the Photo Studio.
 
 **Add / Edit Paint**
-- **⚡ Quick Auto-Fill** searches the Master Catalog as you type and fills in the fields.
-- Fields: brand, name, SKU, range, finish, stock, and a color picker linked to a hex field.
+- **Fill in from the catalog** (when adding) searches the Master Catalog as you type and fills in the fields.
+- Fields: brand, name, SKU, range or set, finish, stock, and a color picker linked to a hex field.
 
 **Paints CSV / TSV**
 - Export uses the columns Brand, Paint Name, Product Number, Set Name, Paint Type, Hex Code and Stock.
@@ -677,7 +678,7 @@ All recipe tools share an **owned-first matching engine**:
 **✅ Rack Audit**
 - Go through your paints card by card and mark each one.
 - **Scope**: All paints, One brand, One finish, or Only Low & Out.
-- **Order**: Brand & name, or By color (by hue, light to dark).
+- **Order**: Brand and name, or By color (by hue, light to dark).
 - **Marking a card**:
   - Buttons: **In stock / Low / Out**.
   - Keys: 1 / 2 / 3.
@@ -688,11 +689,11 @@ All recipe tools share an **owned-first matching engine**:
 
 **🎨 Rack Map**
 - Choose a finish group: All, Opaque, Shade, Contrast, Metallic or Pigment. Out paints are excluded.
-- **Coverage Map**:
+- **Coverage**:
   - A grid of 3 lightness rows (Light, Mid, Dark) × 13 columns (12 hues from Red to Magenta, plus Neutral), 39 cells in all.
   - Each cell shows up to 6 paint dots.
   - Tap a filled cell to list its paints.
-  - Tap an **empty gap** to see up to 5 catalog paints that would fill it, each with **+ Shopping List**.
+  - Tap an **empty gap** to see up to 5 catalog paints that would fill it, each with **+ Shop**.
 - **Near-Duplicates**:
   - Finds pairs of paints in the same finish group that look almost the same.
   - A ΔE threshold slider runs from 2 to 8 (default 4). Pairs are sorted closest first, up to 150.
@@ -707,8 +708,8 @@ All recipe tools share an **owned-first matching engine**:
 - A stock summary shows N Out, N Low, or ✓ All In Stock.
 - For Low or Out paints:
   - It finds the closest in-stock substitute.
-  - **⇄ Swap to Owned Sub** replaces that paint in the task and in its attached recipes. The swap can be undone.
-  - If no substitute is close enough, it offers **+ Shopping List**.
+  - **Swap**, next to "In-stock swap: <name>", replaces that paint in the task and in its attached recipes. The swap can be undone.
+  - If no substitute is close enough, Low paints offer **Add to shopping list**; Out paints show "On shopping list".
 
 ## 15. Stats & Momentum
 
@@ -724,18 +725,18 @@ Open it from **Tools › Your painting › Stats & achievements**.
 
 - **KPI cards**:
   - Models Painted (done / total, and tasks completed).
-  - Pile of Potential (models still in the box and models in progress).
+  - Pile of Potential (all unfinished models, split into not ready yet and in progress).
   - Paint Time (total logged).
-  - Force Points Painted.
-- **Achievements summary** (on the **Stats** screen; has a **View all** button): unlocked count, Hobby Score, the 6 most recent medals, and the closest one to unlocking.
-- **Hobby Momentum heatmap**:
+  - Points painted.
+- **Achievements summary** (on the **Stats** screen; has a **View all** button): unlocked count, Hobby Score, the 6 most recent medals, and the three closest to unlocking.
+- **Painting streak**:
   - The last 16 weeks (112 days), shaded by minutes painted: 0, under 30, under 60, under 120, 120 or more.
   - **Current streak** (still alive if you painted yesterday but not yet today), **best streak**, and **active days**.
-- **Pile of Potential Pipeline**: a stacked bar of models by Not Ready, Ready, In Progress and Complete.
+- **Pipeline**: a stacked bar of models by Not Ready, Ready, In Progress and Complete.
 - **Added vs. Painted** for the last 6 months, with a net change badge.
 - **Backlog Clearance Forecast**: your 6-month pace and how many months until the backlog is cleared.
-- **Army Force Milestones**: progress for each folder, by models and by points goal.
-- **Paint Rack by Brand & Finish**: in stock / total for each brand, with counts by type.
+- **Army milestones**: progress for each folder, by models and by points goal. **Set point goals** opens the folder editor.
+- **Paint rack by brand** and **By paint type**: in stock / total for each brand, with counts by type.
 
 ## 16. Achievements
 
@@ -744,7 +745,7 @@ Open it from **Tools › Your painting › Stats & achievements**.
 | Category | Count |
 |---|---|
 | Minis Painted | 10 |
-| Paint Tasks | 19 |
+| Paint Tasks | 18 |
 | Color & Paints | 17 |
 | Recipes & Mixes | 18 |
 | Paint Rack | 11 |
@@ -757,7 +758,7 @@ Open it from **Tools › Your painting › Stats & achievements**.
 
 | Tier | Points each | Achievements |
 |---|---|---|
-| Bronze | 10 | 42 |
+| Bronze | 10 | 41 |
 | Silver | 25 | 39 |
 | Gold | 50 | 26 |
 | Platinum | 100 | 13 |
@@ -769,7 +770,7 @@ Open it from **Tools › Your painting › Stats & achievements**.
   - Rainbow Warrior (6 or more colors on a finished task).
   - Full Toolkit (all 13 techniques used).
   - Snapshot Scheme, Brand Switcher and Smooth Operator (using the photo, convert and Blend Ladder tools).
-  - Time Lord (100 step time samples), Twenty-Minute Hero (5 quick sessions ≤25 min).
+  - Time Lord (100 step time samples), Twenty-Minute Hero (5 sessions of 25 min or less).
   - Sealed & Protected (varnishing a task), Juggler (2+ tasks in one day), Color Runner (one paint across 5+ tasks).
   - Close-Up Specialist (pre-analysis photo crop), Color Theorist (all 4 harmonies saved), Palette Alchemist (turning a saved palette into a recipe).
   - Full Spectrum (a paint in all 12 hue slices).
@@ -798,7 +799,7 @@ Open it from **Tools › Your painting › Stats & achievements**.
 **Smart Merge**
 - Every change is timestamped, down to individual fields and list items. The most recent edit wins, field by field.
 - Deletions carry over to other devices instead of coming back.
-- Work done on both devices is combined: time logs, checked steps, step completion timestamps (`stepDoneAt`, plus legacy `batchDoneAt` from older data), measured step time samples, photos, tags and sub-assemblies.
+- Work done on both devices is combined: time logs, checked steps, step completion timestamps (`stepDoneAt`), measured step time samples, photos, tags and sub-assemblies.
 - The same paint, folder or recipe added on two devices becomes one item, and everything that referred to it is updated.
 - Older files without timestamps still merge safely.
 - **Merge preview**: before anything is applied, you see what will be added, updated (with the changed fields) and removed. A restore point is saved first.
@@ -810,7 +811,7 @@ Open it from **Tools › Your painting › Stats & achievements**.
 - The app checks the file quietly at launch and whenever you return to it, and shows a "N changes from another device" banner.
 
 **iPhone / iPad / Safari / Firefox**
-- **Save sync file** uses the share sheet. On computers the same button downloads the file.
+- **Save to Files / iCloud** on phones and tablets opens the share sheet. On computers, **Save sync file** downloads the file.
 - **Merge files** accepts several files at once, such as iCloud conflict copies ("… 2.json").
 - Includes a how-to for syncing through iCloud Drive.
 - A reminder banner appears at most every 12 hours when you have changes that haven't been synced.
@@ -821,7 +822,7 @@ Open it from **Tools › Your painting › Stats & achievements**.
   - The 5 most recent snapshots are kept (2 when using localStorage).
   - One is saved automatically before every merge, sync, replace or reset. **Save one now** saves one by hand.
 - **Reset to Sample Data**:
-  - The demo data has tasks across six 40K armies, a Gundam kit and Star Wars Legion / terrain folders: the original 4 (with the "Ultramarines Parade Armor" recipe) plus Necrons, Orks, Blood Angels, Death Guard, T'au and Tyranids, each with a preset scheme. Seven of them are finished Blood Angels units with logged time, to show Time per model for every size. There are also three example goals.
+  - The demo data has tasks across six 40K armies, Star Wars Legion (Clones, Empire, Rebels), Bolt Action (US, German, British), Trench Crusade, the RX-78-2 Gundam and a terrain folder: the original 4 (with the "Ultramarines Parade Armor" recipe) plus Necrons, Orks, Blood Angels, Death Guard, T'au and Tyranids, each with a preset scheme. Seven of them are finished Blood Angels units with logged time, to show Time per model for every size. There are also three example goals.
   - A snapshot is saved before the reset.
 
 ## 19. Color science engine

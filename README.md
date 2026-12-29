@@ -50,7 +50,7 @@ Tap **Rack Map** (also on **Tools**) to see your owned paints plotted on a **Hue
 
 ## Session Prep ("Pull These Paints")
 
-Inside any paint task (or from **Focus**), tap **Pull paints** to get a consolidated checklist of every bottle needed for the remaining steps, grouped by brand or finish. Check bottles off as you pull them onto your desk, and swap any **Low** or **Out** paint to your closest owned in-stock equivalent in one tap.
+In any paint task, tap **Pull paints** to get a consolidated checklist of every bottle needed for the remaining steps, grouped by brand or finish. Check bottles off as you pull them onto your desk, and swap any **Low** or **Out** paint to your closest owned in-stock equivalent in one tap.
 
 ## Photo Studio Contrast & Value Analyzer
 
@@ -58,7 +58,7 @@ In a task's **Photo Studio Inspector**, switch between **Color**, **Luminance**,
 
 ## Shareable Recipe Cards & Zero-Backend Recipe Links
 
-Open any recipe in **Recipes & Mixes** and use its **⋯** menu:
+Open any recipe on the **Recipes** tab and use its **⋯** menu:
 
 - Tap **Print card** for a clean, ink-friendly desk reference sheet with color swatches, ratios, techniques, and notes.
 - Tap **Share** to save the recipe card as an image or a one-page PDF, print it, or copy a compressed `#recipe=...` link (plus portable JSON download) that anyone can open to import the scheme directly — no server or account required.

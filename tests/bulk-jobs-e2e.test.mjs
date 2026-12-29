@@ -1,4 +1,4 @@
-// Bulk jobs on Home: Mass Add (one job per line, one stage for the group),
+// Bulk tasks: Paste / write list of tasks (one per line, one stage for the group),
 // CSV export/import with a preview, and jobs no longer carrying a
 // Single / Unit / Batch type (the model count says it all).
 // Run: cd tests && npm install && npx playwright install chromium && node --test bulk-jobs-e2e.test.mjs
@@ -36,7 +36,7 @@ async function openApp(opts = {}) {
   return { context, page, errors };
 }
 
-test('Mass Add line parser understands counts, points, tags and stage overrides', async () => {
+test('Paste task list line parser understands counts, points, tags and stage overrides', async () => {
   const { context, page } = await openApp();
   const out = await page.evaluate(() => {
     const { parseMassAddLine } = window.__modules['src/views/bulkJobs.js'];
@@ -66,7 +66,7 @@ test('Mass Add line parser understands counts, points, tags and stage overrides'
   await context.close();
 });
 
-test('Mass Add card previews, adds the group at one stage through the normal save path, and undoes', async () => {
+test('Paste task list card previews, adds the group at one stage through the normal save path, and undoes', async () => {
   const { context, page, errors } = await openApp({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const before = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs.length);
 
@@ -291,7 +291,7 @@ test('size achievements read the model count', async () => {
   await context.close();
 });
 
-test('Mass Add recipe picker puts the chosen recipe and its paints on every job', async () => {
+test('Paste task list recipe picker puts the chosen recipe and its paints on every job', async () => {
   const { context, page, errors } = await openApp({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const rec = await page.evaluate(() => {
     const { store } = window.__modules['src/state/store.js'];

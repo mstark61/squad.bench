@@ -96,7 +96,7 @@ test('clean slate empties the sample data and Undo brings it back', async () => 
   await ctx2.close();
 });
 
-test('Tools › Settings replays the tour; Escape skips it', async () => {
+test('Tools › Help replays the tour; Escape skips it', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   await boot(page);

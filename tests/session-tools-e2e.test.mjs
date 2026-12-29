@@ -1,6 +1,5 @@
-// Playwright E2E: Design A1 workflow — Jobs + Sidekick Up Next Queue,
-// the Session tab, At the Desk (Model-First Hero,
-// persistent Paint Runs, top red-dot recording box), and 3-button End modal.
+// Playwright E2E: the Session tab, At the Desk, runs
+// and the 3-button End dialog.
 // Run: cd tests && node --test session-tools-e2e.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

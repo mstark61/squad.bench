@@ -215,7 +215,7 @@ A task opens in a panel: from the right on computers, full height from the botto
 - **Status** menu (the task's Parts for a task with a recipe) and **›** to move to the next status.
 - The model size can be changed on the Details tab. Tasks from a pasted list or CSV, and tasks from before sizes, count as Medium.
 - The paint strip for the whole recipe.
-- **Start painting** (starts the timer and opens the desk), a second, smaller **Start painting** that also uses your Session tab alarm, **Pull paints**, **Compare photos** (with two or more photos).
+- **Start painting** (starts the timer and opens the desk, with your Session tab alarm if one is set), **Pull paints**, **Compare photos** (with two or more photos).
 
 **Details tab**
 - Title, folder, tags, models, army points and notes. Each saves when changed. Duplicate and Delete are here too.

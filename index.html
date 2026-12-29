@@ -25889,7 +25889,6 @@ function openJobModal(jobId) {
         <button id="jm-open-desk" type="button" class="btn btn-primary btn-lg">${icon('play')}${isDone ? 'Open the desk' : store.state.activeTimer?.jobId === job.id ? 'Back to the desk' : 'Start painting'}</button>
       </div>
       <div class="jm-quiet">
-        ${isDone ? '' : `<button id="jm-plan-session" type="button" class="btn btn-ghost btn-sm">${icon('session')}Start painting</button>`}
         <button id="jm-pull-paints" type="button" class="btn btn-ghost btn-sm" title="Checklist of paints to pull for this session">${icon('box')}Pull paints</button>
         ${photos.length >= 2 ? `<button id="jm-compare-photos" type="button" class="btn btn-ghost btn-sm">${icon('swap')}Compare photos</button>` : ''}
       </div>
@@ -26199,17 +26198,13 @@ function bindJobModalEvents(job) {
     openJobModal(job.id);
   });
 
-  document.getElementById('jm-plan-session')?.addEventListener('click', () => {
-    closeModal();
-    if (__modules['src/state/timer.js'].isQuickSessionRunning()) return __modules['src/views/deskMode.js'].resumeQuickSession();
-    __modules['src/views/sessionStart.js'].startTask(job.id);
-  });
-
-  body.querySelector('[data-jm-cover]')?.addEventListener('click', e => openPhotoStudioModal(job.id, e.currentTarget.dataset.jmCover));
-
   document.getElementById('jm-open-desk')?.addEventListener('click', async () => {
     closeModal();
-    if (job.status !== 'done' && store.state.activeTimer?.jobId !== job.id) await startTimerForJob(job.id, { silent: true });
+    if (job.status !== 'done' && store.state.activeTimer?.jobId !== job.id) {
+      // A fresh start picks up the Session tab's alarm; a running session keeps its own.
+      if (!__modules['src/state/timer.js'].isQuickSessionRunning()) return __modules['src/views/sessionStart.js'].startTask(job.id);
+      await startTimerForJob(job.id, { silent: true });
+    }
     openDeskMode(job.id);
   });
 

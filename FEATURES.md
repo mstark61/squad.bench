@@ -235,13 +235,13 @@ A task opens in a panel: from the right on computers, full height from the botto
 - For detached heads, magnetized weapons, rubble bases and similar parts.
 
 **Photos tab**
-- Each photo is labelled Progress, Finished or Reference / Box Art. You can change the label afterwards.
-- A Progress photo can be linked to one of the task's Parts, or left as Whole model.
-- Each photo has its own notes. **Add note** writes a note with no photo, for a Part or the whole model.
-- **Export record** saves a data file (JSON) of the task: its details, steps ticked, time logs, photos and notes, with the recipes and paints it uses. The format is a draft.
+- Each photo is labelled WIP, Finished or Reference / Box Art.
 - **Take photo** uses the camera; **Upload** picks a file.
 - Photos are compressed automatically to at most 1280 px at JPEG quality 0.82.
-- A photo with recipe pins shows how many.
+- Each thumbnail shows its pin count.
+
+**Export record**
+- Saves a data file (JSON) of the task: its details, steps ticked, time logs and notes, with the recipes and paints it uses. Photos are left out. The format is a draft.
 
 **Delete and duplicate**
 - **Delete Task** asks for confirmation, stops any timer running on that task, and can be undone.

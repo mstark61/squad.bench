@@ -665,16 +665,10 @@ button.resume-title:hover { color: var(--accent-text); }
 .jm-sub input:checked + span { color: var(--text-muted); text-decoration: line-through; }
 
 .jm-photo-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: -14px; }
-.jm-photo-bar .select { flex: 1 1 140px; width: auto; min-width: 0; }
-.jm-photo-bar .select.hidden { display: none; }
-.jm-note { display: flex; flex-direction: column; gap: 6px; }
-.jm-note-head { display: flex; gap: 6px; }
-.jm-note-head .select { flex: 1; min-width: 0; }
-.jm-record { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.jm-photo-bar .select { flex: 1 1 180px; width: auto; }
 .jm-photo-bar .btn { flex: 1 0 auto; cursor: pointer; }
-.jm-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 18px 14px; margin-top: -14px; }
-.jm-photo { display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; }
-.jm-photo .select, .jm-photo .textarea { width: 100%; min-width: 0; }
+.jm-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: -14px; }
+.jm-photo { margin: 0; min-width: 0; }
 .jm-photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); background: var(--bg-inset); cursor: pointer; }
 .jm-photo figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13.5px; color: var(--text-secondary); }
 
@@ -9299,7 +9293,7 @@ const COLLECTIONS = {
     sets: ['tags', 'paintIds', 'appliedRecipeIds', 'completedSteps'],
     matrices: ['batchMatrix'],
     maps: ['stepDoneAt', 'batchDoneAt'],
-    lists: ['timeLogs', 'photos', 'recordNotes', 'subAssemblies', 'stepSamples']
+    lists: ['timeLogs', 'photos', 'subAssemblies', 'stepSamples']
   },
   shoppingExtras: { kind: 'extra', noun: 'shopping list item', label: x => `${x.brand || ''} ${x.name || ''}`.trim() },
   palettes: { kind: 'palette', noun: 'palette', label: p => p.name },
@@ -9312,7 +9306,7 @@ const COLLECTIONS = {
 const FIELD_LABELS = {
   completedSteps: 'steps', batchMatrix: 'batch progress', timeLogs: 'time logs',
   stepDoneAt: 'step timestamps', batchDoneAt: 'batch timestamps', stepSamples: 'step time samples',
-  subAssemblies: 'sub-assemblies', recordNotes: 'record notes', paintIds: 'paints', appliedRecipeIds: 'recipes',
+  subAssemblies: 'sub-assemblies', paintIds: 'paints', appliedRecipeIds: 'recipes',
   modelCount: 'model count', targetPoints: 'points goal',
   productNumber: 'product number', setName: 'range', paintType: 'type', jobType: 'task type',
   folderId: 'folder', sections: 'steps', completedAt: 'completion date',
@@ -10183,8 +10177,6 @@ function migrateStateToV2(raw) {
       id: ph.id || uid('ph'),
       label: ph.label === 'finished' ? 'finished' : ph.label === 'reference' ? 'reference' : 'wip',
       dataUrl: safePhotoUrl(ph.dataUrl),
-      part: String(ph.part || ''),
-      note: String(ph.note || ''),
       createdAt: ph.createdAt || Date.now(),
       pins: (Array.isArray(ph.pins) ? ph.pins : []).map(pin => ({
         ...pin,
@@ -10197,13 +10189,6 @@ function migrateStateToV2(raw) {
       }))
     })),
     notes: String(j.notes || ''),
-    recordNotes: (Array.isArray(j.recordNotes) ? j.recordNotes : []).map(n => ({
-      ...n,
-      id: n.id || uid('note'),
-      part: String(n.part || ''),
-      text: String(n.text || ''),
-      createdAt: Number(n.createdAt) || Date.now()
-    })),
     createdAt: j.createdAt || Date.now(),
     updatedAt: Number(j.updatedAt) || 0
   };
@@ -21311,23 +21296,24 @@ async function deliverFile(prepared, filename) {
 }
 
 // --- Export record (a task's data as one file) ---
-// Everything saved about the task, with the recipes and paints it points to, so another app can
+// Everything saved about the task except photos, with the recipes and paints it points to, so another app can
 // read it on its own. The format is a draft and may still change.
 function buildTaskRecordData(job) {
   const recipes = (job.appliedRecipeIds || []).map(id => store.state.recipes.find(r => r.id === id)).filter(Boolean);
   const paintIds = new Set([
     ...(job.paintIds || []),
-    ...recipes.flatMap(r => r.sections.flatMap(sec => (sec.steps || []).flatMap(st => [st.paintId, ...(st.components || []).map(c => c.paintId)]))),
-    ...(job.photos || []).flatMap(ph => (ph.pins || []).map(pin => pin.paintId))
+    ...recipes.flatMap(r => r.sections.flatMap(sec => (sec.steps || []).flatMap(st => [st.paintId, ...(st.components || []).map(c => c.paintId)])))
   ]);
+  // No photos: they would make the file large. recordNotes is left over from an earlier preview.
+  const { photos: _photos, recordNotes: _notes, ...task } = job;
   return {
     kind: 'squadbench_task_record_draft',
     exportedAt: new Date().toISOString(),
     folder: store.getFolderName(job.folderId),
-    task: job,
+    task,
     recipes,
     paints: store.state.paints.filter(p => paintIds.has(p.id)),
-    journal: (store.state.journal || []).filter(e => e.jobId === job.id)
+    journal: (store.state.journal || []).filter(e => e.jobId === job.id).map(({ photos: _p, ...entry }) => entry)
   };
 }
 
@@ -26791,20 +26777,7 @@ function openNewJobModal(opts) {
 // Task drawer
 // ==========================================================================
 // 'wip' is the stored name of Progress: keeping it means older photos and other devices still match.
-const PHOTO_LABELS = { wip: 'Progress', finished: 'Finished', reference: 'Reference' };
-
-function photoLabelOptions(selected) {
-  return [['wip', 'Progress'], ['finished', 'Finished'], ['reference', 'Reference / box art']]
-    .map(([value, name]) => `<option value="${value}" ${value === selected ? 'selected' : ''}>${name}</option>`).join('');
-}
-
-// The task's Part names, plus the one already saved on a photo if its recipe has since changed.
-function photoPartOptions(job, selected = '') {
-  const names = [...new Set(store.getFlattenedJobSteps(job).map(s => s.partName).filter(Boolean))];
-  if (selected && !names.includes(selected)) names.push(selected);
-  return [['', 'Whole model'], ...names.map(n => [n, n])]
-    .map(([value, name]) => `<option value="${esc(value)}" ${value === selected ? 'selected' : ''}>${esc(name)}</option>`).join('');
-}
+const PHOTO_LABELS = { wip: 'WIP', finished: 'Finished', reference: 'Reference' };
 let jmTab = 'steps';
 let jmTabJob = null;
 
@@ -26876,6 +26849,7 @@ function openJobModal(jobId) {
       <div class="jm-quiet">
         <button id="jm-pull-paints" type="button" class="btn btn-ghost btn-sm" title="Checklist of paints to pull for this session">${icon('box')}Pull paints</button>
         ${photos.length >= 2 ? `<button id="jm-compare-photos" type="button" class="btn btn-ghost btn-sm">${icon('swap')}Compare photos</button>` : ''}
+        <button id="jm-export-record" type="button" class="btn btn-ghost btn-sm" title="Save this task's data as a file">${icon('download')}Export record</button>
       </div>
 
       <div class="jm-tabs">${segHtml([
@@ -26972,9 +26946,10 @@ function jmPhotosHtml(job) {
   return `
     <div class="jm-photo-bar">
       <select id="jm-photo-label" class="select" aria-label="Label for the next photo">
-        ${photoLabelOptions('wip')}
+        <option value="wip">WIP</option>
+        <option value="finished">Finished</option>
+        <option value="reference">Reference / box art</option>
       </select>
-      <select id="jm-photo-part" class="select" aria-label="Part for the next photo">${photoPartOptions(job)}</select>
       <label class="btn btn-secondary" title="Take a photo with this device's camera">
         ${icon('camera')}<span>Take photo</span>
         <input id="jm-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
@@ -26991,27 +26966,12 @@ function jmPhotosHtml(job) {
           <figure class="jm-photo">
             <img src="${esc(ph.dataUrl)}" alt="${esc(PHOTO_LABELS[ph.label] || ph.label)} photo" data-open-studio-photo="${esc(ph.id)}" tabindex="0" role="button" />
             <figcaption>
-              <select class="select" data-photo-label="${esc(ph.id)}" aria-label="Photo type">${photoLabelOptions(ph.label)}</select>
+              <span>${esc(PHOTO_LABELS[ph.label] || ph.label)}${(ph.pins || []).length ? ` · <span class="num">${ph.pins.length}</span> pin${ph.pins.length === 1 ? '' : 's'}` : ''}</span>
               <button type="button" data-del-photo="${esc(ph.id)}" class="btn btn-ghost icon-btn" aria-label="Delete photo">${icon('trash')}</button>
             </figcaption>
-            ${ph.label === 'wip' ? `<select class="select" data-photo-part="${esc(ph.id)}" aria-label="Part in this photo">${photoPartOptions(job, ph.part || '')}</select>` : ''}
-            <textarea class="textarea" rows="2" data-photo-note="${esc(ph.id)}" aria-label="Notes for this photo" placeholder="Notes">${esc(ph.note || '')}</textarea>
-            ${(ph.pins || []).length ? `<p class="sub num">${ph.pins.length} pin${ph.pins.length === 1 ? '' : 's'}</p>` : ''}
           </figure>`).join('')}
       </div>
     ` : `<div class="empty-state"><p>No photos yet</p><p class="sub">Photos are compressed and kept on this device.</p></div>`}
-    ${(job.recordNotes || []).map(n => `
-      <div class="jm-note">
-        <div class="jm-note-head">
-          <select class="select" data-note-part="${esc(n.id)}" aria-label="Part this note is about">${photoPartOptions(job, n.part)}</select>
-          <button type="button" data-del-note="${esc(n.id)}" class="btn btn-ghost icon-btn" aria-label="Delete note">${icon('trash')}</button>
-        </div>
-        <textarea class="textarea" rows="2" data-note-text="${esc(n.id)}" aria-label="Note" placeholder="Note">${esc(n.text)}</textarea>
-      </div>`).join('')}
-    <div class="jm-record">
-      <button id="jm-add-note" type="button" class="btn btn-ghost">${icon('plus')}Add note</button>
-      <button id="jm-export-record" type="button" class="btn btn-secondary">${icon('download')}Export record</button>
-    </div>
   `;
 }
 
@@ -27200,6 +27160,11 @@ function bindJobModalEvents(job) {
       await startTimerForJob(job.id, { silent: true });
     }
     openDeskMode(job.id);
+  });
+
+  document.getElementById('jm-export-record').addEventListener('click', () => {
+    __modules['src/utils/recipeShare.js'].exportTaskRecord(job);
+    notice('Record saved', 'success');
   });
 
   document.getElementById('jm-pull-paints')?.addEventListener('click', () => {
@@ -27393,8 +27358,7 @@ function bindJobModalEvents(job) {
     try {
       const { dataUrl } = await compressImageFile(file, { maxDim: 1280, quality: 0.82 });
       job.photos = job.photos || [];
-      const part = label === 'wip' ? document.getElementById('jm-photo-part').value : '';
-      job.photos.push({ id: uid('ph'), label, part, note: '', dataUrl, createdAt: Date.now(), pins: [] });
+      job.photos.push({ id: uid('ph'), label, dataUrl, createdAt: Date.now(), pins: [] });
       job.updatedAt = Date.now();
       await store.persist();
       store.notify();
@@ -27405,66 +27369,6 @@ function bindJobModalEvents(job) {
   };
   document.getElementById('jm-photo-input').addEventListener('change', handleJobPhotoUpload);
   document.getElementById('jm-camera-input')?.addEventListener('change', handleJobPhotoUpload);
-
-  // Notes that belong to a Part but to no photo.
-  const findNote = id => (job.recordNotes || []).find(n => n.id === id);
-  const saveNotes = async () => {
-    job.updatedAt = Date.now();
-    await store.persist();
-    store.notify();
-  };
-  document.getElementById('jm-add-note').addEventListener('click', async () => {
-    const note = { id: uid('note'), part: '', text: '', createdAt: Date.now() };
-    job.recordNotes = [...(job.recordNotes || []), note];
-    await saveNotes();
-    openJobModal(job.id);
-    document.querySelector(`[data-note-text="${note.id}"]`)?.focus();
-  });
-  body.querySelectorAll('[data-note-part]').forEach(sel => sel.addEventListener('change', () => {
-    const note = findNote(sel.dataset.notePart);
-    if (note) { note.part = sel.value; saveNotes(); }
-  }));
-  body.querySelectorAll('[data-note-text]').forEach(area => {
-    area.addEventListener('input', () => { const note = findNote(area.dataset.noteText); if (note) note.text = area.value; });
-    area.addEventListener('change', saveNotes);
-  });
-  body.querySelectorAll('[data-del-note]').forEach(btn => btn.addEventListener('click', async () => {
-    store.nameUndo('Deleted note');
-    job.recordNotes = (job.recordNotes || []).filter(n => n.id !== btn.dataset.delNote);
-    await saveNotes();
-    openJobModal(job.id);
-  }));
-  document.getElementById('jm-export-record').addEventListener('click', () => {
-    __modules['src/utils/recipeShare.js'].exportTaskRecord(job);
-    notice('Record saved', 'success');
-  });
-
-  // Part only applies to progress photos.
-  const nextLabelSelect = document.getElementById('jm-photo-label');
-  nextLabelSelect.addEventListener('change', () => {
-    document.getElementById('jm-photo-part').classList.toggle('hidden', nextLabelSelect.value !== 'wip');
-  });
-  const savePhoto = async (id, field, value) => {
-    const photo = (job.photos || []).find(p => p.id === id);
-    if (!photo) return false;
-    photo[field] = value;
-    job.updatedAt = Date.now();
-    await store.persist();
-    store.notify();
-    return true;
-  };
-  body.querySelectorAll('[data-photo-label]').forEach(sel => sel.addEventListener('change', async () => {
-    if (await savePhoto(sel.dataset.photoLabel, 'label', sel.value)) openJobModal(job.id);
-  }));
-  body.querySelectorAll('[data-photo-part]').forEach(sel => sel.addEventListener('change', () => savePhoto(sel.dataset.photoPart, 'part', sel.value)));
-  // Notes keep every keystroke in memory, so closing the drawer can't drop them; saved on leaving the box.
-  body.querySelectorAll('[data-photo-note]').forEach(area => {
-    area.addEventListener('input', () => {
-      const photo = (job.photos || []).find(p => p.id === area.dataset.photoNote);
-      if (photo) photo.note = area.value;
-    });
-    area.addEventListener('change', () => savePhoto(area.dataset.photoNote, 'note', area.value));
-  });
 
   document.getElementById('jm-duplicate-job')?.addEventListener('click', async () => {
     const cloned = {
@@ -28321,7 +28225,7 @@ const ACHIEVEMENTS = [
   { id: 'photo_1',       cat: 'photos', tier: 'bronze', icon: '📷', name: 'Say Cheese',     desc: 'Add a photo to a task.',                           target: 1,  value: c => c.photoCount },
   { id: 'photo_5',       cat: 'photos', tier: 'bronze', icon: '📸', name: 'Shutterbug',     desc: 'Add 5 photos across your tasks.',                  target: 5,  value: c => c.photoCount },
   { id: 'photo_25',      cat: 'photos', tier: 'silver', icon: '🎞️', name: 'Photo Archivist', desc: 'Add 25 photos across your tasks.',                target: 25, value: c => c.photoCount },
-  { id: 'photo_ba',      cat: 'photos', tier: 'silver', icon: '🖼️', name: 'Before & After', desc: 'Have progress and finished photos on the same task.',   target: 1,  value: c => c.beforeAfter },
+  { id: 'photo_ba',      cat: 'photos', tier: 'silver', icon: '🖼️', name: 'Before & After', desc: 'Have WIP and finished photos on the same task.',   target: 1,  value: c => c.beforeAfter },
   { id: 'photo_10',      cat: 'photos', tier: 'gold',   icon: '🏞️', name: 'Gallery Wall',   desc: 'Add 10 finished photos.',                         target: 10, value: c => c.finishedPhotos },
   { id: 'photo_pins',    cat: 'photos', tier: 'bronze', icon: '📍', name: 'Pin Pointer',    desc: 'Drop 3 or more pins on one photo.',               target: 3,  value: c => c.maxPins },
   { id: 'photo_pins_10', cat: 'photos', tier: 'silver', icon: '📌', name: 'Cartographer',   desc: 'Drop 10 or more total pins across your photos.',  target: 10, value: c => c.totalPins },

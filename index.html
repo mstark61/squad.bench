@@ -21156,7 +21156,12 @@ function drawRecipeSheet(m, W, H, { limit = 0 } = {}) {
       line = word;
     }
     if (line) lines.push(line);
-    if (lines.length > max) { lines.length = max; lines[max - 1] += '…'; }
+    if (lines.length > max) {
+      lines.length = max;
+      let last = lines[max - 1];
+      while (last && widthOf(last + '…', f) > room()) last = last.slice(0, -1);
+      lines[max - 1] = last + '…';
+    }
     return lines;
   };
 

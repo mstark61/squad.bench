@@ -108,7 +108,7 @@ test('a long recipe runs onto more pages and keeps every step', async () => {
 
 test('very long names and notes wrap inside the page', async () => {
   const out = await sheet({
-    parts: 1, steps: 3, title: 'T'.repeat(90), partName: 'Shoulderpad'.repeat(8),
+    parts: 1, steps: 3, title: 'T'.repeat(90), partName: 'Shoulderpad'.repeat(20),
     note: 'thin the paint and build it up slowly '.repeat(8) + 'x'.repeat(120)
   });
   assertNothingMissing(out, 1, 3);

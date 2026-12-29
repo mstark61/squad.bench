@@ -687,6 +687,21 @@ button.resume-title:hover { color: var(--accent-text); }
 .jm-log > strong { flex: none; min-width: 68px; text-align: right; }
 .jm-log .task-text, .jm-sample .task-text { flex: 1; min-width: 0; }
 .jm-log-text { overflow-wrap: anywhere; font-weight: 600; }
+.jm-log-steps { overflow-wrap: anywhere; font-size: 14px; color: var(--text-secondary); }
+.jm-pick { grid-column: 1 / -1; min-width: 0; }
+.jm-pick > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 15px; }
+.jm-pick > summary .ico { width: 15px; height: 15px; transition: transform 0.15s; }
+.jm-pick[open] > summary .ico { transform: rotate(90deg); }
+.jm-pick-list { max-height: min(320px, 40vh); overflow-y: auto; border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 4px 12px; }
+.jm-pick-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; min-width: 0; }
+.jm-pick-list input { flex: none; }
+.jm-pick-list .swatch-box { flex: none; width: 18px; height: 18px; }
+.jm-pick-list span:last-child { overflow-wrap: anywhere; min-width: 0; }
+.jm-pick-part { font-weight: 600; }
+.jm-pick-step { padding-left: 24px; }
+.jm-pick > .sub, .jm-pick-edit > .sub { margin-bottom: 6px; }
+.jm-pick-edit { display: flex; flex-direction: column; gap: 8px; padding: 0 0 10px; }
+.jm-pick-edit-btns { display: flex; justify-content: flex-end; gap: 8px; }
 .jm-sample { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 60px; padding: 8px 0; }
 .jm-sample .task-text { flex-basis: 220px; }
 .jm-sample.excluded .task-text { opacity: 0.55; text-decoration: line-through; }
@@ -10170,6 +10185,15 @@ function migrateStateToV2(raw) {
       if (tl.startedAt && Number.isFinite(Number(tl.startedAt))) rec.startedAt = Number(tl.startedAt);
       if (tl.endedAt && Number.isFinite(Number(tl.endedAt))) rec.endedAt = Number(tl.endedAt);
       if (Array.isArray(tl.pauses) && tl.pauses.length) rec.pauses = normalizePauses(tl.pauses);
+      // The parts and steps a hand-added time covered. Names are kept too, so the log still reads if the recipe changes.
+      delete rec.parts;
+      delete rec.steps;
+      const parts = (Array.isArray(tl.parts) ? tl.parts : []).filter(p => p && p.key)
+        .map(p => ({ key: String(p.key), name: String(p.name || '') }));
+      if (parts.length) rec.parts = parts;
+      const steps = (Array.isArray(tl.steps) ? tl.steps : []).filter(st => st && st.key)
+        .map(st => ({ key: String(st.key), part: String(st.part || ''), label: String(st.label || ''), technique: String(st.technique || '') }));
+      if (steps.length) rec.steps = steps;
       return rec;
     }),
     photos: (Array.isArray(j.photos) ? j.photos : []).map(ph => ({
@@ -26982,11 +27006,82 @@ function jmPhotosHtml(job) {
   `;
 }
 
+// --- Parts and steps on hand-added time ---
+function jobStepGroups(job) {
+  const flat = store.getFlattenedJobSteps(job);
+  return (job.appliedRecipeIds || [])
+    .flatMap(rid => store.state.recipes.find(r => r.id === rid)?.sections || [])
+    .map(sec => ({ id: sec.id, name: sec.partName || 'Part', steps: flat.filter(s => s.sectionId === sec.id) }));
+}
+
+function stepPickerHtml(groups, log = {}) {
+  const parts = new Set((log.parts || []).map(p => p.key));
+  const steps = new Set((log.steps || []).map(st => st.key));
+  return `
+    <p class="sub">A part alone only labels the time. Steps you tick are also checked off.</p>
+    <div class="jm-pick-list">
+      ${groups.map(g => `
+        <label class="jm-pick-part"><input type="checkbox" name="part" value="${esc(g.id)}" ${parts.has(g.id) ? 'checked' : ''} /><span>${esc(g.name)}</span></label>
+        ${g.steps.map(s => `
+          <label class="jm-pick-step">
+            <input type="checkbox" name="step" value="${esc(s.stepKey)}" ${steps.has(s.stepKey) ? 'checked' : ''} />
+            <span class="swatch-box" style="background:${esc(s.info.swatchHex)};"></span>
+            <span>${esc([s.info.label, s.step.technique].filter(Boolean).join(' · '))}</span>
+          </label>`).join('')}
+      `).join('')}
+    </div>`;
+}
+
+// Saves the picked parts and steps on a log, and checks off the steps. Unpicking one later doesn't uncheck it.
+function setLogPicks(job, log, form) {
+  const groups = jobStepGroups(job);
+  const wantedParts = new Set(form.getAll('part'));
+  const wantedSteps = new Set(form.getAll('step'));
+  const flat = groups.flatMap(g => g.steps);
+  const known = new Set([...groups.map(g => g.id), ...flat.map(s => s.stepKey)]);
+  // Anything from a recipe no longer on the task isn't in the picker, so it stays on the log.
+  const gone = list => (list || []).filter(x => !known.has(x.key));
+  const parts = [...gone(log.parts), ...groups.filter(g => wantedParts.has(g.id)).map(g => ({ key: g.id, name: g.name }))];
+  const picked = flat.filter(s => wantedSteps.has(s.stepKey)).map(s => ({
+    key: s.stepKey,
+    part: s.partName || '',
+    label: s.info.label || '',
+    technique: s.step.technique || ''
+  }));
+  const steps = [...gone(log.steps), ...picked];
+  if (parts.length) log.parts = parts;
+  else delete log.parts;
+  if (steps.length) log.steps = steps;
+  else delete log.steps;
+
+  job.completedSteps = job.completedSteps || [];
+  job.batchMatrix = job.batchMatrix || {};
+  const count = Math.max(1, job.modelCount || 1);
+  for (const { key } of picked) {
+    if (job.completedSteps.includes(key)) continue;
+    job.completedSteps.push(key);
+    job.batchMatrix[key] = Array.from({ length: count }, (_, i) => i);
+    // No timer passed: time added by hand is not a measured step time.
+    recordStepCompletion({ ...store.state, activeTimer: null }, job, key);
+  }
+}
+
+// "Cloak · Armor: Wash, Layer": a part alone by name, or followed by its picked steps.
+function logPicksText(log) {
+  const byPart = new Map((log.parts || []).map(p => [p.name, []]));
+  for (const st of log.steps || []) {
+    if (!byPart.has(st.part)) byPart.set(st.part, []);
+    byPart.get(st.part).push(st.technique || st.label);
+  }
+  return [...byPart].map(([part, names]) => names.length ? `${part}: ${names.join(', ')}` : part).join(' · ');
+}
+
 function jmTimeHtml(job) {
   const isTiming = store.state.activeTimer && store.state.activeTimer.jobId === job.id;
   const isPaused = Boolean(isTiming && store.state.activeTimer.pausedAt);
   const logs = job.timeLogs || [];
   const samples = (job.stepSamples || []).slice().reverse();
+  const groups = jobStepGroups(job);
 
   return `
     <section class="jm-sec jm-timer">
@@ -27016,6 +27111,11 @@ function jmTimeHtml(job) {
         <input name="minutes" type="number" min="0" inputmode="numeric" placeholder="Minutes" aria-label="Minutes" class="input num" />
         <input name="note" placeholder="Note, such as glazed the sword" aria-label="Session note" class="input jm-log-note" />
         <button type="submit" class="btn btn-soft">Log time</button>
+        ${groups.length ? `
+          <details class="jm-pick">
+            <summary>${icon('chevR')}Parts or steps painted (optional)</summary>
+            ${stepPickerHtml(groups)}
+          </details>` : ''}
       </form>
       ${logs.length ? `
         <div class="row-list">
@@ -27024,8 +27124,10 @@ function jmTimeHtml(job) {
               <strong class="num">${formatMinutes(l.minutes)}</strong>
               <div class="task-text">
                 ${l.note ? `<span class="jm-log-text">${esc(l.note)}</span>` : ''}
+                ${l.parts?.length || l.steps?.length ? `<span class="jm-log-steps">${esc(logPicksText(l))}</span>` : ''}
                 <span class="sub num">${esc(l.date)} · ${l.source === 'timer' ? 'timer' : 'added by hand'}</span>
               </div>
+              ${l.source === 'manual' && groups.length ? `<button type="button" data-log-steps="${esc(l.id)}" class="btn btn-ghost btn-sm" aria-expanded="false" aria-label="Parts and steps for this time entry">Parts</button>` : ''}
               <button type="button" data-del-timelog="${esc(l.id)}" class="btn btn-ghost icon-btn" aria-label="Delete time entry">${icon('x')}</button>
             </div>`).join('')}
         </div>` : ''}
@@ -27287,17 +27389,52 @@ function bindJobModalEvents(job) {
     const mins = (Number(fd.get('hours')) || 0) * 60 + (Number(fd.get('minutes')) || 0);
     if (mins <= 0) return notice('Enter hours or minutes > 0', 'error');
     job.timeLogs = job.timeLogs || [];
-    job.timeLogs.unshift({
+    const log = {
       id: uid('tl'),
       minutes: mins,
       date: new Date().toISOString().slice(0, 10),
       source: 'manual',
       note: String(fd.get('note') || '').trim()
-    });
+    };
+    job.timeLogs.unshift(log);
+    setLogPicks(job, log, fd);
+    store.nameUndo('Logged time');
     job.updatedAt = Date.now();
     await store.persist();
     store.notify();
     openJobModal(job.id);
+  });
+
+  body.querySelectorAll('[data-log-steps]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest('.jm-log');
+      const open = row.nextElementSibling?.classList.contains('jm-pick-edit');
+      body.querySelectorAll('.jm-pick-edit').forEach(el => el.remove());
+      body.querySelectorAll('[data-log-steps]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      const log = (job.timeLogs || []).find(l => l.id === btn.dataset.logSteps);
+      if (open || !log) return;
+      btn.setAttribute('aria-expanded', 'true');
+      row.insertAdjacentHTML('afterend', `
+        <form class="jm-pick-edit">
+          ${stepPickerHtml(jobStepGroups(job), log)}
+          <div class="jm-pick-edit-btns">
+            <button type="button" data-pick-cancel class="btn btn-ghost btn-sm">Cancel</button>
+            <button type="submit" class="btn btn-soft btn-sm">Save</button>
+          </div>
+        </form>`);
+      const form = row.nextElementSibling;
+      form.querySelector('[data-pick-cancel]').addEventListener('click', () => btn.click());
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        setLogPicks(job, log, new FormData(form));
+        store.nameUndo('Changed parts on a time entry');
+        job.updatedAt = Date.now();
+        await store.persist();
+        store.notify();
+        openJobModal(job.id);
+      });
+      form.scrollIntoView({ block: 'nearest' });
+    });
   });
 
   body.querySelectorAll('[data-toggle-step-check]').forEach(chk => {

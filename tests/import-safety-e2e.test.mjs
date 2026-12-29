@@ -75,3 +75,26 @@ for (const input of ['#bk-replace-json', '#bk-merge-json']) {
     await context.close();
   });
 }
+
+for (const input of ['#bk-replace-json', '#bk-merge-json']) {
+  test(`imported parts and steps on a time log cannot run code (${input})`, async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(APP);
+    await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+    const bad = '"><img src=x onerror="window.__ran = true">';
+    const file = {
+      schemaVersion: 2, folders: [{ id: 'f1', name: 'Army' }], paints: [], recipes: [],
+      jobs: [{ id: 'j1', title: 'Shared task', folderId: 'f1', timeLogs: [{ id: 't1', minutes: 5, source: 'manual', parts: [{ key: bad, name: bad }], steps: [{ key: bad, part: bad, label: bad, technique: bad }] }] }]
+    };
+    await page.click('#btn-open-data');
+    await page.setInputFiles(input, { name: 'sync.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+    if (input === '#bk-merge-json') await page.locator('#modal-panel .btn-primary').last().click();
+    await page.locator('[data-open-job="j1"]').first().click();
+    await page.locator('[data-jm-tab="time"]').click();
+    await page.locator('.jm-log-steps').waitFor();
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => window.__ran), undefined);
+    await context.close();
+  });
+}

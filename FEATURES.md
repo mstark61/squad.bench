@@ -223,6 +223,8 @@ A task opens in a panel: from the right on computers, full height from the botto
 **Time tab**
 - Live timer: Start, Pause / Resume (paused intervals are tracked and subtracted), Stop and log, Discard.
 - Manual log: hours, minutes and a session note.
+  - Optionally pick the parts or steps the time covered. A part on its own only labels the time. Ticked steps are also checked off on the task.
+  - **Parts** on a hand-added entry changes what it covers. Unticking a step there leaves it checked off.
 - Log list, newest first, marked as timer or manual. Each entry can be deleted.
 - **Measured step times**: lists the per-step timing samples recorded during timed sessions, with inline **Edit** (override minutes) and **Exclude / Include** (both undoable).
 

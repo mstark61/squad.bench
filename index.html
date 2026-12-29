@@ -11780,10 +11780,44 @@ function createSeedState() {
           ]
         }
       ]
+    },
+    // The Intercessors' own steps, so the sample task has a recipe of its own as well as a shared one.
+    {
+      id: 'rec_demo_base',
+      name: 'Intercessor bases',
+      folderId: 'fld_sm',
+      tags: ['bases'],
+      notes: 'Ruined city rubble. Do the rims last.',
+      ownJobId: 'job_1',
+      source: { type: 'mix', targetHex: '#4A3324', at: new Date(Date.now() - 86400000 * 3).toISOString() },
+      sections: [
+        {
+          id: 'sec_4',
+          partName: 'Base',
+          steps: [
+            { id: 'st_b1', paintId: 'pnt_5', components: [{ paintId: 'pnt_5', parts: 3 }, { paintId: 'pnt_4', parts: 2 }, { paintId: 'pnt_9', parts: 1 }], technique: 'Basecoat', medium: 'Water 1:1', note: 'Muddy brown mix over the rubble' },
+            { id: 'st_b2', paintId: 'pnt_14', components: [{ paintId: 'pnt_14', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Let it pool between the stones' }
+          ]
+        }
+      ]
     }
   ];
 
+  const MIN = 60000;
+  const basecoatStart = Date.now() - 27 * 60 * MIN;
+  const edgeStart = Date.now() - 105 * MIN;
+  const trimLogged = Date.now() - 50 * 60 * MIN;
+  const utcDay = ms => new Date(ms).toISOString().slice(0, 10);
+  // A step time, as the timer records one when a step is ticked.
+  const sample = (id, stepKey, sectionId, partName, stepLabel, technique, paintType, startedAt, totalMin, timeLogId, sessionStartedAt, extra = {}) => {
+    const modelCount = extra.modelCount || 5;
+    return { id, stepKey, recipeId: 'rec_ultra', sectionId, partName, stepLabel, technique, paintType,
+      totalMin, modelCount, perModelMin: totalMin / modelCount, startedAt, endedAt: startedAt + totalMin * MIN,
+      sessionStartedAt, timeLogId, mode: 'step', excluded: false, editedMin: null, ...extra };
+  };
+
   const jobs = [
+    // The example that shows everything a task can hold, and so what Export record writes.
     {
       id: 'job_1',
       title: 'Intercessor Squad (Alpha)',
@@ -11791,19 +11825,38 @@ function createSeedState() {
       points: 80,
       folderId: 'fld_sm',
       tags: ['infantry', 'ultramarines', 'battleline'],
-      status: 'ready',
+      status: 'part:sec_1',
       paintIds: ['pnt_1', 'pnt_6', 'pnt_7', 'pnt_9', 'pnt_12', 'pnt_8'],
-      appliedRecipeIds: ['rec_ultra'],
+      appliedRecipeIds: ['rec_ultra', 'rec_demo_base'],
       completedSteps: ['st_u1', 'st_u2', 'st_u3', 'st_u5'],
-      batchMatrix: {},
+      // The eye lenses are saved for last, after the base.
+      stepOrder: ['st_u1', 'st_u2', 'st_u3', 'st_u4', 'st_u5', 'st_u6', 'st_b1', 'st_b2', 'st_u7', 'st_u8', 'st_u9'],
+      stepDoneAt: { st_u1: basecoatStart + 20 * MIN, st_u2: basecoatStart + 65 * MIN, st_u3: basecoatStart + 85 * MIN, st_u5: trimLogged },
+      batchMatrix: { st_u4: [0, 1, 2] },
+      batchDoneAt: { 'st_u4:0': edgeStart + 14 * MIN, 'st_u4:1': edgeStart + 29 * MIN, 'st_u4:2': edgeStart + 45 * MIN },
       subAssemblies: [
         { id: 'sa_1', label: 'Sergeant bare head on cork pin', done: true },
         { id: 'sa_2', label: 'Bolt rifles painted separately', done: false },
         { id: 'sa_3', label: 'Transfer decals + matte varnish', done: false }
       ],
+      // Newest first, as the app saves them.
       timeLogs: [
-        { id: 'tl_1', minutes: 75, date: isoDaysAgo(1), source: 'timer', note: 'Basecoated blue armor & blocked metallics' },
-        { id: 'tl_1b', minutes: 45, date: isoDaysAgo(0), source: 'timer', note: 'Started mixed Calgar+White edge highlights on 3 models' }
+        { id: 'tl_1b', minutes: 45, date: utcDay(edgeStart + 45 * MIN), source: 'timer', note: 'Started mixed Calgar+White edge highlights on 3 models',
+          startedAt: edgeStart, endedAt: edgeStart + 45 * MIN },
+        // 75 minutes of painting with a 10 minute break in it.
+        { id: 'tl_1', minutes: 75, date: utcDay(basecoatStart + 85 * MIN), source: 'timer', note: 'Basecoated blue armor & blocked metallics',
+          startedAt: basecoatStart, endedAt: basecoatStart + 85 * MIN, pauses: [{ start: basecoatStart + 45 * MIN, end: basecoatStart + 55 * MIN }] },
+        { id: 'tl_1a', minutes: 30, date: utcDay(trimLogged), source: 'manual', note: 'Trim at the club night, forgot the timer',
+          parts: [{ key: 'sec_2', name: 'Trim & Aquila' }, { key: 'sec_3', name: 'Eye Lenses' }],
+          steps: [{ key: 'st_u5', part: 'Trim & Aquila', label: 'Retributor Armour', technique: 'Basecoat' }] }
+      ],
+      stepSamples: [
+        sample('ss_1', 'st_u1', 'sec_1', 'Power Armor', 'Dark Prussian Blue', 'Airbrush', 'Base', basecoatStart, 20, 'tl_1', basecoatStart),
+        // Corrected by the painter: the timer ran on while the brushes were washed.
+        sample('ss_2', 'st_u2', 'sec_1', 'Power Armor', 'Macragge Blue', 'Basecoat', 'Base', basecoatStart + 20 * MIN, 35, 'tl_1', basecoatStart, { editedMin: 30 }),
+        // Marked wrong by the painter, so it stays out of the averages.
+        sample('ss_3', 'st_u3', 'sec_1', 'Power Armor', 'Nuln Oil', 'Recess Shade', 'Shade', basecoatStart + 65 * MIN, 20, 'tl_1', basecoatStart, { excluded: true }),
+        sample('ss_4', 'st_u4', 'sec_1', 'Power Armor', 'Calgar Blue + Bold Titanium White', 'Edge Highlight', 'Layer', edgeStart, 45, 'tl_1b', edgeStart, { mode: 'batch', modelCount: 3 })
       ],
       photos: [],
       notes: 'Need to finish edge highlights on models 4–5 and squad markings on right pauldrons.',
@@ -11897,6 +11950,14 @@ function createSeedState() {
     jobs,
     goals,
     shoppingExtras: [],
+    // An entry from the old painting journal. Nothing writes these now, but a task's record can still carry them.
+    journal: [{
+      id: 'jrn_demo_1', title: 'Blue on the whole squad', jobId: 'job_1', recipeId: 'rec_ultra',
+      date: utcDay(basecoatStart), modelCount: 5, notes: 'Two thin coats went on smoother than one thick one.',
+      createdAt: basecoatStart + 90 * MIN, updatedAt: basecoatStart + 90 * MIN,
+      steps: [{ id: 'js_demo_1', stepKey: 'st_u2', partName: 'Power Armor', technique: 'Basecoat', medium: 'Water 2:1',
+        note: '', paints: [{ paintId: 'pnt_1', parts: 1 }], models: 5, minutes: 30, createdAt: basecoatStart + 65 * MIN }]
+    }],
     activeTimer: null
   });
 }

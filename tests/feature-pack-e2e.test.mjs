@@ -174,6 +174,25 @@ test('Printable Desk Card & Zero-Backend Recipe QR / Share Link round-trip impor
   assert.match(printed.html, /Squad Bench · squadbench\.mstark\.app/);
   assert.match(printed.html, /Ultramarines/);
 
+  // On paper: the parts sit in two real columns (Safari loses text laid out with CSS columns),
+  // every step is in one of them, and the app's full-screen height does not add a second page.
+  await page.emulateMedia({ media: 'print' });
+  const paper = await page.evaluate(() => {
+    const sheet = document.getElementById('print-recipe-sheet');
+    return {
+      columnCount: getComputedStyle(sheet.querySelector('.rcard-steps')).columnCount,
+      columns: [...sheet.querySelectorAll('.rcard-col')].map(c => c.querySelectorAll('.rcard-step').length),
+      steps: sheet.querySelectorAll('.rcard-step').length,
+      extraHeight: document.body.offsetHeight - sheet.offsetHeight
+    };
+  });
+  await page.emulateMedia({ media: 'screen' });
+  assert.equal(paper.columnCount, 'auto');
+  assert.equal(paper.columns.length, 2);
+  assert.equal(paper.columns[0] + paper.columns[1], paper.steps);
+  assert.ok(paper.columns[0] > 0 && paper.columns[1] > 0, `both columns are used: ${paper.columns}`);
+  assert.equal(paper.extraHeight, 0);
+
   // Open Share modal and extract the #recipe=... hash
   await page.locator('#studio-more [data-menu-toggle]').click();
   await page.locator('[data-share-recipe]').first().click();

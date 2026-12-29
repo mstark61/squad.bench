@@ -1326,12 +1326,16 @@ button.rec-row:hover { background: var(--bg-elevated); }
 .rcard-print .rcard-meta { font-size: 11.5px; }
 .rcard-print .rcard-chips { grid-template-columns: repeat(6, 1fr); gap: 5px; padding-top: 8px; }
 .rcard-print .rcard-chip i { height: 18px; }
-.rcard-print .rcard-steps { columns: 2; column-gap: 28px; font-size: 13px; padding-top: 2px; }
+/* Two columns as real boxes: Safari loses text laid out with CSS columns when it prints. */
+.rcard-print .rcard-steps { display: flex; align-items: flex-start; gap: 28px; font-size: 13px; padding-top: 2px; }
+.rcard-col { flex: 1 1 0; min-width: 0; }
 .rcard-print .rcard-part h6 { margin-top: 8px; }
 .rcard-print .rcard-step { padding: 3px 0; }
 .rcard-print .rcard-foot { padding: 6px 16px; }
 @media print {
-  body { background: #ffffff !important; color: #1c1a16 !important; }
+  /* The app fills at least the screen; on paper that adds a blank second page. */
+  html, body { display: block !important; min-height: 0 !important; height: auto !important; background: #ffffff !important; }
+  body { color: #1c1a16 !important; }
   header, main, nav, #modal-root, #desk-overlay-root { display: none !important; }
   #print-recipe-sheet { display: block !important; width: 7.7in; margin: 0 auto; }
   #print-recipe-sheet .rcard { border-radius: 0; }
@@ -21002,7 +21006,7 @@ function buildRecipeCardHtml(rec, { print = false } = {}) {
       ${m.notes ? `<div class="rcard-notes">${esc(m.notes)}</div>` : ''}
       ${m.paints.length ? `<div class="rcard-chips">${m.paints.map(p => `
         <div class="rcard-chip"><i style="background:${esc(p.hex)};"></i><span>${esc(p.name)}<small>${esc(p.brand)}</small></span></div>`).join('')}</div>` : ''}
-      <div class="rcard-steps">
+      <div class="rcard-steps">${print ? '<div class="rcard-col">' : ''}
         ${m.parts.map(part => `
           <div class="rcard-part">
             <h6>${esc(part.name)}</h6>
@@ -21013,7 +21017,7 @@ function buildRecipeCardHtml(rec, { print = false } = {}) {
                 <span><strong>${esc(st.label)}</strong>${st.technique ? ` — <i>${esc(st.technique)}</i>` : ''}${st.medium ? ` (${esc(st.medium)})` : ''}${st.note ? `<span class="rcard-note">${esc(st.note)}</span>` : ''}</span>
               </div>`).join('')}
           </div>`).join('')}
-      </div>
+      ${print ? '</div><div class="rcard-col"></div>' : ''}</div>
       <div class="rcard-foot">
         <span>${stepCount} step${stepCount === 1 ? '' : 's'} · ${m.paints.length} paint${m.paints.length === 1 ? '' : 's'}</span>
         <span>Squad Bench · squadbench.mstark.app</span>
@@ -21189,6 +21193,22 @@ async function shareRecipeCard(rec, kind = 'png') {
   return 'downloaded';
 }
 
+// Moves the later parts into the second printed column. Parts stay whole and in order,
+// split where the taller column comes out shortest.
+function balancePrintColumns(sheet) {
+  const [left, right] = sheet.querySelectorAll('.rcard-col');
+  const parts = [...left.children];
+  const heights = parts.map(p => p.offsetHeight);
+  const total = heights.reduce((a, b) => a + b, 0);
+  let split = parts.length, best = total, acc = 0;
+  heights.forEach((h, i) => {
+    acc += h;
+    const tallest = Math.max(acc, total - acc);
+    if (tallest < best) { best = tallest; split = i + 1; }
+  });
+  right.append(...parts.slice(split));
+}
+
 function printRecipeCard(recipeId) {
   const rec = store.state.recipes.find(r => r.id === recipeId);
   if (!rec) return;
@@ -21198,6 +21218,7 @@ function printRecipeCard(recipeId) {
   // Shrink to fit one Letter page (10.2 in of height inside the margins) when the recipe is long.
   sheet.style.zoom = '';
   sheet.style.cssText += ';display:block;visibility:hidden;position:absolute;left:-9999px;width:7.7in;';
+  balancePrintColumns(sheet);
   const fit = Math.min(1, (10.2 * 96) / sheet.scrollHeight);
   sheet.style.cssText = '';
   if (fit < 1) sheet.style.zoom = String(Math.floor(fit * 100) / 100);

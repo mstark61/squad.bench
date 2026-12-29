@@ -6695,6 +6695,58 @@ const PRESET_RECIPES = [
         ]
       }
     ]
+  },
+  {
+    presetId: 'pre_gundam_rx78',
+    game: 'Gundam',
+    system: 'Gundam',
+    name: 'RX-78-2 Gundam (Classic Colors)',
+    tags: ['gundam', 'gunpla', 'rx-78-2', 'mecha'],
+    notes: 'The original white, blue, red and yellow. Paint the parts on the runners or on clips before final assembly, and line each color once it has cured.',
+    sections: [
+      {
+        partName: 'White Armour',
+        steps: [
+          { paints: [{ brand: 'Tamiya', name: 'Fine Surface Primer White', parts: 1 }], technique: 'Airbrush', medium: '', note: 'Thin, even coats after washing and sanding the parts' },
+          { paints: [{ brand: 'Tamiya', name: 'Flat White', parts: 1 }], technique: 'Airbrush', medium: 'Thinner 2:1', note: 'Build up slowly, two or three light passes' },
+          { paints: [{ brand: 'Tamiya', name: 'Panel Line Accent Gray', parts: 1 }], technique: 'Recess Shade', medium: '', note: 'Touch the tip to each panel line and let it flow' }
+        ]
+      },
+      {
+        partName: 'Blue Chest & Feet',
+        steps: [
+          { paints: [{ brand: 'Tamiya', name: 'Blue', parts: 1 }], technique: 'Airbrush', medium: 'Thinner 2:1', note: 'Chest block and feet' },
+          { paints: [{ brand: 'Tamiya', name: 'Sky Blue', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Sharp upper edges' },
+          { paints: [{ brand: 'Tamiya', name: 'Panel Line Accent Black', parts: 1 }], technique: 'Recess Shade', medium: '', note: 'Vent slats and seams' }
+        ]
+      },
+      {
+        partName: 'Red Trim',
+        steps: [
+          { paints: [{ brand: 'Tamiya', name: 'Red', parts: 1 }], technique: 'Airbrush', medium: 'Thinner 2:1', note: 'Waist, shield, chin and feet soles' },
+          { paints: [{ brand: 'Tamiya', name: 'Italian Red', parts: 1 }], technique: 'Edge Highlight', medium: '', note: 'Top edges of the shield' },
+          { paints: [{ brand: 'Tamiya', name: 'Panel Line Accent Deep Brown', parts: 1 }], technique: 'Recess Shade', medium: '', note: 'Warmer than black on red' }
+        ]
+      },
+      {
+        partName: 'Yellow V-fin & Vents',
+        steps: [
+          { paints: [{ brand: 'Tamiya', name: 'Flat Yellow', parts: 1 }], technique: 'Basecoat', medium: 'Water 2:1', note: 'V-fin, chest vents and shield emblem, over white' },
+          { paints: [{ brand: 'Tamiya', name: 'Lemon Yellow', parts: 1 }], technique: 'Layer', medium: '', note: 'Brighten the tips' },
+          { paints: [{ brand: 'Tamiya', name: 'Panel Line Accent Orange-Brown', parts: 1 }], technique: 'Recess Shade', medium: '', note: 'Between the vent slats' }
+        ]
+      },
+      {
+        partName: 'Frame, Weapons & Eyes',
+        steps: [
+          { paints: [{ brand: 'Tamiya', name: 'Neutral Grey', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Joints, hands and inner frame' },
+          { paints: [{ brand: 'Tamiya', name: 'Gun Metal', parts: 1 }], technique: 'Basecoat', medium: '', note: 'Beam rifle and thruster bells' },
+          { paints: [{ brand: 'Tamiya', name: 'Chrome Silver', parts: 1 }], technique: 'Drybrush', medium: '', note: 'A light catch on pistons and joints' },
+          { paints: [{ brand: 'Tamiya', name: 'Clear Green', paintType: 'Contrast', parts: 1 }], technique: 'Layer', medium: '', note: 'Head camera and sensors, over silver' },
+          { paints: [{ brand: 'Tamiya', name: 'Flat Clear', parts: 1 }], technique: 'All-Over Wash', medium: '', note: 'Seal the whole kit once the lines and decals are dry' }
+        ]
+      }
+    ]
   }
 ];
 
@@ -11460,6 +11512,10 @@ const DEMO_GAMES = [
       { key: 'heretics', title: 'Heretic Troopers', models: 5, points: 150, stepsDone: 4, minutes: 50, notes: 'Coats done on all five.' },
       { key: 'anointed', title: 'Anointed Heavy Infantry', models: 2, points: 190, notes: '' },
       { key: 'warwolf', title: 'War Wolf Assault Beast', models: 1, points: 140, unbuilt: true, recipe: false, notes: 'Pin the legs before gluing.' }
+    ] },
+  { key: 'gundam', folderId: 'fld_gun', folder: 'Gundam / Earth Federation', targetPoints: 0, tags: ['gundam', 'gunpla'],
+    preset: 'pre_gundam_rx78', units: [
+      { key: 'rx78', title: 'RX-78-2 Gundam', models: 1, points: 0, stepsDone: 3, minutes: 75, notes: 'White is lined. Blue chest and feet next.' }
     ] }
 ];
 
@@ -11468,7 +11524,7 @@ function addDemoGames({ folders, paints, recipes, jobs }, paintIdFor) {
   DEMO_GAMES.forEach(army => {
     const preset = army.preset && PRESET_RECIPES.find(r => r.presetId === army.preset);
     const parts = preset ? preset.sections : [];
-    if (!folders.some(f => f.id === army.folderId)) folders.push({ id: army.folderId, name: army.folder, targetPoints: 500 });
+    if (!folders.some(f => f.id === army.folderId)) folders.push({ id: army.folderId, name: army.folder, targetPoints: army.targetPoints ?? 500 });
     let n = 0;
     const sections = parts.map((sec, s) => ({
       id: `sec_${army.key}_${s + 1}`,

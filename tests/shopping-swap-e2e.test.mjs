@@ -257,7 +257,8 @@ test('deleting or converting a recipe in place clears what it added, and Undo re
         const { store } = window.__modules['src/state/store.js'];
         window.__modules['src/state/recipeTools.js'].openConvertModal({ recipe: store.state.recipes.find(r => r.id === id) });
       }, ids.recipe);
-      await page.locator('input[name="cv-mode"][value="replace"]').check({ force: true });
+      // No force: the sheet is still sliding in, and a forced click can land on its footer.
+      await page.locator('input[name="cv-mode"][value="replace"]').check();
       await page.click('#cv-save');
     }
     await page.waitForFunction(id => !window.__modules['src/state/store.js'].store.getPaint(id), ids.paint);

@@ -35,6 +35,13 @@ test('linked paints: pick, save, see in job, discard guard, unlink + undo, save 
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   const jobPaints = () => page.evaluate(() => window.__modules['src/state/store.js'].store.state.jobs.find(j => j.id === 'job_2').paintIds.slice());
 
+  // The section is only for tasks with no recipe.
+  await page.evaluate(() => { document.querySelector('[data-open-job="job_2"]').click(); });
+  await page.locator('#modal-body [data-remove-job-recipe]').first().waitFor({ state: 'attached' });
+  assert.equal(await page.locator('#jm-linked-paints').count(), 0, 'hidden while a recipe is attached');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { window.__modules['src/state/store.js'].store.state.jobs.find(j => j.id === 'job_2').appliedRecipeIds = []; });
+
   const before = await jobPaints();
   const target = await page.evaluate(ids => window.__modules['src/state/store.js'].store.state.paints.find(p => !ids.includes(p.id)).id, before);
 
@@ -79,7 +86,9 @@ test('linked paints: pick, save, see in job, discard guard, unlink + undo, save 
   await page.locator('#picker-recipe-name').fill('Test Palette Recipe');
   await page.locator('#picker-recipe-attach').check();
   await page.locator('#picker-recipe-create').click();
-  await page.locator('#jm-linked-paints').waitFor();
+  // Attaching the new recipe hides the section.
+  await page.locator('#jm-linked-paints').waitFor({ state: 'detached' });
+  await page.locator('#jm-apply-recipe').waitFor({ state: 'attached' });
   const res = await page.evaluate(() => {
     const st = window.__modules['src/state/store.js'].store.state;
     const r = st.recipes.find(x => x.name === 'Test Palette Recipe');

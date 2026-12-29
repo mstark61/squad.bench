@@ -97,7 +97,7 @@ test('time up: timer pauses and a prompt offers more time or wrapping up', async
   const st = await page.evaluate(() => {
     const t = window.__modules['src/state/timer.js'];
     const s = window.__modules['src/state/store.js'].store;
-    return { paused: Boolean(s.state.activeTimer?.pausedAt), rem: t.getCountdownRemainingMs(), running: t.isQuickSessionRunning() };
+    return { paused: Boolean(s.state.activeTimer?.pausedAt), rem: t.getSessionToolsState().countdown.endsAt - Date.now(), running: t.isQuickSessionRunning() };
   });
   assert.equal(st.paused, false, 'timer resumed');
   assert.ok(st.rem > 14 * 60000, 'countdown extended');

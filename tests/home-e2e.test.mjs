@@ -118,3 +118,17 @@ test('the header timer has one Session button that goes back to the painting scr
   assert.deepEqual(errors, []);
   await page.context().close();
 });
+
+test('a task has one Start painting button, and it uses the Session alarm', async () => {
+  const { page, errors } = await openApp({ viewport: { width: 390, height: 844 } });
+  await page.locator('#btn-open-desk-mobile').click();
+  await page.locator('[data-ss-limit="30"]').click();
+  await page.locator('[data-nav-tab="catalog"]:visible').click();
+  await page.locator('[data-task-row]:not(.done) [data-open-job]').first().click();
+  assert.equal(await page.locator('#modal-body button, dialog button').filter({ hasText: 'Start painting' }).count(), 1);
+  await page.click('#jm-open-desk');
+  await page.waitForSelector('#desk-live-clock');
+  await page.waitForFunction(() => document.getElementById('desk-overlay-root').textContent.includes('left of 30 min'));
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});

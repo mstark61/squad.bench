@@ -6,6 +6,26 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 ---
 
+## 2026-12-29 — Unused styles and functions
+
+- **Base commit (before):** `82c459d`
+- **Branch:** `chore-unused-code`
+- **Why:** the tidy check found them left over from earlier screens. Nothing in the app used them.
+
+| Where | Removed |
+|---|---|
+| Styles | `.btn-sky`, `.chips-fade`, `.desk-run-meta`, `.desk-runs-done`, `.form-grid-3`, `.grid-cards`, `.grid-kpis`, `.has-menu`, `.nj-check`, `.page-head`, `.page-title`, `.panel-inset`, `.pill-tag`, `.rec-import`, `.resume-picks`, `.show-xs`, `.ss-total` |
+| `src/state/deskMemory.js` | `getActivePalettePaints` |
+| `src/state/timer.js` | `getCountdownRemainingMs` (only tests used it; they now read the countdown's end time) |
+| `src/views/bulkJobs.js` | `yesNo` |
+| `src/views/goalsView.js` | `STATUS_CLASS` |
+
+- **Kept:** `pwDebug`, which the photo recipe test uses. Saved device settings are untouched.
+- **What could break:** a screen that builds one of these class names from pieces would lose its style. None was found.
+- **If you need it back:** `git show 82c459d:index.html`.
+
+---
+
 ## 2026-12-28 — The queue removed
 
 - **Base commit (before):** `8f4c3bc`

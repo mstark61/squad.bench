@@ -1291,12 +1291,11 @@ button.rec-row:hover { background: var(--bg-elevated); }
 /* QR Share Box */
 .qr-frame { display: inline-flex; padding: 14px; background: #ffffff; border-radius: 14px; }
 .qr-frame svg { display: block; width: 216px; height: 216px; }
-/* Recipe card: the shared image preview, the Share sheet thumbnail and the printed desk card */
+/* Recipe card: the shared image and its Share sheet preview */
 .rcard {
   background: #ffffff; color: #1c1a16; border-radius: 6px; overflow: hidden;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   display: flex; flex-direction: column; text-align: left;
-  -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 .rcard-head { margin: 0 16px; padding: 14px 0 8px; border-bottom: 2px solid #1c1a16; }
 .rcard-title { margin: 0; font: 700 22px/1.15 Georgia, "Times New Roman", serif; }
@@ -1319,26 +1318,15 @@ button.rec-row:hover { background: var(--bg-elevated); }
 .rcard-thumb { display: flex; justify-content: center; background: var(--bg-inset); border-radius: var(--radius-md); padding: 12px; max-height: 52vh; overflow-y: auto; }
 .rcard-thumb .rcard { width: 100%; max-width: 340px; }
 .print-recipe-sheet { display: none; }
-.rcard-print .rcard-head { padding-top: 0; }
-.rcard-print .rcard-title { font-size: 26px; }
-.rcard-print .rcard-chip span { font-size: 10.5px; }
-.rcard-print .rcard-chip small { font-size: 9px; }
-.rcard-print .rcard-meta { font-size: 11.5px; }
-.rcard-print .rcard-chips { grid-template-columns: repeat(6, 1fr); gap: 5px; padding-top: 8px; }
-.rcard-print .rcard-chip i { height: 18px; }
-/* Two columns as real boxes: Safari loses text laid out with CSS columns when it prints. */
-.rcard-print .rcard-steps { display: flex; align-items: flex-start; gap: 28px; font-size: 13px; padding-top: 2px; }
-.rcard-col { flex: 1 1 0; min-width: 0; }
-.rcard-print .rcard-part h6 { margin-top: 8px; }
-.rcard-print .rcard-step { padding: 3px 0; }
-.rcard-print .rcard-foot { padding: 6px 16px; }
 @media print {
   /* The app fills at least the screen; on paper that adds a blank second page. */
   html, body { display: block !important; min-height: 0 !important; height: auto !important; background: #ffffff !important; }
   body { color: #1c1a16 !important; }
   header, main, nav, #modal-root, #desk-overlay-root { display: none !important; }
-  #print-recipe-sheet { display: block !important; width: 7.7in; margin: 0 auto; }
-  #print-recipe-sheet .rcard { border-radius: 0; }
+  #print-recipe-sheet { display: block !important; }
+  /* One picture per page, short enough that Safari's page header and footer still fit around it. */
+  #print-recipe-sheet img { display: block; width: auto; height: auto; max-width: 100%; max-height: 9.5in; margin: 0 auto; break-after: page; }
+  #print-recipe-sheet img:last-child { break-after: auto; }
 }
 .parse-step-row { min-height: 56px; }
 .parse-match-badge { flex: none; font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 8px; white-space: nowrap; }
@@ -13752,7 +13740,7 @@ const { paintKey } = __modules['src/utils/paintKey.js'];
 const { MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { hexToLab, deltaE2000, matchQuality, mixPaintsHex, normalizeHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
+const { store, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml, inkOn } = __modules['src/state/store.js'];
 
 // --------------------------------------------------------------------------
 // Device-only matching preferences (kept out of the synced state)
@@ -20510,7 +20498,7 @@ const { paintKey, sharesItsName } = __modules['src/utils/paintKey.js'];
 // ==========================================================================
 const { normalizeHex, mixPaintsHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml } = __modules['src/state/store.js'];
+const { store, esc, notice, showModal, closeModal, downloadFile, icon, ribbonHtml, inkOn } = __modules['src/state/store.js'];
 
 // --- Minimal Standard QR Code Encoder (Byte Mode, Error Correction Level L, Versions 1..20) ---
 const QR_VER_L = [
@@ -20984,21 +20972,27 @@ function buildRecipeCardModel(rec) {
       const comps = (st.components && st.components.length) ? st.components : (st.paintId ? [{ paintId: st.paintId, parts: 1 }] : []);
       comps.forEach(c => {
         const p = store.getPaint(c.paintId);
-        if (p && !paintMap.has(p.id)) paintMap.set(p.id, { name: p.name, brand: p.brand, hex: p.hex });
+        if (p && !paintMap.has(p.id)) paintMap.set(p.id, { name: p.name, brand: p.brand, productNumber: p.productNumber, hex: p.hex });
       });
-      return { label: info.label, hex: info.swatchHex, technique: st.technique || '', medium: st.medium || '', note: st.note || '' };
+      const mix = info.isMix ? info.detailed.map(d => ({ name: d.paint.name, brand: d.paint.brand, hex: d.paint.hex, parts: d.parts })) : [];
+      return {
+        label: info.label, name: info.isMix ? `${info.detailed.map(d => d.parts).join(' : ')} mix` : info.label,
+        brand: info.isMix ? '' : (info.detailed.find(d => d.paint)?.paint.brand || ''), mix,
+        hex: info.swatchHex, technique: st.technique || '', medium: st.medium || '', note: st.note || ''
+      };
     })
   }));
   const folder = store.getFolderName(rec.folderId);
   const meta = [folder, ...(rec.tags || []).map(t => '#' + t)].filter(Boolean).join(' · ');
-  return { title: rec.name, meta, notes: rec.notes || '', paints: [...paintMap.values()], parts };
+  const stepCount = parts.reduce((n, p) => n + p.steps.length, 0);
+  const counts = `${stepCount} step${stepCount === 1 ? '' : 's'} · ${paintMap.size} paint${paintMap.size === 1 ? '' : 's'}`;
+  return { title: rec.name, folder, meta, counts, notes: rec.notes || '', paints: [...paintMap.values()], parts };
 }
 
-function buildRecipeCardHtml(rec, { print = false } = {}) {
+function buildRecipeCardHtml(rec) {
   const m = buildRecipeCardModel(rec);
-  const stepCount = m.parts.reduce((n, p) => n + p.steps.length, 0);
   return `
-    <div class="rcard${print ? ' rcard-print' : ''}">
+    <div class="rcard">
       <div class="rcard-head">
         <h1 class="rcard-title">${esc(m.title)}</h1>
         ${m.meta ? `<div class="rcard-meta">${esc(m.meta)}</div>` : ''}
@@ -21006,7 +21000,7 @@ function buildRecipeCardHtml(rec, { print = false } = {}) {
       ${m.notes ? `<div class="rcard-notes">${esc(m.notes)}</div>` : ''}
       ${m.paints.length ? `<div class="rcard-chips">${m.paints.map(p => `
         <div class="rcard-chip"><i style="background:${esc(p.hex)};"></i><span>${esc(p.name)}<small>${esc(p.brand)}</small></span></div>`).join('')}</div>` : ''}
-      <div class="rcard-steps">${print ? '<div class="rcard-col">' : ''}
+      <div class="rcard-steps">
         ${m.parts.map(part => `
           <div class="rcard-part">
             <h6>${esc(part.name)}</h6>
@@ -21017,9 +21011,9 @@ function buildRecipeCardHtml(rec, { print = false } = {}) {
                 <span><strong>${esc(st.label)}</strong>${st.technique ? ` — <i>${esc(st.technique)}</i>` : ''}${st.medium ? ` (${esc(st.medium)})` : ''}${st.note ? `<span class="rcard-note">${esc(st.note)}</span>` : ''}</span>
               </div>`).join('')}
           </div>`).join('')}
-      ${print ? '</div><div class="rcard-col"></div>' : ''}</div>
+      </div>
       <div class="rcard-foot">
-        <span>${stepCount} step${stepCount === 1 ? '' : 's'} · ${m.paints.length} paint${m.paints.length === 1 ? '' : 's'}</span>
+        <span>${m.counts}</span>
         <span>Squad Bench · squadbench.mstark.app</span>
       </div>
     </div>`;
@@ -21031,10 +21025,10 @@ function recipeShareUrl(token) {
   return `${baseUrl}#recipe=${token}`;
 }
 
-// Draws the same card to a canvas (no library). compact is the wide, two-column layout used for the PDF.
-function renderRecipeCardCanvas(rec, { compact = false } = {}) {
+// Draws the same card to a canvas (no library), for Share card image.
+function renderRecipeCardCanvas(rec) {
   const m = buildRecipeCardModel(rec);
-  const W = compact ? 1700 : 1080, pad = compact ? 70 : 54, cols = compact ? 6 : 4, gap = 18;
+  const W = 1080, pad = 54, cols = 4, gap = 18;
   const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
   const measure = document.createElement('canvas').getContext('2d');
   const wrap = (text, font, maxW) => {
@@ -21054,7 +21048,7 @@ function renderRecipeCardCanvas(rec, { compact = false } = {}) {
   for (let i = 0; i < chipLines.length; i += cols) chipRows.push(chipLines.slice(i, i + cols));
   const titleLines = wrap(m.title, `700 68px ${SERIF}`, W - pad * 2);
   const noteLines = m.notes ? wrap(m.notes, `italic 30px ${SANS}`, W - pad * 2) : [];
-  const stepsW = compact ? (W - pad * 2 - 60) / 2 : W - pad * 2;
+  const stepsW = W - pad * 2;
   const textW = stepsW - 100;
   const blocks = m.parts.map(part => {
     const steps = part.steps.map(st => {
@@ -21064,15 +21058,8 @@ function renderRecipeCardCanvas(rec, { compact = false } = {}) {
     const h = 70 + steps.reduce((n, s) => n + s.head.length * 40 + s.note.length * 34 + 22, 0);
     return { part, steps, h };
   });
-  // Compact: fill the left column with whole parts up to half the height, the rest go right.
-  const columns = compact ? [[], []] : [[]];
-  if (compact) {
-    const total = blocks.reduce((n, b) => n + b.h, 0);
-    let acc = 0;
-    blocks.forEach(b => { (acc + b.h / 2 <= total / 2 ? columns[0] : columns[1]).push(b); acc += b.h; });
-  } else columns[0] = blocks;
-  const stepsH = Math.max(0, ...columns.map(col => col.reduce((n, b) => n + b.h, 0)));
-  const footH = compact ? 110 : 130;
+  const stepsH = blocks.reduce((n, b) => n + b.h, 0);
+  const footH = 130;
   let H = 30 + titleLines.length * 78 + (m.meta ? 44 : 0) + 22 + (noteLines.length ? noteLines.length * 40 + 24 : 0);
   H += chipRows.reduce((n, r) => n + chipRowH(r) + 16, 20);
   H += stepsH + 30 + footH;
@@ -21100,29 +21087,26 @@ function renderRecipeCardCanvas(rec, { compact = false } = {}) {
     });
     y += h + 16;
   }
-  columns.forEach((col, ci) => {
-    const x0 = pad + ci * (stepsW + 60);
-    let cy = y;
-    for (const b of col) {
-      cy += 50; x.fillStyle = '#1c1a16'; x.font = `800 27px ${SANS}`;
-      x.fillText(b.part.name.toUpperCase(), x0, cy); cy += 20;
-      b.steps.forEach((s, i) => {
-        cy += 40;
-        x.fillStyle = '#6b6556'; x.font = `800 31px ${SANS}`; x.fillText(String(i + 1), x0, cy);
-        x.beginPath(); x.arc(x0 + 58, cy - 10, 15, 0, Math.PI * 2); x.fillStyle = s.st.hex; x.fill(); x.strokeStyle = 'rgba(0,0,0,0.4)'; x.lineWidth = 2; x.stroke();
-        x.fillStyle = '#1c1a16'; x.font = `700 31px ${SANS}`;
-        s.head.forEach((l, k) => { if (k) cy += 40; x.fillText(l, x0 + 100, cy); });
-        x.fillStyle = '#4b463a'; x.font = `26px ${SANS}`;
-        s.note.forEach(l => { cy += 34; x.fillText(l, x0 + 100, cy); });
-        cy += 12; x.strokeStyle = '#cfc6b2'; x.lineWidth = 2; x.setLineDash([2, 6]); x.beginPath(); x.moveTo(x0, cy); x.lineTo(x0 + stepsW, cy); x.stroke(); x.setLineDash([]);
-      });
-    }
-  });
+  const x0 = pad;
+  let cy = y;
+  for (const b of blocks) {
+    cy += 50; x.fillStyle = '#1c1a16'; x.font = `800 27px ${SANS}`;
+    x.fillText(b.part.name.toUpperCase(), x0, cy); cy += 20;
+    b.steps.forEach((s, i) => {
+      cy += 40;
+      x.fillStyle = '#6b6556'; x.font = `800 31px ${SANS}`; x.fillText(String(i + 1), x0, cy);
+      x.beginPath(); x.arc(x0 + 58, cy - 10, 15, 0, Math.PI * 2); x.fillStyle = s.st.hex; x.fill(); x.strokeStyle = 'rgba(0,0,0,0.4)'; x.lineWidth = 2; x.stroke();
+      x.fillStyle = '#1c1a16'; x.font = `700 31px ${SANS}`;
+      s.head.forEach((l, k) => { if (k) cy += 40; x.fillText(l, x0 + 100, cy); });
+      x.fillStyle = '#4b463a'; x.font = `26px ${SANS}`;
+      s.note.forEach(l => { cy += 34; x.fillText(l, x0 + 100, cy); });
+      cy += 12; x.strokeStyle = '#cfc6b2'; x.lineWidth = 2; x.setLineDash([2, 6]); x.beginPath(); x.moveTo(x0, cy); x.lineTo(x0 + stepsW, cy); x.stroke(); x.setLineDash([]);
+    });
+  }
   const fy = H - footH;
   x.fillStyle = '#d8cfba'; x.fillRect(0, fy, W, 2);
-  const steps = m.parts.reduce((n, p) => n + p.steps.length, 0);
   x.fillStyle = '#6b6556'; x.font = `26px ${SANS}`;
-  x.fillText(`${steps} step${steps === 1 ? '' : 's'} · ${m.paints.length} paint${m.paints.length === 1 ? '' : 's'}`, pad, fy + footH / 2 + 8);
+  x.fillText(m.counts, pad, fy + footH / 2 + 8);
   x.textAlign = 'right'; x.fillText('Squad Bench · squadbench.mstark.app', W - pad, fy + footH / 2 + 8); x.textAlign = 'left';
   return c;
 }
@@ -21132,45 +21116,241 @@ function recipeCardFileName(rec, ext = 'png') {
   return `squadbench_${slug}_card.${ext}`;
 }
 
-// A one-page US Letter PDF with the JPEG scaled to fit inside 0.4 in margins, written by hand: no library.
-function buildPdfFromJpeg(jpeg, imgW, imgH) {
+// --- Recipe sheet (Print card and Save PDF) ---
+// The "paint shelf" layout: paints to pull down the left, numbered steps on the right.
+// It is drawn once, as pages of pixels, so the printed card and the PDF are the same and
+// no browser's print layout can drop part of a recipe.
+// One page is the area inside 0.4 in margins on US Letter, measured in 1/96 in.
+const SHEET_W = 739, SHEET_H = 979, SHEET_PIXELS = 1540;
+const SHEET_SANS = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+// Lays the sheet out on pages of W x H units. Returns, for each page, a list of drawing calls.
+function layoutRecipeSheet(m, W, H) {
+  const ASIDE = 172, MAIN_X = ASIDE + 22, MAIN_W = W - MAIN_X, FOOT = 30;
+  const BOTTOM = H - FOOT;
+  const measure = document.createElement('canvas').getContext('2d');
+  const font = (size, weight = 400, style = '') => `${style} ${weight} ${size}px ${SHEET_SANS}`.trim();
+  const serif = size => `700 ${size}px Georgia, "Times New Roman", serif`;
+  const widthOf = (str, f) => { measure.font = f; return measure.measureText(str).width; };
+  // Wraps to maxW, breaking a single word that is wider than the line. firstW narrows the first line.
+  const wrap = (value, f, maxW, { firstW = maxW, max = 40 } = {}) => {
+    const lines = []; let line = '';
+    const room = () => (lines.length ? maxW : firstW);
+    for (let word of String(value).split(/\s+/).filter(Boolean)) {
+      const t = line ? line + ' ' + word : word;
+      if (widthOf(t, f) <= room()) { line = t; continue; }
+      if (line) { lines.push(line); line = ''; }
+      else if (firstW < maxW && !lines.length) lines.push('');
+      while (word.length > 1 && widthOf(word, f) > room()) {
+        let n = word.length - 1;
+        while (n > 1 && widthOf(word.slice(0, n), f) > room()) n--;
+        lines.push(word.slice(0, n)); word = word.slice(n);
+      }
+      line = word;
+    }
+    if (line) lines.push(line);
+    if (lines.length > max) { lines.length = max; lines[max - 1] += '…'; }
+    return lines;
+  };
+
+  const text = (str, x, y, f, color = '#1c1a16', align = 'left') => c => {
+    c.font = f; c.fillStyle = color; c.textAlign = align; c.fillText(str, x, y); c.textAlign = 'left';
+  };
+  const rect = (x, y, w, h, color) => c => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+  const paintBox = (x, y, w, h, r, hex) => c => {
+    c.beginPath();
+    if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h);
+    c.fillStyle = hex; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(0,0,0,0.35)'; c.stroke();
+  };
+  const tickBox = (x, y) => c => { c.lineWidth = 1.4; c.strokeStyle = '#6b6556'; c.strokeRect(x, y, 12, 12); };
+
+  const pages = [];
+  const page = i => { while (pages.length <= i) pages.push([]); return pages[i]; };
+
+  // Head: the full one on page 1, the title alone on later pages.
+  let y = 0;
+  const first = page(0);
+  for (const l of wrap(m.title, serif(27), W, { max: 3 })) { y += 31; first.push(text(l, 0, y - 7, serif(27))); }
+  for (const l of wrap([m.folder, m.counts].filter(Boolean).join(' · '), font(13), W, { max: 2 })) { y += 18; first.push(text(l, 0, y - 3, font(13), '#5e584a')); }
+  y += 8; first.push(rect(0, y, W, 2, '#1c1a16')); y += 2;
+  for (const l of wrap(m.notes, font(13, 400, 'italic'), W, { max: 8 })) { y += 18; first.push(text(l, 0, y, font(13, 400, 'italic'), '#4b463a')); }
+  const firstTop = y + 10, laterTop = 38;
+  const topOf = i => (i ? laterTop : firstTop);
+  const openPage = i => {
+    if (pages.length > i) return page(i);
+    const p = page(i);
+    p.push(text(wrap(m.title, serif(16), W, { max: 1 })[0] || '', 0, 17, serif(16)), rect(0, 26, W, 2, '#1c1a16'));
+    return p;
+  };
+
+  // Left column: every paint once, with a box to tick as it comes off the shelf.
+  let ai = 0, ay = firstTop;
+  const shelfHead = () => { openPage(ai).push(text('Paints to pull', 0, ay + 16, font(16, 700))); ay += 26; };
+  if (m.paints.length) shelfHead();
+  for (const p of m.paints) {
+    const name = wrap(p.name, font(12), ASIDE - 52, { max: 4 });
+    const sub = wrap([p.brand, p.productNumber].filter(Boolean).join(' · '), font(10.5), ASIDE - 52, { max: 3 });
+    const h = name.length * 15 + sub.length * 13 + 10;
+    if (ay + h > BOTTOM) { ai++; ay = topOf(ai); shelfHead(); }
+    const ops = openPage(ai);
+    ops.push(tickBox(0, ay + 3), paintBox(19, ay + 2, 14, 14, 4, p.hex));
+    name.forEach((l, k) => ops.push(text(l, 40, ay + 13 + k * 15, font(12))));
+    sub.forEach((l, k) => ops.push(text(l, 40, ay + 13 + name.length * 15 - 1 + k * 13, font(10.5), '#6b6556')));
+    ay += h;
+  }
+
+  // Right column: the steps of each part, in painting order.
+  const TEXT_X = MAIN_X + 58, TEXT_W = MAIN_W - 58 - 24;
+  // One step as rows of [height, draw(yTop) -> calls].
+  const stepRows = s => {
+    const rows = [];
+    const brandW = s.brand ? widthOf(s.brand, font(11)) + 6 : 0;
+    const name = wrap(s.name, font(14.5, 700), TEXT_W);
+    const inline = brandW && name.length === 1 && widthOf(name[0], font(14.5, 700)) + brandW <= TEXT_W;
+    name.forEach(l => rows.push([18, top => [text(l, TEXT_X, top + 14, font(14.5, 700)),
+      ...(inline ? [text(s.brand, TEXT_X + widthOf(l, font(14.5, 700)) + 6, top + 14, font(11), '#6b6556')] : [])]]));
+    if (s.brand && !inline) wrap(s.brand, font(11), TEXT_W).forEach(l => rows.push([14, top => [text(l, TEXT_X, top + 11, font(11), '#6b6556')]]));
+    // Technique in bold, then the note on the same line and below.
+    const tech = [s.technique, s.medium].filter(Boolean).join(' · ');
+    let techLines = wrap(tech, font(12.5, 700), TEXT_W);
+    const lead = techLines.length === 1 ? widthOf(techLines[0], font(12.5, 700)) + 8 : 0;
+    const note = wrap(s.note, font(12), TEXT_W, { firstW: lead && lead < TEXT_W - 40 ? TEXT_W - lead : TEXT_W, max: 30 });
+    const share = lead && lead < TEXT_W - 40 && note.length ? note.shift() : null;
+    techLines.forEach(l => rows.push([16, top => [text(l, TEXT_X, top + 12, font(12.5, 700)),
+      ...(share ? [text(share, TEXT_X + lead, top + 12, font(12), '#4b463a')] : [])]]));
+    note.forEach(l => rows.push([15, top => [text(l, TEXT_X, top + 11, font(12), '#4b463a')]]));
+    s.mix.forEach(c => {
+      const lines = wrap(`${c.name}  ${c.brand}`, font(12), TEXT_W - 30);
+      lines.forEach((l, k) => rows.push([17, top => [
+        ...(k ? [] : [paintBox(TEXT_X, top + 2, 12, 12, 3, c.hex), text(String(c.parts), TEXT_X + 17, top + 12, font(12, 700))]),
+        text(l, TEXT_X + 30, top + 12, font(12))]]));
+    });
+    return rows;
+  };
+
+  let mi = 0, my = firstTop;
+  for (const part of m.parts) {
+    const steps = part.steps.map((s, i) => {
+      const rows = stepRows(s);
+      return { s, n: i + 1, rows, h: Math.max(44, rows.reduce((n, r) => n + r[0], 0)) + 13 };
+    });
+    const heading = continued => {
+      const lines = wrap(part.name + (continued ? ' (continued)' : ''), font(16, 700), MAIN_W, { max: 3 });
+      const h = lines.length * 20 + (part.steps.length ? 24 : 6);
+      return { h, draw: () => {
+        const ops = openPage(mi);
+        lines.forEach((l, k) => ops.push(text(l, MAIN_X, my + 16 + k * 20, font(16, 700))));
+        if (part.steps.length) {
+          const ry = my + lines.length * 20 + 4, gap = 2;
+          const w = (MAIN_W - gap * (part.steps.length - 1)) / part.steps.length;
+          part.steps.forEach((s, i) => ops.push(paintBox(MAIN_X + i * (w + gap), ry, Math.max(1, w), 12, 0, s.hex)));
+        }
+        my += h;
+      } };
+    };
+    const turnPage = () => { mi++; my = topOf(mi); openPage(mi); };
+    // A heading never sits alone at the foot of a page.
+    let head = heading(false);
+    if (my + head.h + (steps[0]?.h || 0) > BOTTOM && my > topOf(mi)) turnPage();
+    head.draw();
+    for (const st of steps) {
+      if (my + st.h > BOTTOM) { turnPage(); heading(true).draw(); }
+      const ops = openPage(mi);
+      ops.push(paintBox(MAIN_X, my + 6, 44, 44, 8, st.s.hex),
+        text(String(st.n), MAIN_X + 22, my + 34, font(17, 800), inkOn(st.s.hex), 'center'),
+        tickBox(W - 12, my + 8));
+      let ry = my + 6;
+      for (const [h, draw] of st.rows) { ops.push(...draw(ry)); ry += h; }
+      my += st.h;
+      ops.push(rect(MAIN_X, my - 1, MAIN_W, 1, '#e2dccd'));
+    }
+    my += 8;
+  }
+
+  pages.forEach((ops, i) => {
+    ops.push(rect(MAIN_X - 12, topOf(i), 1, BOTTOM - topOf(i), '#d8cfba'),
+      rect(0, H - 20, W, 1, '#d8cfba'),
+      text('Squad Bench', 0, H - 5, font(11), '#6b6556'),
+      text('squadbench.mstark.app', W, H - 5, font(11), '#6b6556', 'right'));
+    if (pages.length > 1) ops.push(text(`Page ${i + 1} of ${pages.length}`, W / 2, H - 5, font(11), '#6b6556', 'center'));
+  });
+  return pages;
+}
+
+// The sheet as one canvas per page. A recipe that only just spills over is shrunk to fit one page.
+function renderRecipeSheet(rec) {
+  const m = buildRecipeCardModel(rec);
+  let scale = 1, pages;
+  for (const s of [1, 0.94, 0.88, 0.82]) {
+    const fitted = layoutRecipeSheet(m, SHEET_W / s, SHEET_H / s);
+    if (!pages || fitted.length === 1) { scale = s; pages = fitted; }
+    if (fitted.length === 1) break;
+  }
+  return pages.map(ops => {
+    const c = document.createElement('canvas');
+    c.width = SHEET_PIXELS; c.height = Math.round(SHEET_PIXELS * SHEET_H / SHEET_W);
+    const x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+    x.scale(scale * SHEET_PIXELS / SHEET_W, scale * SHEET_PIXELS / SHEET_W);
+    x.textBaseline = 'alphabetic';
+    ops.forEach(draw => draw(x));
+    return c;
+  });
+}
+
+// What the sheet says, for screen readers: the pages themselves are pictures.
+function recipeSheetText(m) {
+  return [m.title, m.counts, ...m.parts.flatMap(p => [p.name, ...p.steps.map((s, i) =>
+    `${i + 1}. ${s.label}${s.technique ? ', ' + s.technique : ''}${s.note ? ', ' + s.note : ''}`)])].join('. ');
+}
+
+// A US Letter PDF with one JPEG page each, inside 0.4 in margins, written by hand: no library.
+function buildPdfFromJpegs(images) {
   const pageW = 612, pageH = 792, margin = 29;
-  const scale = Math.min((pageW - margin * 2) / imgW, (pageH - margin * 2) / imgH);
-  const drawW = Math.round(imgW * scale * 100) / 100, drawH = Math.round(imgH * scale * 100) / 100;
-  const drawX = Math.round((pageW - drawW) / 2 * 100) / 100, drawY = Math.round((pageH - margin - drawH) * 100) / 100;
   const enc = new TextEncoder();
   const chunks = []; const offsets = []; let len = 0;
   const push = b => { const u = typeof b === 'string' ? enc.encode(b) : b; chunks.push(u); len += u.length; };
   const obj = (n, body) => { offsets[n] = len; push(`${n} 0 obj\n`); push(body); push('\nendobj\n'); };
+  // Objects 1 and 2 are the catalog and page list, then three for each page: page, image, content.
+  const count = 2 + images.length * 3;
   push('%PDF-1.4\n');
   obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
-  offsets[4] = len;
-  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
-  push(jpeg); push('\nendstream\nendobj\n');
-  const content = `q ${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm /Im0 Do Q`;
-  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  obj(2, `<< /Type /Pages /Kids [${images.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${images.length} >>`);
+  images.forEach(({ jpeg, width, height }, i) => {
+    const n = 3 + i * 3;
+    const scale = Math.min((pageW - margin * 2) / width, (pageH - margin * 2) / height);
+    const drawW = Math.round(width * scale * 100) / 100, drawH = Math.round(height * scale * 100) / 100;
+    const drawX = Math.round((pageW - drawW) / 2 * 100) / 100, drawY = Math.round((pageH - margin - drawH) * 100) / 100;
+    obj(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 ${n + 1} 0 R >> >> /Contents ${n + 2} 0 R >>`);
+    offsets[n + 1] = len;
+    push(`${n + 1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+    push(jpeg); push('\nendstream\nendobj\n');
+    const content = `q ${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm /Im0 Do Q`;
+    obj(n + 2, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  });
   const xref = len;
-  push('xref\n0 6\n0000000000 65535 f \n');
-  for (let i = 1; i <= 5; i++) push(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
-  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  push(`xref\n0 ${count + 1}\n0000000000 65535 f \n`);
+  for (let i = 1; i <= count; i++) push(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size ${count + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
   const out = new Uint8Array(len); let o = 0;
   for (const c of chunks) { out.set(c, o); o += c.length; }
   return out;
 }
 
 // Phones get the share sheet (the file is shared alone); computers get a download.
-// kind is 'png' (card image) or 'pdf' (one Letter page of the same card).
+// kind is 'png' (card image) or 'pdf' (the recipe sheet, on Letter pages).
 async function shareRecipeCard(rec, kind = 'png') {
-  const canvas = renderRecipeCardCanvas(rec, { compact: kind === 'pdf' });
   let blob;
   if (kind === 'pdf') {
-    const jpg = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
-    if (!jpg) return 'failed';
-    const bytes = buildPdfFromJpeg(new Uint8Array(await jpg.arrayBuffer()), canvas.width, canvas.height);
-    blob = new Blob([bytes], { type: 'application/pdf' });
+    const images = [];
+    for (const canvas of renderRecipeSheet(rec)) {
+      const jpg = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+      if (!jpg) return 'failed';
+      images.push({ jpeg: new Uint8Array(await jpg.arrayBuffer()), width: canvas.width, height: canvas.height });
+    }
+    blob = new Blob([buildPdfFromJpegs(images)], { type: 'application/pdf' });
   } else {
+    const canvas = renderRecipeCardCanvas(rec);
     blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
   }
   if (!blob) return 'failed';
@@ -21193,36 +21373,25 @@ async function shareRecipeCard(rec, kind = 'png') {
   return 'downloaded';
 }
 
-// Moves the later parts into the second printed column. Parts stay whole and in order,
-// split where the taller column comes out shortest.
-function balancePrintColumns(sheet) {
-  const [left, right] = sheet.querySelectorAll('.rcard-col');
-  const parts = [...left.children];
-  const heights = parts.map(p => p.offsetHeight);
-  const total = heights.reduce((a, b) => a + b, 0);
-  let split = parts.length, best = total, acc = 0;
-  heights.forEach((h, i) => {
-    acc += h;
-    const tallest = Math.max(acc, total - acc);
-    if (tallest < best) { best = tallest; split = i + 1; }
-  });
-  right.append(...parts.slice(split));
-}
-
-function printRecipeCard(recipeId) {
+async function printRecipeCard(recipeId) {
   const rec = store.state.recipes.find(r => r.id === recipeId);
-  if (!rec) return;
   const sheet = document.getElementById('print-recipe-sheet');
-  if (!sheet) return;
-  sheet.innerHTML = buildRecipeCardHtml(rec, { print: true });
-  // Shrink to fit one Letter page (10.2 in of height inside the margins) when the recipe is long.
-  sheet.style.zoom = '';
-  sheet.style.cssText += ';display:block;visibility:hidden;position:absolute;left:-9999px;width:7.7in;';
-  balancePrintColumns(sheet);
-  const fit = Math.min(1, (10.2 * 96) / sheet.scrollHeight);
-  sheet.style.cssText = '';
-  if (fit < 1) sheet.style.zoom = String(Math.floor(fit * 100) / 100);
-  window.print();
+  if (!rec || !sheet) return;
+  try {
+    const label = recipeSheetText(buildRecipeCardModel(rec));
+    const images = renderRecipeSheet(rec).map((canvas, i) => {
+      const img = new Image();
+      img.alt = i ? `Page ${i + 1}` : label;
+      img.src = canvas.toDataURL('image/png');
+      return img;
+    });
+    sheet.replaceChildren(...images);
+    await Promise.all(images.map(img => img.decode()));
+    window.print();
+  } catch (err) {
+    console.error('Recipe card print failed', err);
+    notice('Could not print the card. Try Save PDF instead.', 'error');
+  }
 }
 
 async function openShareRecipeModal(recipeId, { onDownloadJson } = {}) {
@@ -21234,7 +21403,7 @@ async function openShareRecipeModal(recipeId, { onDownloadJson } = {}) {
   showModal(`Share ${rec.name}`, `
     <div class="stack-md">
       <div class="rcard-thumb">${buildRecipeCardHtml(rec)}</div>
-      <p class="sub">Share the card as an image, or save or print it as a one-page PDF. To send the recipe itself, copy the link: opening it on another device imports <strong>${esc(rec.name)}</strong>, with no account or server needed.</p>
+      <p class="sub">Share the card as an image, or save or print it as a PDF. To send the recipe itself, copy the link: opening it on another device imports <strong>${esc(rec.name)}</strong>, with no account or server needed.</p>
 
       <div class="rec-share-actions">
         <button id="share-card-image" type="button" class="btn btn-primary btn-lg rec-share-wide">${icon('share')}Share card image</button>
@@ -21549,6 +21718,7 @@ async function checkIncomingSharedPalette({ onImported } = {}) {
 
 return {
   encodeQrMatrix, generateQrSvg, encodeRecipeToHash, decodeRecipeFromHash,
+  buildRecipeCardModel, layoutRecipeSheet, renderRecipeSheet,
   printRecipeCard, openShareRecipeModal, checkIncomingSharedRecipe,
   encodePaletteToHash, decodePaletteFromHash, openSharePaletteModal, checkIncomingSharedPalette
 };

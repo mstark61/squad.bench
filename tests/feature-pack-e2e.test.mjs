@@ -166,32 +166,20 @@ test('Printable Desk Card & Zero-Backend Recipe QR / Share Link round-trip impor
   await page.evaluate(() => { window.__printed = false; window.print = () => { window.__printed = true; }; });
   await page.locator('[data-print-recipe]').first().click();
   await page.waitForFunction(() => window.__printed === true);
-  const printed = await page.evaluate(() => ({
-    called: window.__printed,
-    html: document.getElementById('print-recipe-sheet').innerHTML
-  }));
-  assert.equal(printed.called, true);
-  assert.match(printed.html, /Squad Bench · squadbench\.mstark\.app/);
-  assert.match(printed.html, /Ultramarines/);
-
-  // On paper: the parts sit in two real columns (Safari loses text laid out with CSS columns),
-  // every step is in one of them, and the app's full-screen height does not add a second page.
-  await page.emulateMedia({ media: 'print' });
-  const paper = await page.evaluate(() => {
-    const sheet = document.getElementById('print-recipe-sheet');
-    return {
-      columnCount: getComputedStyle(sheet.querySelector('.rcard-steps')).columnCount,
-      columns: [...sheet.querySelectorAll('.rcard-col')].map(c => c.querySelectorAll('.rcard-step').length),
-      steps: sheet.querySelectorAll('.rcard-step').length,
-      extraHeight: document.body.offsetHeight - sheet.offsetHeight
-    };
+  const printed = await page.evaluate(() => {
+    const images = [...document.querySelectorAll('#print-recipe-sheet img')];
+    return { called: window.__printed, pages: images.length, label: images[0]?.alt || '', size: [images[0]?.naturalWidth, images[0]?.naturalHeight] };
   });
+  assert.equal(printed.called, true);
+  assert.equal(printed.pages, 1);
+  assert.deepEqual(printed.size, [1540, 2040]);
+  assert.match(printed.label, /Ultramarines/);
+
+  // On paper only the sheet shows, and the app's full-screen height adds no second page.
+  await page.emulateMedia({ media: 'print' });
+  const extra = await page.evaluate(() => document.body.offsetHeight - document.getElementById('print-recipe-sheet').offsetHeight);
   await page.emulateMedia({ media: 'screen' });
-  assert.equal(paper.columnCount, 'auto');
-  assert.equal(paper.columns.length, 2);
-  assert.equal(paper.columns[0] + paper.columns[1], paper.steps);
-  assert.ok(paper.columns[0] > 0 && paper.columns[1] > 0, `both columns are used: ${paper.columns}`);
-  assert.equal(paper.extraHeight, 0);
+  assert.equal(extra, 0);
 
   // Open Share modal and extract the #recipe=... hash
   await page.locator('#studio-more [data-menu-toggle]').click();

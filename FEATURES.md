@@ -610,8 +610,8 @@ All recipe tools share an **owned-first matching engine**:
 
 - **📱 Share** opens a Share sheet with a preview of the **recipe card**: a white paint-chip style card with the name, folder and tags, notes, a swatch chip for each paint (with its brand), and numbered steps for each part with technique, medium and note.
   - **🖼 Share card image** makes a PNG of the card. On phones and tablets it opens the share sheet; on computers it downloads.
-  - **📄 Save PDF** makes a one-page US Letter PDF of the card in a compact two-column layout, shared or downloaded the same way.
-  - **🖨 Print Card** prints the card on one Letter page (compact, two columns, scaled down to fit when a recipe is long).
+  - **📄 Save PDF** makes the **recipe sheet** as a US Letter PDF, shared or downloaded the same way. The sheet lists the paints to pull down the left, each with its brand, product number and a box to tick. On the right, each part has a color strip and numbered color blocks, with the paint, technique, note, mix ratios and a box to tick for each step.
+  - **🖨 Print Card** prints the same sheet. It fits one page, shrinking a little if needed, and long recipes continue on more pages.
   - **📋 Copy Link** copies the `#recipe=` link, compressed with deflate and Base64URL. Links contain no IDs or stock information.
   - Recipes have no QR code. Send the link or the JSON file instead (palettes still have a QR code).
 - **Opening a shared link**: an import preview shows each paint marked "In Rack" or "New (Out)". **Import Recipe** then adds the recipe and any missing paints.

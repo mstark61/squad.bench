@@ -90,7 +90,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/rackAudit.js` | Rack Audit |
 | `src/views/rackMap.js` | Rack Map and duplicate finder |
 | `src/views/paintsView.js` | Paints tab: rack, shopping list, catalog, paint CSV |
-| `src/utils/recipeShare.js` | Share links, QR codes, printable cards, opening shared links |
+| `src/utils/recipeShare.js` | Share links, QR codes, the recipe sheet (print, image, PDF), the task record PDF, opening shared links |
 | `src/utils/recipeParser.js` | Turns pasted text into a recipe |
 | `src/views/paletteTools.js` | Palette from Photo and Palette Generator |
 | `src/views/recipeWizard.js` | Recipes > Wizard: pick parts and base colors |

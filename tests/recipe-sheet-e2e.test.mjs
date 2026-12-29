@@ -145,3 +145,40 @@ test('the PDF has one page per sheet page and a correct index', async () => {
   offsets.forEach((at, i) => assert.ok(pdf.text.startsWith(`${i + 1} 0 obj`, at), `object ${i + 1} is where the index says`));
   assert.deepEqual(errors, []);
 });
+
+test('the full record holds every part, step, note and ticked photo, and no reference art', async () => {
+  const out = await page.evaluate(() => {
+    const { store } = window.__sbModules['src/state/store.js'];
+    const share = window.__sbModules['src/utils/recipeShare.js'];
+    const paint = store.state.paints[0];
+    const rec = { id: 'rec_full', name: 'R', tags: [], sections: ['Armour', 'Cloth'].map((partName, p) => ({
+      id: 'full' + p, partName, steps: Array.from({ length: 5 }, (_, i) => ({ id: `f${p}_${i}`, technique: 'Basecoat', note: `step${p}_${i}`, components: [{ paintId: paint.id, parts: 1 }] })) })) };
+    store.state.recipes.push(rec);
+    const photo = (id, label, part, createdAt) => ({ id, label, part, createdAt, note: `about-${id}`, dataUrl: '' });
+    const job = { id: 'job_full', title: 'My squad', folderId: '', modelCount: 5, appliedRecipeIds: [rec.id], timeLogs: [{ minutes: 90 }],
+      photos: [photo('done1', 'finished', '', 1), photo('done2', 'finished', '', 9), photo('prime', 'wip', '', 2),
+        photo('cloth', 'wip', 'Cloth', 3), photo('gone', 'wip', 'Removed part', 4), photo('box', 'reference', '', 5), photo('unticked', 'wip', 'Cloth', 6)],
+      recordNotes: [{ id: 'n1', part: 'Armour', text: 'armour-note' }, { id: 'n2', part: '', text: 'general-note' }] };
+    const model = share.buildTaskRecordModel(job, ['done1', 'done2', 'prime', 'cloth', 'gone', 'box']);
+    const sizes = Object.fromEntries(job.photos.map(p => [p.id, { width: 900, height: 1200 }]));
+    const pages = share.layoutTaskRecord(model, sizes).map(ops => {
+      const words = []; let lowest = 0;
+      const ctx = new Proxy({}, {
+        get: (t, k) => k === 'fillText' ? (str, x, y) => { words.push(str); lowest = Math.max(lowest, y); } : k in t ? t[k] : () => {},
+        set: (t, k, v) => { t[k] = v; return true; }
+      });
+      ops.forEach(draw => draw(ctx));
+      return { text: words.join(' '), lowest };
+    });
+    return { pages, hero: model.hero.id, more: model.more.map(p => p.id), parts: model.sections.map(s => s.name) };
+  });
+  const all = out.pages.map(p => p.text).join(' ');
+  assert.equal(out.hero, 'done2');
+  assert.deepEqual(out.more, ['done1']);
+  assert.deepEqual(out.parts, ['Whole model', 'Armour', 'Cloth', 'Removed part']);
+  for (const word of ['My squad', '5 models', 'painting', 'armour-note', 'general-note', 'about-done1', 'about-done2', 'about-prime', 'about-cloth', 'about-gone', 'step0_4', 'step1_4']) {
+    assert.ok(all.includes(word), `${word} is in the record`);
+  }
+  assert.ok(!all.includes('about-box') && !all.includes('about-unticked'));
+  for (const pg of out.pages) assert.ok(pg.lowest <= 979, `text stays on the page: ${pg.lowest}`);
+});

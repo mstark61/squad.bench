@@ -24,7 +24,7 @@ async function openWithPhotos(urls, input) {
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   const file = {
     schemaVersion: 2, folders: [{ id: 'f1', name: 'Army' }], paints: [], recipes: [],
-    jobs: [{ id: 'j1', title: 'Shared task', folderId: 'f1', photos: urls.map((dataUrl, i) => ({ id: `ph${i}`, label: 'wip', dataUrl, part: BAD, note: '</textarea>' + BAD })) }]
+    jobs: [{ id: 'j1', title: 'Shared task', folderId: 'f1', photos: urls.map((dataUrl, i) => ({ id: `ph${i}`, label: 'wip', dataUrl, part: BAD, note: '</textarea>' + BAD })), recordNotes: [{ id: BAD, part: BAD, text: '</textarea>' + BAD }] }]
   };
   await page.click('#btn-open-data');
   await page.setInputFiles(input, { name: 'sync.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
@@ -50,6 +50,7 @@ for (const input of ['#bk-replace-json', '#bk-merge-json']) {
     await page.locator('[data-jm-tab="photos"]').click();
     assert.equal(await page.locator('[data-photo-part="ph3"]').inputValue(), '"><img src=x onerror="window.__ran = true">');
     assert.equal(await page.locator('[data-photo-note="ph3"]').inputValue(), '</textarea>"><img src=x onerror="window.__ran = true">');
+    assert.equal(await page.locator('[data-note-text]').inputValue(), '</textarea>"><img src=x onerror="window.__ran = true">');
     assert.equal(await page.evaluate(() => window.__ran), undefined);
     await context.close();
   });

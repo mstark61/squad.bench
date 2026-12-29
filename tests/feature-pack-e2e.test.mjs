@@ -166,18 +166,25 @@ test('Printable Desk Card & Zero-Backend Recipe QR / Share Link round-trip impor
   await page.evaluate(() => { window.__printed = false; window.print = () => { window.__printed = true; }; });
   await page.locator('[data-print-recipe]').first().click();
   await page.waitForFunction(() => window.__printed === true);
-  const printed = await page.evaluate(() => ({
-    called: window.__printed,
-    html: document.getElementById('print-recipe-sheet').innerHTML
-  }));
+  const printed = await page.evaluate(() => {
+    const images = [...document.querySelectorAll('#print-recipe-sheet img')];
+    return { called: window.__printed, pages: images.length, label: images[0]?.alt || '', size: [images[0]?.naturalWidth, images[0]?.naturalHeight] };
+  });
   assert.equal(printed.called, true);
-  assert.match(printed.html, /Squad Bench · squadbench\.mstark\.app/);
-  assert.match(printed.html, /Ultramarines/);
+  assert.equal(printed.pages, 1);
+  assert.deepEqual(printed.size, [1540, 2040]);
+  assert.match(printed.label, /Ultramarines/);
+
+  // On paper only the sheet shows, and the app's full-screen height adds no second page.
+  await page.emulateMedia({ media: 'print' });
+  const extra = await page.evaluate(() => document.body.offsetHeight - document.getElementById('print-recipe-sheet').offsetHeight);
+  await page.emulateMedia({ media: 'screen' });
+  assert.equal(extra, 0);
 
   // Open Share modal and extract the #recipe=... hash
   await page.locator('#studio-more [data-menu-toggle]').click();
   await page.locator('[data-share-recipe]').first().click();
-  await page.waitForSelector('.rcard-thumb .rcard');
+  await page.waitForSelector('.rcard-thumb img');
   const shareUrl = await page.locator('#share-recipe-url').inputValue();
   const hashIdx = shareUrl.indexOf('#recipe=');
   assert.ok(hashIdx >= 0, `expected #recipe= in share URL, got ${shareUrl}`);

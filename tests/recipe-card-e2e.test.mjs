@@ -27,17 +27,19 @@ test('Share sheet previews the card and saves it as PNG and PDF', async () => {
   await page.locator('[data-select-recipe]').first().click();
   await page.locator('#studio-more [data-menu-toggle]').click();
   await page.locator('[data-share-recipe]').first().click();
-  await page.waitForSelector('.rcard-thumb .rcard');
-
-  const card = page.locator('.rcard-thumb .rcard');
-  assert.ok(await card.locator('.rcard-title').innerText());
-  assert.ok(await card.locator('.rcard-step').count() > 0, 'card lists the recipe steps');
-  assert.ok(await card.locator('.rcard-chip').count() > 0, 'card shows paint chips');
+  // The preview is the very picture that gets shared.
+  const preview = page.locator('.rcard-thumb img');
+  await preview.waitFor();
+  assert.match(await preview.getAttribute('src'), /^data:image\/png;base64,/);
+  assert.ok((await preview.getAttribute('alt')).length > 20, 'the picture is described for screen readers');
 
   const [png] = await Promise.all([page.waitForEvent('download'), page.locator('#share-card-image').click()]);
   assert.match(png.suggestedFilename(), /^squadbench_.+_card\.png$/);
   const pngBytes = readFileSync(await png.path());
   assert.equal(pngBytes.subarray(1, 4).toString(), 'PNG');
+  // One Letter-shaped page with a white border.
+  assert.equal(pngBytes.readUInt32BE(16), 1660);
+  assert.equal(pngBytes.readUInt32BE(20), 2160);
 
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.locator('#share-card-pdf').click()]);
   assert.match(pdf.suggestedFilename(), /\.pdf$/);

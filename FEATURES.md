@@ -223,6 +223,8 @@ A task opens in a panel: from the right on computers, full height from the botto
 **Time tab**
 - Live timer: Start, Pause / Resume (paused intervals are tracked and subtracted), Stop and log, Discard.
 - Manual log: hours, minutes and a session note.
+  - Optionally pick the parts or steps the time covered. A part on its own only labels the time. Ticked steps are also checked off on the task.
+  - **Parts** on a hand-added entry changes what it covers. Unticking a step there leaves it checked off.
 - Log list, newest first, marked as timer or manual. Each entry can be deleted.
 - **Measured step times**: lists the per-step timing samples recorded during timed sessions, with inline **Edit** (override minutes) and **Exclude / Include** (both undoable).
 
@@ -239,6 +241,9 @@ A task opens in a panel: from the right on computers, full height from the botto
 - **Take photo** uses the camera; **Upload** picks a file.
 - Photos are compressed automatically to at most 1280 px at JPEG quality 0.82.
 - Each thumbnail shows its pin count.
+
+**Export record**
+- Saves a data file (JSON) of the task: its details, steps ticked, time logs and notes, with the recipes and paints it uses. Photos are left out. The format is a draft.
 
 **Delete and duplicate**
 - **Delete Task** asks for confirmation, stops any timer running on that task, and can be undone.
@@ -608,10 +613,10 @@ All recipe tools share an **owned-first matching engine**:
 
 ## 11. Recipe sharing
 
-- **📱 Share** opens a Share sheet with a preview of the **recipe card**: a white paint-chip style card with the name, folder and tags, notes, a swatch chip for each paint (with its brand), and numbered steps for each part with technique, medium and note.
-  - **🖼 Share card image** makes a PNG of the card. On phones and tablets it opens the share sheet; on computers it downloads.
-  - **📄 Save PDF** makes a one-page US Letter PDF of the card in a compact two-column layout, shared or downloaded the same way.
-  - **🖨 Print Card** prints the card on one Letter page (compact, two columns, scaled down to fit when a recipe is long).
+- **📱 Share** opens a Share sheet with a preview of the **recipe sheet**: the name, folder and notes, then each part with a color strip and numbered color blocks in two columns, with the paint, brand and product number, technique, note and mix ratios. It fits one page, with the type made bigger or a little smaller to fill it; long recipes continue on more pages.
+  - **🖼 Share card image** makes a PNG of the sheet (longer recipes are stacked into one tall picture). On phones and tablets it opens the share sheet; on computers it downloads.
+  - **📄 Save PDF** makes the sheet as a US Letter PDF, shared or downloaded the same way.
+  - **🖨 Print Card** prints the same sheet.
   - **📋 Copy Link** copies the `#recipe=` link, compressed with deflate and Base64URL. Links contain no IDs or stock information.
   - Recipes have no QR code. Send the link or the JSON file instead (palettes still have a QR code).
 - **Opening a shared link**: an import preview shows each paint marked "In Rack" or "New (Out)". **Import Recipe** then adds the recipe and any missing paints.

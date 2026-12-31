@@ -124,8 +124,26 @@ test('5a/5b/5c: Photo zoom/crop, Palette from Photo, Random Palette Generator, a
   assert.equal(afterRerollHex0, initialHex0, 'Space reroll must preserve locked swatch 0');
 
   // Apply Grimdark variation -> swatch 0 stays locked!
+  await page.locator('#pg-root [data-menu-toggle]').click();
   await page.locator('[data-pg-var="grimdark"]').click();
   assert.equal(await page.locator('[data-pg-card="0"] .mono').innerText(), initialHex0, 'Grimdark variation must preserve locked swatch 0');
+
+  // Previous brings back the palette from before the last change
+  const hexes = () => page.locator('[data-pg-card] .mono').allInnerTexts();
+  const beforeRoll = await hexes();
+  await page.locator('#pg-reroll').click();
+  await page.locator('#pg-back').click();
+  assert.deepEqual(await hexes(), beforeRoll, 'Previous palette restores the earlier colors');
+
+  // The whole generator fits one screen, down to a small phone with six colors
+  const size = page.viewportSize();
+  for (const [width, height] of [[375, 667], [390, 844], [1180, 820], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.locator('[data-pg-count="6"]').click();
+    const over = await page.locator('#modal-body').evaluate(el => [el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth]);
+    assert.deepEqual(over, [0, 0], `generator needs no scrolling at ${width}x${height}`);
+  }
+  await page.setViewportSize(size);
 
   // Save generated palette
   await page.locator('#pg-name').fill('Grimdark Test Palette');

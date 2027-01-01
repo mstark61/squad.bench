@@ -16123,7 +16123,7 @@ const validHex = v => /^#?[0-9a-f]{6}$/i.test(String(v || '').trim()) || /^#?[0-
 /** Owned base/layer-style paints to mix from (in-stock first so duplicates keep the in-stock one). */
 function mixablePaints(includeLow, brand = '') {
   return RT.ownedPaints(includeLow)
-    .filter(p => p.hex && RT.familyPenalty('opaque', p.paintType) !== null && (!brand || p.brand === brand))
+    .filter(p => p.hex && p.paintType !== 'Primer' && RT.familyPenalty('opaque', p.paintType) !== null && (!brand || p.brand === brand))
     .map(p => ({ ...p, __penalty: RT.familyPenalty('opaque', p.paintType) * 0.5 }))
     .sort((a, b) => (a.stock === 'low') - (b.stock === 'low'));
 }

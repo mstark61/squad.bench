@@ -579,7 +579,7 @@ All recipe tools share an **owned-first matching engine**:
   - Ratios **Simple** (up to 6 parts) or **Finer** (up to 12 parts).
   - **Brand**: limit the mix to paints from one brand (default **All brands**). If that brand can't mix anything, it says "No match from <brand>". The choice resets every time the finder opens, and the "closest single paint" line still looks across all brands.
   - Your other options and last target are remembered on this device.
-- **Which paints it mixes**: only owned base, layer, air, dry and primer paints.
+- **Which paints it mixes**: only owned base, layer, air and dry paints. Washes, primers and basing materials are left out.
 - **How mixing is predicted**: a spectral pigment model (**Kubelka-Munk**, using spectral.js data), so blue and yellow make green.
   - It searches about 22 candidate paints for the target.
   - Simpler mixes win when accuracy is equal.

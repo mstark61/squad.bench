@@ -97,7 +97,7 @@ These are ignored while you are typing in a field, except Esc.
 | `N` | New Task |
 | `D` | Open Desk/Focus Mode |
 | `S` (or `T`) | Open the Session tab, or return to Focus while a timed session runs. Works inside Focus too. |
-| `→` / `←` (Desk Mode) | Next / previous step |
+| `→` / `←` (Desk Mode) | Next / previous task in a run, otherwise step |
 | `C` (Desk Mode) | Mark the current step done or not done |
 | `1` / `2` / `3` (Rack Audit) | Set In stock / Low / Out |
 | `→` or `Space` / `←` (Rack Audit) | Skip / go back |
@@ -347,13 +347,13 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 
 **Bottom dock**
 - Full width, like the app's tab bar, with a thin line along its top edge that fills as the task's steps get done.
-- **‹** and **›** step back and forward. The big button reads **Done, next step**, or lets you mark the step not done when the step is already done. With nothing left to paint it becomes **End & Log Session**.
+- One button. While painting one color it reads **Next task**: it marks the step done and opens the next task in This run, in list order. Otherwise it reads **Next step**. On a step that is already done it reads **Mark not done**, and with nothing left to paint it becomes **End & Log Session**.
 - Done marks the step for every model on the task. The time since your last Done comes from the timer and is split across the models.
 - Marking a step done records when it happened and moves the task to its next Part when the current Part is finished. It never marks the task Complete by itself.
 - **Auto-advance** is on: after Done, Focus moves to the next unfinished step.
-- To reverse a Done while the timer runs, go back with **‹** and mark the step not done, or use **Undo** after leaving the screen.
+- To go back, tap a task in This run or a step in Steps. On a done step, **Mark not done** reverses it.
 
-**Keys**: `←` / `→` previous or next step, `C` done or not done, `S` / `T` back to the session or the Session tab, `Esc` closes an open sheet, then leaves Focus.
+**Keys**: `←` / `→` previous or next task in a run, otherwise previous or next step, `C` done or not done, `S` / `T` back to the session or the Session tab, `Esc` closes an open sheet, then leaves Focus.
 
 ## 8. Session timer & time tracking
 

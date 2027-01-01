@@ -261,3 +261,28 @@ test('the run list sits above Steps on a phone and beside it on a wide screen', 
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('in a run one button goes through This run in order, and the list goes back', async () => {
+  const { context, page, errors } = await open();
+  await openMix(page);
+  await page.locator('#ss-run').click();
+  await page.locator('#desk-paint-runs-panel').waitFor();
+  const deskJob = () => page.evaluate(() => window.__modules['src/state/store.js'].store.deskState.jobId);
+  const button = page.locator('.desk-thumbbar button');
+  assert.equal(await button.count(), 1);
+  assert.equal((await button.innerText()).trim(), 'Next task');
+  const order = await page.evaluate(() => window.__modules['src/state/timer.js'].getSessionToolsState().activePlan.items.map(i => i.jobId));
+  assert.equal(await deskJob(), order[0]);
+  await button.click();
+  await page.waitForFunction(id => window.__modules['src/state/store.js'].store.deskState.jobId === id, order[1]);
+
+  await page.locator('[data-desk-run="0"]').click();
+  // Back on the finished task, the button undoes it.
+  await page.waitForFunction(() => document.querySelector('#desk-check-step').textContent.trim() === 'Mark not done');
+  assert.equal(await deskJob(), order[0]);
+  await button.click();
+  await page.waitForFunction(() => document.querySelector('#desk-check-step').textContent.trim() === 'Next task');
+  assert.equal(await deskJob(), order[0]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

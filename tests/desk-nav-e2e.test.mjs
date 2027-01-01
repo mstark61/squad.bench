@@ -1,4 +1,4 @@
-// Playwright E2E: At the Desk step navigation (‹ › buttons and arrow keys),
+// Playwright E2E: At the Desk step navigation (arrow keys),
 // Done with undo, Cmd/Ctrl shortcuts left alone, and Escape on the End dialog.
 // Run: cd tests && node --test desk-nav-e2e.test.mjs
 import { test, before, after } from 'node:test';
@@ -43,7 +43,9 @@ test('At the Desk: step back and forward, undo Done, ignore Ctrl+C, Escape close
     const job = s.state.jobs.find(j => (j.appliedRecipeIds || []).length && j.status !== 'done');
     return window.__modules['src/views/deskMode.js'].openDeskMode(job.id);
   });
-  await page.locator('#desk-next-step').waitFor();
+  await page.locator('#desk-check-step').waitFor();
+  assert.equal(await page.locator('.desk-thumbbar button').count(), 1, 'one bottom button');
+  assert.equal((await page.locator('#desk-check-step').innerText()).trim(), 'Next step');
   // The bottom dock spans the full width and shows session progress.
   const dock = await page.evaluate(() => { const r = document.querySelector('.desk-dock').getBoundingClientRect(); return { left: r.left, width: r.width, vw: innerWidth }; });
   assert.equal(dock.left, 0);
@@ -51,8 +53,8 @@ test('At the Desk: step back and forward, undo Done, ignore Ctrl+C, Escape close
   assert.ok(await page.locator('.desk-dock-progress[role="progressbar"]').count(), 'progress line present');
 
   const start = await stepIdx(page);
-  await page.locator('#desk-next-step').click();
-  assert.equal(await stepIdx(page), start + 1, '› moves to the next step');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await stepIdx(page), start + 1, '→ moves to the next step');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await stepIdx(page), start, '← moves back');
 

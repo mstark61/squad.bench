@@ -24,7 +24,9 @@ const repeats = key => {
 test('every catalog paint is complete and well formed', () => {
   const types = new Set(PAINT_TYPES.map(t => t.value));
   for (const p of MASTER_PAINTS) {
-    for (const field of ['brand', 'name', 'productNumber', 'setName']) {
+    // Kimera sells some lines only as sets, with no code per bottle.
+    const fields = p.brand === 'Kimera Kolors' && !p.productNumber ? ['brand', 'name', 'setName'] : ['brand', 'name', 'productNumber', 'setName'];
+    for (const field of fields) {
       assert.ok(p[field] && p[field] === p[field].trim(), `${describe(p)}: ${field} is empty or has stray spaces`);
     }
     assert.match(p.hex, /^#[0-9A-F]{6}$/, `${describe(p)}: hex`);
@@ -35,7 +37,7 @@ test('every catalog paint is complete and well formed', () => {
 
 test('no two paints share a SKU', () => {
   // Tone Pro numbers restart in every color family.
-  const clashes = repeats(p => [p.brand, p.productNumber, p.brand === 'Warhammer Tone Pro' ? p.setName : ''].join('|'));
+  const clashes = repeats(p => [p.brand, p.productNumber || `${p.setName} ${p.name}`, p.brand === 'Warhammer Tone Pro' ? p.setName : ''].join('|'));
   assert.deepEqual(clashes.map(g => g.map(describe)), []);
 });
 
@@ -73,4 +75,13 @@ test('Pro Acryl colors match the maker\'s swatch list', () => {
     const p = MASTER_PAINTS.find(m => m.brand === 'Pro Acryl' && m.productNumber === sku);
     assert.equal(p.hex, hex, describe(p));
   }
+});
+
+test('Kimera paints with no code are still told apart by range', () => {
+  const both = MASTER_PAINTS.filter(p => p.brand === 'Kimera Kolors' && p.name === 'Indigo');
+  assert.equal(both.length, 2);
+  for (const p of both) assert.equal(p.productNumber, '');
+  const saved = both.map(({ brand, name, setName }) => paintKey({ brand, name, setName, productNumber: '' }));
+  assert.deepEqual(saved, both.map(paintKey));
+  assert.notEqual(saved[0], saved[1]);
 });

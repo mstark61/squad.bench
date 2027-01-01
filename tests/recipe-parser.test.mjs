@@ -112,3 +112,10 @@ test('Ionic and AMMO brand prefixes are removed, but not from the paint called I
   assert.equal(named('P3 Khador Red').productNumber, 'SFP3-N182');
   assert.equal(named('Ionic Blue').name, 'Ionic Blue');
 });
+
+test('Kimera, Scale75 and Reaper brand prefixes are removed', () => {
+  const named = q => matchPaintName(q, [], MASTER_PAINTS).masterPaint;
+  assert.equal(named('Kimera Kolors Cold Yellow').productNumber, 'KMP-002');
+  assert.equal(named('Scale75 Nacar').productNumber, 'SC-02');
+  assert.equal(named('Reaper Red Brick').productNumber, '09001');
+});

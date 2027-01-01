@@ -664,8 +664,9 @@ All recipe tools share an **owned-first matching engine**:
   - ✕ takes any paint off the list. A rack paint stays in your rack with the same stock, a wishlist paint is just removed, and recipes don't change. It's listed again if its stock changes and it runs low or out again. **Undo** brings it back.
 - **Copy list** copies a store checklist. If the clipboard isn't available, it downloads a `.txt` file instead.
 
-**📚 Master Catalog (2,872 paints)**
+**📚 Master Catalog (3,080 entries)**
 - Search, plus brand and finish filters.
+- Includes basing materials: AK Interactive texture pastes, effects, water, tufts, flock, rocks, foliage and diorama supplies, Pro Acryl basing textures and weathering pigments, and Army Painter tufts. Their swatch colors are estimates. Texture pastes, tufts and dry pigments are never suggested as a match for a paint.
 - Card buttons:
   - **+ Rack** adds the paint as In Stock. The card then shows "✓ In Rack".
   - **+ Shop** adds it to the wishlist.

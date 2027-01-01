@@ -509,7 +509,7 @@ All recipe tools share an **owned-first matching engine**:
   - Washes only swap for washes.
   - Contrast paints only swap for contrast paints.
   - Metallics only swap for metallics.
-  - Primers, technical paints and pigments each stay within their own type.
+  - Primers, technical paints, pigments and basing materials each stay within their own type.
   - Base, Layer, Air and Dry paints are treated as one opaque group.
 - **Match order**:
   1. An owned paint in your chosen brand.
@@ -637,6 +637,7 @@ All recipe tools share an **owned-first matching engine**:
   - Pigment
   - Primer
   - Air
+  - Basing Material
 
 **Header buttons**
 - **+ Add paint** adds a custom paint. Paint CSV (import and export), Rack Map and Rack Audit are on the Tools tab.

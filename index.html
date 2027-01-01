@@ -2263,7 +2263,8 @@ const PAINT_TYPES = [
   { value: 'Technical', label: 'Technical / Effects' },
   { value: 'Pigment', label: 'Pigment' },
   { value: 'Primer', label: 'Primer' },
-  { value: 'Air', label: 'Air' }
+  { value: 'Air', label: 'Air' },
+  { value: 'Basing Material', label: 'Basing Material' }
 ];
 
 const DEFAULT_BRANDS = [
@@ -13895,6 +13896,7 @@ function typeFamily(paintType) {
   if (t.includes('primer')) return 'primer';
   if (t.includes('pigment')) return 'pigment';
   if (t.includes('technical') || t.includes('effect')) return 'technical';
+  if (t.includes('basing')) return 'basing'; // texture pastes, flock, grit: never swapped for paint
   return 'opaque'; // Base, Layer, Air, Dry
 }
 
@@ -18929,6 +18931,7 @@ function paintFinishFamily(paintType) {
   if (t.includes('metal')) return 'metallic';
   if (t.includes('pigment')) return 'pigment';
   if (t.includes('tech')) return 'technical';
+  if (t.includes('basing')) return 'basing';
   return 'opaque';
 }
 

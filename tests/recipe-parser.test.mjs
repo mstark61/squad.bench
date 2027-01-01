@@ -104,3 +104,18 @@ test('parsePlainTextRecipe handles markdown headings, bullet lists, 2:1 mixes, a
   assert.equal(glaze.technique, 'Glaze');
   assert.equal(glaze.note, 'shadows only');
 });
+
+test('Ionic and AMMO brand prefixes are removed, but not from the paint called Ionic Blue', () => {
+  const named = q => matchPaintName(q, [], MASTER_PAINTS).masterPaint;
+  assert.equal(named('Ionic Bubonic Ochre').productNumber, 'IONIC-0022');
+  assert.equal(named('AMMO Ionic Melancholic Frey').productNumber, 'IONIC-0204');
+  assert.equal(named('P3 Khador Red').productNumber, 'SFP3-N182');
+  assert.equal(named('Ionic Blue').name, 'Ionic Blue');
+});
+
+test('Kimera, Scale75 and Reaper brand prefixes are removed', () => {
+  const named = q => matchPaintName(q, [], MASTER_PAINTS).masterPaint;
+  assert.equal(named('Kimera Kolors Cold Yellow').productNumber, 'KMP-002');
+  assert.equal(named('Scale75 Nacar').productNumber, 'SC-02');
+  assert.equal(named('Reaper Red Brick').productNumber, '09001');
+});

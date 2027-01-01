@@ -602,7 +602,7 @@ All recipe tools share an **owned-first matching engine**:
 | Markdown headings, `Name:` lines, or inline `Part: step -> step` | Start of a part |
 | `->`, `=>`, `→`, `>`, or commas | Separators between steps |
 | `2:1 A + B`, `3:2:1`, `A/B`, `50/50`, `2 parts X` | Mixes and ratios |
-| Brand prefixes (Citadel, GW, Vallejo, VMC, AK, Pro Acryl, Army Painter, TTC, Scale75, P3, Reaper, Tamiya, Golden, Liquitex…) | Removed before matching |
+| Brand prefixes (Citadel, GW, Vallejo, VMC, AK, Pro Acryl, Army Painter, TTC, Gamers Grass, Scale75, P3, AMMO, Ionic, Reaper, Tamiya, Golden, Liquitex…) | Removed before matching |
 | Parentheses containing thinning words or ratios | Medium |
 | Other parentheses | Note |
 
@@ -664,9 +664,11 @@ All recipe tools share an **owned-first matching engine**:
   - ✕ takes any paint off the list. A rack paint stays in your rack with the same stock, a wishlist paint is just removed, and recipes don't change. It's listed again if its stock changes and it runs low or out again. **Undo** brings it back.
 - **Copy list** copies a store checklist. If the clipboard isn't available, it downloads a `.txt` file instead.
 
-**📚 Master Catalog (3,080 entries)**
+**📚 Master Catalog (4,923 entries)**
 - Search, plus brand and finish filters.
-- Includes basing materials: AK Interactive texture pastes, effects, water, tufts, flock, rocks, foliage and diorama supplies, Pro Acryl basing textures and weathering pigments, and Army Painter tufts. Their swatch colors are estimates. Texture pastes, tufts and dry pigments are never suggested as a match for a paint.
+- Golden covers SoFlat, Heavy Body, Fluid, OPEN and High Flow. A color name can be in several of them, so each Golden card names its line. Scale75 and Kimera Kolors cards do the same.
+- Reaper covers Master Series Core Colors, Bones and Pathfinder. Reaper, Scale75 and Kimera Kolors swatch colors come from community lists and are approximate. Some Kimera Kolors are sold only in sets and have no product number.
+- Includes basing materials: AK Interactive texture pastes, effects, water, tufts, flock, rocks, foliage and diorama supplies, Pro Acryl basing textures and weathering pigments, Army Painter tufts, and Gamers Grass tufts, flowers and shrubs. Their swatch colors are estimates. Texture pastes, tufts and dry pigments are never suggested as a match for a paint.
 - Card buttons:
   - **+ Rack** adds the paint as In Stock. The card then shows "✓ In Rack".
   - **+ Shop** adds it to the wishlist.

@@ -90,3 +90,30 @@ test('Adding from the Sub finder keeps the catalog where it was', async () => {
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('A Golden card names its line, since color names repeat across lines', async () => {
+  const { page, errors, context } = await openCatalog({ width: 390, height: 844 });
+  await page.locator('#master-brand-sel').selectOption('Golden');
+  await page.locator('#btn-master-show-all').click();
+  await scrollToEnd(page);
+  const subs = await page.locator('#master-grid > .card .pr-sub').allTextContents();
+  for (const line of ['SoFlat', 'Heavy Body', 'Fluid', 'OPEN', 'High Flow']) {
+    assert.ok(subs.some(s => s.startsWith(`Golden · ${line} · `)), `a ${line} card says so`);
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Scale75 and Kimera cards name their line, and a paint with no code shows none', async () => {
+  const { page, errors, context } = await openCatalog({ width: 390, height: 844 });
+  for (const [brand, line] of [['Scale75', 'Instant Colors'], ['Kimera Kolors', 'Velvet Inks: Primaries']]) {
+    await page.locator('#master-brand-sel').selectOption(brand);
+    await page.locator('#btn-master-show-all').click();
+    await scrollToEnd(page);
+    const subs = await page.locator('#master-grid > .card .pr-sub').allTextContents();
+    assert.ok(subs.some(s => s.startsWith(`${brand} · ${line} · `)), `a ${line} card says so`);
+    if (brand === 'Kimera Kolors') assert.ok(subs.includes(`${brand} · ${line} · Base`), 'no code, no trailing separator');
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+});

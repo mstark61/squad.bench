@@ -1775,12 +1775,15 @@ body.ra-open { overflow: hidden; }
 .pg-bar { position: relative; display: flex; align-items: center; gap: 8px; }
 .pg-bar .switch > button { padding: 0 12px; min-height: 36px; }
 @media (max-width: 420px) { .pg-bar .switch > button { padding: 0 9px; } .pg-bar .select { padding-left: 10px; padding-right: 26px; } }
-.pg-bar .select { flex: 1; min-width: 0; min-height: 46px; }
+.pg-bar > .select { flex: 1; min-width: 0; min-height: 46px; }
 .pg-bar > .btn { flex: none; }
 .pg-wide { display: none; }
-.pg-from-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: min(360px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.pg-from-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: min(360px, 100%); display: flex; flex-direction: column; gap: 8px; max-height: min(480px, 100dvh - 190px); overflow: auto; padding: 10px; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
 .pg-from-panel[hidden] { display: none; }
-.pg-paint-results { max-height: 220px; overflow: auto; }
+.pg-picked { display: flex; flex-wrap: wrap; flex: none; gap: 6px; }
+.pg-picked .chip { flex: 0 1 auto; width: auto; max-width: 100%; min-width: 0; background: var(--bg-inset); color: var(--text-primary); }
+.pg-picked .ico { width: 14px; height: 14px; }
+.pg-paint-results { flex: none; max-height: 220px; overflow: auto; }
 .pg-paint-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 8px; border-radius: 8px; text-align: left; }
 .pg-paint-opt:hover, .pg-paint-opt:focus-visible { background: var(--bg-hover); }
 .pg-paint-opt .truncate { flex: 1; }
@@ -1818,7 +1821,7 @@ body.ra-open { overflow: hidden; }
 /* Wider than a phone: colors stand side by side */
 @media (min-width: 700px), (min-width: 560px) and (orientation: landscape) {
   .pg-wide { display: inline; }
-  .pg-bar .select { flex: 0 1 280px; }
+  .pg-bar > .select { flex: 0 1 280px; }
   .pg-bar > .btn { margin-left: auto; }
   .pg-swatches { flex-direction: row; }
   .pg-card { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 10px; padding: 12px; }
@@ -8958,7 +8961,8 @@ function generatePalette(opts = {}) {
         id: prev.id || `pcol_${i}`,
         hex: normalizeHex(prev.hex),
         locked: true,
-        role: prev.role || (i === 0 ? 'primary' : i === 1 ? 'secondary' : 'accent')
+        role: prev.role || (i === 0 ? 'primary' : i === 1 ? 'secondary' : 'accent'),
+        ...(prev.seedId ? { seedId: prev.seedId } : {})
       });
       continue;
     }
@@ -22680,6 +22684,29 @@ function openPaletteGeneratorModal(opts = {}) {
     }
   }
 
+  // The paint a color was picked from, until the color is changed by hand.
+  function seedPaint(c) {
+    const paint = c.seedId && store.getPaint(c.seedId);
+    return paint && paint.hex && normalizeHex(paint.hex) === c.hex ? paint : null;
+  }
+
+  // Each pick takes the next unlocked color, adding one if they're all locked.
+  function addPaint(paint) {
+    if (s.colors.some(c => c.locked && c.seedId === paint.id)) return;
+    let slot = s.colors.findIndex(c => !c.locked);
+    if (slot < 0) {
+      if (s.colors.length >= 6) return notice('All six colors are locked. Unlock one to add this paint.', 'error');
+      slot = s.colors.length;
+    }
+    remember();
+    s.count = Math.max(s.count, slot + 1);
+    s.colors[slot] = { id: uid('pcol'), hex: normalizeHex(paint.hex), locked: true, seedId: paint.id };
+    s.selectedIdx = slot;
+    reroll();
+    s.name = s.name || `${paint.name} Palette`;
+    render();
+  }
+
   function loadSeed(val) {
     if (!val) return;
     const [kind, id] = val.split(':');
@@ -22713,7 +22740,15 @@ function openPaletteGeneratorModal(opts = {}) {
   }
 
   function render() {
-    const matched = s.colors.map(c => ({ ...c, match: matchColorSlot(c.hex, prefs) }));
+    // A color picked from a paint shows that paint, not another that happens to be as close.
+    const matched = s.colors.map(c => {
+      const match = matchColorSlot(c.hex, prefs);
+      const seed = seedPaint(c);
+      if (!seed) return { ...c, match };
+      const badge = seed.stock === 'out' ? 'Out' : 'Owned';
+      return { ...c, match: { ...match, badge, name: seed.name, brand: seed.brand || '', label: `${seed.name} (${seed.brand || ''})`, paintId: seed.id } };
+    });
+    const picked = s.colors.map((c, idx) => ({ idx, paint: c.locked && seedPaint(c) })).filter(x => x.paint);
     const savedPals = store.state.palettes || [];
     const recs = store.state.recipes || [];
     const vc = s.valueCheck;
@@ -22731,7 +22766,9 @@ function openPaletteGeneratorModal(opts = {}) {
           </select>
           <button type="button" id="pg-from" class="btn btn-secondary" aria-expanded="${s.fromOpen}" aria-controls="pg-from-panel" aria-label="Start from a paint, palette or recipe">${icon('palette')}<span class="pg-wide">Start from</span></button>
           <div class="pg-from-panel" id="pg-from-panel" ${s.fromOpen ? '' : 'hidden'}>
-            <input type="search" id="pg-paint-q" class="input" placeholder="A paint you own…" autocomplete="off" aria-label="Start from a paint" aria-controls="pg-paint-results" />
+            ${picked.length ? `<div class="pg-picked">${picked.map(({ idx, paint }) => `
+              <button type="button" class="chip" data-pg-unpick="${idx}" aria-label="Remove ${esc(paint.name)}"><span class="swatch-dot" style="background:${esc(paint.hex)}"></span><span class="truncate">${esc(paint.name)}</span>${icon('x')}</button>`).join('')}</div>` : ''}
+            <input type="search" id="pg-paint-q" class="input" placeholder="${picked.length ? 'Add another paint…' : 'Paints you own…'}" autocomplete="off" aria-label="Start from a paint" aria-controls="pg-paint-results" />
             <div id="pg-paint-results" class="pg-paint-results" role="listbox" hidden></div>
             <select id="pg-seed" class="select" aria-label="Start from a saved palette or recipe">
               <option value="">A saved palette or recipe…</option>
@@ -22857,18 +22894,19 @@ function openPaletteGeneratorModal(opts = {}) {
         const b = e.target.closest('[data-pg-paint]');
         if (!b) return;
         const paint = store.getPaint(b.dataset.pgPaint);
-        if (!paint || !paint.hex) return;
-        const seed = { id: uid('pcol'), hex: normalizeHex(paint.hex), locked: true };
-        remember();
-        s.fromOpen = false;
-        s.colors = [seed, ...s.colors.filter((c, i) => i > 0)];
-        s.selectedIdx = 0;
-        reroll();
-        s.colors[0].locked = true;
-        s.name = s.name || `${paint.name} Palette`;
-        render();
+        if (paint && paint.hex) addPaint(paint);
       });
     }
+    body.querySelectorAll('[data-pg-unpick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const color = s.colors[Number(btn.dataset.pgUnpick)];
+        remember();
+        color.locked = false;
+        delete color.seedId;
+        reroll();
+        render();
+      });
+    });
     body.querySelectorAll('[data-pg-var]').forEach(btn => {
       btn.addEventListener('click', () => {
         remember();

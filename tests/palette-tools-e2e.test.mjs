@@ -135,6 +135,23 @@ test('5a/5b/5c: Photo zoom/crop, Palette from Photo, Random Palette Generator, a
   await page.locator('#pg-back').click();
   assert.deepEqual(await hexes(), beforeRoll, 'Previous palette restores the earlier colors');
 
+  // Picking a second paint keeps the first; both show by name and can be removed
+  const names = () => page.locator('[data-pg-card] .pg-name').allInnerTexts();
+  await page.locator('#pg-from').click();
+  const picks = [];
+  for (let i = 0; i < 2; i++) {
+    await page.locator('#pg-paint-q').fill('a');
+    const option = page.locator('[data-pg-paint]').nth(i);
+    picks.push((await option.locator('.truncate').innerText()).trim());
+    await option.click();
+  }
+  assert.equal(await page.locator('[data-pg-unpick]').count(), 2, 'both picked paints are listed');
+  await page.locator('#pg-reroll').click();
+  const shown = await names();
+  for (const name of picks) assert.ok(shown.includes(name), `${name} stays in the palette`);
+  await page.locator('[data-pg-unpick]').first().click();
+  assert.equal(await page.locator('[data-pg-unpick]').count(), 1, 'a picked paint can be removed');
+
   // The whole generator fits one screen, down to a small phone with six colors
   const size = page.viewportSize();
   for (const [width, height] of [[375, 667], [390, 844], [1180, 820], [1280, 800]]) {

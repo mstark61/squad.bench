@@ -493,7 +493,7 @@ Most of these tools live on the **Tools** tab (a bottom-bar slot on phones, a ta
 | Help | Read me, Take the tour, Send feedback, Add to Home Screen (phones and tablets, until installed) |
 
 - 🎨 **Palette from Photo**: camera, gallery, paste, or task photo through the shared zoom/pan/crop viewport; k-means++ with white balance, glare removal, and backdrop exclusion; 3–6 paints with Complementary / Split-Complementary / Analogous / Triadic harmony labels, 60-30-10 roles, L* value check, owned-first `Owned` / `Mix` / `Buy?` badges, Save Palette, Make Recipe, + Shopping List, and Open in Generator.
-- 🎲 **Palette Generator**: from scratch or seeded from any saved palette or recipe; lock swatches with `L`, reroll unlocked with `Space`, apply Warmer / Cooler / Grimdark / Brighter / Higher Contrast variations, L* value check, owned-first matching, Save, Make Recipe, + Shopping List, and `#palette=` Link / QR sharing.
+- 🎲 **Palette Generator**: big color bars on one screen; start from scratch, a saved palette or a recipe, or pick up to six of your paints to build around; lock colors, reroll the rest (`L` and `Space` on a keyboard), step back to earlier palettes, tap a hex code to change a color, apply Warmer / Cooler / Grimdark / Brighter / Higher Contrast variations, L* value check, owned-first matching, Save, Make Recipe, + Shopping List, and `#palette=` Link / QR sharing.
 - 📖 **Read me**: this feature list (FEATURES.md) inside the app. It is fetched next to the app, falling back to the repository's copy. The last copy read is kept on the device, so it opens offline too (marked "Offline copy"). A search box narrows the sheet to the sections that match and highlights the hits, and the Contents links jump within the sheet.
 - ✉️ **Send feedback**: opens your email app with a new message to feedback@mstark.app (subject "Squad Bench feedback"). If nothing opens, write to that address directly.
 - 📲 **Add to Home Screen**: shown only on phones and tablets where the app isn't installed yet. Opens short steps for Safari (iOS) or Chrome (Android).
@@ -509,7 +509,7 @@ All recipe tools share an **owned-first matching engine**:
   - Washes only swap for washes.
   - Contrast paints only swap for contrast paints.
   - Metallics only swap for metallics.
-  - Primers, technical paints and pigments each stay within their own type.
+  - Primers, technical paints, pigments and basing materials each stay within their own type.
   - Base, Layer, Air and Dry paints are treated as one opaque group.
 - **Match order**:
   1. An owned paint in your chosen brand.
@@ -579,7 +579,7 @@ All recipe tools share an **owned-first matching engine**:
   - Ratios **Simple** (up to 6 parts) or **Finer** (up to 12 parts).
   - **Brand**: limit the mix to paints from one brand (default **All brands**). If that brand can't mix anything, it says "No match from <brand>". The choice resets every time the finder opens, and the "closest single paint" line still looks across all brands.
   - Your other options and last target are remembered on this device.
-- **Which paints it mixes**: only owned base, layer, air, dry and primer paints.
+- **Which paints it mixes**: only owned base, layer, air and dry paints. Washes, primers and basing materials are left out.
 - **How mixing is predicted**: a spectral pigment model (**Kubelka-Munk**, using spectral.js data), so blue and yellow make green.
   - It searches about 22 candidate paints for the target.
   - Simpler mixes win when accuracy is equal.
@@ -637,6 +637,7 @@ All recipe tools share an **owned-first matching engine**:
   - Pigment
   - Primer
   - Air
+  - Basing Material
 
 **Header buttons**
 - **+ Add paint** adds a custom paint. Paint CSV (import and export), Rack Map and Rack Audit are on the Tools tab.

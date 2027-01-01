@@ -124,8 +124,43 @@ test('5a/5b/5c: Photo zoom/crop, Palette from Photo, Random Palette Generator, a
   assert.equal(afterRerollHex0, initialHex0, 'Space reroll must preserve locked swatch 0');
 
   // Apply Grimdark variation -> swatch 0 stays locked!
+  await page.locator('#pg-root [data-menu-toggle]').click();
   await page.locator('[data-pg-var="grimdark"]').click();
   assert.equal(await page.locator('[data-pg-card="0"] .mono').innerText(), initialHex0, 'Grimdark variation must preserve locked swatch 0');
+
+  // Previous brings back the palette from before the last change
+  const hexes = () => page.locator('[data-pg-card] .mono').allInnerTexts();
+  const beforeRoll = await hexes();
+  await page.locator('#pg-reroll').click();
+  await page.locator('#pg-back').click();
+  assert.deepEqual(await hexes(), beforeRoll, 'Previous palette restores the earlier colors');
+
+  // Picking a second paint keeps the first; both show by name and can be removed
+  const names = () => page.locator('[data-pg-card] .pg-name').allInnerTexts();
+  await page.locator('#pg-from').click();
+  const picks = [];
+  for (let i = 0; i < 2; i++) {
+    await page.locator('#pg-paint-q').fill('a');
+    const option = page.locator('[data-pg-paint]').nth(i);
+    picks.push((await option.locator('.truncate').innerText()).trim());
+    await option.click();
+  }
+  assert.equal(await page.locator('[data-pg-unpick]').count(), 2, 'both picked paints are listed');
+  await page.locator('#pg-reroll').click();
+  const shown = await names();
+  for (const name of picks) assert.ok(shown.includes(name), `${name} stays in the palette`);
+  await page.locator('[data-pg-unpick]').first().click();
+  assert.equal(await page.locator('[data-pg-unpick]').count(), 1, 'a picked paint can be removed');
+
+  // The whole generator fits one screen, down to a small phone with six colors
+  const size = page.viewportSize();
+  for (const [width, height] of [[375, 667], [390, 844], [1180, 820], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.locator('[data-pg-count="6"]').click();
+    const over = await page.locator('#modal-body').evaluate(el => [el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth]);
+    assert.deepEqual(over, [0, 0], `generator needs no scrolling at ${width}x${height}`);
+  }
+  await page.setViewportSize(size);
 
   // Save generated palette
   await page.locator('#pg-name').fill('Grimdark Test Palette');

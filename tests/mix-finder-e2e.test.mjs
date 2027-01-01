@@ -238,3 +238,27 @@ test('add a mix to a specific Part, right after the step Find a mix started from
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('washes, primers and basing materials are never mixed', async () => {
+  const { page, errors, context } = await openRecipes({ width: 1280, height: 900 });
+  // The rack's only red paints are the ones that must stay out of a mix for red.
+  await page.evaluate(() => {
+    const { store } = window.__modules['src/state/store.js'];
+    const paint = (name, paintType, hex) => ({ id: name, brand: 'Test', name, paintType, hex, stock: 'in_stock' });
+    store.state.paints = [
+      paint('Red Wash', 'Shade', '#991115'), paint('Red Primer', 'Primer', '#991115'), paint('Red Grit', 'Basing Material', '#991115'),
+      paint('White', 'Base', '#FFFFFF'), paint('Yellow', 'Layer', '#FFDA00')
+    ];
+  });
+  await page.locator('[data-nav-tab="tools"]:visible').first().click();
+  await page.click('#tool-mix-finder');
+  await page.waitForSelector('#mf-root');
+  await page.fill('#mf-hex', '#991115');
+  await page.waitForFunction(() => document.querySelector('.mf-card, .mf-closest'));
+  await page.waitForTimeout(600);
+  const text = await page.locator('#mf-results').innerText();
+  assert.ok(text.includes('White') || text.includes('Yellow'), 'still mixes base and layer paints');
+  for (const name of ['Red Wash', 'Red Primer', 'Red Grit']) assert.ok(!text.includes(name), name);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

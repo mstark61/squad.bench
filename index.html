@@ -976,6 +976,8 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 .desk-done-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--ok-bg); }
 .desk-done-title { font-size: 16px; font-weight: 700; color: var(--ok-t); }
 
+.desk-a1-top, .desk-a1-rest { display: contents; }
+.has-run > .desk-a1-top, .has-run > .desk-a1-rest { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .desk-runs-panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .desk-run-card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 8px; border-radius: var(--radius-md); text-align: left; }
 .desk-run-card:hover { background: var(--bg-surface); }
@@ -988,13 +990,15 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 .desk-dock-progress > span { display: block; height: 100%; background: var(--accent); transition: width 0.3s ease; }
 @media (prefers-reduced-motion: reduce) { .desk-dock-progress > span { transition: none; } }
 .desk-thumbbar { display: flex; justify-content: center; gap: 10px; max-width: 620px; margin: 0 auto; padding: 12px 14px 14px; }
-.desk-step-nav { width: 60px; min-width: 60px; height: 60px; padding: 0; }
-.desk-step-nav .ico { width: 24px; height: 24px; }
 .desk-done-btn { flex: 1; min-width: 0; min-height: 60px; font-size: 17px; }
 
 @media (min-width: 900px) {
   .desk-a1-grid { grid-template-columns: minmax(0, 1fr) 360px; padding: 14px 24px 32px; }
   .desk-a1-grid.solo { grid-template-columns: minmax(0, 760px); justify-content: center; }
+  .desk-a1-grid.run { grid-template-columns: minmax(0, 1fr); }
+  .desk-a1-main.has-run { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; column-gap: 32px; align-items: start; }
+  .has-run > .desk-runs-panel { grid-column: 2; grid-row: 1 / 3; }
+  .has-run > .desk-a1-rest { grid-column: 1; }
   .desk-slab { min-height: 30vh; border-radius: 26px; }
   .desk-slab-top { padding: 22px 26px; }
   .desk-slab-name { padding: 8px 26px 26px; }
@@ -3731,6 +3735,195 @@ const RAW_CATALOG = [
   ['AK Interactive', 'Filter for NATO Tanks', 'AK076', 'Enamel Filters', 'Shade', '#5E5B45'],
   ['AK Interactive', 'Light Filter for Wood', 'AK261', 'Enamel Filters', 'Shade', '#947449'],
   ['AK Interactive', 'Filter for Brown Wood', 'AK262', 'Enamel Filters', 'Shade', '#6E4F33'],
+  // AK Wargame Terrains (basing colors are estimates)
+  ['AK Interactive', 'Plague Ground', 'AK1217', 'Wargame Terrains', 'Basing Material', '#6E7038'],
+  ['AK Interactive', 'Fire Land', 'AK1218', 'Wargame Terrains', 'Basing Material', '#A03A28'],
+  ['AK Interactive', 'Shadow Soil', 'AK1219', 'Wargame Terrains', 'Basing Material', '#B7BDB0'],
+  ['AK Interactive', 'Daemon Earth', 'AK1220', 'Wargame Terrains', 'Basing Material', '#8A86AE'],
+  ['AK Interactive', 'Sunrise Blaze', 'AK1221', 'Wargame Terrains', 'Basing Material', '#D8902C'],
+  ['AK Interactive', 'Turquoise Mine', 'AK1222', 'Wargame Terrains', 'Basing Material', '#1F6E8C'],
+  ['AK Interactive', 'Emerald Sphere', 'AK1223', 'Wargame Terrains', 'Basing Material', '#1F7A5C'],
+  ['AK Interactive', 'Lunar Desert', 'AK1224', 'Wargame Terrains', 'Basing Material', '#A9A7A4'],
+  ['AK Interactive', 'Dark Earth', 'AK1225', 'Wargame Terrains', 'Basing Material', '#3A322E'],
+  ['AK Interactive', 'Muddy Ground', 'AK1226', 'Wargame Terrains', 'Basing Material', '#4F4038'],
+  ['AK Interactive', 'Snow', 'AK1227', 'Wargame Terrains', 'Basing Material', '#EDEEF0'],
+  ['AK Interactive', 'Asphalt', 'AK1228', 'Wargame Terrains', 'Basing Material', '#3C3C3E'],
+  ['AK Interactive', 'Concrete', 'AK1229', 'Wargame Terrains', 'Basing Material', '#ABA9A5'],
+  ['AK Interactive', 'Wet Ground', 'AK1230', 'Wargame Terrains', 'Basing Material', '#6E4F38'],
+  ['AK Interactive', 'Dry Ground', 'AK1231', 'Wargame Terrains', 'Basing Material', '#C9BC9C'],
+  ['AK Interactive', 'Bloody Land', 'AK1232', 'Wargame Terrains', 'Basing Material', '#A52A24'],
+  ['AK Interactive', 'Sorcery Ground', 'AK1233', 'Wargame Terrains', 'Basing Material', '#5A3560'],
+  ['AK Interactive', 'Volcanic Earth', 'AK1234', 'Wargame Terrains', 'Basing Material', '#3A2A28'],
+  // AK Diorama Series
+  ['AK Interactive', 'Terrains Snow', 'AK8011', 'Diorama Series', 'Basing Material', '#F0F0EC'],
+  ['AK Interactive', 'Terrains Asphalt', 'AK8013', 'Diorama Series', 'Basing Material', '#57544C'],
+  ['AK Interactive', 'Terrains Concrete', 'AK8014', 'Diorama Series', 'Basing Material', '#ABA89C'],
+  ['AK Interactive', 'Terrains Dry Ground', 'AK8015', 'Diorama Series', 'Basing Material', '#C6B48C'],
+  ['AK Interactive', 'Terrains Wet Ground', 'AK8016', 'Diorama Series', 'Basing Material', '#5C4A34'],
+  ['AK Interactive', 'Terrains Muddy Ground', 'AK8017', 'Diorama Series', 'Basing Material', '#55483A'],
+  ['AK Interactive', 'Terrains Dark Earth', 'AK8018', 'Diorama Series', 'Basing Material', '#3B342A'],
+  ['AK Interactive', 'Terrains Beach Sand', 'AK8019', 'Diorama Series', 'Basing Material', '#D9A66C'],
+  ['AK Interactive', 'Terrains Desert Sand', 'AK8020', 'Diorama Series', 'Basing Material', '#D6C08C'],
+  ['AK Interactive', 'Terrains Light Earth', 'AK8021', 'Diorama Series', 'Basing Material', '#C7A67C'],
+  ['AK Interactive', 'Terrains Sandy Desert', 'AK8022', 'Diorama Series', 'Basing Material', '#D29A62'],
+  ['AK Interactive', 'Neutral Texture for Earth', 'AK8023', 'Diorama Series', 'Basing Material', '#D9D8D2'],
+  ['AK Interactive', 'Neutral Texture for Rough Terrain', 'AK8025', 'Diorama Series', 'Basing Material', '#BDBBB6'],
+  ['AK Interactive', 'Splatter Effects Wet Mud', 'AK8026', 'Diorama Series', 'Basing Material', '#6A5846'],
+  ['AK Interactive', 'Splatter Effects Dry Mud', 'AK8027', 'Diorama Series', 'Basing Material', '#9A835C'],
+  ['AK Interactive', 'Splatter Effects Wet Ground', 'AK8029', 'Diorama Series', 'Basing Material', '#54442E'],
+  ['AK Interactive', 'Splatter Effects Stirred Earth', 'AK8030', 'Diorama Series', 'Basing Material', '#3F3424'],
+  ['AK Interactive', 'Splatter Effects Accumulated Dust', 'AK8031', 'Diorama Series', 'Basing Material', '#AD9468'],
+  ['AK Interactive', 'Dark & Dry Crackle Effects', 'AK8032', 'Diorama Series', 'Basing Material', '#4E3C28'],
+  ['AK Interactive', 'Light & Dry Crackle Effects', 'AK8033', 'Diorama Series', 'Basing Material', '#C9B48C'],
+  ['AK Interactive', 'Wet Crackle Effects', 'AK8034', 'Diorama Series', 'Basing Material', '#47402F'],
+  ['AK Interactive', 'Splatter Effects Dirt', 'AK8035', 'Diorama Series', 'Basing Material', '#6A4C2C'],
+  ['AK Interactive', 'Moss Texture', 'AK8038', 'Diorama Series', 'Basing Material', '#55761F'],
+  ['AK Interactive', 'Corrosion Texture', 'AK8040', 'Diorama Series', 'Basing Material', '#9A5A38'],
+  // AK snow and ice
+  ['AK Interactive', 'Snow Sprinkles', 'AK8009', 'Snow & Ice', 'Basing Material', '#EEF1F2'],
+  ['AK Interactive', 'Snow Microballoons', 'AK8010', 'Snow & Ice', 'Basing Material', '#E9EAE6'],
+  ['AK Interactive', 'Ice Sparkles', 'AK8037', 'Snow & Ice', 'Basing Material', '#E4EEF2'],
+  ['AK Interactive', 'Resin Ice', 'AK8012', 'Snow & Ice', 'Basing Material', '#5BB4E0'],
+  // AK water effects
+  ['AK Interactive', 'Water Gel Transparent', 'AK8002', 'Water Effects', 'Basing Material', '#D5DEDF'],
+  ['AK Interactive', 'Water Gel Atlantic Blue', 'AK8003', 'Water Effects', 'Basing Material', '#2F4A50'],
+  ['AK Interactive', 'Water Gel Pacific Blue', 'AK8004', 'Water Effects', 'Basing Material', '#1F5A66'],
+  ['AK Interactive', 'Water Gel Swamp Green', 'AK8006', 'Water Effects', 'Basing Material', '#6B6234'],
+  ['AK Interactive', 'Water Gel Effects', 'AK8007', 'Water Effects', 'Basing Material', '#BFD9DD'],
+  ['AK Interactive', 'Still Water', 'AK8008', 'Water Effects', 'Basing Material', '#2E93A8'],
+  ['AK Interactive', 'Puddles', 'AK8028', 'Water Effects', 'Basing Material', '#8A8568'],
+  ['AK Interactive', 'Water Foam', 'AK8036', 'Water Effects', 'Basing Material', '#DCE8EA'],
+  ['AK Interactive', 'Resin Water Two-Part Epoxy 375ml', 'AK8043', 'Water Effects', 'Basing Material', '#DBEAEE'],
+  ['AK Interactive', 'Resin Water Two-Part Epoxy 180ml', 'AK8044', 'Water Effects', 'Basing Material', '#DAE9ED'],
+  ['AK Interactive', 'Resin Standing Water', 'AK8231', 'Water Effects', 'Basing Material', '#5A5A38'],
+  ['AK Interactive', 'Resin Radioactive Water', 'AK8232', 'Water Effects', 'Basing Material', '#3CCB3A'],
+  ['AK Interactive', 'Transparent UV Resin Water', 'AK8290', 'Water Effects', 'Basing Material', '#DEECF0'],
+  // AK tufts
+  ['AK Interactive', 'Autumn Tufts 6mm', 'AK8116', 'Tufts', 'Basing Material', '#B3924A'],
+  ['AK Interactive', 'Dry Tufts 6mm', 'AK8117', 'Tufts', 'Basing Material', '#A9813F'],
+  ['AK Interactive', 'Summer Green Tufts 6mm', 'AK8120', 'Tufts', 'Basing Material', '#8A7A2C'],
+  ['AK Interactive', 'Winter Tufts 6mm', 'AK8121', 'Tufts', 'Basing Material', '#D3D0C6'],
+  ['AK Interactive', 'Backwater Tuft 4mm', 'AK8122', 'Tufts', 'Basing Material', '#7A6424'],
+  ['AK Interactive', 'Wild Tufts 6mm', 'AK8123', 'Tufts', 'Basing Material', '#B59A5E'],
+  ['AK Interactive', 'Summer Green Tufts 2mm', 'AK8124', 'Tufts', 'Basing Material', '#7C7426'],
+  ['AK Interactive', 'Steppe Tufts 8mm', 'AK8125', 'Tufts', 'Basing Material', '#B08A4E'],
+  ['AK Interactive', 'Dense Autumn Tufts 8mm', 'AK8129', 'Tufts', 'Basing Material', '#C2A45A'],
+  ['AK Interactive', 'Dio-Mat Tufts with Fallen Leaves Autumn', 'AK8140', 'Tufts', 'Basing Material', '#66702E'],
+  ['AK Interactive', 'Blossom Tufts Fall', 'AK8143', 'Tufts', 'Basing Material', '#A98C6A'],
+  ['AK Interactive', 'Red Wargame Tufts', 'AK8240', 'Tufts', 'Basing Material', '#E8322A'],
+  ['AK Interactive', 'Orange & Yellow Wargame Tufts', 'AK8241', 'Tufts', 'Basing Material', '#F2B01E'],
+  ['AK Interactive', 'Pink & Blue Wargame Tufts', 'AK8242', 'Tufts', 'Basing Material', '#3B32C8'],
+  ['AK Interactive', 'Light Green Tufts 2mm', 'AK8243', 'Tufts', 'Basing Material', '#8DAA2E'],
+  ['AK Interactive', 'Light Green Tufts 4mm', 'AK8244', 'Tufts', 'Basing Material', '#7FA428'],
+  ['AK Interactive', 'Dark Green Tufts 4mm', 'AK8245', 'Tufts', 'Basing Material', '#35601C'],
+  ['AK Interactive', 'Dark Green Tufts 6mm', 'AK8246', 'Tufts', 'Basing Material', '#3C661E'],
+  ['AK Interactive', 'Dense Autumn Tufts 4mm', 'AK8247', 'Tufts', 'Basing Material', '#C99B34'],
+  ['AK Interactive', 'Yellow Fantasy Tufts 2mm', 'AK8267', 'Tufts', 'Basing Material', '#F5DC1E'],
+  ['AK Interactive', 'Azure Fantasy Tufts 2mm', 'AK8268', 'Tufts', 'Basing Material', '#1F6FD8'],
+  ['AK Interactive', 'Orange Fantasy Tufts 2mm', 'AK8269', 'Tufts', 'Basing Material', '#F5861A'],
+  ['AK Interactive', 'Red Fantasy Tufts 2mm', 'AK8270', 'Tufts', 'Basing Material', '#E4362A'],
+  ['AK Interactive', 'Black Fantasy Tufts 2mm', 'AK8271', 'Tufts', 'Basing Material', '#241C22'],
+  ['AK Interactive', 'Light Gray Fantasy Tufts 2mm', 'AK8272', 'Tufts', 'Basing Material', '#A8928C'],
+  ['AK Interactive', 'Purple-Pink Tufts 4.5mm', 'AK8273', 'Tufts', 'Basing Material', '#A850D0'],
+  ['AK Interactive', 'Lime-Yellow Tufts 4.5mm', 'AK8274', 'Tufts', 'Basing Material', '#B8BE2A'],
+  ['AK Interactive', 'Dark Green Tufts 2mm', 'AK8275', 'Tufts', 'Basing Material', '#55661E'],
+  // AK flock and moss
+  ['AK Interactive', 'Grass Flock 2mm Spring', 'AK8219', 'Flock & Moss', 'Basing Material', '#4F6E24'],
+  ['AK Interactive', 'Grass Flock 2mm Summer', 'AK8220', 'Flock & Moss', 'Basing Material', '#55651F'],
+  ['AK Interactive', 'Grass Flock 2mm Early Fall', 'AK8221', 'Flock & Moss', 'Basing Material', '#686424'],
+  ['AK Interactive', 'Grass Flock 2mm Late Fall', 'AK8222', 'Flock & Moss', 'Basing Material', '#8C6A2C'],
+  ['AK Interactive', 'Grass Flock 2mm Dry', 'AK8223', 'Flock & Moss', 'Basing Material', '#B58A34'],
+  ['AK Interactive', 'Realistic Dark Green Moss', 'AK8131', 'Flock & Moss', 'Basing Material', '#72825C'],
+  ['AK Interactive', 'Realistic Green Moss', 'AK8132', 'Flock & Moss', 'Basing Material', '#61703F'],
+  ['AK Interactive', 'Radioactive Green Moss', 'AK8133', 'Flock & Moss', 'Basing Material', '#6FE03A'],
+  ['AK Interactive', 'Vivid Green Mossy Texture', 'AK8259', 'Flock & Moss', 'Basing Material', '#2E5A28'],
+  ['AK Interactive', 'Green Mossy Texture', 'AK8260', 'Flock & Moss', 'Basing Material', '#55661C'],
+  ['AK Interactive', 'Yellow Lichen', 'AK8261', 'Flock & Moss', 'Basing Material', '#8A8424'],
+  ['AK Interactive', 'Red Brown Lichen', 'AK8262', 'Flock & Moss', 'Basing Material', '#8A3A1C'],
+  // AK rocks and soil
+  ['AK Interactive', 'Small Flat Rocks', 'AK8301', 'Rocks & Soil', 'Basing Material', '#6E6E6E'],
+  ['AK Interactive', 'Rounded Flat Rocks', 'AK8302', 'Rocks & Soil', 'Basing Material', '#3C3C3E'],
+  ['AK Interactive', 'Angular Flat Rocks', 'AK8303', 'Rocks & Soil', 'Basing Material', '#58585A'],
+  ['AK Interactive', 'Volcanic Small Rocks', 'AK8304', 'Rocks & Soil', 'Basing Material', '#6E453A'],
+  ['AK Interactive', 'Volcanic Medium Rocks', 'AK8305', 'Rocks & Soil', 'Basing Material', '#74443A'],
+  ['AK Interactive', 'Desert Big Rocks', 'AK8306', 'Rocks & Soil', 'Basing Material', '#A0876C'],
+  ['AK Interactive', 'Desert Medium Rocks', 'AK8307', 'Rocks & Soil', 'Basing Material', '#A47E66'],
+  ['AK Interactive', 'Fine Gray Gravel 1-3mm', 'AK8308', 'Rocks & Soil', 'Basing Material', '#66666A'],
+  ['AK Interactive', 'Graveyard Ground', 'AK8310', 'Rocks & Soil', 'Basing Material', '#C9AA74'],
+  ['AK Interactive', 'Black Rubber Gravel 0.8-2mm', 'AK8311', 'Rocks & Soil', 'Basing Material', '#141416'],
+  ['AK Interactive', 'Black Rubber Big Stones', 'AK8315', 'Rocks & Soil', 'Basing Material', '#161618'],
+  ['AK Interactive', 'Small Railroad Ballast', 'AK8256', 'Rocks & Soil', 'Basing Material', '#6E6A66'],
+  ['AK Interactive', 'Railroad Ballast', 'AK8072', 'Rocks & Soil', 'Basing Material', '#5E5C58'],
+  ['AK Interactive', 'Desert Soil', 'AK8257', 'Rocks & Soil', 'Basing Material', '#A88660'],
+  ['AK Interactive', 'Big Grey Rocks', 'AK8258', 'Rocks & Soil', 'Basing Material', '#8E8E90'],
+  // AK shrubs, leaves, bushes and plants
+  ['AK Interactive', 'Summer Green Shrubberies', 'AK8166', 'Foliage & Plants', 'Basing Material', '#49551F'],
+  ['AK Interactive', 'Spring Green Shrubberies', 'AK8167', 'Foliage & Plants', 'Basing Material', '#4E6A22'],
+  ['AK Interactive', 'Summer Dark Green Shrubberies', 'AK8168', 'Foliage & Plants', 'Basing Material', '#2C3A1C'],
+  ['AK Interactive', 'Autumn Yellow Shrubberies', 'AK8169', 'Foliage & Plants', 'Basing Material', '#C28628'],
+  ['AK Interactive', 'Autumn Brown Shrubberies', 'AK8170', 'Foliage & Plants', 'Basing Material', '#7A4A24'],
+  ['AK Interactive', 'Spring Light Green Shrubberies', 'AK8171', 'Foliage & Plants', 'Basing Material', '#8C8A34'],
+  ['AK Interactive', 'Late Summer Green Shrubberies', 'AK8172', 'Foliage & Plants', 'Basing Material', '#6C5A2C'],
+  ['AK Interactive', 'Blooming Pink Shrubberies', 'AK8173', 'Foliage & Plants', 'Basing Material', '#A4604A'],
+  ['AK Interactive', 'Blooming White Shrubberies', 'AK8174', 'Foliage & Plants', 'Basing Material', '#98A278'],
+  ['AK Interactive', 'Blooming Yellow Shrubberies', 'AK8175', 'Foliage & Plants', 'Basing Material', '#6C7424'],
+  ['AK Interactive', 'Beech Foliage Autumn', 'AK8141', 'Foliage & Plants', 'Basing Material', '#7A4434'],
+  ['AK Interactive', 'Leaves and Shrubbery Foliage Elongated', 'AK8144', 'Foliage & Plants', 'Basing Material', '#35461E'],
+  ['AK Interactive', 'Beech Foliage Summer', 'AK8145', 'Foliage & Plants', 'Basing Material', '#7C8048'],
+  ['AK Interactive', 'Platane Foliage Summer', 'AK8146', 'Foliage & Plants', 'Basing Material', '#465226'],
+  ['AK Interactive', 'Maple Summer Leaves 1:72', 'AK8152', 'Foliage & Plants', 'Basing Material', '#4A6018'],
+  ['AK Interactive', 'Maple Autumn Leaves 1:72', 'AK8153', 'Foliage & Plants', 'Basing Material', '#E4BC30'],
+  ['AK Interactive', 'Birch Autumn Leaves 1:72', 'AK8154', 'Foliage & Plants', 'Basing Material', '#A4742C'],
+  ['AK Interactive', 'Birch Light Green Leaves 1:72', 'AK8155', 'Foliage & Plants', 'Basing Material', '#5C7030'],
+  ['AK Interactive', 'Oak Summer Leaves 1:72', 'AK8157', 'Foliage & Plants', 'Basing Material', '#252F1C'],
+  ['AK Interactive', 'Oak Autumn Leaves 1:72', 'AK8158', 'Foliage & Plants', 'Basing Material', '#5E3E2A'],
+  ['AK Interactive', 'Oak Late Autumn Leaves 1:35', 'AK8159', 'Foliage & Plants', 'Basing Material', '#5A3A28'],
+  ['AK Interactive', 'Oak Autumn Leaves 1:35', 'AK8162', 'Foliage & Plants', 'Basing Material', '#A8842C'],
+  ['AK Interactive', 'Oak Summer Leaves 1:35', 'AK8163', 'Foliage & Plants', 'Basing Material', '#2C361E'],
+  ['AK Interactive', 'Maple Autumn Leaves 1:35', 'AK8164', 'Foliage & Plants', 'Basing Material', '#EDB824'],
+  ['AK Interactive', 'Maple Summer Leaves 1:35', 'AK8165', 'Foliage & Plants', 'Basing Material', '#5A7420'],
+  ['AK Interactive', 'Ivy Foliage', 'AK8234', 'Foliage & Plants', 'Basing Material', '#2A3A24'],
+  ['AK Interactive', 'Chestnut Foliage Late Fall', 'AK8235', 'Foliage & Plants', 'Basing Material', '#5E4A2C'],
+  ['AK Interactive', 'Dark Green Bushes 4-5cm', 'AK8215', 'Foliage & Plants', 'Basing Material', '#465428'],
+  ['AK Interactive', 'Light Green Bushes 4-5cm', 'AK8216', 'Foliage & Plants', 'Basing Material', '#66762E'],
+  ['AK Interactive', 'Dark Yellow Bushes 4-5cm', 'AK8217', 'Foliage & Plants', 'Basing Material', '#B4702C'],
+  ['AK Interactive', 'Light Yellow Bushes 4-5cm', 'AK8218', 'Foliage & Plants', 'Basing Material', '#B89430'],
+  ['AK Interactive', 'Spring Filigree Bushes', 'AK8236', 'Foliage & Plants', 'Basing Material', '#97963C'],
+  ['AK Interactive', 'Summer Filigree Bushes', 'AK8237', 'Foliage & Plants', 'Basing Material', '#66742F'],
+  ['AK Interactive', 'Early Fall Filigree Bushes', 'AK8238', 'Foliage & Plants', 'Basing Material', '#74702C'],
+  ['AK Interactive', 'Late Fall Filigree Bushes', 'AK8239', 'Foliage & Plants', 'Basing Material', '#8E6430'],
+  ['AK Interactive', 'Blue-Green Fantasy Bushes', 'AK8263', 'Foliage & Plants', 'Basing Material', '#1C8A72'],
+  ['AK Interactive', 'Blue-Pink Fantasy Bushes', 'AK8264', 'Foliage & Plants', 'Basing Material', '#8E3C9A'],
+  ['AK Interactive', 'Black-White Fantasy Bushes', 'AK8265', 'Foliage & Plants', 'Basing Material', '#4A4A46'],
+  ['AK Interactive', 'Red-Orange Fantasy Bushes', 'AK8266', 'Foliage & Plants', 'Basing Material', '#E04420'],
+  ['AK Interactive', 'Fern', 'AK8134', 'Foliage & Plants', 'Basing Material', '#5E9B26'],
+  ['AK Interactive', 'Dry Fern', 'AK8135', 'Foliage & Plants', 'Basing Material', '#BE8C52'],
+  ['AK Interactive', 'Bracken Fern', 'AK8136', 'Foliage & Plants', 'Basing Material', '#69A82C'],
+  ['AK Interactive', 'Ivy', 'AK8137', 'Foliage & Plants', 'Basing Material', '#66A82E'],
+  ['AK Interactive', 'Jungle Plants Set', 'AK8138', 'Foliage & Plants', 'Basing Material', '#5FAE24'],
+  // AK basing and diorama supplies
+  ['AK Interactive', 'Foam Texturizer & Sealer', 'AK8039', 'Diorama Supplies', 'Basing Material', '#E6E2D8'],
+  ['AK Interactive', 'Natural Leaves & Plants Neutral Protection', 'AK8042', 'Diorama Supplies', 'Basing Material', '#DCE8EA'],
+  ['AK Interactive', 'Weathering Plaster Base', 'AK617', 'Diorama Supplies', 'Basing Material', '#C9C5BC'],
+  ['AK Interactive', 'Spider Pro Cobwebs', 'AK8291', 'Diorama Supplies', 'Basing Material', '#E8E8E8'],
+  ['AK Interactive', 'Punching Sheet Set', 'AK8147', 'Diorama Supplies', 'Basing Material', '#6FAE2A'],
+  ['AK Interactive', 'Bamboo 3D Printed', 'AK8309', 'Diorama Supplies', 'Basing Material', '#C4C2BA'],
+  ['AK Interactive', 'Cork Sheet Fine 1mm', 'AK8046', 'Diorama Supplies', 'Basing Material', '#C98F5E'],
+  ['AK Interactive', 'Cork Sheet Fine 2mm', 'AK8047', 'Diorama Supplies', 'Basing Material', '#C98F5E'],
+  ['AK Interactive', 'Cork Sheet Fine 3mm', 'AK8048', 'Diorama Supplies', 'Basing Material', '#C98F5E'],
+  ['AK Interactive', 'Cork Sheet Fine 1-2-3mm', 'AK8049', 'Diorama Supplies', 'Basing Material', '#C98F5E'],
+  ['AK Interactive', 'Cork Sheet Fine 6mm', 'AK8052', 'Diorama Supplies', 'Basing Material', '#C48A58'],
+  ['AK Interactive', 'Cork Sheet Coarse 3mm', 'AK8054', 'Diorama Supplies', 'Basing Material', '#BC8252'],
+  ['AK Interactive', 'Cork Sheet Coarse 6mm', 'AK8055', 'Diorama Supplies', 'Basing Material', '#BC8252'],
+  ['AK Interactive', 'Carving Foam 10mm A5', 'AK8092', 'Diorama Supplies', 'Basing Material', '#B98D4E'],
+  ['AK Interactive', 'Carving Foam 8mm A5', 'AK8093', 'Diorama Supplies', 'Basing Material', '#B98D4E'],
+  ['AK Interactive', 'Carving Foam 10mm A4', 'AK8094', 'Diorama Supplies', 'Basing Material', '#B98D4E'],
+  ['AK Interactive', 'Carving Foam 8mm A4', 'AK8095', 'Diorama Supplies', 'Basing Material', '#B98D4E'],
+  ['AK Interactive', 'Construction Foam 6mm Black', 'AK8096', 'Diorama Supplies', 'Basing Material', '#463F44'],
+  ['AK Interactive', 'Construction Foam 10mm Black', 'AK8097', 'Diorama Supplies', 'Basing Material', '#463F44'],
+  ['AK Interactive', 'Construction Foam 6 and 10mm Black', 'AK8098', 'Diorama Supplies', 'Basing Material', '#463F44'],
+  ['AK Interactive', 'Extruded Foam 40mm A4', 'AK8099', 'Diorama Supplies', 'Basing Material', '#A9D6E4'],
+  ['AK Interactive', 'Extruded Foam 40mm A4 Pre-Cut', 'AK8100', 'Diorama Supplies', 'Basing Material', '#A9D6E4'],
 
   // --- PRO ACRYL (Monument Hobbies) ---
   ['Pro Acryl', 'Bold Titanium White', 'MPA-001', 'Core', 'Base', '#FFFFFF'],
@@ -3956,6 +4149,24 @@ const RAW_CATALOG = [
   ['Pro Acryl', 'Quinacridone Magenta', 'MEA-020', 'Expert Artist', 'Base', '#9D1B6A'],
   ['Pro Acryl', 'Arylide Yellow Deep', 'MEA-021', 'Expert Artist', 'Base', '#FAB60A'],
   ['Pro Acryl', 'Alizarin Crimson Hue', 'MEA-022', 'Expert Artist', 'Base', '#912A32'],
+  // Pro Acryl Basing Textures (basing colors are estimates)
+  ['Pro Acryl', 'Grey Earth Fine', 'MPA-T01', 'Basing Textures', 'Basing Material', '#47464A'],
+  ['Pro Acryl', 'Grey Earth Coarse', 'MPA-T02', 'Basing Textures', 'Basing Material', '#454448'],
+  ['Pro Acryl', 'Red Earth Fine', 'MPA-T03', 'Basing Textures', 'Basing Material', '#A84A26'],
+  ['Pro Acryl', 'Golden Earth Fine', 'MPA-T04', 'Basing Textures', 'Basing Material', '#A87424'],
+  ['Pro Acryl', 'Concrete Extra Fine', 'MPA-T05', 'Basing Textures', 'Basing Material', '#5E5A5C'],
+  ['Pro Acryl', 'Snow Ultra Fine', 'MPA-T06', 'Basing Textures', 'Basing Material', '#E6E6E4'],
+  ['Pro Acryl', 'Brown Earth Fine', 'MPA-T07', 'Basing Textures', 'Basing Material', '#3A2C28'],
+  ['Pro Acryl', 'Brown Earth Coarse', 'MPA-T08', 'Basing Textures', 'Basing Material', '#3E302C'],
+  // Pro Acryl Weathering Pigments (colors are estimates)
+  ['Pro Acryl', 'Titanium White Pigment', 'MWP-01', 'Weathering Pigments', 'Pigment', '#EFEEEC'],
+  ['Pro Acryl', 'Black Iron Oxide Pigment', 'MWP-02', 'Weathering Pigments', 'Pigment', '#18181A'],
+  ['Pro Acryl', 'Red Iron Oxide Pigment', 'MWP-03', 'Weathering Pigments', 'Pigment', '#C4663C'],
+  ['Pro Acryl', 'Yellow Iron Oxide Pigment', 'MWP-04', 'Weathering Pigments', 'Pigment', '#C6A052'],
+  ['Pro Acryl', 'Unbleached Titanium Pigment', 'MWP-05', 'Weathering Pigments', 'Pigment', '#E4D8C8'],
+  ['Pro Acryl', 'Raw Sienna Pigment', 'MWP-06', 'Weathering Pigments', 'Pigment', '#E0B468'],
+  ['Pro Acryl', 'Burnt Umber Pigment', 'MWP-07', 'Weathering Pigments', 'Pigment', '#5C362A'],
+  ['Pro Acryl', 'Raw Umber Pigment', 'MWP-08', 'Weathering Pigments', 'Pigment', '#6E5A36'],
 
 
   // --- ARMY PAINTER (Warpaints Fanatic & Speedpaint 2.0) ---
@@ -4547,6 +4758,19 @@ const RAW_CATALOG = [
   ['Army Painter', 'Gladeshard', 'WP4120', 'John Blanche · Vol. 4', 'Layer', '#5E8263'],
   ['Army Painter', 'Grove Hollow Shade', 'WP4121', 'John Blanche · Vol. 4', 'Shade', '#333D26'],
   ['Army Painter', 'Vineroot Shade', 'WP4122', 'John Blanche · Vol. 4', 'Shade', '#3D2B20'],
+  // Army Painter tufts (basing colors are estimates)
+  ['Army Painter', 'Swamp Tuft', 'BF4221P', 'Tufts', 'Basing Material', '#77762E'],
+  ['Army Painter', 'Highland Tuft', 'BF4222P', 'Tufts', 'Basing Material', '#573310'],
+  ['Army Painter', 'Winter Tuft', 'BF4223P', 'Tufts', 'Basing Material', '#746234'],
+  ['Army Painter', 'Woodland Tuft', 'BF4224P', 'Tufts', 'Basing Material', '#6A6C28'],
+  ['Army Painter', 'Frozen Tuft', 'BF4225P', 'Tufts', 'Basing Material', '#C2A878'],
+  ['Army Painter', 'Wasteland Tuft', 'BF4226P', 'Tufts', 'Basing Material', '#4F2C1C'],
+  ['Army Painter', 'Mountain Tuft', 'BF4227P', 'Tufts', 'Basing Material', '#A86C30'],
+  ['Army Painter', 'Jungle Tuft', 'BF4228P', 'Tufts', 'Basing Material', '#8FA828'],
+  ['Army Painter', 'Scorched Tuft', 'BF4229P', 'Tufts', 'Basing Material', '#33180F'],
+  ['Army Painter', 'Deadland Tuft', 'BF4230P', 'Tufts', 'Basing Material', '#55504A'],
+  ['Army Painter', 'Meadow Flowers Tuft', 'BF4231P', 'Tufts', 'Basing Material', '#9C8E20'],
+  ['Army Painter', 'Lowland Shrubs Tuft', 'BF4232P', 'Tufts', 'Basing Material', '#6C6C28'],
 
   // --- TWO THIN COATS (Waves 1–3, Metallics, Washes, Dark Arts, Inks) ---
   ['Two Thin Coats', 'Abyss Blue', 'TTC-061', 'Wave 2', 'Base', '#1D294D'],
@@ -6986,8 +7210,14 @@ function findClosestPaints(targetHex, paints, opts = {}) {
   const targetLab = hexToLab(targetHex);
   const isTargetMetallic = preferredType === 'Metallic';
 
+  // Texture pastes only stand in for texture pastes, and neither they nor
+  // dry pigments are ever offered as paint
+  const wantsBasing = preferredType === 'Basing Material';
+
   const scored = [];
   for (const p of paints) {
+    if ((p.paintType === 'Basing Material') !== wantsBasing) continue;
+    if (p.paintType === 'Pigment' && preferredType !== 'Pigment') continue;
     if (excludeId && p.id === excludeId) continue;
     if (excludeBrand && p.brand === excludeBrand) continue;
     if (onlyInStock && p.stock === 'out') continue;
@@ -17019,6 +17249,23 @@ async function moveAlongRun(job, stepKey) {
   return true;
 }
 
+// The arrow keys: through the run's tasks, or through the task's steps.
+async function arrowDesk(dir) {
+  const ds = store.deskState;
+  const job = getDeskJob();
+  if (!job) return;
+  const steps = store.getFlattenedJobSteps(job);
+  const run = activeRun();
+  const at = run ? run.items.findIndex(it => it.jobId === job.id && it.stepKey === steps[ds.stepIdx]?.stepKey) : -1;
+  if (at >= 0) {
+    const item = run.items[at + dir];
+    if (!item || !(await goToRunItem(item))) return;
+  } else {
+    ds.stepIdx = Math.max(0, Math.min(steps.length - 1, ds.stepIdx + dir));
+  }
+  renderDeskOverlay();
+}
+
 // A session started from the Task list: the ticked tasks, one at a time.
 function activeQueue() {
   const plan = getSessionToolsState().activePlan;
@@ -17428,6 +17675,8 @@ async function renderDeskOverlay() {
   const progressPct = total ? Math.round((progressDone / total) * 100) : 0;
 
   const pausedText = isPaused ? 'paused' : '';
+  // On one of the run's own steps, the button moves to the next task in the run.
+  const inRun = Boolean(run && current && run.items.some(it => it.jobId === job.id && it.stepKey === current.stepKey));
   const clockSub = qcd
     ? `<span><span id="desk-top-clock">${formatCountdownMMSS(qcd.endsAt - now)}</span> left of ${quickPlan.targetMinutes} min${isPaused ? ', paused' : ''}</span>`
     : `<span>${!activeTimer ? 'Timer off' : (pausedText || 'elapsed')}${quickPlan?.openEnded ? ', open session' : ''}</span>`;
@@ -17548,8 +17797,9 @@ async function renderDeskOverlay() {
       <div id="desk-notice" class="notice-host"></div>
 
       <div class="desk-a1-shell">
-      <div class="desk-a1-grid${run || queueHtml ? '' : ' solo'}">
-        <main class="desk-a1-main">
+      <div class="desk-a1-grid${run ? ' run' : queueHtml ? '' : ' solo'}">
+        <main class="desk-a1-main${run ? ' has-run' : ''}">
+          <div class="desk-a1-top">
           ${runDoneHtml}
           ${allStepsDone && job.status !== 'done' ? `
             <div class="desk-done-banner">
@@ -17588,7 +17838,19 @@ async function renderDeskOverlay() {
               </div>` : ''}
 
             ${nextTaskHtml}
+          ` : ''}
+          </div>
 
+        ${run ? `<aside id="desk-paint-runs-panel" class="desk-runs-panel" aria-label="This run">
+          <div class="section-head">
+            <h2 class="section-title">This run <span class="count">${run.items.length}</span></h2>
+            <span class="sub">${esc(run.technique || '')}</span>
+          </div>
+          ${runHtml}
+        </aside>` : ''}
+
+          <div class="desk-a1-rest">
+          ${current ? `
             ${checklistHtml()}
             ${recordHtml()}
           ` : choosing ? pickPartHtml() : `
@@ -17606,15 +17868,9 @@ async function renderDeskOverlay() {
               ${recordHtml()}
             </div>
           `}
+          </div>
         </main>
 
-        ${run ? `<aside id="desk-paint-runs-panel" class="desk-runs-panel" aria-label="This run">
-          <div class="section-head">
-            <h2 class="section-title">This run <span class="count">${run.items.length}</span></h2>
-            <span class="sub">${esc(run.technique || '')}</span>
-          </div>
-          ${runHtml}
-        </aside>` : ''}
         ${queueHtml ? `<aside id="desk-queue-panel" class="desk-runs-panel" aria-label="This session">
           <div class="section-head">
             <h2 class="section-title">This session <span class="count">${queue.queue.length}</span></h2>
@@ -17628,11 +17884,9 @@ async function renderDeskOverlay() {
         <div class="desk-dock-progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${progressDone}" aria-valuetext="${progressDone} of ${total} steps done"><span style="width:${progressPct}%"></span></div>
         <div class="desk-thumbbar">
           ${current ? `
-            <button id="desk-prev-step" type="button" class="btn btn-secondary desk-step-nav" aria-label="Previous step" title="Previous step (←)" ${ds.stepIdx <= 0 ? 'disabled' : ''}>${icon('chevL')}</button>
             ${isDone
               ? `<button id="desk-check-step" type="button" class="btn btn-secondary btn-lg desk-done-btn" title="This step is done. Tap to mark it not done.">${icon('undo')}Mark not done</button>`
-              : `<button id="desk-check-step" type="button" class="btn btn-primary btn-lg desk-done-btn">${icon('check')}Done, next step</button>`}
-            <button id="desk-next-step" type="button" class="btn btn-secondary desk-step-nav" aria-label="Next step" title="Next step (→)" ${ds.stepIdx >= steps.length - 1 ? 'disabled' : ''}>${icon('chevR')}</button>
+              : `<button id="desk-check-step" type="button" class="btn btn-primary btn-lg desk-done-btn" title="Mark this step done and move on (C)">${icon('check')}${inRun ? 'Next task' : 'Next step'}</button>`}
           ` : `
             <button id="desk-done-end-btn" type="button" class="btn btn-secondary btn-lg desk-done-btn">${icon('stop')}End &amp; log session</button>
           `}
@@ -17701,15 +17955,6 @@ async function renderDeskOverlay() {
     store.nameUndo(wasDone ? 'Marked step not done' : 'Step done');
     await toggleDeskStepComplete(job, current.stepKey);
   });
-  document.getElementById('desk-prev-step')?.addEventListener('click', () => {
-    ds.stepIdx = Math.max(0, ds.stepIdx - 1);
-    renderDeskOverlay();
-  });
-  document.getElementById('desk-next-step')?.addEventListener('click', () => {
-    ds.stepIdx = Math.min(steps.length - 1, ds.stepIdx + 1);
-    renderDeskOverlay();
-  });
-
   const sq = __modules['src/state/deskMemory.js'];
   const redraw = async () => { await store.persist(); store.notify(); renderDeskOverlay(); };
   // Move to a step and time it from now: picking it means "I'm starting this".
@@ -17907,7 +18152,7 @@ function resumeQuickSession() {
   return true;
 }
 
-  return { openDeskMode, resumeQuickSession, reacquireDeskWakeLock, closeDeskMode, renderDeskOverlay, getDeskStepInfo, completeDeskStepFromHome };
+  return { arrowDesk, openDeskMode, resumeQuickSession, reacquireDeskWakeLock, closeDeskMode, renderDeskOverlay, getDeskStepInfo, completeDeskStepFromHome };
 })();
 // --- Module: src/state/runs.js ---
 __modules['src/state/runs.js'] = (function () {
@@ -19003,7 +19248,8 @@ function suggestGapPaints(rowIdx, colIdx, opts = {}) {
   const ownedKeys = new Set((ownedPaints || []).map(paintKey));
   const candidates = [];
   for (const mp of catalog || []) {
-    if (family !== 'all' && paintFinishFamily(mp.paintType) !== family) continue;
+    const fam = paintFinishFamily(mp.paintType);
+    if (fam === 'basing' || (fam === 'pigment' && family !== 'pigment') || (family !== 'all' && fam !== family)) continue;
     if (ownedKeys.has(paintKey(mp))) continue;
     const cell = classifyPaintCell(mp.hex);
     if (cell.row !== rowIdx || cell.col !== colIdx) continue;
@@ -29392,7 +29638,7 @@ const TOUR_STEPS = [
   { tab: 'recipes', label: 'Recipes', targets: ['[data-nav-tab="recipes"]'], title: 'Save your recipes', body: 'Build a scheme step by step, or use Paste / write recipe on the Tools tab to drop in text from a forum comment. You can start from a photo too.' },
   { tab: 'catalog', label: 'Tasks', targets: ['[data-nav-tab="catalog"]'], title: 'Add your paint tasks', body: 'This tab lists your tasks. Tap New task for each unit or model, apply a recipe, and move it from Not ready to Complete as you work.' },
   { tab: 'catalog', label: 'Session', targets: ['#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Sit down and paint', body: 'Open the Session tab and pick a color or a task. Tap play and every model ready for that color joins one run. An alarm is optional.' },
-  { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Continue painting card opens At the Desk: one step at a time with a live timer. Tap Done, next step to move on.' }
+  { tab: 'catalog', label: 'Focus', targets: ['[data-start-painting]', '#btn-open-desk-mobile', '#btn-open-desk-tab'], title: 'Paint At the Desk', body: 'Start painting on the Continue painting card opens At the Desk: one step at a time with a live timer. Tap Next step to move on.' }
 ];
 
 // ---------------------------------------------------------------- Welcome
@@ -31094,9 +31340,9 @@ function bindGlobalEvents() {
 
     if (store.deskState.open) {
       if (e.key === 'ArrowRight') {
-        document.getElementById('desk-next-step')?.click();
+        __modules['src/views/deskMode.js'].arrowDesk(1);
       } else if (e.key === 'ArrowLeft') {
-        document.getElementById('desk-prev-step')?.click();
+        __modules['src/views/deskMode.js'].arrowDesk(-1);
       } else if (e.key.toLowerCase() === 'c') {
         document.getElementById('desk-check-step')?.click();
       } else if ((e.key.toLowerCase() === 's' || e.key.toLowerCase() === 't') && document.getElementById('modal-root').classList.contains('hidden')) {

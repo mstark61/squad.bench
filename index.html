@@ -1210,6 +1210,32 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
   .rec-part-dots { order: 5; flex-basis: 100%; max-width: none; justify-content: flex-start; padding-left: 38px; }
 }
 
+/* Phones: parts as a list to drag, and one part in a slide-up sheet */
+@media (max-width: 899px) {
+  .rec-parts.is-list { gap: 0; }
+  .rec-plist { display: flex; flex-direction: column; }
+  .rec-drag { flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; color: var(--text-muted); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .rec-prow { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+  .rec-prow-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 2px; text-align: left; color: inherit; }
+  .rec-prow-open > .ico { flex: none; color: var(--text-muted); }
+  .rec-prow-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .rec-prow-name { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  .rec-prow.dragging, .rec-step.dragging { position: relative; z-index: 1; background: var(--bg-elevated); border-radius: var(--radius-md); box-shadow: 0 0 0 2px var(--accent); }
+  .rec-sheet-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; background: rgba(4, 6, 10, 0.66); padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+  .rec-sheet { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--bg-surface); border-radius: 22px 22px 0 0; box-shadow: var(--shadow-lg); overflow: hidden; }
+  .rec-sheet-backdrop.entering .rec-sheet { animation: sheetIn 0.2s ease-out; }
+  .rec-sheet-hdr { flex: none; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 8px 12px 8px 14px; border-bottom: 1px solid var(--line); }
+  .rec-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: 0; padding: 8px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .rec-sheet-body .rec-part-dots { max-width: none; justify-content: flex-start; margin-bottom: 4px; padding-left: 0; }
+  .rec-sheet-body .rec-step { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .rec-sheet-body .rec-step-grip { margin-left: -10px; width: 36px; min-height: 72px; }
+  .rec-sheet-body .rec-step-row { flex: 1; width: auto; min-width: 0; }
+  .rec-sheet-body .rec-step-edit { flex-basis: 100%; min-width: 0; }
+  .rec-del-part { margin-top: 24px; }
+  body:has(#view-recipes:not(.hidden) .rec-sheet-backdrop) { overflow: hidden; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) { .rec-sheet-backdrop.entering .rec-sheet { animation: none; } }
+
 /* ---------- Rows used by the recipe sheets ---------- */
 .rec-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 2px; text-align: left; color: var(--text-primary); }
 button.rec-row:hover { background: var(--bg-elevated); }
@@ -25585,7 +25611,7 @@ const { PAINT_TYPES, MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { PRESET_RECIPES } = __modules['src/data/presetRecipes.js'];
 const { normalizeHex, findClosestPaints, mixPaintsHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, notice, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon, ribbonHtml, tileHtml, jobColors } = __modules['src/state/store.js'];
+const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, notice, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon, ribbonHtml, tileHtml, jobColors, dragRow, updateUndoButtons } = __modules['src/state/store.js'];
 const { buildRecipeFromSpec, openConvertModal } = __modules['src/state/recipeTools.js'];
 const { openPhotoRecipeWizard } = __modules['src/views/photoRecipe.js'];
 const { wizardHtml, bindWizard } = __modules['src/views/recipeWizard.js'];
@@ -25597,6 +25623,8 @@ const studioCollapsedSecs = new Set();
 const studioOpenSteps = new Set();        // step ids whose editor is open inline
 const recipeGroupsCollapsed = new Set();  // folder ids folded shut in the list
 let studioDetailsOpen = false;            // folder / tags / notes panel
+let studioSheetSecId = null;              // phones: the part open in the slide-up sheet
+let sheetEntering = false;                // slide the sheet in once, not on every redraw
 const pickerPrefs = { brand: 'all', paintType: 'all', inStockOnly: false };
 
 // At this width an open recipe keeps the list beside it.
@@ -25604,6 +25632,27 @@ const wideQuery = window.matchMedia('(min-width: 1100px)');
 wideQuery.addEventListener?.('change', () => {
   if (store.activeTab === 'recipes' && studioSelectedId) renderRecipesView();
 });
+
+// Phones: parts are a list to drag into order, and one part opens in a sheet.
+const narrowQuery = window.matchMedia('(max-width: 899px)');
+narrowQuery.addEventListener?.('change', () => {
+  studioSheetSecId = null;
+  if (store.activeTab === 'recipes' && studioSelectedId) renderRecipesView();
+});
+// Escape closes the part sheet, unless something is open on top of it.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !studioSheetSecId || store.activeTab !== 'recipes') return;
+  if (!document.getElementById('modal-root').classList.contains('hidden') || document.getElementById('paint-picker-backdrop')) return;
+  if (e.target.matches?.('[data-qa-input]')) return;
+  closePartSheet();
+});
+function closePartSheet() {
+  const id = studioSheetSecId;
+  document.activeElement?.blur?.(); // saves a half-typed name or note first
+  studioSheetSecId = null;
+  renderRecipesView();
+  document.querySelector(`[data-studio-open-part="${CSS.escape(id || '')}"]`)?.focus({ preventScroll: true });
+}
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // Every step of a recipe in painting order, as ribbon segments.
@@ -25866,6 +25915,7 @@ function renderRecipesView() {
 
   // A re-render keeps the side list where it was, and the search box focused.
   const sideScroll = root.querySelector('.rec-side')?.scrollTop || 0;
+  const sheetScroll = sheetEntering ? 0 : root.querySelector('.rec-sheet-body')?.scrollTop || 0;
   const searchFocus = document.activeElement?.id === 'rec-search-in' ? document.activeElement.selectionStart : null;
 
   if (split) root.innerHTML = `<div class="rec-split"><aside class="rec-side" aria-label="Recipe list">${listPanel()}</aside>${pane()}</div>`;
@@ -25874,6 +25924,12 @@ function renderRecipesView() {
 
   const side = root.querySelector('.rec-side');
   if (side) side.scrollTop = sideScroll;
+  const sheetBody = root.querySelector('.rec-sheet-body');
+  if (sheetBody) {
+    sheetBody.scrollTop = sheetScroll;
+    updateUndoButtons();
+  }
+  sheetEntering = false;
 
   root.querySelectorAll('[data-rec-subtab]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -25991,6 +26047,7 @@ function bindListBody() {
     card.addEventListener('click', () => {
       studioSelectedId = card.dataset.selectRecipe;
       studioDetailsOpen = false;
+      studioSheetSecId = null;
       renderRecipesView();
       window.scrollTo({ top: 0 });
     });
@@ -26107,94 +26164,20 @@ function stepNoteText(st) {
   return [st.note, st.medium].map(s => String(s || '').trim()).filter(Boolean).join(', ');
 }
 
-// One recipe, opened from the list. Top to bottom: back + ⋯ menu, name,
-// summary line (Details holds folder/tags/notes), Apply to Job, then the parts.
-// Each step is a tappable row that opens its editor inline.
-function renderStudioEditorHtml(rec) {
+// A dot per step in a part; tapping one changes that step's paint.
+function partDotsHtml(sec, sIdx) {
+  const steps = sec.steps || [];
+  return steps.length ? `<span class="rec-part-dots">${steps.map((st, stIdx) => {
+    const info = store.resolveStepInfo(st);
+    return `<button type="button" data-studio-chip="${sIdx}:${stIdx}" class="rec-dot" title="Step ${stIdx + 1}: ${esc(info.label)} (tap to change paint)" aria-label="Step ${stIdx + 1}: ${esc(info.label)}. Change paint"><span style="background:${esc(info.swatchHex)};"></span></button>`;
+  }).join('')}</span>` : '';
+}
+
+// A part's steps and the box that adds one. narrow: steps are dragged into order.
+function renderPartBodyHtml(sec, sIdx, narrow) {
   const defaultPaintId = store.state.paints[0]?.id || '';
-  const secs = rec.sections || [];
-  const steps = recipeSteps(rec);
-  const out = outPaintCount(rec);
-  const metaBits = [plural(secs.length, 'part'), plural(steps.length, 'step')];
-  const used = store.state.jobs.filter(j => (j.appliedRecipeIds || []).includes(rec.id)).length;
-  if (used) metaBits.push(`used by ${plural(used, 'task')}`);
-  if (out) metaBits.push(`<span class="rec-meta-out">${plural(out, 'paint')} out</span>`);
-  const rid = esc(rec.id);
-  const moreItems = [
-    { label: 'Convert to My Paints', desc: 'Rewrite it with paints you own', attrs: `data-convert-recipe="${rid}"` },
-    { label: 'Clone recipe', attrs: `data-dup-recipe="${rid}"` },
-    { label: 'Print card', desc: 'Ink-friendly desk reference', attrs: `data-print-recipe="${rid}"` },
-    { label: 'Share', desc: 'Card image, PDF, link or .json file', attrs: `data-share-recipe="${rid}"` },
-    { sep: true },
-    { label: 'Delete recipe…', danger: true, attrs: `data-delete-recipe="${rid}"` }
-  ];
-  const allCollapsed = secs.length > 0 && secs.every(s => studioCollapsedSecs.has(s.id));
-
+  const steps = sec.steps || [];
   return `
-    <div class="rec-ed-top">
-      <button id="studio-back" type="button" class="link-btn rec-back">${icon('chevL')}Recipes</button>
-      <span class="rec-crumb">${esc(store.getFolderName(rec.folderId))}</span>
-      ${menuHtml({ items: moreItems, ariaLabel: 'Recipe actions', wrapId: 'studio-more' })}
-    </div>
-
-    <input id="studio-rec-name" value="${esc(rec.name)}" placeholder="Recipe name" aria-label="Recipe name" class="rec-ed-name" />
-
-    ${ribbonHtml(steps, { cls: 'rec-ed-ribbon', label: `${plural(steps.length, 'step')} in painting order` })}
-
-    <div class="rec-ed-meta">
-      <span class="sub">${metaBits.join(', ')}</span>
-      <button id="studio-details-toggle" type="button" class="link-btn" aria-expanded="${studioDetailsOpen}">Details${icon(studioDetailsOpen ? 'chevD' : 'chevR')}</button>
-    </div>
-    ${studioDetailsOpen ? `
-      <div class="rec-ed-details">
-        <label class="rec-field">Folder
-          <select id="studio-rec-folder" class="select">
-            ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${rec.folderId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
-          </select>
-        </label>
-        <label class="rec-field">Tags
-          <input id="studio-rec-tags" value="${esc((rec.tags || []).join(', '))}" placeholder="Comma separated" class="input" />
-        </label>
-        <label class="rec-field rec-field-wide">Notes
-          <input id="studio-rec-notes" value="${esc(rec.notes || '')}" placeholder="Primer, varnish, general notes" class="input" />
-        </label>
-      </div>
-    ` : ''}
-
-    ${renderRecipeSourceHtml(rec)}
-
-    <button type="button" data-apply-recipe-modal="${rid}" class="btn btn-primary btn-lg rec-apply">Apply to a task</button>
-
-    <div class="section-head rec-parts-hdr">
-      <h3 class="section-title">Parts</h3>
-      ${secs.length ? `<button id="studio-toggle-all-secs" type="button" class="link-btn">${allCollapsed ? 'Expand all' : 'Collapse all'}</button>` : ''}
-    </div>
-
-    <div id="studio-sections" class="rec-parts">
-      ${secs.map((sec, sIdx) => {
-        const isCollapsed = studioCollapsedSecs.has(sec.id);
-        const steps = sec.steps || [];
-        return `
-          <section class="rec-part" data-studio-sec-idx="${sIdx}">
-            <div class="rec-part-hdr">
-              ${secs.length > 1 ? `<span class="drag-handle rec-part-grip hide-xs" draggable="true" data-studio-sec-grip="${sIdx}" title="Drag to reorder parts" aria-hidden="true">${icon('grip')}</span>` : ''}
-              <button type="button" data-studio-toggle-sec="${esc(sec.id)}" class="rec-caret" aria-expanded="${!isCollapsed}" aria-label="${isCollapsed ? 'Expand' : 'Collapse'} ${esc(sec.partName)}">${icon(isCollapsed ? 'chevR' : 'chevD')}</button>
-              <input data-studio-sec-name="${sIdx}" value="${esc(sec.partName)}" placeholder="Part name (e.g. Armor)" aria-label="Part name" class="rec-part-name" />
-              ${steps.length ? `<span class="rec-part-dots">${steps.map((st, stIdx) => {
-                const info = store.resolveStepInfo(st);
-                return `<button type="button" data-studio-chip="${sIdx}:${stIdx}" class="rec-dot" title="Step ${stIdx + 1}: ${esc(info.label)} (tap to change paint)" aria-label="Step ${stIdx + 1}: ${esc(info.label)}. Change paint"><span style="background:${esc(info.swatchHex)};"></span></button>`;
-              }).join('')}</span>` : ''}
-              ${menuHtml({ items: [
-                ...(sIdx > 0 ? [{ label: 'Move part up', attrs: `data-studio-move-sec="${sIdx}:-1"` }] : []),
-                ...(sIdx < secs.length - 1 ? [{ label: 'Move part down', attrs: `data-studio-move-sec="${sIdx}:1"` }] : []),
-                ...(sIdx > 1 ? [{ label: 'Move to top', attrs: `data-studio-move-sec-to="${sIdx}:0"` }] : []),
-                ...(sIdx < secs.length - 2 ? [{ label: 'Move to bottom', attrs: `data-studio-move-sec-to="${sIdx}:${secs.length - 1}"` }] : []),
-                ...(secs.length > 1 ? [{ sep: true }] : []),
-                { label: 'Remove part', danger: true, attrs: `data-studio-del-sec="${sIdx}"` }
-              ], ariaLabel: `${sec.partName || 'Part'} actions` })}
-            </div>
-
-            ${!isCollapsed ? `
               <div class="rec-steps row-list">
                 ${steps.map((st, stIdx) => {
                   if (!st.components || !st.components.length) {
@@ -26209,7 +26192,8 @@ function renderStudioEditorHtml(rec) {
                     : info.label;
                   const note = stepNoteText(st);
                   return `
-                    <div class="rec-step${open ? ' open' : ''}">
+                    <div class="rec-step${open ? ' open' : ''}" data-step-id="${esc(st.id)}">
+                      ${narrow && steps.length > 1 ? `<button type="button" class="rec-drag rec-step-grip" data-studio-step-grip="${sIdx}" aria-label="Move step ${stIdx + 1}: drag, or press up and down arrows">${icon('grip')}</button>` : ''}
                       <button type="button" class="rec-step-row" data-studio-step-toggle="${esc(st.id)}" aria-expanded="${open}">
                         <span class="rec-step-n num">${stIdx + 1}</span>
                         <span class="rec-step-sw" style="background:${esc(info.swatchHex)};" aria-hidden="true"></span>
@@ -26255,8 +26239,9 @@ function renderStudioEditorHtml(rec) {
                             <textarea data-studio-note="${sIdx}:${stIdx}" rows="3" placeholder="Note, thinning, tips" class="textarea rec-note">${esc(note)}</textarea>
                           </label>
                           <div class="rec-step-actions">
+                            ${narrow ? '' : `
                             <button type="button" data-studio-move="${sIdx}:${stIdx}:-1" class="btn btn-secondary" ${stIdx === 0 ? 'disabled' : ''}>${icon('up')}Up</button>
-                            <button type="button" data-studio-move="${sIdx}:${stIdx}:1" class="btn btn-secondary" ${stIdx === steps.length - 1 ? 'disabled' : ''}>${icon('down')}Down</button>
+                            <button type="button" data-studio-move="${sIdx}:${stIdx}:1" class="btn btn-secondary" ${stIdx === steps.length - 1 ? 'disabled' : ''}>${icon('down')}Down</button>`}
                             <button type="button" data-studio-del-step="${sIdx}:${stIdx}" class="btn btn-danger rec-del-step">Delete step</button>
                           </div>
                         </div>
@@ -26276,10 +26261,143 @@ function renderStudioEditorHtml(rec) {
                 <button type="button" data-qa-btn="${sIdx}" class="btn btn-sm btn-soft">Add</button>
                 <div class="quick-add-results hidden" data-qa-results="${sIdx}"></div>
               </div>
-            ` : ''}
+  `;
+}
+
+// Phones: every part as one row. Drag the grip to reorder, tap to edit.
+function renderPartListHtml(secs) {
+  return `<div class="rec-plist">${secs.map(sec => {
+    const steps = (sec.steps || []).map(st => ({ hex: store.resolveStepInfo(st).swatchHex }));
+    const out = (sec.steps || []).some(st => store.resolveStepInfo(st).outPaints.length);
+    const name = sec.partName || 'Unnamed part';
+    return `
+      <div class="rec-prow" data-sec-id="${esc(sec.id)}">
+        ${secs.length > 1 ? `<button type="button" class="rec-drag" data-studio-part-grip aria-label="Move ${esc(name)}: drag, or press up and down arrows">${icon('grip')}</button>` : ''}
+        <button type="button" class="rec-prow-open" data-studio-open-part="${esc(sec.id)}" aria-haspopup="dialog">
+          <span class="rec-prow-text">
+            <span class="rec-prow-name">${esc(name)}</span>
+            ${ribbonHtml(steps, { cls: 'thin', label: plural(steps.length, 'step') })}
+            <span class="sub">${plural(steps.length, 'step')}${out ? ', <span class="rec-meta-out">paint out</span>' : ''}</span>
+          </span>
+          ${icon('chevR')}
+        </button>
+      </div>
+    `;
+  }).join('')}</div>`;
+}
+
+// Phones: one part's editor, sliding up over the recipe. It sits below the app's
+// other windows, so a paint picker or swap sheet opens on top and returns here.
+function renderPartSheetHtml(sec, sIdx) {
+  return `
+    <div class="rec-sheet-backdrop${sheetEntering ? ' entering' : ''}">
+      <div class="rec-sheet" role="dialog" aria-modal="true" aria-label="Edit part">
+        <div class="rec-sheet-hdr">
+          <input data-studio-sec-name="${sIdx}" value="${esc(sec.partName)}" placeholder="Part name (e.g. Armor)" aria-label="Part name" class="rec-part-name" />
+          <button type="button" data-undo class="btn btn-ghost icon-btn undo-btn" aria-label="Nothing to undo" disabled>${icon('undo')}</button>
+          <button type="button" data-studio-close-sheet class="btn btn-ghost icon-btn" aria-label="Close part">${icon('x')}</button>
+        </div>
+        <section class="rec-part rec-sheet-body" data-studio-sec-idx="${sIdx}">
+          ${partDotsHtml(sec, sIdx)}
+          ${renderPartBodyHtml(sec, sIdx, true)}
+          <button type="button" data-studio-del-sec="${sIdx}" class="btn btn-danger rec-del-part">Remove part</button>
+        </section>
+      </div>
+    </div>
+  `;
+}
+
+// One recipe, opened from the list. Top to bottom: back + ⋯ menu, name,
+// summary line (Details holds folder/tags/notes), Apply to Job, then the parts.
+// Each step is a tappable row that opens its editor inline.
+function renderStudioEditorHtml(rec) {
+  const defaultPaintId = store.state.paints[0]?.id || '';
+  const secs = rec.sections || [];
+  const steps = recipeSteps(rec);
+  const out = outPaintCount(rec);
+  const metaBits = [plural(secs.length, 'part'), plural(steps.length, 'step')];
+  const used = store.state.jobs.filter(j => (j.appliedRecipeIds || []).includes(rec.id)).length;
+  if (used) metaBits.push(`used by ${plural(used, 'task')}`);
+  if (out) metaBits.push(`<span class="rec-meta-out">${plural(out, 'paint')} out</span>`);
+  const rid = esc(rec.id);
+  const moreItems = [
+    { label: 'Convert to My Paints', desc: 'Rewrite it with paints you own', attrs: `data-convert-recipe="${rid}"` },
+    { label: 'Clone recipe', attrs: `data-dup-recipe="${rid}"` },
+    { label: 'Print card', desc: 'Ink-friendly desk reference', attrs: `data-print-recipe="${rid}"` },
+    { label: 'Share', desc: 'Card image, PDF, link or .json file', attrs: `data-share-recipe="${rid}"` },
+    { sep: true },
+    { label: 'Delete recipe…', danger: true, attrs: `data-delete-recipe="${rid}"` }
+  ];
+  const narrow = narrowQuery.matches;
+  const allCollapsed = secs.length > 0 && secs.every(s => studioCollapsedSecs.has(s.id));
+  const sheetIdx = narrow ? secs.findIndex(s => s.id === studioSheetSecId) : -1;
+  if (sheetIdx < 0) studioSheetSecId = null;
+
+  return `
+    <div class="rec-ed-top">
+      <button id="studio-back" type="button" class="link-btn rec-back">${icon('chevL')}Recipes</button>
+      <span class="rec-crumb">${esc(store.getFolderName(rec.folderId))}</span>
+      ${menuHtml({ items: moreItems, ariaLabel: 'Recipe actions', wrapId: 'studio-more' })}
+    </div>
+
+    <input id="studio-rec-name" value="${esc(rec.name)}" placeholder="Recipe name" aria-label="Recipe name" class="rec-ed-name" />
+
+    ${ribbonHtml(steps, { cls: 'rec-ed-ribbon', label: `${plural(steps.length, 'step')} in painting order` })}
+
+    <div class="rec-ed-meta">
+      <span class="sub">${metaBits.join(', ')}</span>
+      <button id="studio-details-toggle" type="button" class="link-btn" aria-expanded="${studioDetailsOpen}">Details${icon(studioDetailsOpen ? 'chevD' : 'chevR')}</button>
+    </div>
+    ${studioDetailsOpen ? `
+      <div class="rec-ed-details">
+        <label class="rec-field">Folder
+          <select id="studio-rec-folder" class="select">
+            ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${rec.folderId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="rec-field">Tags
+          <input id="studio-rec-tags" value="${esc((rec.tags || []).join(', '))}" placeholder="Comma separated" class="input" />
+        </label>
+        <label class="rec-field rec-field-wide">Notes
+          <input id="studio-rec-notes" value="${esc(rec.notes || '')}" placeholder="Primer, varnish, general notes" class="input" />
+        </label>
+      </div>
+    ` : ''}
+
+    ${renderRecipeSourceHtml(rec)}
+
+    <button type="button" data-apply-recipe-modal="${rid}" class="btn btn-primary btn-lg rec-apply">Apply to a task</button>
+
+    <div class="section-head rec-parts-hdr">
+      <h3 class="section-title">Parts</h3>
+      ${secs.length && !narrow ? `<button id="studio-toggle-all-secs" type="button" class="link-btn">${allCollapsed ? 'Expand all' : 'Collapse all'}</button>` : ''}
+    </div>
+
+    <div id="studio-sections" class="rec-parts${narrow ? ' is-list' : ''}">
+      ${narrow ? renderPartListHtml(secs) : secs.map((sec, sIdx) => {
+        const isCollapsed = studioCollapsedSecs.has(sec.id);
+        return `
+          <section class="rec-part" data-studio-sec-idx="${sIdx}">
+            <div class="rec-part-hdr">
+              ${secs.length > 1 ? `<span class="drag-handle rec-part-grip hide-xs" draggable="true" data-studio-sec-grip="${sIdx}" title="Drag to reorder parts" aria-hidden="true">${icon('grip')}</span>` : ''}
+              <button type="button" data-studio-toggle-sec="${esc(sec.id)}" class="rec-caret" aria-expanded="${!isCollapsed}" aria-label="${isCollapsed ? 'Expand' : 'Collapse'} ${esc(sec.partName)}">${icon(isCollapsed ? 'chevR' : 'chevD')}</button>
+              <input data-studio-sec-name="${sIdx}" value="${esc(sec.partName)}" placeholder="Part name (e.g. Armor)" aria-label="Part name" class="rec-part-name" />
+              ${partDotsHtml(sec, sIdx)}
+              ${menuHtml({ items: [
+                ...(sIdx > 0 ? [{ label: 'Move part up', attrs: `data-studio-move-sec="${sIdx}:-1"` }] : []),
+                ...(sIdx < secs.length - 1 ? [{ label: 'Move part down', attrs: `data-studio-move-sec="${sIdx}:1"` }] : []),
+                ...(sIdx > 1 ? [{ label: 'Move to top', attrs: `data-studio-move-sec-to="${sIdx}:0"` }] : []),
+                ...(sIdx < secs.length - 2 ? [{ label: 'Move to bottom', attrs: `data-studio-move-sec-to="${sIdx}:${secs.length - 1}"` }] : []),
+                ...(secs.length > 1 ? [{ sep: true }] : []),
+                { label: 'Remove part', danger: true, attrs: `data-studio-del-sec="${sIdx}"` }
+              ], ariaLabel: `${sec.partName || 'Part'} actions` })}
+            </div>
+
+            ${!isCollapsed ? renderPartBodyHtml(sec, sIdx, false) : ''}
           </section>
         `;
       }).join('')}
+      ${sheetIdx >= 0 ? renderPartSheetHtml(secs[sheetIdx], sheetIdx) : ''}
     </div>
 
     <div class="rec-ed-foot">
@@ -26305,6 +26423,7 @@ function bindStudioEditorEvents(rec) {
 
   document.getElementById('studio-back')?.addEventListener('click', () => {
     studioSelectedId = null;
+    studioSheetSecId = null;
     renderRecipesView();
     window.scrollTo({ top: 0 });
   });
@@ -26318,6 +26437,7 @@ function bindStudioEditorEvents(rec) {
     if (!hit) return;
     studioCollapsedSecs.delete(hit.sec.id);
     studioOpenSteps.add(hit.st.id);
+    if (narrowQuery.matches) { studioSheetSecId = hit.sec.id; sheetEntering = true; }
     renderRecipesView();
     const row = document.querySelector(`[data-studio-step-toggle="${CSS.escape(hit.st.id)}"]`);
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26420,10 +26540,74 @@ function bindStudioEditorEvents(rec) {
     });
   });
 
+  // Phones: drag a part (in the list) or a step (in the sheet) by its grip.
+  function bindDrag(grips, { scroll, move }) {
+    grips.forEach(grip => {
+      const row = grip.parentElement;
+      const order = () => [...row.parentElement.children];
+      grip.addEventListener('pointerdown', e => {
+        if (e.button > 0) return;
+        e.preventDefault(); // keeps focus where it is, so save anything half-typed
+        document.activeElement?.blur?.();
+        const from = order().indexOf(row);
+        dragRow(e, row, {
+          follow: true,
+          scroll,
+          onDrop: cancelled => {
+            const to = order().indexOf(row);
+            if (cancelled || to === from) renderRecipesView();
+            else move(grip, from, to);
+          }
+        });
+      });
+      grip.addEventListener('keydown', async e => {
+        const dir = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+        if (!dir) return;
+        e.preventDefault();
+        const from = order().indexOf(row);
+        const to = from + dir;
+        if (to < 0 || to >= order().length) return;
+        const key = row.dataset.secId || row.dataset.stepId;
+        await move(grip, from, to);
+        document.querySelector(`[data-sec-id="${CSS.escape(key)}"] > .rec-drag, [data-step-id="${CSS.escape(key)}"] > .rec-drag`)?.focus();
+      });
+    });
+  }
+  bindDrag(pane.querySelectorAll('[data-studio-part-grip]'), {
+    scroll: () => ({
+      box: document.scrollingElement,
+      top: (document.querySelector('.app-header')?.getBoundingClientRect().bottom || 0) + 40,
+      bottom: window.innerHeight - 110
+    }),
+    move: async (grip, from, to) => {
+      if (!moveStudioSection(from, to)) return;
+      store.nameUndo('Reorder parts');
+      await saveStudio(true);
+    }
+  });
+  bindDrag(pane.querySelectorAll('[data-studio-step-grip]'), {
+    scroll: () => {
+      const box = pane.querySelector('.rec-sheet-body');
+      const r = box.getBoundingClientRect();
+      return { box, top: r.top + 50, bottom: r.bottom - 50 };
+    },
+    move: async (grip, from, to) => {
+      const arr = rec.sections[Number(grip.dataset.studioStepGrip)].steps;
+      const [step] = arr.splice(from, 1);
+      arr.splice(to, 0, step);
+      store.nameUndo('Reorder steps');
+      await saveStudio(true);
+    }
+  });
+  pane.querySelector('.rec-sheet-backdrop')?.addEventListener('click', e => {
+    if (e.target.classList.contains('rec-sheet-backdrop') || e.target.closest('[data-studio-close-sheet]')) closePartSheet();
+  });
+
   document.getElementById('studio-add-sec').addEventListener('click', async () => {
     rec.sections = rec.sections || [];
     rec.sections.push({ id: uid('sec'), partName: 'New Part / Area', steps: [] });
     pendingQaFocusIdx = rec.sections.length - 1;
+    if (narrowQuery.matches) { studioSheetSecId = rec.sections[pendingQaFocusIdx].id; sheetEntering = true; }
     await saveStudio(true);
     const secs = document.querySelectorAll('#studio-sections > .rec-part');
     const newest = secs[secs.length - 1];
@@ -26609,6 +26793,15 @@ function bindStudioEditorEvents(rec) {
       if (studioOpenSteps.has(id)) studioOpenSteps.delete(id);
       else studioOpenSteps.add(id);
       return renderRecipesView();
+    }
+
+    const openBtn = e.target.closest('[data-studio-open-part]');
+    if (openBtn) {
+      studioSheetSecId = openBtn.dataset.studioOpenPart;
+      sheetEntering = true;
+      renderRecipesView();
+      document.querySelector('[data-studio-close-sheet]')?.focus({ preventScroll: true });
+      return;
     }
 
     const toggleBtn = e.target.closest('[data-studio-toggle-sec]');

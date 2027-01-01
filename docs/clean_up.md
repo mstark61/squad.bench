@@ -9,7 +9,7 @@ Each entry names the commit the removal started from (the **base**). Anything re
 ## Phone recipe editor: move buttons and collapsing parts
 
 - **Base commit (before):** `c3593e8`
-- **Removed, below 900px only:** the part menu's Move up / down / to top / to bottom, each step's Up and Down buttons, and collapsible parts with Collapse all. Parts and steps are dragged by a grip instead, and a part opens in a sheet. Wider screens are unchanged.
+- **Removed, below 900px only:** the part menu's Move up / down / to top / to bottom, each step's Up and Down buttons, and collapsible parts (Collapse all now opens and closes the steps inside a part's sheet). Parts and steps are dragged by a grip instead, and a part opens in a sheet. Wider screens are unchanged.
 - **If you need it back:** `git show c3593e8:index.html`.
 
 ---

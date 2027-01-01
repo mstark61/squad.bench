@@ -420,7 +420,7 @@ Opens from the **Session** tab or `S` / `T`. You pick a color or a task, and the
   - A summary line: parts, steps and paints out. **Details** opens folder, tags and notes.
   - **Apply to a task**.
   - **Parts** (wider than 900px): Collapse all / Expand all. Each part card has a caret, its name, a dot for each step's colour (tap a dot to change that step's paint), and a ⋯ menu with Move part up / Move part down, Move to top / Move to bottom (each shown only where it applies) and Remove part. Drag a part by its grip (left of the caret) to drop it above or below another part. Collapse all first to see every part at once.
-  - **Parts** (phones and narrow screens): a list of parts, each with its name, steps and colours. Drag a part by its grip to reorder (or focus the grip and use ↑ ↓). Tap a part to slide up its editor: name, colour dots, steps (drag by their grips to reorder), Add a step, Remove part, and Undo.
+  - **Parts** (phones and narrow screens): a list of parts, each with its name, steps and colours. Drag a part by its grip to reorder (or focus the grip and use ↑ ↓). Tap a part to slide up its editor: name, colour dots, Expand all / Collapse all for the steps, steps (drag by their grips to reorder), Add a step, Remove part, and Undo.
   - At the bottom: **+ Add part** and **Copy a part from…** (copies parts from any other recipe).
 
 **Recipe Wizard** (Recipes › Wizard)

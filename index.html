@@ -1226,7 +1226,9 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
   .rec-sheet-backdrop.entering .rec-sheet { animation: sheetIn 0.2s ease-out; }
   .rec-sheet-hdr { flex: none; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 8px 12px 8px 14px; border-bottom: 1px solid var(--line); }
   .rec-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: 0; padding: 8px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
-  .rec-sheet-body .rec-part-dots { max-width: none; justify-content: flex-start; margin-bottom: 4px; padding-left: 0; }
+  .rec-sheet-tools { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .rec-sheet-tools > .link-btn { flex: none; margin-left: auto; min-height: 44px; }
+  .rec-sheet-body .rec-part-dots { order: 0; flex: 1; min-width: 0; max-width: none; justify-content: flex-start; padding-left: 0; }
   .rec-sheet-body .rec-step { display: flex; flex-wrap: wrap; align-items: flex-start; }
   .rec-sheet-body .rec-step-grip { margin-left: -10px; width: 36px; min-height: 72px; }
   .rec-sheet-body .rec-step-row { flex: 1; width: auto; min-width: 0; }
@@ -26290,6 +26292,9 @@ function renderPartListHtml(secs) {
 // Phones: one part's editor, sliding up over the recipe. It sits below the app's
 // other windows, so a paint picker or swap sheet opens on top and returns here.
 function renderPartSheetHtml(sec, sIdx) {
+  const body = renderPartBodyHtml(sec, sIdx, true); // also gives every step an id
+  const steps = sec.steps || [];
+  const allOpen = steps.length > 0 && steps.every(st => studioOpenSteps.has(st.id));
   return `
     <div class="rec-sheet-backdrop${sheetEntering ? ' entering' : ''}">
       <div class="rec-sheet" role="dialog" aria-modal="true" aria-label="Edit part">
@@ -26299,8 +26304,11 @@ function renderPartSheetHtml(sec, sIdx) {
           <button type="button" data-studio-close-sheet class="btn btn-ghost icon-btn" aria-label="Close part">${icon('x')}</button>
         </div>
         <section class="rec-part rec-sheet-body" data-studio-sec-idx="${sIdx}">
-          ${partDotsHtml(sec, sIdx)}
-          ${renderPartBodyHtml(sec, sIdx, true)}
+          <div class="rec-sheet-tools">
+            ${partDotsHtml(sec, sIdx)}
+            ${steps.length ? `<button type="button" data-studio-toggle-steps="${sIdx}" class="link-btn">${allOpen ? 'Collapse all' : 'Expand all'}</button>` : ''}
+          </div>
+          ${body}
           <button type="button" data-studio-del-sec="${sIdx}" class="btn btn-danger rec-del-part">Remove part</button>
         </section>
       </div>
@@ -26802,6 +26810,16 @@ function bindStudioEditorEvents(rec) {
       sheetEntering = true;
       renderRecipesView();
       document.querySelector('[data-studio-close-sheet]')?.focus({ preventScroll: true });
+      return;
+    }
+
+    const allBtn = e.target.closest('[data-studio-toggle-steps]');
+    if (allBtn) {
+      const steps = rec.sections[Number(allBtn.dataset.studioToggleSteps)].steps || [];
+      const allOpen = steps.every(st => studioOpenSteps.has(st.id));
+      steps.forEach(st => allOpen ? studioOpenSteps.delete(st.id) : studioOpenSteps.add(st.id));
+      renderRecipesView();
+      document.querySelector('[data-studio-toggle-steps]')?.focus({ preventScroll: true });
       return;
     }
 

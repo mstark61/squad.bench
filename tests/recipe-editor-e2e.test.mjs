@@ -238,6 +238,16 @@ test('phone: drag parts and steps by their grips; a part edits in a sheet', asyn
   await page.locator('[data-studio-step-toggle]').first().click();
   assert.equal(await page.locator('[data-studio-move]').count(), 0);
 
+  // Expand all opens every step in the part; Collapse all closes them
+  const all = page.locator('[data-studio-toggle-steps]');
+  await page.locator('[data-studio-step-toggle]').first().click();
+  assert.equal(await all.textContent(), 'Expand all');
+  await all.click();
+  assert.equal(await page.locator('.rec-sheet .rec-step.open').count(), start[0].steps.length);
+  assert.equal(await all.textContent(), 'Collapse all');
+  await all.click();
+  assert.equal(await page.locator('.rec-sheet .rec-step.open').count(), 0);
+
   // Renaming, then closing, shows the new name in the list
   await page.locator('.rec-sheet [data-studio-sec-name]').fill('Shoulder trim');
   await page.locator('[data-studio-close-sheet]').click();

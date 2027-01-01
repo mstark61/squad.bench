@@ -976,6 +976,8 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 .desk-done-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--ok-bg); }
 .desk-done-title { font-size: 16px; font-weight: 700; color: var(--ok-t); }
 
+.desk-a1-top, .desk-a1-rest { display: contents; }
+.has-run > .desk-a1-top, .has-run > .desk-a1-rest { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .desk-runs-panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .desk-run-card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 8px; border-radius: var(--radius-md); text-align: left; }
 .desk-run-card:hover { background: var(--bg-surface); }
@@ -995,6 +997,10 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 @media (min-width: 900px) {
   .desk-a1-grid { grid-template-columns: minmax(0, 1fr) 360px; padding: 14px 24px 32px; }
   .desk-a1-grid.solo { grid-template-columns: minmax(0, 760px); justify-content: center; }
+  .desk-a1-grid.run { grid-template-columns: minmax(0, 1fr); }
+  .desk-a1-main.has-run { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; column-gap: 32px; align-items: start; }
+  .has-run > .desk-runs-panel { grid-column: 2; grid-row: 1 / 3; }
+  .has-run > .desk-a1-rest { grid-column: 1; }
   .desk-slab { min-height: 30vh; border-radius: 26px; }
   .desk-slab-top { padding: 22px 26px; }
   .desk-slab-name { padding: 8px 26px 26px; }
@@ -17548,8 +17554,9 @@ async function renderDeskOverlay() {
       <div id="desk-notice" class="notice-host"></div>
 
       <div class="desk-a1-shell">
-      <div class="desk-a1-grid${run || queueHtml ? '' : ' solo'}">
-        <main class="desk-a1-main">
+      <div class="desk-a1-grid${run ? ' run' : queueHtml ? '' : ' solo'}">
+        <main class="desk-a1-main${run ? ' has-run' : ''}">
+          <div class="desk-a1-top">
           ${runDoneHtml}
           ${allStepsDone && job.status !== 'done' ? `
             <div class="desk-done-banner">
@@ -17588,7 +17595,19 @@ async function renderDeskOverlay() {
               </div>` : ''}
 
             ${nextTaskHtml}
+          ` : ''}
+          </div>
 
+        ${run ? `<aside id="desk-paint-runs-panel" class="desk-runs-panel" aria-label="This run">
+          <div class="section-head">
+            <h2 class="section-title">This run <span class="count">${run.items.length}</span></h2>
+            <span class="sub">${esc(run.technique || '')}</span>
+          </div>
+          ${runHtml}
+        </aside>` : ''}
+
+          <div class="desk-a1-rest">
+          ${current ? `
             ${checklistHtml()}
             ${recordHtml()}
           ` : choosing ? pickPartHtml() : `
@@ -17606,15 +17625,9 @@ async function renderDeskOverlay() {
               ${recordHtml()}
             </div>
           `}
+          </div>
         </main>
 
-        ${run ? `<aside id="desk-paint-runs-panel" class="desk-runs-panel" aria-label="This run">
-          <div class="section-head">
-            <h2 class="section-title">This run <span class="count">${run.items.length}</span></h2>
-            <span class="sub">${esc(run.technique || '')}</span>
-          </div>
-          ${runHtml}
-        </aside>` : ''}
         ${queueHtml ? `<aside id="desk-queue-panel" class="desk-runs-panel" aria-label="This session">
           <div class="section-head">
             <h2 class="section-title">This session <span class="count">${queue.queue.length}</span></h2>

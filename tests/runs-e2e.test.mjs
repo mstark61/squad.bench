@@ -247,3 +247,17 @@ test('a task on a different recipe shows none of it until a part is picked', asy
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the run list sits above Steps on a phone and beside it on a wide screen', async () => {
+  const { context, page, errors } = await open();
+  await page.locator('[data-ss-play]').first().click();
+  await page.locator('#desk-paint-runs-panel').waitFor();
+  const boxes = async () => ({ run: await page.locator('#desk-paint-runs-panel').boundingBox(), steps: await page.locator('.desk-checklist').boundingBox() });
+  const phone = await boxes();
+  assert.ok(phone.run.y + phone.run.height <= phone.steps.y, 'This run is above Steps');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const wide = await boxes();
+  assert.ok(wide.run.x >= wide.steps.x + wide.steps.width, 'This run is in the right column');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

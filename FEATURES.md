@@ -340,7 +340,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - If the task has no recipe, you can pick one and **Attach Recipe** right here.
 - When every step is done, an "All N recipe steps done" banner offers **Mark complete**.
 
-**This run (right)**
+**This run (right on wide screens, above Steps on phones)**
 - Shown while a run is active (see §8): each task in the run with its models to go. Tap one to jump to it.
 - Above the paint block, "Run: X of Y models" counts the run down.
 - When the run is done, a **What next?** banner offers the next runs.

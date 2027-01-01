@@ -571,7 +571,7 @@ All recipe tools share an **owned-first matching engine**:
 
 ### 🎯 Mix Finder
 - **Target color sources**:
-  - Color picker or hex code.
+  - Color picker (the **Picker** button or the big swatch) or hex code.
   - 🎨 **Any paint** from your rack or the Master Catalog, which is handy for paints you don't own.
   - 📷 A tap on a photo.
   - 💧 The screen **EyeDropper**, on desktop Chrome or Edge.
@@ -585,13 +585,13 @@ All recipe tools share an **owned-first matching engine**:
   - It searches about 22 candidate paints for the target.
   - Simpler mixes win when accuracy is equal.
   - Near-duplicate results are removed.
-- **Results** (best 5):
+- **Results** (5 picks, shown best % match first):
   - Target and predicted mix side by side.
   - Ratio such as "3 : 1 : 1", ΔE (CIEDE2000) and % match.
   - Proportion bar and parts for each paint.
   - Tips such as "add the black last" or "mix the complement in gradually".
   - Also shows the single closest paint you own, noting when it is a near-exact match.
-- 💾 **Save as recipe** creates a new recipe, or adds the mix to an existing one. With **Add to a recipe**, a **Part** dropdown lists that recipe's parts (plus **+ New part**); picking a part adds the mix as a new step at the end of it.
+- 💾 **Save to recipe** creates a new recipe, or adds the mix to an existing one. With **Add to a recipe**, a **Part** dropdown lists that recipe's parts (plus **+ New part**); picking a part adds the mix as a new step at the end of it.
 - 🎯 **Find a mix** on a recipe step (in the recipe editor) opens the Mix Finder aimed at that step's color. The recipe and part are preselected, and the result is added as a new step right after it. The original step is left unchanged.
 
 ### Paste / write recipe: plain-language recipe parser

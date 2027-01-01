@@ -1738,14 +1738,17 @@ body.ra-open { overflow: hidden; }
 @media (max-width: 700px) { .bl-slots { grid-template-columns: 1fr; } }
 
 /* ---------- Mix Finder ---------- */
-.mf-target-swatch { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 150px; padding: 16px 18px; border-radius: var(--radius-lg); cursor: pointer; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.mf-target-swatch { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 96px; padding: 12px 16px; border-radius: var(--radius-lg); cursor: pointer; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
 .mf-target-swatch:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mf-target-swatch input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
-.mf-target-label { font-size: 22px; font-weight: 720; letter-spacing: -0.015em; line-height: 1.2; }
+.mf-target-label { font-size: 19px; font-weight: 720; letter-spacing: -0.015em; line-height: 1.2; }
 .mf-target-label:empty::before { content: 'Target color'; }
 .mf-target-hex { font-size: 14px; }
 .mf-sources { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .mf-src { padding: 0 8px; }
+.mf-picker { position: relative; }
+.mf-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mf-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
 .mf-src.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
 @media (max-width: 560px) { .mf-src { flex-direction: column; gap: 3px; min-height: 60px; padding: 6px 2px; font-size: 13px; } }
 .mf-hex-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
@@ -1770,8 +1773,8 @@ body.ra-open { overflow: hidden; }
 .mf-results-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; }
 .mf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 30px 24px; align-items: start; }
 .mf-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.mf-compare { display: flex; height: 112px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 0 1px var(--swatch-edge); }
-.mf-compare > div { flex: 1; display: flex; align-items: flex-end; padding: 10px 14px; font-size: 13.5px; font-weight: 650; }
+.mf-compare { display: flex; height: 72px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 0 1px var(--swatch-edge); }
+.mf-compare > div { flex: 1; display: flex; align-items: flex-end; padding: 8px 12px; font-size: 13.5px; font-weight: 650; }
 .mf-compare > div:last-child { justify-content: flex-end; }
 .mf-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .mf-ratio { font-size: 20px; font-weight: 720; letter-spacing: -0.01em; }
@@ -9594,7 +9597,8 @@ function findMixRecipes(targetHex, paints, opts = {}) {
     if (redundant) continue;
     picked.push(st);
   }
-  picked.sort((a, b) => a.score - b.score);
+  // The shortlist is chosen by score (which favors simple mixes), then shown best match first.
+  picked.sort((a, b) => a.dE - b.dE || a.score - b.score);
 
   const recipes = picked.map(st => {
     let g = 0;
@@ -18320,7 +18324,7 @@ function openMixFinder(opts = {}) {
             <span id="mf-target-hex" class="mono mf-target-hex"></span>
           </label>
           <div class="mf-sources">
-            <button type="button" class="btn btn-secondary mf-src" id="mf-picker">${icon('palette')}<span>Picker</span></button>
+            <label class="btn btn-secondary mf-src mf-picker">${icon('palette')}<span>Picker</span><input type="color" id="mf-picker" value="${esc(s.hex.toLowerCase())}" aria-label="Open the color picker" /></label>
             <button type="button" class="btn btn-secondary mf-src" data-mf-source="paint">${icon('drop')}<span>Any paint</span></button>
             <button type="button" class="btn btn-secondary mf-src" data-mf-source="photo">${icon('image')}<span>Photo</span></button>
             ${hasEyeDropper ? `<button type="button" class="btn btn-secondary mf-src" id="mf-eyedropper">${icon('dropper')}<span>Screen</span></button>` : ''}
@@ -18356,10 +18360,12 @@ function openMixFinder(opts = {}) {
         </div>
       </div>`;
 
-    const colorIn = body.querySelector('#mf-color');
-    colorIn.addEventListener('input', e => setTarget(e.target.value, '', { fromPicker: true }));
-    colorIn.addEventListener('change', e => setTarget(e.target.value, '', { fromPicker: true }));
-    body.querySelector('#mf-picker').addEventListener('click', () => colorIn.click());
+    // The swatch and the Picker button each hold their own color input, so the tap lands
+    // on it directly: iPhone Safari won't open one from a script's click().
+    body.querySelectorAll('input[type="color"]').forEach(colorIn => {
+      colorIn.addEventListener('input', e => setTarget(e.target.value, '', { fromPicker: true }));
+      colorIn.addEventListener('change', e => setTarget(e.target.value, '', { fromPicker: true }));
+    });
     const hexIn = body.querySelector('#mf-hex');
     hexIn.addEventListener('input', e => {
       const v = e.target.value.trim();
@@ -18414,7 +18420,8 @@ function openMixFinder(opts = {}) {
     sw.style.background = s.hex;
     sw.style.color = inkOn(s.hex);
     r.querySelector('#mf-target-hex').textContent = s.hex;
-    if (!how.fromPicker) r.querySelector('#mf-color').value = s.hex.toLowerCase();
+    const value = s.hex.toLowerCase();
+    r.querySelectorAll('input[type="color"]').forEach(i => { if (i.value !== value) i.value = value; });
     if (!how.fromHex && document.activeElement !== r.querySelector('#mf-hex')) r.querySelector('#mf-hex').value = s.hex;
     r.querySelector('#mf-target-label').textContent = s.label;
   }
@@ -18637,7 +18644,7 @@ function openMixFinder(opts = {}) {
         </div>
         ${rec.notes.map(n => `<p class="sub">${esc(n)}</p>`).join('')}
         <div class="mf-save-row">
-          <button type="button" class="btn btn-sm btn-ghost" data-mf-save="${i}">${s.saveIdx === i ? 'Cancel' : `${icon('bookmark')}Save as recipe`}</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-mf-save="${i}">${s.saveIdx === i ? 'Cancel' : `${icon('bookmark')}Save to recipe`}</button>
         </div>
         ${s.saveIdx === i ? saveFormHtml() : ''}
       </div>`;

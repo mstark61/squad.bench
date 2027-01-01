@@ -2254,7 +2254,7 @@ const __modules = Object.create(null);
 __modules['src/data/masterPaints.js'] = (function () {
 // ==========================================================================
 // Curated Offline Master Miniature Paint Catalog
-// Covers Citadel, Warhammer Tone Pro, Vallejo, AK Interactive 3rd Gen, Pro Acryl, Army Painter, Two Thin Coats, Golden, Liquitex, Tamiya
+// Covers Citadel, Warhammer Tone Pro, Vallejo, AK Interactive 3rd Gen, Pro Acryl, Army Painter, Two Thin Coats, Gamers Grass, Golden, Liquitex, Tamiya
 // ==========================================================================
 
 const PAINT_TYPES = [
@@ -2279,6 +2279,7 @@ const DEFAULT_BRANDS = [
   'Pro Acryl',
   'Army Painter',
   'Two Thin Coats',
+  'Gamers Grass',
   'Golden',
   'Liquitex',
   'Tamiya'
@@ -4771,6 +4772,87 @@ const RAW_CATALOG = [
   ['Army Painter', 'Deadland Tuft', 'BF4230P', 'Tufts', 'Basing Material', '#55504A'],
   ['Army Painter', 'Meadow Flowers Tuft', 'BF4231P', 'Tufts', 'Basing Material', '#9C8E20'],
   ['Army Painter', 'Lowland Shrubs Tuft', 'BF4232P', 'Tufts', 'Basing Material', '#6C6C28'],
+  // Gamers Grass tufts, flowers and shrubs (basing colors are estimates)
+  ['Gamers Grass', 'Beige Tuft 2mm', 'GG2-BEI', 'Tufts', 'Basing Material', '#C2A66E'],
+  ['Gamers Grass', 'Brown Tuft 2mm', 'GG2-B', 'Tufts', 'Basing Material', '#7A5A34'],
+  ['Gamers Grass', 'Burned Tuft 2mm', 'GG2-BUR', 'Tufts', 'Basing Material', '#3F2E22'],
+  ['Gamers Grass', 'Copper Brown Tuft 2mm', 'GG2-CB', 'Tufts', 'Basing Material', '#96552B'],
+  ['Gamers Grass', 'Dark Moss Tuft 2mm', 'GG2-DMO', 'Tufts', 'Basing Material', '#46541F'],
+  ['Gamers Grass', 'Dry Green Tuft 2mm', 'GG2-DGR', 'Tufts', 'Basing Material', '#8A8440'],
+  ['Gamers Grass', 'Golden Yellow Tuft 2mm', 'GG2-GY', 'Tufts', 'Basing Material', '#D3A42C'],
+  ['Gamers Grass', 'Moss Tuft 2mm', 'GG2-MO', 'Tufts', 'Basing Material', '#6C7A2A'],
+  ['Gamers Grass', 'Beige Tuft 4mm', 'GG4-BE', 'Tufts', 'Basing Material', '#BFA36C'],
+  ['Gamers Grass', 'Brown Tuft 4mm', 'GG4-B', 'Tufts', 'Basing Material', '#7C5832'],
+  ['Gamers Grass', 'Green Tuft 4mm', 'GG4-G', 'Tufts', 'Basing Material', '#55702A'],
+  ['Gamers Grass', 'Light Green Tuft 4mm', 'GG4-LG', 'Tufts', 'Basing Material', '#8CA432'],
+  ['Gamers Grass', 'Swamp Tuft 4mm', 'GG4-SW', 'Tufts', 'Basing Material', '#6B6A30'],
+  ['Gamers Grass', 'Autumn Tuft 5mm', 'GG5-AU', 'Tufts', 'Basing Material', '#B5772E'],
+  ['Gamers Grass', 'Winter Tuft 5mm', 'GG5-W', 'Tufts', 'Basing Material', '#CFC3A0'],
+  ['Gamers Grass', 'Beige Tuft 6mm', 'GG6-BE', 'Tufts', 'Basing Material', '#C4A870'],
+  ['Gamers Grass', 'Burned Tuft 6mm', 'GG6-BUR', 'Tufts', 'Basing Material', '#433024'],
+  ['Gamers Grass', 'Dry Green Tuft 6mm', 'GG6-DG', 'Tufts', 'Basing Material', '#8C8642'],
+  ['Gamers Grass', 'Dry Tuft Tuft 6mm', 'GG6-DT', 'Tufts', 'Basing Material', '#AD8F52'],
+  ['Gamers Grass', 'Light Brown Tuft 6mm', 'GG6-LB', 'Tufts', 'Basing Material', '#A67C47'],
+  ['Gamers Grass', 'Light Green Tuft 6mm', 'GG6-LG', 'Tufts', 'Basing Material', '#89A230'],
+  ['Gamers Grass', 'Mixed Green Tuft 6mm', 'GG6-MG', 'Tufts', 'Basing Material', '#63782E'],
+  ['Gamers Grass', 'Strong Green Tuft 6mm', 'GG6-SG', 'Tufts', 'Basing Material', '#3F6A22'],
+  ['Gamers Grass', 'Dense Beige Tuft 6mm', 'GGD6-BE', 'Tufts', 'Basing Material', '#BA9D66'],
+  ['Gamers Grass', 'Dense Green Tuft 6mm', 'GGD6-DG', 'Tufts', 'Basing Material', '#52682A'],
+  ['Gamers Grass', 'Swamp XL Tuft 8mm', 'GG8-SW', 'Tufts', 'Basing Material', '#68672E'],
+  ['Gamers Grass', 'Autumn XL Tuft 12mm', 'GG12-AU', 'Tufts', 'Basing Material', '#B27430'],
+  ['Gamers Grass', 'Beige XL Tuft 12mm', 'GG12-BE', 'Tufts', 'Basing Material', '#C6AC76'],
+  ['Gamers Grass', 'Dry Green XL Tuft 12mm', 'GG12-DG', 'Tufts', 'Basing Material', '#88843F'],
+  ['Gamers Grass', 'Dry Tuft XL Tuft 12mm', 'GG12-DT', 'Tufts', 'Basing Material', '#AA8C50'],
+  ['Gamers Grass', 'Jungle XL Tuft 12mm', 'GG12-JU', 'Tufts', 'Basing Material', '#3D6B1F'],
+  ['Gamers Grass', 'Light Green XL Tuft 12mm', 'GG12-LG', 'Tufts', 'Basing Material', '#8AA232'],
+  ['Gamers Grass', 'Strong Green XL Tuft 12mm', 'GG12-SG', 'Tufts', 'Basing Material', '#3D6622'],
+  ['Gamers Grass', 'Winter XL Tuft 12mm', 'GG12-W', 'Tufts', 'Basing Material', '#CCC09C'],
+  ['Gamers Grass', 'Tiny Black Tuft 1mm', 'GGTT-BL', 'Tufts', 'Basing Material', '#262422'],
+  ['Gamers Grass', 'Tiny Golden Tuft 1mm', 'GGTT-GO', 'Tufts', 'Basing Material', '#C99A2E'],
+  ['Gamers Grass', 'Tiny Green Tuft 1mm', 'GGTT-GR', 'Tufts', 'Basing Material', '#4F7026'],
+  ['Gamers Grass', 'Tiny Pale Teal Tuft 1mm', 'GGTT-PT', 'Tufts', 'Basing Material', '#8DB8AC'],
+  ['Gamers Grass', 'Tiny Beige Tuft 2mm', 'GGTT-BE', 'Tufts', 'Basing Material', '#C1A66F'],
+  ['Gamers Grass', 'Tiny Dark Moss Tuft 2mm', 'GGTT-DM', 'Tufts', 'Basing Material', '#47551F'],
+  ['Gamers Grass', 'Tiny Dry Green Tuft 2mm', 'GGTT-DG', 'Tufts', 'Basing Material', '#898341'],
+  ['Gamers Grass', 'Tiny Light Green Tuft 2mm', 'GGTT-LG', 'Tufts', 'Basing Material', '#8EA636'],
+  ['Gamers Grass', 'Alien Blood Moon Tuft 6mm', 'GGA-BM', 'Tufts', 'Basing Material', '#8E1F1C'],
+  ['Gamers Grass', 'Alien Blue Tuft 6mm', 'GGA-BL', 'Tufts', 'Basing Material', '#2A63B8'],
+  ['Gamers Grass', 'Alien Fire Tuft 6mm', 'GGA-FT', 'Tufts', 'Basing Material', '#E4641C'],
+  ['Gamers Grass', 'Alien Frost Tuft 6mm', 'GGA-FR', 'Tufts', 'Basing Material', '#BFDCE6'],
+  ['Gamers Grass', 'Alien Pink Tuft 6mm', 'GGA-PK', 'Tufts', 'Basing Material', '#D8468E'],
+  ['Gamers Grass', 'Alien Purple Tuft 6mm', 'GGA-PU', 'Tufts', 'Basing Material', '#7A3C98'],
+  ['Gamers Grass', 'Alien Toxic Tuft 6mm', 'GGA-TX', 'Tufts', 'Basing Material', '#9CCB1E'],
+  ['Gamers Grass', 'Alien Turquoise Tuft 6mm', 'GGA-TG', 'Tufts', 'Basing Material', '#1FA79C'],
+  ['Gamers Grass', 'Alien Void Tuft 6mm', 'GGA-VO', 'Tufts', 'Basing Material', '#2E2447'],
+  ['Gamers Grass', 'Alien Neon Tuft 4mm', 'GGA-NE', 'Tufts', 'Basing Material', '#B6E81C'],
+  ['Gamers Grass', 'Tiny Alien Neon Tuft 2mm', 'GGTT-NE', 'Tufts', 'Basing Material', '#B9EA22'],
+  ['Gamers Grass', 'Tiny Alien Purple Tuft 2mm', 'GGTT-PU', 'Tufts', 'Basing Material', '#8243A0'],
+  ['Gamers Grass', 'Spikey Beige Tuft 12mm', 'GGK-BE', 'Tufts', 'Basing Material', '#BEA26A'],
+  ['Gamers Grass', 'Spikey Brown Tuft 12mm', 'GGK-B', 'Tufts', 'Basing Material', '#76552F'],
+  ['Gamers Grass', 'Spikey Green Tuft 12mm', 'GGK-DG', 'Tufts', 'Basing Material', '#55692A'],
+  ['Gamers Grass', 'Spikey Winter Tuft 12mm', 'GGK-W', 'Tufts', 'Basing Material', '#CABF9E'],
+  ['Gamers Grass', 'Bluebeard Flowers', 'GGFS-BLU', 'Tufts', 'Basing Material', '#5566B8'],
+  ['Gamers Grass', 'Broom Flowers', 'GGFS-BRO', 'Tufts', 'Basing Material', '#E8C11C'],
+  ['Gamers Grass', 'Cherry Blossom Flowers', 'GGFS-CB', 'Tufts', 'Basing Material', '#EBA9BE'],
+  ['Gamers Grass', 'Heather Flowers', 'GGFS-HEA', 'Tufts', 'Basing Material', '#9C5C94'],
+  ['Gamers Grass', 'Laliguras Flowers', 'GGFS-LAL', 'Tufts', 'Basing Material', '#C62440'],
+  ['Gamers Grass', 'Lavender Flowers', 'GGFS-LAV', 'Tufts', 'Basing Material', '#8E72B8'],
+  ['Gamers Grass', 'Light Blue Lilac Flowers', 'GGFS-LBL', 'Tufts', 'Basing Material', '#9FB4E0'],
+  ['Gamers Grass', 'Red Camellia Flowers', 'GGFS-RC', 'Tufts', 'Basing Material', '#B71F28'],
+  ['Gamers Grass', 'White Rose Flowers', 'GGFS-WR', 'Tufts', 'Basing Material', '#E9E6DA'],
+  ['Gamers Grass', 'Cornflower Tiny Flowers', 'GGFS-COR', 'Tufts', 'Basing Material', '#3F62C4'],
+  ['Gamers Grass', 'Dandelion Tiny Flowers', 'GGFS-DAN', 'Tufts', 'Basing Material', '#F0CC1E'],
+  ['Gamers Grass', 'Forget-Me-Not Tiny Flowers', 'GGFS-FMN', 'Tufts', 'Basing Material', '#6E9FDC'],
+  ['Gamers Grass', 'Garnet Tulip Tiny Flowers', 'GGFS-GT', 'Tufts', 'Basing Material', '#8C1C34'],
+  ['Gamers Grass', 'Pink Orchid Tiny Flowers', 'GGFS-PO', 'Tufts', 'Basing Material', '#D967A2'],
+  ['Gamers Grass', 'Poppy Tiny Flowers', 'GGFS-POP', 'Tufts', 'Basing Material', '#D8321F'],
+  ['Gamers Grass', 'White Lily Tiny Flowers', 'GGFS-WL', 'Tufts', 'Basing Material', '#F0EDE2'],
+  ['Gamers Grass', 'Autumn Shrubs', 'GGFS-AUT', 'Tufts', 'Basing Material', '#A9652A'],
+  ['Gamers Grass', 'Dark Green Shrubs', 'GGFS-DAG', 'Tufts', 'Basing Material', '#2F4A1E'],
+  ['Gamers Grass', 'Dry Green Shrubs', 'GGFS-DRG', 'Tufts', 'Basing Material', '#807E40'],
+  ['Gamers Grass', 'Light Green Shrubs', 'GGFS-LG', 'Tufts', 'Basing Material', '#85A036'],
+  ['Gamers Grass', 'Strong Green Shrubs', 'GGFS-SG', 'Tufts', 'Basing Material', '#3B6424'],
+  ['Gamers Grass', 'Swamp Shrubs', 'GGFS-SWA', 'Tufts', 'Basing Material', '#5E5F2C'],
 
   // --- TWO THIN COATS (Waves 1–3, Metallics, Washes, Dark Arts, Inks) ---
   ['Two Thin Coats', 'Abyss Blue', 'TTC-061', 'Wave 2', 'Base', '#1D294D'],
@@ -22118,7 +22200,7 @@ const TECHNIQUE_PATTERNS = [
   { re: /\b(?:layer(?:ed|ing)?|highlight(?:s|ed|ing)?|midtone)\b/i, tech: 'Layer' }
 ];
 
-const BRAND_PREFIX_RE = /^(?:citadel|gw|games\s+workshop|vallejo|vmc|vgc|vma|ak(?:\s+interactive)?|pro\s*acryl|monument|army\s+painter|ap|fanatic|warpaints?|two\s+thin\s+coats|ttc|scale\s*75|s75|p3|reaper|tamiya|golden(?:\s+soflat)?|liquitex)\s*[-:–]?\s+/i;
+const BRAND_PREFIX_RE = /^(?:citadel|gw|games\s+workshop|vallejo|vmc|vgc|vma|ak(?:\s+interactive)?|pro\s*acryl|monument|army\s+painter|ap|fanatic|warpaints?|two\s+thin\s+coats|ttc|gamers\s*grass|scale\s*75|s75|p3|reaper|tamiya|golden(?:\s+soflat)?|liquitex)\s*[-:–]?\s+/i;
 
 function normalizeText(str) {
   return String(str || '')

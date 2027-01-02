@@ -84,6 +84,7 @@ Lower layers never depend on higher ones at the top of their code.
 | `src/views/schemeTools.js` | Scheme Planner and Blend Ladder |
 | `src/views/mixFinder.js` | Mix Finder |
 | `src/views/sessionPrep.js` | Pull These Paints checklist |
+| `src/views/timeSplit.js` | Splitting a finished task session's time across parts |
 | `src/views/deskMode.js` | The painting screen |
 | `src/state/runs.js` | Runs: one step or paint on every model that needs it, and what to do next |
 | `src/views/sessionStart.js` | Session tab: pick a color or task and start its run |

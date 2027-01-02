@@ -112,6 +112,19 @@ test('Mix Finder on an iPhone-sized screen: hex target, paint search, save as re
   assert.match(ratio, /^\d+( : \d+){1,4}$/, `ratio label like 3 : 1 (${ratio})`);
   const fits = await page.locator('#mf-root').evaluate(e => e.scrollWidth <= e.clientWidth + 1);
   assert.ok(fits, 'nothing overflows sideways on a phone');
+  const matches = (await page.locator('.mf-card .mf-q').allTextContents()).map(t => Number(t.match(/(\d+)%/)[1]));
+  assert.deepEqual(matches, [...matches].sort((a, b) => b - a), 'best match first');
+  assert.match(await page.locator('[data-mf-save="0"]').textContent(), /Save to recipe/);
+  // A tap on Picker must land on a color input itself: iPhone Safari ignores scripted clicks on one
+  for (const target of ['.mf-picker', '#mf-swatch']) {
+    const onInput = await page.locator(target).evaluate(el => {
+      el.scrollIntoView({ block: 'center' });
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return hit.matches('input[type="color"]') && el.contains(hit);
+    });
+    assert.ok(onInput, `${target} takes the tap on its own color input`);
+  }
   if (SHOTS) await page.screenshot({ path: join(SHOTS, 'mix-finder-phone.png') });
 
   // Target from a catalog paint the user doesn't own

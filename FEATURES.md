@@ -222,11 +222,9 @@ A task opens in a panel: from the right on computers, full height from the botto
 
 **Time tab**
 - Live timer: Start, Pause / Resume (paused intervals are tracked and subtracted), Stop and log, Discard.
-- Manual log: hours, minutes and a session note.
-  - Optionally pick the parts or steps the time covered. A part on its own only labels the time. Ticked steps are also checked off on the task.
-  - **Parts** on a hand-added entry changes what it covers. Unticking a step there leaves it checked off.
+- **Add time**: pick how long you painted (quick buttons, **−** / **+** by 5 minutes, or type hours and minutes) and add a note if you like. A recipe with several parts then shows **Where did it go?**, where you tick the parts and split the time, or skip. **Back** returns to the time, and closing adds nothing.
+- **Parts** on any entry sets or changes how its time is split.
 - Log list, newest first, marked as timer or manual. Each entry can be deleted.
-- **Measured step times**: lists the per-step timing samples recorded during timed sessions, with inline **Edit** (override minutes) and **Exclude / Include** (both undoable).
 
 **Steps tab**
 - **Linked Paints (N)** (only on a task with no recipe; with a recipe, the checklist below lists the paints): linked paints show inline as removable chips. The button opens a paint picker with search and brand filter, to link or unlink paints for the task, and a **Save as recipe** action that turns the linked paints into a new recipe.
@@ -360,6 +358,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - One timer runs at a time, and it keeps running if you reload the page. Starting a timer on another task stops the first one and logs its time.
 - **Pause / Resume** pauses the timer without ending the session; paused intervals are recorded and subtracted from both the logged session and any measured step durations.
 - **Stop and log** records the active session (at least 1 minute) with the note "Timed painting session". **Discard** throws it away.
+- **Where did the time go?** After a task session is logged, a screen lists the task's parts. Tick what you painted and the time splits evenly; **−** and **+** move it between parts 5 minutes at a time (1 minute in sessions under 10). Parts with a step ticked in the session start ticked. **Save time** records minutes per part, and **Skip** keeps just the total. With several tasks in one session it asks about each in turn. A recipe with one part is filled in without asking, and color runs don't ask.
 - Manual entries are supported.
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
@@ -419,7 +418,8 @@ Opens from the **Session** tab or `S` / `T`. You pick a color or a task, and the
   - Inline name.
   - A summary line: parts, steps and paints out. **Details** opens folder, tags and notes.
   - **Apply to a task**.
-  - **Parts**: Collapse all / Expand all. Each part card has a caret, its name, a dot for each step's colour (tap a dot to change that step's paint), and a ⋯ menu with Move part up / Move part down, Move to top / Move to bottom (each shown only where it applies) and Remove part. On desktop, drag a part by its grip (left of the caret) to drop it above or below another part. Collapse all first to see every part at once.
+  - **Parts** (wider than 900px): Collapse all / Expand all. Each part card has a caret, its name, a dot for each step's colour (tap a dot to change that step's paint), and a ⋯ menu with Move part up / Move part down, Move to top / Move to bottom (each shown only where it applies) and Remove part. Drag a part by its grip (left of the caret) to drop it above or below another part. Collapse all first to see every part at once.
+  - **Parts** (phones and narrow screens): a list of parts, each with its name, steps and colours. Drag a part by its grip to reorder (or focus the grip and use ↑ ↓). Tap a part to slide up its editor: name, colour dots, Expand all / Collapse all for the steps, steps (drag by their grips to reorder), Add a step, Remove part, and Undo.
   - At the bottom: **+ Add part** and **Copy a part from…** (copies parts from any other recipe).
 
 **Recipe Wizard** (Recipes › Wizard)
@@ -570,7 +570,7 @@ All recipe tools share an **owned-first matching engine**:
 
 ### 🎯 Mix Finder
 - **Target color sources**:
-  - Color picker or hex code.
+  - Color picker (the **Picker** button or the big swatch) or hex code.
   - 🎨 **Any paint** from your rack or the Master Catalog, which is handy for paints you don't own.
   - 📷 A tap on a photo.
   - 💧 The screen **EyeDropper**, on desktop Chrome or Edge.
@@ -584,13 +584,13 @@ All recipe tools share an **owned-first matching engine**:
   - It searches about 22 candidate paints for the target.
   - Simpler mixes win when accuracy is equal.
   - Near-duplicate results are removed.
-- **Results** (best 5):
+- **Results** (5 picks, shown best % match first):
   - Target and predicted mix side by side.
   - Ratio such as "3 : 1 : 1", ΔE (CIEDE2000) and % match.
   - Proportion bar and parts for each paint.
   - Tips such as "add the black last" or "mix the complement in gradually".
   - Also shows the single closest paint you own, noting when it is a near-exact match.
-- 💾 **Save as recipe** creates a new recipe, or adds the mix to an existing one. With **Add to a recipe**, a **Part** dropdown lists that recipe's parts (plus **+ New part**); picking a part adds the mix as a new step at the end of it.
+- 💾 **Save to recipe** creates a new recipe, or adds the mix to an existing one. With **Add to a recipe**, a **Part** dropdown lists that recipe's parts (plus **+ New part**); picking a part adds the mix as a new step at the end of it.
 - 🎯 **Find a mix** on a recipe step (in the recipe editor) opens the Mix Finder aimed at that step's color. The recipe and part are preselected, and the result is added as a new step right after it. The original step is left unchanged.
 
 ### Paste / write recipe: plain-language recipe parser

@@ -66,6 +66,9 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
     await page.locator(`[data-select-recipe="${ids.recId}"]`).click();
     await page.locator('#studio-back').waitFor();
 
+    // Phones open the part from the list first
+    if (label === 'phone') await page.locator('[data-studio-open-part="sec_a"]').click();
+
     // Open the first step; the ⇄ button sits beside its paint
     await page.locator('[data-studio-step-toggle="st_a1"]').click();
     const swap = page.locator('[data-studio-swap="0:0:0"]');
@@ -88,7 +91,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
     assert.deepEqual(await comps(), [optIds[0], ids.src, ids.src]);
 
     // Undo puts it back
-    await page.locator('#btn-undo').click();
+    await page.locator(label === 'phone' ? '.rec-sheet [data-undo]' : '#btn-undo').click();
     await page.waitForFunction(src => window.__modules['src/state/store.js'].store.state.recipes
       .find(r => r.id === 'rec_swap_test').sections[0].steps[0].components[0].paintId === src, ids.src);
 

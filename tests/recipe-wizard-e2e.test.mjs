@@ -147,6 +147,7 @@ test('a mixed step shows one blended swatch in the recipe editor', async () => {
   await page.locator('[data-rec-subtab="recipes"]').click();
   const id = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.recipes[0].id);
   await page.locator(`[data-select-recipe="${id}"]`).click();
+  await page.locator('[data-studio-open-part]').first().click();
   const swatch = page.locator('.rec-step-sw').first();
   assert.equal(await swatch.locator('*').count(), 0);
   const [shown, blended] = await swatch.evaluate(el => {

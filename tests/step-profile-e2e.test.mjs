@@ -24,7 +24,7 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-test('timer pause/resume, step completion sampling, and sample edit/exclude with Undo', async () => {
+test('timer pause/resume and step completion sampling', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const errors = [];
@@ -57,7 +57,8 @@ test('timer pause/resume, step completion sampling, and sample edit/exclude with
   await page.locator('[data-jm-tab="steps"]').click();
   await page.locator('[data-toggle-step-check="st_u1"]').check();
   await page.locator('[data-jm-tab="time"]').click();
-  await page.locator('#jm-step-samples').waitFor();
+  await page.locator('#jm-timer-stop').waitFor();
+  assert.equal(await page.locator('#jm-step-samples').count(), 0, 'measured step times are no longer listed');
 
   const sampleInfo = await page.evaluate(() => {
     const { store } = window.__modules['src/state/store.js'];
@@ -71,36 +72,9 @@ test('timer pause/resume, step completion sampling, and sample edit/exclude with
   assert.equal(sampleInfo.samples.length, 1);
   assert.ok(sampleInfo.samples[0].perModelMin >= 7.5 && sampleInfo.samples[0].perModelMin <= 8.5, `expected ~8m, got ${sampleInfo.samples[0].perModelMin}`);
 
-  // Edit sample to 15 min, verify, then Exclude and Undo
-  const sid = sampleInfo.samples[0].id;
-  await page.locator(`[data-sample-edit-btn="${sid}"]`).click();
-  await page.locator(`[data-sample-edit-input="${sid}"]`).fill('15');
-  await page.locator(`[data-sample-save-btn="${sid}"]`).click();
-
-  const editedVal = await page.evaluate((id) => {
-    const { store } = window.__modules['src/state/store.js'];
-    return store.state.jobs.find(x => x.id === 'job_2').stepSamples.find(s => s.id === id).editedMin;
-  }, sid);
-  assert.equal(editedVal, 15);
-
-  await page.locator(`[data-sample-toggle-exclude="${sid}"]`).click();
-  const exclAfter = await page.evaluate((id) => {
-    const { store } = window.__modules['src/state/store.js'];
-    return store.state.jobs.find(x => x.id === 'job_2').stepSamples.find(s => s.id === id).excluded;
-  }, sid);
-  assert.equal(exclAfter, true);
-
-  // Undo in the task panel restores the sample
-  await page.locator('#modal-undo').click();
-  await page.waitForFunction(id => !window.__modules['src/state/store.js'].store.state.jobs.find(x => x.id === 'job_2').stepSamples.find(s => s.id === id).excluded, sid);
-  const exclUndone = await page.evaluate((id) => {
-    const { store } = window.__modules['src/state/store.js'];
-    return store.state.jobs.find(x => x.id === 'job_2').stepSamples.find(s => s.id === id).excluded;
-  }, sid);
-  assert.equal(exclUndone, false);
-
   // Stop & log timer and close modal
   await page.locator('#jm-timer-stop').click();
+  await page.locator('#tsplit-skip').click();
   await page.locator('#jm-timer-start').waitFor();
   await page.keyboard.press('Escape');
   await page.locator('#modal-root').waitFor({ state: 'hidden' });

@@ -6,6 +6,31 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 ---
 
+## Manual time form and step picker
+
+- **Base commit (before):** `791c237`
+- **Removed:** the Hours / Minutes form on a task's Time tab and its "Parts or steps painted" picker, which could also tick steps off. Replaced by Add time: pick how long, then split it across parts. Entries logged with steps keep them.
+- **If you need it back:** `git show 791c237:index.html` (`stepPickerHtml`, `setLogPicks`).
+
+---
+
+## Measured step times
+
+- **Base commit (before):** `50fdb07`
+- **Removed:** the task panel's Measured step times list (edit and exclude), `formatStepMin`, and `stepSamples` from Export record. Replaced by splitting a session's time across parts when it ends.
+- **Kept:** samples are still recorded and saved, because some achievements count them.
+- **If you need it back:** `git show 50fdb07:index.html`.
+
+---
+
+## Phone recipe editor: move buttons and collapsing parts
+
+- **Base commit (before):** `c3593e8`
+- **Removed, below 900px only:** the part menu's Move up / down / to top / to bottom, each step's Up and Down buttons, and collapsible parts (Collapse all now opens and closes the steps inside a part's sheet). Parts and steps are dragged by a grip instead, and a part opens in a sheet. Wider screens are unchanged.
+- **If you need it back:** `git show c3593e8:index.html`.
+
+---
+
 ## 2026-12-29 — Unused styles and functions
 
 - **Base commit (before):** `82c459d`

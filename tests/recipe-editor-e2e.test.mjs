@@ -80,6 +80,12 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
     await page.locator('#studio-details-toggle').click();
     await page.locator('#studio-rec-folder').waitFor();
 
+    // Phones open a part from the list first
+    const openPart = async () => {
+      if (label === 'phone') await page.locator('[data-studio-open-part]').first().click();
+    };
+    await openPart();
+
     // A step row opens its editor inline; the note shows thinning folded in
     const firstRow = page.locator('[data-studio-step-toggle]').first();
     const before = (await recipe(id)).sections[0].steps[0];
@@ -108,6 +114,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
     assert.equal(await page.getByText('In stock', { exact: true }).count(), 0);
 
     // Back closes the recipe and returns to the list
+    if (label === 'phone') await page.locator('[data-studio-close-sheet]').click();
     await page.locator('#studio-back').click();
     await page.locator('#studio-back').waitFor({ state: 'detached' });
     await page.locator(`[data-select-recipe="${id}"]`).waitFor();
@@ -117,7 +124,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   });
 }
 
-for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
+for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }]]) {
   test(`recipe parts reorder from the part menu (${label})`, async () => {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
@@ -157,9 +164,9 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
       .find(r => r.id === rid).sections[0].partName === want, [id, start[last]]);
     await page.waitForFunction(want => document.querySelector('[data-studio-sec-name="0"]')?.value === want, start[last]);
 
-    // Grip drag only on desktop
+    // Dragging the grip
     const grips = page.locator('[data-studio-sec-grip]:visible');
-    if (label === 'desktop') {
+    {
       assert.equal(await grips.count(), start.length);
       const before = await partNames(id);
       // Collapse so every part fits on screen, then drop on the lower half of the third part
@@ -172,14 +179,90 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
         .find(r => r.id === rid).sections[2]?.partName === want, [id, before[0]]);
       const after = await partNames(id);
       assert.deepEqual(after.slice(0, 3), [before[1], before[2], before[0]]);
-    } else {
-      assert.equal(await grips.count(), 0);
     }
 
     assert.deepEqual(errors, []);
     await context.close();
   });
 }
+
+test('phone: drag parts and steps by their grips; a part edits in a sheet', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(APP_URL + '?welcome=0');
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  const sections = rid => page.evaluate(id => JSON.parse(JSON.stringify(window.__modules['src/state/store.js'].store.state.recipes
+    .find(r => r.id === id).sections)), rid);
+  const touch = await context.newCDPSession(page);
+  const send = (type, x, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  // Drag a grip to just past the middle of another row, by finger.
+  const drag = async (grip, target) => {
+    await grip.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    const from = await grip.boundingBox();
+    const to = await target.boundingBox();
+    const x = from.x + from.width / 2, y = from.y + from.height / 2;
+    const end = to.y + to.height / 2 + (to.y > from.y ? 8 : -8);
+    await send('touchStart', x, y);
+    for (let i = 1; i <= 10; i++) await send('touchMove', x, y + (end - y) * i / 10);
+    await send('touchEnd');
+  };
+
+  await page.locator('[data-nav-tab="recipes"]:visible').first().click();
+  const id = await page.evaluate(() => window.__modules['src/state/store.js'].store.state.recipes
+    .find(r => r.sections.length >= 3 && r.sections[0].steps.length >= 2).id);
+  await page.locator(`[data-select-recipe="${id}"]`).click();
+  await page.locator('.rec-plist').waitFor();
+  const start = await sections(id);
+  assert.equal(await page.locator('.rec-prow').count(), start.length);
+  assert.equal(await page.locator('[data-studio-move-sec], #studio-toggle-all-secs, .rec-step-row').count(), 0);
+
+  await drag(page.locator('[data-studio-part-grip]').first(), page.locator('.rec-prow').nth(1));
+  await page.waitForFunction(([rid, want]) => window.__modules['src/state/store.js'].store.state.recipes
+    .find(r => r.id === rid).sections[1].id === want, [id, start[0].id]);
+  assert.equal(await page.locator('.rec-prow.dragging, .rec-prow[style*="transform"]').count(), 0);
+
+  // The arrow keys move a part too, and focus follows it
+  await page.locator('[data-studio-part-grip]').nth(1).press('ArrowUp');
+  await page.waitForFunction(([rid, want]) => window.__modules['src/state/store.js'].store.state.recipes
+    .find(r => r.id === rid).sections[0].id === want, [id, start[0].id]);
+  assert.equal(await page.evaluate(() => document.activeElement.closest('[data-sec-id]')?.dataset.secId), start[0].id);
+
+  // Open a part, reorder its steps, and check there are no Up/Down buttons
+  await page.locator(`[data-studio-open-part="${start[0].id}"]`).click();
+  await page.locator('.rec-sheet').waitFor();
+  await drag(page.locator('[data-studio-step-grip]').first(), page.locator('.rec-sheet .rec-step').nth(1));
+  await page.waitForFunction(([rid, want]) => window.__modules['src/state/store.js'].store.state.recipes
+    .find(r => r.id === rid).sections[0].steps[1].id === want, [id, start[0].steps[0].id]);
+  await page.locator('[data-studio-step-toggle]').first().click();
+  assert.equal(await page.locator('[data-studio-move]').count(), 0);
+
+  // Expand all opens every step in the part; Collapse all closes them
+  const all = page.locator('[data-studio-toggle-steps]');
+  await page.locator('[data-studio-step-toggle]').first().click();
+  assert.equal(await all.textContent(), 'Expand all');
+  await all.click();
+  assert.equal(await page.locator('.rec-sheet .rec-step.open').count(), start[0].steps.length);
+  assert.equal(await all.textContent(), 'Collapse all');
+  await all.click();
+  assert.equal(await page.locator('.rec-sheet .rec-step.open').count(), 0);
+
+  // Renaming, then closing, shows the new name in the list
+  await page.locator('.rec-sheet [data-studio-sec-name]').fill('Shoulder trim');
+  await page.locator('[data-studio-close-sheet]').click();
+  await page.locator('.rec-sheet').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.rec-prow-name').first().textContent(), 'Shoulder trim');
+
+  // A new part opens its sheet; removing it returns to the list
+  await page.locator('#studio-add-sec').click();
+  await page.locator('.rec-sheet').waitFor();
+  await page.locator('.rec-del-part').click();
+  await page.locator('.rec-sheet').waitFor({ state: 'detached' });
+  assert.equal((await sections(id)).length, start.length);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
 
 test('Technique dropdowns in a recipe card include Primer and save it on a step', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -217,3 +300,26 @@ test('Technique dropdowns in a recipe card include Primer and save it on a step'
 });
 
 
+
+test('phone: Undo sits beside Close on the task and part slide-up cards', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(APP_URL + '?welcome=0');
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  const gap = async (undo, close) => {
+    const [u, c] = [await page.locator(undo).boundingBox(), await page.locator(close).boundingBox()];
+    return c.x - (u.x + u.width);
+  };
+  await page.evaluate(() => {
+    const { store } = window.__modules['src/state/store.js'];
+    window.__modules['src/views/catalogView.js'].openJobModal(store.state.jobs[0].id);
+  });
+  assert.ok(await gap('#modal-undo', '#modal-close') <= 8);
+  await page.locator('#modal-close').click();
+
+  await page.locator('[data-nav-tab="recipes"]:visible').first().click();
+  await page.locator('[data-select-recipe]').first().click();
+  await page.locator('[data-studio-open-part]').first().click();
+  assert.ok(await gap('.rec-sheet [data-undo]', '[data-studio-close-sheet]') <= 8);
+  await context.close();
+});

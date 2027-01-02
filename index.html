@@ -432,8 +432,8 @@ input[type="range"] { accent-color: var(--accent); }
 @keyframes sheetIn { from { transform: translateY(18px); opacity: 0; } }
 @keyframes drawerIn { from { transform: translateX(28px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .modal-panel { animation: none !important; } }
-.modal-header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 12px 8px 20px; border-bottom: 1px solid var(--line); }
-.modal-title { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.modal-header { flex: none; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 8px 12px 8px 20px; border-bottom: 1px solid var(--line); }
+.modal-title { min-width: 0; margin-right: auto; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 @media (min-width: 640px) {
@@ -675,38 +675,12 @@ button.resume-title:hover { color: var(--accent-text); }
 .jm-timer { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .jm-clock { font-size: 44px; font-weight: 720; letter-spacing: -0.02em; line-height: 1.15; }
 .jm-timer-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.jm-log-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
-.jm-log-form .jm-log-note { grid-column: 1 / -1; grid-row: 2; }
-.jm-log-form .btn { grid-column: 3; grid-row: 1; }
-@media (min-width: 640px) {
-  .jm-log-form { grid-template-columns: 100px 100px 1fr auto; }
-  .jm-log-form .jm-log-note { grid-column: 3; grid-row: 1; }
-  .jm-log-form .btn { grid-column: 4; }
-}
+.jm-add-time { width: 100%; }
 .jm-log { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 6px 0; }
 .jm-log > strong { flex: none; min-width: 68px; text-align: right; }
-.jm-log .task-text, .jm-sample .task-text { flex: 1; min-width: 0; }
+.jm-log .task-text { flex: 1; min-width: 0; }
 .jm-log-text { overflow-wrap: anywhere; font-weight: 600; }
 .jm-log-steps { overflow-wrap: anywhere; font-size: 14px; color: var(--text-secondary); }
-.jm-pick { grid-column: 1 / -1; min-width: 0; }
-.jm-pick > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 15px; }
-.jm-pick > summary .ico { width: 15px; height: 15px; transition: transform 0.15s; }
-.jm-pick[open] > summary .ico { transform: rotate(90deg); }
-.jm-pick-list { max-height: min(320px, 40vh); overflow-y: auto; border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 4px 12px; }
-.jm-pick-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; min-width: 0; }
-.jm-pick-list input { flex: none; }
-.jm-pick-list .swatch-box { flex: none; width: 18px; height: 18px; }
-.jm-pick-list span:last-child { overflow-wrap: anywhere; min-width: 0; }
-.jm-pick-part { font-weight: 600; }
-.jm-pick-step { padding-left: 24px; }
-.jm-pick > .sub, .jm-pick-edit > .sub { margin-bottom: 6px; }
-.jm-pick-edit { display: flex; flex-direction: column; gap: 8px; padding: 0 0 10px; }
-.jm-pick-edit-btns { display: flex; justify-content: flex-end; gap: 8px; }
-.jm-sample { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 60px; padding: 8px 0; }
-.jm-sample .task-text { flex-basis: 220px; }
-.jm-sample.excluded .task-text { opacity: 0.55; text-decoration: line-through; }
-.jm-sample-btns { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-.jm-sample-btns .input { width: 90px; }
 
 .jm-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .jm-wide { grid-column: 1 / -1; }
@@ -860,7 +834,7 @@ button.resume-title:hover { color: var(--accent-text); }
 .nj-title::placeholder { font-weight: 500; }
 
 /* Two-line rows in these sheets. */
-.jm-log .task-text, .jm-sample .task-text, .st-sample .task-text, .st-match .task-text { display: flex; flex-direction: column; }
+.jm-log .task-text, .st-sample .task-text, .st-match .task-text { display: flex; flex-direction: column; }
 .pk-row .task-sub { white-space: normal; }
 .pk .tk-sticky .tk-left { padding: 0 6px; }
 /* ==========================================================================
@@ -1006,6 +980,24 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 }
 
 /* End this session */
+.tpick { display: flex; flex-direction: column; gap: 14px; }
+.tpick-time { display: flex; align-items: flex-start; justify-content: center; gap: 10px; }
+.tpick-time label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; color: var(--text-secondary); }
+.tpick-time .input { width: 84px; height: 60px; font-size: 30px; text-align: center; }
+.tpick-btn { width: 52px; min-width: 52px; height: 60px; padding: 0; font-size: 24px; }
+.tpick-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tsplit-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.tsplit-list li { display: flex; align-items: center; gap: 6px; min-height: 58px; border-bottom: 1px solid var(--border-subtle); }
+.tsplit-part { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; overflow-wrap: anywhere; }
+.tsplit-part input { width: 22px; height: 22px; flex: none; }
+.tsplit-part .swatch-box { width: 20px; height: 20px; flex: none; }
+.tsplit-btn { width: 44px; min-width: 44px; height: 44px; padding: 0; font-size: 20px; }
+.tsplit-min { min-width: 58px; text-align: center; white-space: nowrap; }
+.tsplit-min.off { opacity: 0.5; }
+.tsplit-bar { display: flex; height: 10px; margin: 14px 0; border-radius: 5px; overflow: hidden; background: var(--border-subtle); }
+.tsplit-bar span { flex-basis: 0; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.tsplit-actions { display: flex; flex-direction: column; gap: 10px; }
+
 .desk-end-backdrop { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 6, 10, 0.72); }
 .desk-end-card { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; padding: 22px; border-radius: 22px; background: var(--bg-surface); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-lg); }
 .desk-end-card h3 { font-size: 20px; font-weight: 720; letter-spacing: -0.015em; }
@@ -1209,6 +1201,35 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
   .rec-part-name { flex: 1 1 0; }
   .rec-part-dots { order: 5; flex-basis: 100%; max-width: none; justify-content: flex-start; padding-left: 38px; }
 }
+
+/* Phones: parts as a list to drag, and one part in a slide-up sheet */
+@media (max-width: 899px) {
+  .rec-parts.is-list { gap: 0; }
+  .rec-plist { display: flex; flex-direction: column; }
+  .rec-drag { flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; color: var(--text-muted); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .rec-prow { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+  .rec-prow-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 2px; text-align: left; color: inherit; }
+  .rec-prow-open > .ico { flex: none; color: var(--text-muted); }
+  .rec-prow-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .rec-prow-name { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  .rec-prow.dragging, .rec-step.dragging { position: relative; z-index: 1; background: var(--bg-elevated); border-radius: var(--radius-md); box-shadow: 0 0 0 2px var(--accent); }
+  .rec-sheet-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; background: rgba(4, 6, 10, 0.66); padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+  .rec-sheet { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--bg-surface); border-radius: 22px 22px 0 0; box-shadow: var(--shadow-lg); overflow: hidden; }
+  .rec-sheet-backdrop.entering .rec-sheet { animation: sheetIn 0.2s ease-out; }
+  .rec-sheet-hdr { flex: none; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 8px 12px 8px 14px; border-bottom: 1px solid var(--line); }
+  .rec-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: 0; padding: 8px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .rec-sheet-tools { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .rec-sheet-tools > .link-btn { flex: none; margin-left: auto; min-height: 44px; }
+  .rec-sheet-body .rec-part-dots { order: 0; flex: 1; min-width: 0; max-width: none; justify-content: flex-start; padding-left: 0; }
+  .rec-sheet-body .rec-step { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .rec-sheet-body .rec-step-grip { margin-left: -10px; width: 36px; min-height: 72px; }
+  .rec-sheet-body .rec-step-row { flex: 1; width: auto; min-width: 0; }
+  .rec-sheet-body .rec-step-edit { flex-basis: 100%; min-width: 0; }
+  .rec-sheet-body .rec-step.open:not(.dragging) { background: transparent; border-radius: 0; }
+  .rec-del-part { margin-top: 24px; }
+  body:has(#view-recipes:not(.hidden) .rec-sheet-backdrop) { overflow: hidden; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) { .rec-sheet-backdrop.entering .rec-sheet { animation: none; } }
 
 /* ---------- Rows used by the recipe sheets ---------- */
 .rec-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 2px; text-align: left; color: var(--text-primary); }
@@ -1709,14 +1730,17 @@ body.ra-open { overflow: hidden; }
 @media (max-width: 700px) { .bl-slots { grid-template-columns: 1fr; } }
 
 /* ---------- Mix Finder ---------- */
-.mf-target-swatch { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 150px; padding: 16px 18px; border-radius: var(--radius-lg); cursor: pointer; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
+.mf-target-swatch { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 96px; padding: 12px 16px; border-radius: var(--radius-lg); cursor: pointer; box-shadow: inset 0 0 0 1px var(--swatch-edge); }
 .mf-target-swatch:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mf-target-swatch input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
-.mf-target-label { font-size: 22px; font-weight: 720; letter-spacing: -0.015em; line-height: 1.2; }
+.mf-target-label { font-size: 19px; font-weight: 720; letter-spacing: -0.015em; line-height: 1.2; }
 .mf-target-label:empty::before { content: 'Target color'; }
 .mf-target-hex { font-size: 14px; }
 .mf-sources { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .mf-src { padding: 0 8px; }
+.mf-picker { position: relative; }
+.mf-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mf-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
 .mf-src.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
 @media (max-width: 560px) { .mf-src { flex-direction: column; gap: 3px; min-height: 60px; padding: 6px 2px; font-size: 13px; } }
 .mf-hex-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
@@ -1741,8 +1765,8 @@ body.ra-open { overflow: hidden; }
 .mf-results-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; }
 .mf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 30px 24px; align-items: start; }
 .mf-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.mf-compare { display: flex; height: 112px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 0 1px var(--swatch-edge); }
-.mf-compare > div { flex: 1; display: flex; align-items: flex-end; padding: 10px 14px; font-size: 13.5px; font-weight: 650; }
+.mf-compare { display: flex; height: 72px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 0 1px var(--swatch-edge); }
+.mf-compare > div { flex: 1; display: flex; align-items: flex-end; padding: 8px 12px; font-size: 13.5px; font-weight: 650; }
 .mf-compare > div:last-child { justify-content: flex-end; }
 .mf-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .mf-ratio { font-size: 20px; font-weight: 720; letter-spacing: -0.01em; }
@@ -9565,7 +9589,8 @@ function findMixRecipes(targetHex, paints, opts = {}) {
     if (redundant) continue;
     picked.push(st);
   }
-  picked.sort((a, b) => a.score - b.score);
+  // The shortlist is chosen by score (which favors simple mixes), then shown best match first.
+  picked.sort((a, b) => a.dE - b.dE || a.score - b.score);
 
   const recipes = picked.map(st => {
     let g = 0;
@@ -12343,11 +12368,11 @@ function migrateStateToV2(raw) {
       if (tl.startedAt && Number.isFinite(Number(tl.startedAt))) rec.startedAt = Number(tl.startedAt);
       if (tl.endedAt && Number.isFinite(Number(tl.endedAt))) rec.endedAt = Number(tl.endedAt);
       if (Array.isArray(tl.pauses) && tl.pauses.length) rec.pauses = normalizePauses(tl.pauses);
-      // The parts and steps a hand-added time covered. Names are kept too, so the log still reads if the recipe changes.
+      // The parts and steps a time covered. Names are kept too, so the log still reads if the recipe changes.
       delete rec.parts;
       delete rec.steps;
       const parts = (Array.isArray(tl.parts) ? tl.parts : []).filter(p => p && p.key)
-        .map(p => ({ key: String(p.key), name: String(p.name || '') }));
+        .map(p => ({ key: String(p.key), name: String(p.name || ''), ...(Number(p.minutes) > 0 ? { minutes: Number(p.minutes) } : {}) }));
       if (parts.length) rec.parts = parts;
       const steps = (Array.isArray(tl.steps) ? tl.steps : []).filter(st => st && st.key)
         .map(st => ({ key: String(st.key), part: String(st.part || ''), label: String(st.label || ''), technique: String(st.technique || '') }));
@@ -12981,17 +13006,6 @@ function attachTimeLogToSessionSamples(job, sessionStartedAt, timeLogId) {
   }
 }
 
-function formatStepMin(min) {
-  const n = Number(min) || 0;
-  if (n <= 0) return '0m';
-  if (n >= 60) {
-    const h = Math.floor(n / 60);
-    const rem = Math.round(n % 60);
-    return rem ? `${h}h ${rem}m` : `${h}h`;
-  }
-  return n < 10 ? `${round1(n)}m` : `${Math.round(n)}m`;
-}
-
 return {
   activeElapsedMs,
   median,
@@ -13002,7 +13016,6 @@ return {
   recordStepCompletion,
   stepClockMs,
   attachTimeLogToSessionSamples,
-  formatStepMin,
   stepPaintIds
 };
 })();
@@ -15569,6 +15582,7 @@ async function finishQuickSession(reason = 'manual', endedAt = Date.now()) {
   if (store.deskState?.open) await __modules['src/views/deskMode.js']?.closeDeskMode?.();
   store.navigate?.('catalog');
   store.notify();
+  if (!plan.run) await __modules['src/views/timeSplit.js'].askTimeSplit(plan.startedAt || end);
   const title = reason === 'timeup' ? 'Time\u2019s up' : 'Session ended';
   const body = `Logged ${formatMinutes(minutes)} on ${where}. ${stepsDone} step${stepsDone === 1 ? '' : 's'} done.`;
   if (reason === 'timeup') announceTimer(title, body, 'success');
@@ -18291,7 +18305,7 @@ function openMixFinder(opts = {}) {
             <span id="mf-target-hex" class="mono mf-target-hex"></span>
           </label>
           <div class="mf-sources">
-            <button type="button" class="btn btn-secondary mf-src" id="mf-picker">${icon('palette')}<span>Picker</span></button>
+            <label class="btn btn-secondary mf-src mf-picker">${icon('palette')}<span>Picker</span><input type="color" id="mf-picker" value="${esc(s.hex.toLowerCase())}" aria-label="Open the color picker" /></label>
             <button type="button" class="btn btn-secondary mf-src" data-mf-source="paint">${icon('drop')}<span>Any paint</span></button>
             <button type="button" class="btn btn-secondary mf-src" data-mf-source="photo">${icon('image')}<span>Photo</span></button>
             ${hasEyeDropper ? `<button type="button" class="btn btn-secondary mf-src" id="mf-eyedropper">${icon('dropper')}<span>Screen</span></button>` : ''}
@@ -18327,10 +18341,12 @@ function openMixFinder(opts = {}) {
         </div>
       </div>`;
 
-    const colorIn = body.querySelector('#mf-color');
-    colorIn.addEventListener('input', e => setTarget(e.target.value, '', { fromPicker: true }));
-    colorIn.addEventListener('change', e => setTarget(e.target.value, '', { fromPicker: true }));
-    body.querySelector('#mf-picker').addEventListener('click', () => colorIn.click());
+    // The swatch and the Picker button each hold their own color input, so the tap lands
+    // on it directly: iPhone Safari won't open one from a script's click().
+    body.querySelectorAll('input[type="color"]').forEach(colorIn => {
+      colorIn.addEventListener('input', e => setTarget(e.target.value, '', { fromPicker: true }));
+      colorIn.addEventListener('change', e => setTarget(e.target.value, '', { fromPicker: true }));
+    });
     const hexIn = body.querySelector('#mf-hex');
     hexIn.addEventListener('input', e => {
       const v = e.target.value.trim();
@@ -18385,7 +18401,8 @@ function openMixFinder(opts = {}) {
     sw.style.background = s.hex;
     sw.style.color = inkOn(s.hex);
     r.querySelector('#mf-target-hex').textContent = s.hex;
-    if (!how.fromPicker) r.querySelector('#mf-color').value = s.hex.toLowerCase();
+    const value = s.hex.toLowerCase();
+    r.querySelectorAll('input[type="color"]').forEach(i => { if (i.value !== value) i.value = value; });
     if (!how.fromHex && document.activeElement !== r.querySelector('#mf-hex')) r.querySelector('#mf-hex').value = s.hex;
     r.querySelector('#mf-target-label').textContent = s.label;
   }
@@ -18608,7 +18625,7 @@ function openMixFinder(opts = {}) {
         </div>
         ${rec.notes.map(n => `<p class="sub">${esc(n)}</p>`).join('')}
         <div class="mf-save-row">
-          <button type="button" class="btn btn-sm btn-ghost" data-mf-save="${i}">${s.saveIdx === i ? 'Cancel' : `${icon('bookmark')}Save as recipe`}</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-mf-save="${i}">${s.saveIdx === i ? 'Cancel' : `${icon('bookmark')}Save to recipe`}</button>
         </div>
         ${s.saveIdx === i ? saveFormHtml() : ''}
       </div>`;
@@ -18999,6 +19016,291 @@ function openSessionPrepModal(jobId, opts = {}) {
 
 
 return { swapPaintInJob, openSessionPrepModal };
+})();
+// --- Module: src/views/timeSplit.js ---
+__modules['src/views/timeSplit.js'] = (function () {
+// ==========================================================================
+// Where did the time go? Tick the parts painted and move minutes between them.
+// Used after a task session (the log is already saved with its total, so
+// skipping loses nothing), when adding time by hand, and to change a log.
+// ==========================================================================
+const { store, esc, icon, formatMinutes, showModal, closeModal } = __modules['src/state/store.js'];
+const { uid } = __modules['src/db/storage.js'];
+
+// Even shares in fives where there is room, adding up to the exact total.
+function evenSplit(total, count) {
+  const unit = total >= 5 * count ? 5 : 1;
+  const base = Math.floor(total / count / unit) * unit;
+  let left = total - base * count;
+  return Array.from({ length: count }, () => {
+    const extra = Math.min(unit, left);
+    left -= extra;
+    return base + extra;
+  });
+}
+
+// Move one step of time to (+1) or from (-1) a part. The other side is the
+// ticked part left alone the longest, so a number just set stays put.
+// Every ticked part keeps at least a minute.
+function nudge(mins, touched, key, dir, total) {
+  const step = total >= 10 ? 5 : 1;
+  const others = [...mins.keys()].filter(k => k !== key && (dir < 0 || mins.get(k) > 1));
+  if (!others.length || (dir < 0 && mins.get(key) <= 1)) return false;
+  others.sort((a, b) => (touched.get(a) || 0) - (touched.get(b) || 0) || (mins.get(b) - mins.get(a)) * dir);
+  const other = others[0];
+  const moved = Math.min(step, mins.get(dir > 0 ? other : key) - 1);
+  mins.set(key, mins.get(key) + dir * moved);
+  mins.set(other, mins.get(other) - dir * moved);
+  touched.set(key, Math.max(0, ...touched.values()) + 1);
+  return true;
+}
+
+// This session's timer logs on a task that have no parts yet, oldest first.
+const sessionLogs = (job, since) => (job.timeLogs || [])
+  .filter(l => l.source === 'timer' && !l.parts?.length && l.startedAt >= since - 2000)
+  .sort((a, b) => a.startedAt - b.startedAt);
+
+function partsOf(job) {
+  const parts = new Map();
+  for (const s of store.getFlattenedJobSteps(job)) {
+    if (!parts.has(s.sectionId)) parts.set(s.sectionId, { key: s.sectionId, name: s.partName || 'Part', recipe: s.recipeName, hex: s.info.swatchHex, steps: [] });
+    parts.get(s.sectionId).steps.push(s.stepKey);
+  }
+  return [...parts.values()];
+}
+
+// Writes the shares onto the logs. A task visited twice has two logs, so the
+// parts fill them in order and each log's parts add up to its own minutes.
+async function saveSplit(jobId, since, shares) {
+  const job = store.state.jobs.find(j => j.id === jobId);
+  if (!job) return;
+  const queue = shares.map(x => ({ ...x }));
+  for (const log of sessionLogs(job, since)) {
+    let room = log.minutes;
+    const parts = [];
+    while (room > 0 && queue.length) {
+      const take = Math.min(room, queue[0].minutes);
+      parts.push({ key: queue[0].key, name: queue[0].name, minutes: take });
+      room -= take;
+      queue[0].minutes -= take;
+      if (!queue[0].minutes) queue.shift();
+    }
+    if (parts.length) log.parts = parts;
+  }
+  store.nameUndo('Split time by part');
+  job.updatedAt = Date.now();
+  await store.persist();
+  store.notify();
+}
+
+// Ask about every task painted since `since`, one after another. `then` runs
+// when there is nothing (left) to ask.
+async function askTimeSplit(since, { then } = {}) {
+  const tasks = [];
+  for (const job of store.state.jobs) {
+    const logs = sessionLogs(job, since);
+    if (!logs.length) continue;
+    const parts = partsOf(job);
+    const total = logs.reduce((n, l) => n + l.minutes, 0);
+    const task = { id: job.id, title: job.title, parts, total, at: logs[0].startedAt };
+    // One part: there is nothing to ask.
+    if (parts.length === 1) await saveSplit(job.id, since, [{ key: parts[0].key, name: parts[0].name, minutes: total }]);
+    else if (parts.length) tasks.push(task);
+  }
+  tasks.sort((a, b) => a.at - b.at);
+  if (!tasks.length) { then?.(); return; }
+  showTask(tasks, 0, since, then);
+}
+
+// The split screen itself. `start` is the parts ticked on opening: a list of
+// keys to share evenly, or a Map of key to minutes already set.
+function showSplit({ parts, total, intro, start = [], onSave, onSkip, skipLabel, onBack, onClose }) {
+  let mins = new Map();
+  let touched = new Map();
+  const share = keys => {
+    const values = evenSplit(total, keys.length || 1);
+    mins = new Map(parts.filter(p => keys.includes(p.key)).map((p, i) => [p.key, values[i]]));
+    touched = new Map();
+  };
+  if (start instanceof Map) mins = new Map(start);
+  else share(start.slice(0, total));
+
+  // Closing the window is not the same as skipping: see each caller.
+  showModal(`Where did ${formatMinutes(total)} go?`, '<div class="tsplit" id="tsplit"></div>', { onClose });
+  const root = document.getElementById('tsplit');
+  const names = parts.map(p => p.name);
+
+  const draw = focus => {
+    root.innerHTML = `
+      <p class="sub">${esc(intro)} Tick what you painted and the time splits evenly.</p>
+      <ul class="tsplit-list">${parts.map((p, i) => {
+        const on = mins.has(p.key);
+        const label = names.indexOf(p.name) !== names.lastIndexOf(p.name) ? `${p.name} (${p.recipe})` : p.name;
+        const btn = (dir, sign, word) => `<button type="button" class="btn btn-secondary tsplit-btn" data-nudge="${dir}" data-i="${i}" aria-label="${word} time on ${esc(label)}" ${mins.size < 2 ? 'disabled' : ''}>${sign}</button>`;
+        return `<li>
+          <label class="tsplit-part">
+            <input type="checkbox" data-i="${i}" ${on ? 'checked' : ''} ${!on && mins.size >= total ? 'disabled' : ''} />
+            <span class="swatch-box" style="background:${esc(p.hex)}"></span>
+            <span>${esc(label)}</span>
+          </label>
+          ${on ? `${btn(-1, '&minus;', 'Less')}<span class="tsplit-min num">${formatMinutes(mins.get(p.key))}</span>${btn(1, '+', 'More')}`
+            : '<span class="tsplit-min num off">0m</span>'}
+        </li>`;
+      }).join('')}</ul>
+      <div class="tsplit-bar" aria-hidden="true">${parts.filter(p => mins.has(p.key)).map(p => `<span style="flex-grow:${mins.get(p.key)}; background:${esc(p.hex)}"></span>`).join('')}</div>
+      <div class="tsplit-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="tsplit-save" ${mins.size ? '' : 'disabled'}>${icon('check')}Save time</button>
+        ${onSkip ? `<button type="button" class="btn btn-secondary" id="tsplit-skip">${esc(skipLabel)}</button>` : ''}
+        ${onBack ? '<button type="button" class="btn btn-ghost" id="tsplit-back">Back</button>' : ''}
+      </div>`;
+    if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
+    root.querySelectorAll('input[type="checkbox"]').forEach(box => box.addEventListener('change', () => {
+      const key = parts[box.dataset.i].key;
+      share(box.checked ? [...mins.keys(), key] : [...mins.keys()].filter(k => k !== key));
+      draw(`input[data-i="${box.dataset.i}"]`);
+    }));
+    root.querySelectorAll('[data-nudge]').forEach(b => b.addEventListener('click', () => {
+      if (nudge(mins, touched, parts[b.dataset.i].key, Number(b.dataset.nudge), total)) draw(`[data-nudge="${b.dataset.nudge}"][data-i="${b.dataset.i}"]`);
+    }));
+    root.querySelector('#tsplit-back')?.addEventListener('click', onBack);
+    // A second tap while saving would skip the next task or log the time twice.
+    const once = (id, run) => root.querySelector(id)?.addEventListener('click', () => {
+      root.querySelectorAll('.tsplit-actions button').forEach(b => { b.disabled = true; });
+      run();
+    });
+    once('#tsplit-skip', () => onSkip());
+    once('#tsplit-save', () => onSave(parts.filter(p => mins.has(p.key)).map(p => ({ key: p.key, name: p.name, minutes: mins.get(p.key) }))));
+  };
+  draw();
+}
+
+function showTask(tasks, at, since, then) {
+  const task = tasks[at];
+  const job = store.state.jobs.find(j => j.id === task.id);
+  const end = () => { if (then) then(); else closeModal(); };
+  const next = () => {
+    if (at + 1 < tasks.length) showTask(tasks, at + 1, since, then);
+    else end();
+  };
+  showSplit({
+    parts: task.parts,
+    total: task.total,
+    intro: `${task.title}${tasks.length > 1 ? `, task ${at + 1} of ${tasks.length}` : ''}.`,
+    start: task.parts.filter(p => p.steps.some(k => job?.stepDoneAt?.[k] >= since)).map(p => p.key),
+    onSave: async shares => { await saveSplit(task.id, since, shares); next(); },
+    onSkip: next,
+    skipLabel: 'Skip, just log the total',
+    // Closing the window skips every task still to be asked about.
+    onClose: end
+  });
+}
+
+// ---- Adding time by hand: how long, then where it went
+
+const QUICK_TIMES = [15, 30, 45, 60, 90, 120];
+
+function askManualTime(jobId, { then, minutes = 0, note = '' } = {}) {
+  const job = store.state.jobs.find(j => j.id === jobId);
+  if (!job) return;
+  const parts = partsOf(job);
+  const done = () => { if (then) then(); else closeModal(); };
+  showModal('How long did you paint?', `
+    <form class="tpick" id="tpick">
+      <div class="tpick-time">
+        <button type="button" class="btn btn-secondary tpick-btn" data-step="-5" aria-label="5 minutes less">&minus;</button>
+        <label><input class="input num" id="tpick-h" type="number" min="0" inputmode="numeric" placeholder="0" /><span>hours</span></label>
+        <label><input class="input num" id="tpick-m" type="number" min="0" inputmode="numeric" placeholder="0" /><span>minutes</span></label>
+        <button type="button" class="btn btn-secondary tpick-btn" data-step="5" aria-label="5 minutes more">+</button>
+      </div>
+      <div class="tpick-quick">${QUICK_TIMES.map(m => `<button type="button" class="btn btn-secondary" data-set="${m}">${formatMinutes(m)}</button>`).join('')}</div>
+      <input class="input" id="tpick-note" placeholder="Note, such as glazed the sword" aria-label="Session note" />
+      <button type="submit" class="btn btn-primary btn-lg" id="tpick-next">${parts.length > 1 ? 'Next' : 'Log time'}</button>
+    </form>`, { onClose: done });
+  const $ = id => document.getElementById(id);
+  $('tpick-note').value = note;
+  const total = () => Math.max(0, Math.round((Number($('tpick-h').value) || 0) * 60 + (Number($('tpick-m').value) || 0)));
+  const set = n => {
+    $('tpick-h').value = n >= 60 ? Math.floor(n / 60) : '';
+    $('tpick-m').value = n % 60 || (n ? 0 : '');
+    check();
+  };
+  const check = () => { $('tpick-next').disabled = !total(); };
+  set(minutes);
+  $('tpick').addEventListener('input', check);
+  $('tpick').querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => set(Math.max(0, total() + Number(b.dataset.step)))));
+  $('tpick').querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => set(Number(b.dataset.set))));
+  $('tpick').addEventListener('submit', e => {
+    e.preventDefault();
+    const mins = total();
+    const text = $('tpick-note').value.trim();
+    if (!mins) return;
+    const add = async shares => {
+      $('tpick-next')?.setAttribute('disabled', '');
+      const target = store.state.jobs.find(j => j.id === jobId);
+      if (target) {
+        const log = { id: uid('tl'), minutes: mins, date: new Date().toISOString().slice(0, 10), source: 'manual', note: text };
+        if (shares?.length) log.parts = shares;
+        target.timeLogs = target.timeLogs || [];
+        target.timeLogs.unshift(log);
+        store.nameUndo('Logged time');
+        target.updatedAt = Date.now();
+        await store.persist();
+        store.notify();
+      }
+      done();
+    };
+    // Nothing to split with one part or none.
+    if (parts.length < 2) return void add(parts.length ? [{ key: parts[0].key, name: parts[0].name, minutes: mins }] : null);
+    showSplit({
+      parts,
+      total: mins,
+      intro: `${job.title}.`,
+      onSave: add,
+      onSkip: () => add(null),
+      skipLabel: 'Skip, just log the total',
+      onBack: () => askManualTime(jobId, { then, minutes: mins, note: text }),
+      // Closing here adds nothing.
+      onClose: done
+    });
+  });
+}
+
+// ---- Changing how a logged time is split
+
+function editSplit(jobId, logId, { then } = {}) {
+  const job = store.state.jobs.find(j => j.id === jobId);
+  const log = job?.timeLogs?.find(l => l.id === logId);
+  if (!log) return;
+  const parts = partsOf(job);
+  const known = new Set(parts.map(p => p.key));
+  const here = (log.parts || []).filter(p => known.has(p.key));
+  const timed = here.length && here.length === (log.parts || []).length && here.reduce((n, p) => n + (p.minutes || 0), 0) === log.minutes && here.every(p => p.minutes);
+  const done = () => { if (then) then(); else closeModal(); };
+  showSplit({
+    parts,
+    total: log.minutes,
+    intro: `${job.title}.`,
+    start: timed ? new Map(here.map(p => [p.key, p.minutes])) : here.map(p => p.key),
+    onSave: async shares => {
+      const target = store.state.jobs.find(j => j.id === jobId);
+      const entry = target?.timeLogs?.find(l => l.id === logId);
+      if (entry) {
+        entry.parts = shares;
+        store.nameUndo('Split time by part');
+        target.updatedAt = Date.now();
+        await store.persist();
+        store.notify();
+      }
+      done();
+    },
+    onSkip: done,
+    skipLabel: 'Cancel',
+    onClose: done
+  });
+}
+
+
+  return { askTimeSplit, askManualTime, editSplit, partsOf, evenSplit, nudge };
 })();
 // --- Module: src/views/deskMode.js ---
 __modules['src/views/deskMode.js'] = (function () {
@@ -19528,7 +19830,7 @@ async function renderDeskOverlay() {
   const startedDoneSet = new Set(quickPlan?.startedDone || []);
   const sessionStepsDone = quickPlan
     ? quickPlan.items.filter(it => isStepDone(it.jobId, it.stepKey) && !startedDoneSet.has(`${it.jobId}::${it.stepKey}`)).length
-    : doneStepsCount;
+    : store.state.jobs.reduce((n, j) => n + Object.values(j.stepDoneAt || {}).filter(at => activeTimer && at >= activeTimer.startedAt).length, 0);
   const now = Date.now();
 
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -19781,8 +20083,10 @@ async function renderDeskOverlay() {
     if (isQuickSessionRunning()) {
       await finishQuickSession('manual');
     } else {
-      if (store.state.activeTimer) await stopAndLogTimer();
+      const since = store.state.activeTimer?.startedAt;
+      if (since) await stopAndLogTimer();
       await closeDeskMode();
+      if (since) await __modules['src/views/timeSplit.js'].askTimeSplit(since);
     }
   });
   document.getElementById('desk-end-discard')?.addEventListener('click', async () => {
@@ -23575,7 +23879,8 @@ function buildTaskRecordData(job) {
     ...recipes.flatMap(r => r.sections.flatMap(sec => (sec.steps || []).flatMap(st => [st.paintId, ...(st.components || []).map(c => c.paintId)])))
   ]);
   // No photos: they would make the file large. recordNotes is left over from an earlier preview.
-  const { photos: _photos, recordNotes: _notes, ...task } = job;
+  // stepSamples were guesses at time per step; the parts on timeLogs replace them.
+  const { photos: _photos, recordNotes: _notes, stepSamples: _samples, ...task } = job;
   return {
     kind: 'squadbench_task_record_draft',
     exportedAt: new Date().toISOString(),
@@ -25585,7 +25890,7 @@ const { PAINT_TYPES, MASTER_PAINTS } = __modules['src/data/masterPaints.js'];
 const { PRESET_RECIPES } = __modules['src/data/presetRecipes.js'];
 const { normalizeHex, findClosestPaints, mixPaintsHex } = __modules['src/utils/color.js'];
 const { uid } = __modules['src/db/storage.js'];
-const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, notice, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon, ribbonHtml, tileHtml, jobColors } = __modules['src/state/store.js'];
+const { store, getJobStatusLabel, STOCK_LABELS, TECHNIQUES, esc, notice, showModal, closeModal, downloadFile, UI_ICONS, menuHtml, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, icon, ribbonHtml, tileHtml, jobColors, dragRow, updateUndoButtons } = __modules['src/state/store.js'];
 const { buildRecipeFromSpec, openConvertModal } = __modules['src/state/recipeTools.js'];
 const { openPhotoRecipeWizard } = __modules['src/views/photoRecipe.js'];
 const { wizardHtml, bindWizard } = __modules['src/views/recipeWizard.js'];
@@ -25597,6 +25902,8 @@ const studioCollapsedSecs = new Set();
 const studioOpenSteps = new Set();        // step ids whose editor is open inline
 const recipeGroupsCollapsed = new Set();  // folder ids folded shut in the list
 let studioDetailsOpen = false;            // folder / tags / notes panel
+let studioSheetSecId = null;              // phones: the part open in the slide-up sheet
+let sheetEntering = false;                // slide the sheet in once, not on every redraw
 const pickerPrefs = { brand: 'all', paintType: 'all', inStockOnly: false };
 
 // At this width an open recipe keeps the list beside it.
@@ -25604,6 +25911,27 @@ const wideQuery = window.matchMedia('(min-width: 1100px)');
 wideQuery.addEventListener?.('change', () => {
   if (store.activeTab === 'recipes' && studioSelectedId) renderRecipesView();
 });
+
+// Phones: parts are a list to drag into order, and one part opens in a sheet.
+const narrowQuery = window.matchMedia('(max-width: 899px)');
+narrowQuery.addEventListener?.('change', () => {
+  studioSheetSecId = null;
+  if (store.activeTab === 'recipes' && studioSelectedId) renderRecipesView();
+});
+// Escape closes the part sheet, unless something is open on top of it.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !studioSheetSecId || store.activeTab !== 'recipes') return;
+  if (!document.getElementById('modal-root').classList.contains('hidden') || document.getElementById('paint-picker-backdrop')) return;
+  if (e.target.matches?.('[data-qa-input]')) return;
+  closePartSheet();
+});
+function closePartSheet() {
+  const id = studioSheetSecId;
+  document.activeElement?.blur?.(); // saves a half-typed name or note first
+  studioSheetSecId = null;
+  renderRecipesView();
+  document.querySelector(`[data-studio-open-part="${CSS.escape(id || '')}"]`)?.focus({ preventScroll: true });
+}
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // Every step of a recipe in painting order, as ribbon segments.
@@ -25866,6 +26194,7 @@ function renderRecipesView() {
 
   // A re-render keeps the side list where it was, and the search box focused.
   const sideScroll = root.querySelector('.rec-side')?.scrollTop || 0;
+  const sheetScroll = sheetEntering ? 0 : root.querySelector('.rec-sheet-body')?.scrollTop || 0;
   const searchFocus = document.activeElement?.id === 'rec-search-in' ? document.activeElement.selectionStart : null;
 
   if (split) root.innerHTML = `<div class="rec-split"><aside class="rec-side" aria-label="Recipe list">${listPanel()}</aside>${pane()}</div>`;
@@ -25874,6 +26203,12 @@ function renderRecipesView() {
 
   const side = root.querySelector('.rec-side');
   if (side) side.scrollTop = sideScroll;
+  const sheetBody = root.querySelector('.rec-sheet-body');
+  if (sheetBody) {
+    sheetBody.scrollTop = sheetScroll;
+    updateUndoButtons();
+  }
+  sheetEntering = false;
 
   root.querySelectorAll('[data-rec-subtab]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -25991,6 +26326,7 @@ function bindListBody() {
     card.addEventListener('click', () => {
       studioSelectedId = card.dataset.selectRecipe;
       studioDetailsOpen = false;
+      studioSheetSecId = null;
       renderRecipesView();
       window.scrollTo({ top: 0 });
     });
@@ -26107,94 +26443,20 @@ function stepNoteText(st) {
   return [st.note, st.medium].map(s => String(s || '').trim()).filter(Boolean).join(', ');
 }
 
-// One recipe, opened from the list. Top to bottom: back + ⋯ menu, name,
-// summary line (Details holds folder/tags/notes), Apply to Job, then the parts.
-// Each step is a tappable row that opens its editor inline.
-function renderStudioEditorHtml(rec) {
+// A dot per step in a part; tapping one changes that step's paint.
+function partDotsHtml(sec, sIdx) {
+  const steps = sec.steps || [];
+  return steps.length ? `<span class="rec-part-dots">${steps.map((st, stIdx) => {
+    const info = store.resolveStepInfo(st);
+    return `<button type="button" data-studio-chip="${sIdx}:${stIdx}" class="rec-dot" title="Step ${stIdx + 1}: ${esc(info.label)} (tap to change paint)" aria-label="Step ${stIdx + 1}: ${esc(info.label)}. Change paint"><span style="background:${esc(info.swatchHex)};"></span></button>`;
+  }).join('')}</span>` : '';
+}
+
+// A part's steps and the box that adds one. narrow: steps are dragged into order.
+function renderPartBodyHtml(sec, sIdx, narrow) {
   const defaultPaintId = store.state.paints[0]?.id || '';
-  const secs = rec.sections || [];
-  const steps = recipeSteps(rec);
-  const out = outPaintCount(rec);
-  const metaBits = [plural(secs.length, 'part'), plural(steps.length, 'step')];
-  const used = store.state.jobs.filter(j => (j.appliedRecipeIds || []).includes(rec.id)).length;
-  if (used) metaBits.push(`used by ${plural(used, 'task')}`);
-  if (out) metaBits.push(`<span class="rec-meta-out">${plural(out, 'paint')} out</span>`);
-  const rid = esc(rec.id);
-  const moreItems = [
-    { label: 'Convert to My Paints', desc: 'Rewrite it with paints you own', attrs: `data-convert-recipe="${rid}"` },
-    { label: 'Clone recipe', attrs: `data-dup-recipe="${rid}"` },
-    { label: 'Print card', desc: 'Ink-friendly desk reference', attrs: `data-print-recipe="${rid}"` },
-    { label: 'Share', desc: 'Card image, PDF, link or .json file', attrs: `data-share-recipe="${rid}"` },
-    { sep: true },
-    { label: 'Delete recipe…', danger: true, attrs: `data-delete-recipe="${rid}"` }
-  ];
-  const allCollapsed = secs.length > 0 && secs.every(s => studioCollapsedSecs.has(s.id));
-
+  const steps = sec.steps || [];
   return `
-    <div class="rec-ed-top">
-      <button id="studio-back" type="button" class="link-btn rec-back">${icon('chevL')}Recipes</button>
-      <span class="rec-crumb">${esc(store.getFolderName(rec.folderId))}</span>
-      ${menuHtml({ items: moreItems, ariaLabel: 'Recipe actions', wrapId: 'studio-more' })}
-    </div>
-
-    <input id="studio-rec-name" value="${esc(rec.name)}" placeholder="Recipe name" aria-label="Recipe name" class="rec-ed-name" />
-
-    ${ribbonHtml(steps, { cls: 'rec-ed-ribbon', label: `${plural(steps.length, 'step')} in painting order` })}
-
-    <div class="rec-ed-meta">
-      <span class="sub">${metaBits.join(', ')}</span>
-      <button id="studio-details-toggle" type="button" class="link-btn" aria-expanded="${studioDetailsOpen}">Details${icon(studioDetailsOpen ? 'chevD' : 'chevR')}</button>
-    </div>
-    ${studioDetailsOpen ? `
-      <div class="rec-ed-details">
-        <label class="rec-field">Folder
-          <select id="studio-rec-folder" class="select">
-            ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${rec.folderId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
-          </select>
-        </label>
-        <label class="rec-field">Tags
-          <input id="studio-rec-tags" value="${esc((rec.tags || []).join(', '))}" placeholder="Comma separated" class="input" />
-        </label>
-        <label class="rec-field rec-field-wide">Notes
-          <input id="studio-rec-notes" value="${esc(rec.notes || '')}" placeholder="Primer, varnish, general notes" class="input" />
-        </label>
-      </div>
-    ` : ''}
-
-    ${renderRecipeSourceHtml(rec)}
-
-    <button type="button" data-apply-recipe-modal="${rid}" class="btn btn-primary btn-lg rec-apply">Apply to a task</button>
-
-    <div class="section-head rec-parts-hdr">
-      <h3 class="section-title">Parts</h3>
-      ${secs.length ? `<button id="studio-toggle-all-secs" type="button" class="link-btn">${allCollapsed ? 'Expand all' : 'Collapse all'}</button>` : ''}
-    </div>
-
-    <div id="studio-sections" class="rec-parts">
-      ${secs.map((sec, sIdx) => {
-        const isCollapsed = studioCollapsedSecs.has(sec.id);
-        const steps = sec.steps || [];
-        return `
-          <section class="rec-part" data-studio-sec-idx="${sIdx}">
-            <div class="rec-part-hdr">
-              ${secs.length > 1 ? `<span class="drag-handle rec-part-grip hide-xs" draggable="true" data-studio-sec-grip="${sIdx}" title="Drag to reorder parts" aria-hidden="true">${icon('grip')}</span>` : ''}
-              <button type="button" data-studio-toggle-sec="${esc(sec.id)}" class="rec-caret" aria-expanded="${!isCollapsed}" aria-label="${isCollapsed ? 'Expand' : 'Collapse'} ${esc(sec.partName)}">${icon(isCollapsed ? 'chevR' : 'chevD')}</button>
-              <input data-studio-sec-name="${sIdx}" value="${esc(sec.partName)}" placeholder="Part name (e.g. Armor)" aria-label="Part name" class="rec-part-name" />
-              ${steps.length ? `<span class="rec-part-dots">${steps.map((st, stIdx) => {
-                const info = store.resolveStepInfo(st);
-                return `<button type="button" data-studio-chip="${sIdx}:${stIdx}" class="rec-dot" title="Step ${stIdx + 1}: ${esc(info.label)} (tap to change paint)" aria-label="Step ${stIdx + 1}: ${esc(info.label)}. Change paint"><span style="background:${esc(info.swatchHex)};"></span></button>`;
-              }).join('')}</span>` : ''}
-              ${menuHtml({ items: [
-                ...(sIdx > 0 ? [{ label: 'Move part up', attrs: `data-studio-move-sec="${sIdx}:-1"` }] : []),
-                ...(sIdx < secs.length - 1 ? [{ label: 'Move part down', attrs: `data-studio-move-sec="${sIdx}:1"` }] : []),
-                ...(sIdx > 1 ? [{ label: 'Move to top', attrs: `data-studio-move-sec-to="${sIdx}:0"` }] : []),
-                ...(sIdx < secs.length - 2 ? [{ label: 'Move to bottom', attrs: `data-studio-move-sec-to="${sIdx}:${secs.length - 1}"` }] : []),
-                ...(secs.length > 1 ? [{ sep: true }] : []),
-                { label: 'Remove part', danger: true, attrs: `data-studio-del-sec="${sIdx}"` }
-              ], ariaLabel: `${sec.partName || 'Part'} actions` })}
-            </div>
-
-            ${!isCollapsed ? `
               <div class="rec-steps row-list">
                 ${steps.map((st, stIdx) => {
                   if (!st.components || !st.components.length) {
@@ -26209,7 +26471,8 @@ function renderStudioEditorHtml(rec) {
                     : info.label;
                   const note = stepNoteText(st);
                   return `
-                    <div class="rec-step${open ? ' open' : ''}">
+                    <div class="rec-step${open ? ' open' : ''}" data-step-id="${esc(st.id)}">
+                      ${narrow && steps.length > 1 ? `<button type="button" class="rec-drag rec-step-grip" data-studio-step-grip="${sIdx}" aria-label="Move step ${stIdx + 1}: drag, or press up and down arrows">${icon('grip')}</button>` : ''}
                       <button type="button" class="rec-step-row" data-studio-step-toggle="${esc(st.id)}" aria-expanded="${open}">
                         <span class="rec-step-n num">${stIdx + 1}</span>
                         <span class="rec-step-sw" style="background:${esc(info.swatchHex)};" aria-hidden="true"></span>
@@ -26255,8 +26518,9 @@ function renderStudioEditorHtml(rec) {
                             <textarea data-studio-note="${sIdx}:${stIdx}" rows="3" placeholder="Note, thinning, tips" class="textarea rec-note">${esc(note)}</textarea>
                           </label>
                           <div class="rec-step-actions">
+                            ${narrow ? '' : `
                             <button type="button" data-studio-move="${sIdx}:${stIdx}:-1" class="btn btn-secondary" ${stIdx === 0 ? 'disabled' : ''}>${icon('up')}Up</button>
-                            <button type="button" data-studio-move="${sIdx}:${stIdx}:1" class="btn btn-secondary" ${stIdx === steps.length - 1 ? 'disabled' : ''}>${icon('down')}Down</button>
+                            <button type="button" data-studio-move="${sIdx}:${stIdx}:1" class="btn btn-secondary" ${stIdx === steps.length - 1 ? 'disabled' : ''}>${icon('down')}Down</button>`}
                             <button type="button" data-studio-del-step="${sIdx}:${stIdx}" class="btn btn-danger rec-del-step">Delete step</button>
                           </div>
                         </div>
@@ -26276,10 +26540,149 @@ function renderStudioEditorHtml(rec) {
                 <button type="button" data-qa-btn="${sIdx}" class="btn btn-sm btn-soft">Add</button>
                 <div class="quick-add-results hidden" data-qa-results="${sIdx}"></div>
               </div>
-            ` : ''}
+  `;
+}
+
+// Phones: every part as one row. Drag the grip to reorder, tap to edit.
+function renderPartListHtml(secs) {
+  return `<div class="rec-plist">${secs.map(sec => {
+    const steps = (sec.steps || []).map(st => ({ hex: store.resolveStepInfo(st).swatchHex }));
+    const out = (sec.steps || []).some(st => store.resolveStepInfo(st).outPaints.length);
+    const name = sec.partName || 'Unnamed part';
+    return `
+      <div class="rec-prow" data-sec-id="${esc(sec.id)}">
+        ${secs.length > 1 ? `<button type="button" class="rec-drag" data-studio-part-grip aria-label="Move ${esc(name)}: drag, or press up and down arrows">${icon('grip')}</button>` : ''}
+        <button type="button" class="rec-prow-open" data-studio-open-part="${esc(sec.id)}" aria-haspopup="dialog">
+          <span class="rec-prow-text">
+            <span class="rec-prow-name">${esc(name)}</span>
+            ${ribbonHtml(steps, { cls: 'thin', label: plural(steps.length, 'step') })}
+            <span class="sub">${plural(steps.length, 'step')}${out ? ', <span class="rec-meta-out">paint out</span>' : ''}</span>
+          </span>
+          ${icon('chevR')}
+        </button>
+      </div>
+    `;
+  }).join('')}</div>`;
+}
+
+// Phones: one part's editor, sliding up over the recipe. It sits below the app's
+// other windows, so a paint picker or swap sheet opens on top and returns here.
+function renderPartSheetHtml(sec, sIdx) {
+  const body = renderPartBodyHtml(sec, sIdx, true); // also gives every step an id
+  const steps = sec.steps || [];
+  const allOpen = steps.length > 0 && steps.every(st => studioOpenSteps.has(st.id));
+  return `
+    <div class="rec-sheet-backdrop${sheetEntering ? ' entering' : ''}">
+      <div class="rec-sheet" role="dialog" aria-modal="true" aria-label="Edit part">
+        <div class="rec-sheet-hdr">
+          <input data-studio-sec-name="${sIdx}" value="${esc(sec.partName)}" placeholder="Part name (e.g. Armor)" aria-label="Part name" class="rec-part-name" />
+          <button type="button" data-undo class="btn btn-ghost icon-btn undo-btn" aria-label="Nothing to undo" disabled>${icon('undo')}</button>
+          <button type="button" data-studio-close-sheet class="btn btn-ghost icon-btn" aria-label="Close part">${icon('x')}</button>
+        </div>
+        <section class="rec-part rec-sheet-body" data-studio-sec-idx="${sIdx}">
+          <div class="rec-sheet-tools">
+            ${partDotsHtml(sec, sIdx)}
+            ${steps.length ? `<button type="button" data-studio-toggle-steps="${sIdx}" class="link-btn">${allOpen ? 'Collapse all' : 'Expand all'}</button>` : ''}
+          </div>
+          ${body}
+          <button type="button" data-studio-del-sec="${sIdx}" class="btn btn-danger rec-del-part">Remove part</button>
+        </section>
+      </div>
+    </div>
+  `;
+}
+
+// One recipe, opened from the list. Top to bottom: back + ⋯ menu, name,
+// summary line (Details holds folder/tags/notes), Apply to Job, then the parts.
+// Each step is a tappable row that opens its editor inline.
+function renderStudioEditorHtml(rec) {
+  const defaultPaintId = store.state.paints[0]?.id || '';
+  const secs = rec.sections || [];
+  const steps = recipeSteps(rec);
+  const out = outPaintCount(rec);
+  const metaBits = [plural(secs.length, 'part'), plural(steps.length, 'step')];
+  const used = store.state.jobs.filter(j => (j.appliedRecipeIds || []).includes(rec.id)).length;
+  if (used) metaBits.push(`used by ${plural(used, 'task')}`);
+  if (out) metaBits.push(`<span class="rec-meta-out">${plural(out, 'paint')} out</span>`);
+  const rid = esc(rec.id);
+  const moreItems = [
+    { label: 'Convert to My Paints', desc: 'Rewrite it with paints you own', attrs: `data-convert-recipe="${rid}"` },
+    { label: 'Clone recipe', attrs: `data-dup-recipe="${rid}"` },
+    { label: 'Print card', desc: 'Ink-friendly desk reference', attrs: `data-print-recipe="${rid}"` },
+    { label: 'Share', desc: 'Card image, PDF, link or .json file', attrs: `data-share-recipe="${rid}"` },
+    { sep: true },
+    { label: 'Delete recipe…', danger: true, attrs: `data-delete-recipe="${rid}"` }
+  ];
+  const narrow = narrowQuery.matches;
+  const allCollapsed = secs.length > 0 && secs.every(s => studioCollapsedSecs.has(s.id));
+  const sheetIdx = narrow ? secs.findIndex(s => s.id === studioSheetSecId) : -1;
+  if (sheetIdx < 0) studioSheetSecId = null;
+
+  return `
+    <div class="rec-ed-top">
+      <button id="studio-back" type="button" class="link-btn rec-back">${icon('chevL')}Recipes</button>
+      <span class="rec-crumb">${esc(store.getFolderName(rec.folderId))}</span>
+      ${menuHtml({ items: moreItems, ariaLabel: 'Recipe actions', wrapId: 'studio-more' })}
+    </div>
+
+    <input id="studio-rec-name" value="${esc(rec.name)}" placeholder="Recipe name" aria-label="Recipe name" class="rec-ed-name" />
+
+    ${ribbonHtml(steps, { cls: 'rec-ed-ribbon', label: `${plural(steps.length, 'step')} in painting order` })}
+
+    <div class="rec-ed-meta">
+      <span class="sub">${metaBits.join(', ')}</span>
+      <button id="studio-details-toggle" type="button" class="link-btn" aria-expanded="${studioDetailsOpen}">Details${icon(studioDetailsOpen ? 'chevD' : 'chevR')}</button>
+    </div>
+    ${studioDetailsOpen ? `
+      <div class="rec-ed-details">
+        <label class="rec-field">Folder
+          <select id="studio-rec-folder" class="select">
+            ${store.state.folders.map(f => `<option value="${esc(f.id)}" ${rec.folderId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="rec-field">Tags
+          <input id="studio-rec-tags" value="${esc((rec.tags || []).join(', '))}" placeholder="Comma separated" class="input" />
+        </label>
+        <label class="rec-field rec-field-wide">Notes
+          <input id="studio-rec-notes" value="${esc(rec.notes || '')}" placeholder="Primer, varnish, general notes" class="input" />
+        </label>
+      </div>
+    ` : ''}
+
+    ${renderRecipeSourceHtml(rec)}
+
+    <button type="button" data-apply-recipe-modal="${rid}" class="btn btn-primary btn-lg rec-apply">Apply to a task</button>
+
+    <div class="section-head rec-parts-hdr">
+      <h3 class="section-title">Parts</h3>
+      ${secs.length && !narrow ? `<button id="studio-toggle-all-secs" type="button" class="link-btn">${allCollapsed ? 'Expand all' : 'Collapse all'}</button>` : ''}
+    </div>
+
+    <div id="studio-sections" class="rec-parts${narrow ? ' is-list' : ''}">
+      ${narrow ? renderPartListHtml(secs) : secs.map((sec, sIdx) => {
+        const isCollapsed = studioCollapsedSecs.has(sec.id);
+        return `
+          <section class="rec-part" data-studio-sec-idx="${sIdx}">
+            <div class="rec-part-hdr">
+              ${secs.length > 1 ? `<span class="drag-handle rec-part-grip hide-xs" draggable="true" data-studio-sec-grip="${sIdx}" title="Drag to reorder parts" aria-hidden="true">${icon('grip')}</span>` : ''}
+              <button type="button" data-studio-toggle-sec="${esc(sec.id)}" class="rec-caret" aria-expanded="${!isCollapsed}" aria-label="${isCollapsed ? 'Expand' : 'Collapse'} ${esc(sec.partName)}">${icon(isCollapsed ? 'chevR' : 'chevD')}</button>
+              <input data-studio-sec-name="${sIdx}" value="${esc(sec.partName)}" placeholder="Part name (e.g. Armor)" aria-label="Part name" class="rec-part-name" />
+              ${partDotsHtml(sec, sIdx)}
+              ${menuHtml({ items: [
+                ...(sIdx > 0 ? [{ label: 'Move part up', attrs: `data-studio-move-sec="${sIdx}:-1"` }] : []),
+                ...(sIdx < secs.length - 1 ? [{ label: 'Move part down', attrs: `data-studio-move-sec="${sIdx}:1"` }] : []),
+                ...(sIdx > 1 ? [{ label: 'Move to top', attrs: `data-studio-move-sec-to="${sIdx}:0"` }] : []),
+                ...(sIdx < secs.length - 2 ? [{ label: 'Move to bottom', attrs: `data-studio-move-sec-to="${sIdx}:${secs.length - 1}"` }] : []),
+                ...(secs.length > 1 ? [{ sep: true }] : []),
+                { label: 'Remove part', danger: true, attrs: `data-studio-del-sec="${sIdx}"` }
+              ], ariaLabel: `${sec.partName || 'Part'} actions` })}
+            </div>
+
+            ${!isCollapsed ? renderPartBodyHtml(sec, sIdx, false) : ''}
           </section>
         `;
       }).join('')}
+      ${sheetIdx >= 0 ? renderPartSheetHtml(secs[sheetIdx], sheetIdx) : ''}
     </div>
 
     <div class="rec-ed-foot">
@@ -26305,6 +26708,7 @@ function bindStudioEditorEvents(rec) {
 
   document.getElementById('studio-back')?.addEventListener('click', () => {
     studioSelectedId = null;
+    studioSheetSecId = null;
     renderRecipesView();
     window.scrollTo({ top: 0 });
   });
@@ -26318,6 +26722,7 @@ function bindStudioEditorEvents(rec) {
     if (!hit) return;
     studioCollapsedSecs.delete(hit.sec.id);
     studioOpenSteps.add(hit.st.id);
+    if (narrowQuery.matches) { studioSheetSecId = hit.sec.id; sheetEntering = true; }
     renderRecipesView();
     const row = document.querySelector(`[data-studio-step-toggle="${CSS.escape(hit.st.id)}"]`);
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26420,10 +26825,74 @@ function bindStudioEditorEvents(rec) {
     });
   });
 
+  // Phones: drag a part (in the list) or a step (in the sheet) by its grip.
+  function bindDrag(grips, { scroll, move }) {
+    grips.forEach(grip => {
+      const row = grip.parentElement;
+      const order = () => [...row.parentElement.children];
+      grip.addEventListener('pointerdown', e => {
+        if (e.button > 0) return;
+        e.preventDefault(); // keeps focus where it is, so save anything half-typed
+        document.activeElement?.blur?.();
+        const from = order().indexOf(row);
+        dragRow(e, row, {
+          follow: true,
+          scroll,
+          onDrop: cancelled => {
+            const to = order().indexOf(row);
+            if (cancelled || to === from) renderRecipesView();
+            else move(grip, from, to);
+          }
+        });
+      });
+      grip.addEventListener('keydown', async e => {
+        const dir = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+        if (!dir) return;
+        e.preventDefault();
+        const from = order().indexOf(row);
+        const to = from + dir;
+        if (to < 0 || to >= order().length) return;
+        const key = row.dataset.secId || row.dataset.stepId;
+        await move(grip, from, to);
+        document.querySelector(`[data-sec-id="${CSS.escape(key)}"] > .rec-drag, [data-step-id="${CSS.escape(key)}"] > .rec-drag`)?.focus();
+      });
+    });
+  }
+  bindDrag(pane.querySelectorAll('[data-studio-part-grip]'), {
+    scroll: () => ({
+      box: document.scrollingElement,
+      top: (document.querySelector('.app-header')?.getBoundingClientRect().bottom || 0) + 40,
+      bottom: window.innerHeight - 110
+    }),
+    move: async (grip, from, to) => {
+      if (!moveStudioSection(from, to)) return;
+      store.nameUndo('Reorder parts');
+      await saveStudio(true);
+    }
+  });
+  bindDrag(pane.querySelectorAll('[data-studio-step-grip]'), {
+    scroll: () => {
+      const box = pane.querySelector('.rec-sheet-body');
+      const r = box.getBoundingClientRect();
+      return { box, top: r.top + 50, bottom: r.bottom - 50 };
+    },
+    move: async (grip, from, to) => {
+      const arr = rec.sections[Number(grip.dataset.studioStepGrip)].steps;
+      const [step] = arr.splice(from, 1);
+      arr.splice(to, 0, step);
+      store.nameUndo('Reorder steps');
+      await saveStudio(true);
+    }
+  });
+  pane.querySelector('.rec-sheet-backdrop')?.addEventListener('click', e => {
+    if (e.target.classList.contains('rec-sheet-backdrop') || e.target.closest('[data-studio-close-sheet]')) closePartSheet();
+  });
+
   document.getElementById('studio-add-sec').addEventListener('click', async () => {
     rec.sections = rec.sections || [];
     rec.sections.push({ id: uid('sec'), partName: 'New Part / Area', steps: [] });
     pendingQaFocusIdx = rec.sections.length - 1;
+    if (narrowQuery.matches) { studioSheetSecId = rec.sections[pendingQaFocusIdx].id; sheetEntering = true; }
     await saveStudio(true);
     const secs = document.querySelectorAll('#studio-sections > .rec-part');
     const newest = secs[secs.length - 1];
@@ -26609,6 +27078,25 @@ function bindStudioEditorEvents(rec) {
       if (studioOpenSteps.has(id)) studioOpenSteps.delete(id);
       else studioOpenSteps.add(id);
       return renderRecipesView();
+    }
+
+    const openBtn = e.target.closest('[data-studio-open-part]');
+    if (openBtn) {
+      studioSheetSecId = openBtn.dataset.studioOpenPart;
+      sheetEntering = true;
+      renderRecipesView();
+      document.querySelector('[data-studio-close-sheet]')?.focus({ preventScroll: true });
+      return;
+    }
+
+    const allBtn = e.target.closest('[data-studio-toggle-steps]');
+    if (allBtn) {
+      const steps = rec.sections[Number(allBtn.dataset.studioToggleSteps)].steps || [];
+      const allOpen = steps.every(st => studioOpenSteps.has(st.id));
+      steps.forEach(st => allOpen ? studioOpenSteps.delete(st.id) : studioOpenSteps.add(st.id));
+      renderRecipesView();
+      document.querySelector('[data-studio-toggle-steps]')?.focus({ preventScroll: true });
+      return;
     }
 
     const toggleBtn = e.target.closest('[data-studio-toggle-sec]');
@@ -28409,8 +28897,8 @@ const { findClosestPaints, suggestTriadFromPaints } = __modules['src/utils/color
 const { compressImageFile, loadImage, renderFilteredPhotoToCanvas, analyzePhotoValues, sampleImageHexAtNormalizedPoint } = __modules['src/utils/image.js'];
 const { uid } = __modules['src/db/storage.js'];
 const { store, byPaintOrder, lastPaintedAt, STATUS_FLOW, STATUS_LABELS, getJobStatusParts, getJobStatusKey, getJobStatusOptions, getJobStatusLabel, getNextJobStatus, jobStatusClass, setJobStatus, esc, formatMinutes, formatHMS, notice, showModal, closeModal, confirmDialog, downloadDataUrl, UI_ICONS, icon, jobColors, tileHtml, jobRibbonHtml, folderParts, folderColor, addButtonHtml, segHtml, filterButtonHtml, filterChipsHtml, setViewActions, dragRow } = __modules['src/state/store.js'];
-const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS } = __modules['src/state/timer.js'];
-const { recordStepCompletion, effectiveSampleMinutes, formatStepMin } = __modules['src/state/stepProfile.js'];
+const { getActiveTimerElapsedMs, startTimerForJob, pauseTimer, resumeTimer, stopAndLogTimer, discardTimer, formatCountdownMMSS, isQuickSessionRunning, getSessionToolsState } = __modules['src/state/timer.js'];
+const { recordStepCompletion } = __modules['src/state/stepProfile.js'];
 const { applyRecipeToJob } = __modules['src/views/recipesView.js'];
 const { openDeskMode, completeDeskStepFromHome } = __modules['src/views/deskMode.js'];
 const { openEquivalenceModal } = __modules['src/views/paintsView.js'];
@@ -29328,81 +29816,23 @@ function jmPhotosHtml(job) {
 }
 
 // --- Parts and steps on hand-added time ---
-function jobStepGroups(job) {
-  const flat = store.getFlattenedJobSteps(job);
-  return (job.appliedRecipeIds || [])
-    .flatMap(rid => store.state.recipes.find(r => r.id === rid)?.sections || [])
-    .map(sec => ({ id: sec.id, name: sec.partName || 'Part', steps: flat.filter(s => s.sectionId === sec.id) }));
-}
-
-function stepPickerHtml(groups, log = {}) {
-  const parts = new Set((log.parts || []).map(p => p.key));
-  const steps = new Set((log.steps || []).map(st => st.key));
-  return `
-    <p class="sub">A part alone only labels the time. Steps you tick are also checked off.</p>
-    <div class="jm-pick-list">
-      ${groups.map(g => `
-        <label class="jm-pick-part"><input type="checkbox" name="part" value="${esc(g.id)}" ${parts.has(g.id) ? 'checked' : ''} /><span>${esc(g.name)}</span></label>
-        ${g.steps.map(s => `
-          <label class="jm-pick-step">
-            <input type="checkbox" name="step" value="${esc(s.stepKey)}" ${steps.has(s.stepKey) ? 'checked' : ''} />
-            <span class="swatch-box" style="background:${esc(s.info.swatchHex)};"></span>
-            <span>${esc([s.info.label, s.step.technique].filter(Boolean).join(' · '))}</span>
-          </label>`).join('')}
-      `).join('')}
-    </div>`;
-}
-
-// Saves the picked parts and steps on a log, and checks off the steps. Unpicking one later doesn't uncheck it.
-function setLogPicks(job, log, form) {
-  const groups = jobStepGroups(job);
-  const wantedParts = new Set(form.getAll('part'));
-  const wantedSteps = new Set(form.getAll('step'));
-  const flat = groups.flatMap(g => g.steps);
-  const known = new Set([...groups.map(g => g.id), ...flat.map(s => s.stepKey)]);
-  // Anything from a recipe no longer on the task isn't in the picker, so it stays on the log.
-  const gone = list => (list || []).filter(x => !known.has(x.key));
-  const parts = [...gone(log.parts), ...groups.filter(g => wantedParts.has(g.id)).map(g => ({ key: g.id, name: g.name }))];
-  const picked = flat.filter(s => wantedSteps.has(s.stepKey)).map(s => ({
-    key: s.stepKey,
-    part: s.partName || '',
-    label: s.info.label || '',
-    technique: s.step.technique || ''
-  }));
-  const steps = [...gone(log.steps), ...picked];
-  if (parts.length) log.parts = parts;
-  else delete log.parts;
-  if (steps.length) log.steps = steps;
-  else delete log.steps;
-
-  job.completedSteps = job.completedSteps || [];
-  job.batchMatrix = job.batchMatrix || {};
-  const count = Math.max(1, job.modelCount || 1);
-  for (const { key } of picked) {
-    if (job.completedSteps.includes(key)) continue;
-    job.completedSteps.push(key);
-    job.batchMatrix[key] = Array.from({ length: count }, (_, i) => i);
-    // No timer passed: time added by hand is not a measured step time.
-    recordStepCompletion({ ...store.state, activeTimer: null }, job, key);
-  }
-}
-
 // "Cloak · Armor: Wash, Layer": a part alone by name, or followed by its picked steps.
 function logPicksText(log) {
   const byPart = new Map((log.parts || []).map(p => [p.name, []]));
+  const minutes = new Map();
+  for (const p of log.parts || []) if (p.minutes) minutes.set(p.name, (minutes.get(p.name) || 0) + p.minutes);
   for (const st of log.steps || []) {
     if (!byPart.has(st.part)) byPart.set(st.part, []);
     byPart.get(st.part).push(st.technique || st.label);
   }
-  return [...byPart].map(([part, names]) => names.length ? `${part}: ${names.join(', ')}` : part).join(' · ');
+  return [...byPart].map(([part, names]) => [minutes.has(part) ? `${part} ${formatMinutes(minutes.get(part))}` : part, names.join(', ')].filter(Boolean).join(': ')).join(' · ');
 }
 
 function jmTimeHtml(job) {
   const isTiming = store.state.activeTimer && store.state.activeTimer.jobId === job.id;
   const isPaused = Boolean(isTiming && store.state.activeTimer.pausedAt);
   const logs = job.timeLogs || [];
-  const samples = (job.stepSamples || []).slice().reverse();
-  const groups = jobStepGroups(job);
+  const split = __modules['src/views/timeSplit.js'].partsOf(job).length > 1;
 
   return `
     <section class="jm-sec jm-timer">
@@ -29427,17 +29857,7 @@ function jmTimeHtml(job) {
         <h3 class="section-title">Log</h3>
         <span class="sub num">${formatMinutes(store.jobTotalMinutes(job))} total</span>
       </div>
-      <form id="jm-manual-time-form" class="jm-log-form">
-        <input name="hours" type="number" min="0" inputmode="numeric" placeholder="Hours" aria-label="Hours" class="input num" />
-        <input name="minutes" type="number" min="0" inputmode="numeric" placeholder="Minutes" aria-label="Minutes" class="input num" />
-        <input name="note" placeholder="Note, such as glazed the sword" aria-label="Session note" class="input jm-log-note" />
-        <button type="submit" class="btn btn-soft">Log time</button>
-        ${groups.length ? `
-          <details class="jm-pick">
-            <summary>${icon('chevR')}Parts or steps painted (optional)</summary>
-            ${stepPickerHtml(groups)}
-          </details>` : ''}
-      </form>
+      <button type="button" id="jm-add-time" class="btn btn-secondary jm-add-time">${icon('plus')}Add time</button>
       ${logs.length ? `
         <div class="row-list">
           ${logs.map(l => `
@@ -29448,37 +29868,12 @@ function jmTimeHtml(job) {
                 ${l.parts?.length || l.steps?.length ? `<span class="jm-log-steps">${esc(logPicksText(l))}</span>` : ''}
                 <span class="sub num">${esc(l.date)} · ${l.source === 'timer' ? 'timer' : 'added by hand'}</span>
               </div>
-              ${l.source === 'manual' && groups.length ? `<button type="button" data-log-steps="${esc(l.id)}" class="btn btn-ghost btn-sm" aria-expanded="false" aria-label="Parts and steps for this time entry">Parts</button>` : ''}
+              ${split ? `<button type="button" data-log-split="${esc(l.id)}" class="btn btn-ghost btn-sm" aria-label="Split this time across parts">Parts</button>` : ''}
               <button type="button" data-del-timelog="${esc(l.id)}" class="btn btn-ghost icon-btn" aria-label="Delete time entry">${icon('x')}</button>
             </div>`).join('')}
         </div>` : ''}
     </section>
 
-    ${samples.length ? `
-      <section id="jm-step-samples" class="jm-sec">
-        <div class="section-head">
-          <h3 class="section-title">Measured step times</h3>
-          <span class="sub num">${samples.filter(s => !s.excluded).length}/${samples.length} active</span>
-        </div>
-        <div class="row-list">
-          ${samples.map(s => {
-            const eff = effectiveSampleMinutes(s);
-            return `
-              <div data-sample-row="${esc(s.id)}" class="jm-sample${s.excluded ? ' excluded' : ''}">
-                <div class="task-text">
-                  <span class="jm-log-text">${esc(s.stepLabel || s.technique)}${s.partName ? ` · ${esc(s.partName)}` : ''}</span>
-                  <span class="sub num">${esc(formatStepMin(eff.perModelMin))} per model (${esc(formatStepMin(eff.totalMin))} · ${eff.modelCount} model${eff.modelCount === 1 ? '' : 's'}${eff.isEdited ? ' · edited' : ''})</span>
-                </div>
-                <div class="jm-sample-btns">
-                  <input type="number" step="0.5" min="0.5" data-sample-edit-input="${esc(s.id)}" value="${esc(eff.totalMin)}" aria-label="Total minutes for sample" class="input input-sm num hidden" />
-                  <button type="button" data-sample-edit-btn="${esc(s.id)}" class="btn btn-sm btn-ghost">Edit</button>
-                  <button type="button" data-sample-save-btn="${esc(s.id)}" class="btn btn-sm btn-soft hidden">Save</button>
-                  <button type="button" data-sample-toggle-exclude="${esc(s.id)}" class="btn btn-sm btn-ghost">${s.excluded ? 'Include' : 'Exclude'}</button>
-                </div>
-              </div>`;
-          }).join('')}
-        </div>
-      </section>` : ''}
   `;
 }
 
@@ -29653,110 +30048,20 @@ function bindJobModalEvents(job) {
     openJobModal(job.id);
   });
   document.getElementById('jm-timer-stop')?.addEventListener('click', async () => {
+    const since = store.state.activeTimer?.startedAt;
+    const inRun = isQuickSessionRunning() && getSessionToolsState().activePlan.run;
     await stopAndLogTimer();
-    openJobModal(job.id);
+    if (since && !inRun) await __modules['src/views/timeSplit.js'].askTimeSplit(since, { then: () => openJobModal(job.id) });
+    else openJobModal(job.id);
   });
   document.getElementById('jm-timer-discard')?.addEventListener('click', async () => {
     await discardTimer();
     openJobModal(job.id);
   });
 
-  body.querySelectorAll('[data-sample-edit-btn]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const sid = btn.dataset.sampleEditBtn;
-      const inp = body.querySelector(`[data-sample-edit-input="${CSS.escape(sid)}"]`);
-      const saveBtn = body.querySelector(`[data-sample-save-btn="${CSS.escape(sid)}"]`);
-      if (inp) { inp.classList.remove('hidden'); inp.focus(); inp.select(); }
-      if (saveBtn) saveBtn.classList.remove('hidden');
-      btn.classList.add('hidden');
-    });
-  });
-
-  body.querySelectorAll('[data-sample-save-btn]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const sid = btn.dataset.sampleSaveBtn;
-      const inp = body.querySelector(`[data-sample-edit-input="${CSS.escape(sid)}"]`);
-      const val = Number(inp?.value);
-      if (!Number.isFinite(val) || val <= 0) return notice('Enter minutes > 0', 'error');
-      const target = (job.stepSamples || []).find(s => s.id === sid);
-      if (!target) return;
-      store.nameUndo('Edit step time sample');
-      target.editedMin = Math.round(val * 100) / 100;
-      job.updatedAt = Date.now();
-      await store.persist();
-      store.notify();
-      openJobModal(job.id);
-    });
-  });
-
-  body.querySelectorAll('[data-sample-toggle-exclude]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const sid = btn.dataset.sampleToggleExclude;
-      const target = (job.stepSamples || []).find(s => s.id === sid);
-      if (!target) return;
-      const nextExcl = !target.excluded;
-      store.nameUndo(nextExcl ? 'Exclude step sample' : 'Include step sample');
-      target.excluded = nextExcl;
-      job.updatedAt = Date.now();
-      await store.persist();
-      store.notify();
-      openJobModal(job.id);
-    });
-  });
-
-  document.getElementById('jm-manual-time-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const mins = (Number(fd.get('hours')) || 0) * 60 + (Number(fd.get('minutes')) || 0);
-    if (mins <= 0) return notice('Enter hours or minutes > 0', 'error');
-    job.timeLogs = job.timeLogs || [];
-    const log = {
-      id: uid('tl'),
-      minutes: mins,
-      date: new Date().toISOString().slice(0, 10),
-      source: 'manual',
-      note: String(fd.get('note') || '').trim()
-    };
-    job.timeLogs.unshift(log);
-    setLogPicks(job, log, fd);
-    store.nameUndo('Logged time');
-    job.updatedAt = Date.now();
-    await store.persist();
-    store.notify();
-    openJobModal(job.id);
-  });
-
-  body.querySelectorAll('[data-log-steps]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const row = btn.closest('.jm-log');
-      const open = row.nextElementSibling?.classList.contains('jm-pick-edit');
-      body.querySelectorAll('.jm-pick-edit').forEach(el => el.remove());
-      body.querySelectorAll('[data-log-steps]').forEach(b => b.setAttribute('aria-expanded', 'false'));
-      const log = (job.timeLogs || []).find(l => l.id === btn.dataset.logSteps);
-      if (open || !log) return;
-      btn.setAttribute('aria-expanded', 'true');
-      row.insertAdjacentHTML('afterend', `
-        <form class="jm-pick-edit">
-          ${stepPickerHtml(jobStepGroups(job), log)}
-          <div class="jm-pick-edit-btns">
-            <button type="button" data-pick-cancel class="btn btn-ghost btn-sm">Cancel</button>
-            <button type="submit" class="btn btn-soft btn-sm">Save</button>
-          </div>
-        </form>`);
-      const form = row.nextElementSibling;
-      form.querySelector('[data-pick-cancel]').addEventListener('click', () => btn.click());
-      form.addEventListener('submit', async e => {
-        e.preventDefault();
-        setLogPicks(job, log, new FormData(form));
-        store.nameUndo('Changed parts on a time entry');
-        job.updatedAt = Date.now();
-        await store.persist();
-        store.notify();
-        openJobModal(job.id);
-      });
-      form.scrollIntoView({ block: 'nearest' });
-    });
-  });
+  const back = () => openJobModal(job.id);
+  document.getElementById('jm-add-time').addEventListener('click', () => __modules['src/views/timeSplit.js'].askManualTime(job.id, { then: back }));
+  body.querySelectorAll('[data-log-split]').forEach(btn => btn.addEventListener('click', () => __modules['src/views/timeSplit.js'].editSplit(job.id, btn.dataset.logSplit, { then: back })));
 
   body.querySelectorAll('[data-toggle-step-check]').forEach(chk => {
     chk.addEventListener('change', async () => {

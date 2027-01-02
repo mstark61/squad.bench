@@ -300,3 +300,26 @@ test('Technique dropdowns in a recipe card include Primer and save it on a step'
 });
 
 
+
+test('phone: Undo sits beside Close on the task and part slide-up cards', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(APP_URL + '?welcome=0');
+  await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
+  const gap = async (undo, close) => {
+    const [u, c] = [await page.locator(undo).boundingBox(), await page.locator(close).boundingBox()];
+    return c.x - (u.x + u.width);
+  };
+  await page.evaluate(() => {
+    const { store } = window.__modules['src/state/store.js'];
+    window.__modules['src/views/catalogView.js'].openJobModal(store.state.jobs[0].id);
+  });
+  assert.ok(await gap('#modal-undo', '#modal-close') <= 8);
+  await page.locator('#modal-close').click();
+
+  await page.locator('[data-nav-tab="recipes"]:visible').first().click();
+  await page.locator('[data-select-recipe]').first().click();
+  await page.locator('[data-studio-open-part]').first().click();
+  assert.ok(await gap('.rec-sheet [data-undo]', '[data-studio-close-sheet]') <= 8);
+  await context.close();
+});

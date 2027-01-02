@@ -432,8 +432,8 @@ input[type="range"] { accent-color: var(--accent); }
 @keyframes sheetIn { from { transform: translateY(18px); opacity: 0; } }
 @keyframes drawerIn { from { transform: translateX(28px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .modal-panel { animation: none !important; } }
-.modal-header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 12px 8px 20px; border-bottom: 1px solid var(--line); }
-.modal-title { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.modal-header { flex: none; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 8px 12px 8px 20px; border-bottom: 1px solid var(--line); }
+.modal-title { min-width: 0; margin-right: auto; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
 .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 @media (min-width: 640px) {

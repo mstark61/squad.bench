@@ -675,33 +675,12 @@ button.resume-title:hover { color: var(--accent-text); }
 .jm-timer { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .jm-clock { font-size: 44px; font-weight: 720; letter-spacing: -0.02em; line-height: 1.15; }
 .jm-timer-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.jm-log-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
-.jm-log-form .jm-log-note { grid-column: 1 / -1; grid-row: 2; }
-.jm-log-form .btn { grid-column: 3; grid-row: 1; }
-@media (min-width: 640px) {
-  .jm-log-form { grid-template-columns: 100px 100px 1fr auto; }
-  .jm-log-form .jm-log-note { grid-column: 3; grid-row: 1; }
-  .jm-log-form .btn { grid-column: 4; }
-}
+.jm-add-time { width: 100%; }
 .jm-log { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 6px 0; }
 .jm-log > strong { flex: none; min-width: 68px; text-align: right; }
 .jm-log .task-text { flex: 1; min-width: 0; }
 .jm-log-text { overflow-wrap: anywhere; font-weight: 600; }
 .jm-log-steps { overflow-wrap: anywhere; font-size: 14px; color: var(--text-secondary); }
-.jm-pick { grid-column: 1 / -1; min-width: 0; }
-.jm-pick > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 15px; }
-.jm-pick > summary .ico { width: 15px; height: 15px; transition: transform 0.15s; }
-.jm-pick[open] > summary .ico { transform: rotate(90deg); }
-.jm-pick-list { max-height: min(320px, 40vh); overflow-y: auto; border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 4px 12px; }
-.jm-pick-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; min-width: 0; }
-.jm-pick-list input { flex: none; }
-.jm-pick-list .swatch-box { flex: none; width: 18px; height: 18px; }
-.jm-pick-list span:last-child { overflow-wrap: anywhere; min-width: 0; }
-.jm-pick-part { font-weight: 600; }
-.jm-pick-step { padding-left: 24px; }
-.jm-pick > .sub, .jm-pick-edit > .sub { margin-bottom: 6px; }
-.jm-pick-edit { display: flex; flex-direction: column; gap: 8px; padding: 0 0 10px; }
-.jm-pick-edit-btns { display: flex; justify-content: flex-end; gap: 8px; }
 
 .jm-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .jm-wide { grid-column: 1 / -1; }
@@ -1001,6 +980,12 @@ label.ss-row .checkbox { flex: none; width: 24px; height: 24px; }
 }
 
 /* End this session */
+.tpick { display: flex; flex-direction: column; gap: 14px; }
+.tpick-time { display: flex; align-items: flex-start; justify-content: center; gap: 10px; }
+.tpick-time label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; color: var(--text-secondary); }
+.tpick-time .input { width: 84px; height: 60px; font-size: 30px; text-align: center; }
+.tpick-btn { width: 52px; min-width: 52px; height: 60px; padding: 0; font-size: 24px; }
+.tpick-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .tsplit-list { list-style: none; margin: 10px 0 0; padding: 0; }
 .tsplit-list li { display: flex; align-items: center; gap: 6px; min-height: 58px; border-bottom: 1px solid var(--border-subtle); }
 .tsplit-part { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; overflow-wrap: anywhere; }
@@ -19035,11 +19020,12 @@ return { swapPaintInJob, openSessionPrepModal };
 // --- Module: src/views/timeSplit.js ---
 __modules['src/views/timeSplit.js'] = (function () {
 // ==========================================================================
-// After a task session is logged: where did the time go? One screen per task,
-// tick the parts painted and move minutes between them. The log is already
-// saved with its total, so skipping or closing loses nothing.
+// Where did the time go? Tick the parts painted and move minutes between them.
+// Used after a task session (the log is already saved with its total, so
+// skipping loses nothing), when adding time by hand, and to change a log.
 // ==========================================================================
 const { store, esc, icon, formatMinutes, showModal, closeModal } = __modules['src/state/store.js'];
+const { uid } = __modules['src/db/storage.js'];
 
 // Even shares in fives where there is room, adding up to the exact total.
 function evenSplit(total, count) {
@@ -19126,11 +19112,9 @@ async function askTimeSplit(since, { then } = {}) {
   showTask(tasks, 0, since, then);
 }
 
-function showTask(tasks, at, since, then) {
-  const task = tasks[at];
-  const { parts, total } = task;
-  const job = store.state.jobs.find(j => j.id === task.id);
-  const ticked = parts.filter(p => p.steps.some(k => job?.stepDoneAt?.[k] >= since)).slice(0, total);
+// The split screen itself. `start` is the parts ticked on opening: a list of
+// keys to share evenly, or a Map of key to minutes already set.
+function showSplit({ parts, total, intro, start = [], onSave, onSkip, skipLabel, onBack, onClose }) {
   let mins = new Map();
   let touched = new Map();
   const share = keys => {
@@ -19138,21 +19122,17 @@ function showTask(tasks, at, since, then) {
     mins = new Map(parts.filter(p => keys.includes(p.key)).map((p, i) => [p.key, values[i]]));
     touched = new Map();
   };
-  share(ticked.map(p => p.key));
+  if (start instanceof Map) mins = new Map(start);
+  else share(start.slice(0, total));
 
-  const end = () => { if (then) then(); else closeModal(); };
-  const next = () => {
-    if (at + 1 < tasks.length) showTask(tasks, at + 1, since, then);
-    else end();
-  };
-  // Closing the window skips every task still to be asked about.
-  showModal(`Where did ${formatMinutes(total)} go?`, '<div class="tsplit" id="tsplit"></div>', { onClose: end });
+  // Closing the window is not the same as skipping: see each caller.
+  showModal(`Where did ${formatMinutes(total)} go?`, '<div class="tsplit" id="tsplit"></div>', { onClose });
   const root = document.getElementById('tsplit');
   const names = parts.map(p => p.name);
 
   const draw = focus => {
     root.innerHTML = `
-      <p class="sub">${esc(task.title)}${tasks.length > 1 ? `, task ${at + 1} of ${tasks.length}` : ''}. Tick what you painted and the time splits evenly.</p>
+      <p class="sub">${esc(intro)} Tick what you painted and the time splits evenly.</p>
       <ul class="tsplit-list">${parts.map((p, i) => {
         const on = mins.has(p.key);
         const label = names.indexOf(p.name) !== names.lastIndexOf(p.name) ? `${p.name} (${p.recipe})` : p.name;
@@ -19170,7 +19150,8 @@ function showTask(tasks, at, since, then) {
       <div class="tsplit-bar" aria-hidden="true">${parts.filter(p => mins.has(p.key)).map(p => `<span style="flex-grow:${mins.get(p.key)}; background:${esc(p.hex)}"></span>`).join('')}</div>
       <div class="tsplit-actions">
         <button type="button" class="btn btn-primary btn-lg" id="tsplit-save" ${mins.size ? '' : 'disabled'}>${icon('check')}Save time</button>
-        <button type="button" class="btn btn-secondary" id="tsplit-skip">Skip, just log the total</button>
+        ${onSkip ? `<button type="button" class="btn btn-secondary" id="tsplit-skip">${esc(skipLabel)}</button>` : ''}
+        ${onBack ? '<button type="button" class="btn btn-ghost" id="tsplit-back">Back</button>' : ''}
       </div>`;
     if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
     root.querySelectorAll('input[type="checkbox"]').forEach(box => box.addEventListener('change', () => {
@@ -19181,19 +19162,145 @@ function showTask(tasks, at, since, then) {
     root.querySelectorAll('[data-nudge]').forEach(b => b.addEventListener('click', () => {
       if (nudge(mins, touched, parts[b.dataset.i].key, Number(b.dataset.nudge), total)) draw(`[data-nudge="${b.dataset.nudge}"][data-i="${b.dataset.i}"]`);
     }));
-    root.querySelector('#tsplit-skip').addEventListener('click', next);
-    root.querySelector('#tsplit-save').addEventListener('click', async e => {
-      // A second tap while saving would skip the next task.
-      e.currentTarget.disabled = true;
-      const shares = parts.filter(p => mins.has(p.key)).map(p => ({ key: p.key, name: p.name, minutes: mins.get(p.key) }));
-      await saveSplit(task.id, since, shares);
-      next();
+    root.querySelector('#tsplit-back')?.addEventListener('click', onBack);
+    // A second tap while saving would skip the next task or log the time twice.
+    const once = (id, run) => root.querySelector(id)?.addEventListener('click', () => {
+      root.querySelectorAll('.tsplit-actions button').forEach(b => { b.disabled = true; });
+      run();
     });
+    once('#tsplit-skip', () => onSkip());
+    once('#tsplit-save', () => onSave(parts.filter(p => mins.has(p.key)).map(p => ({ key: p.key, name: p.name, minutes: mins.get(p.key) }))));
   };
   draw();
 }
 
-  return { askTimeSplit, evenSplit, nudge };
+function showTask(tasks, at, since, then) {
+  const task = tasks[at];
+  const job = store.state.jobs.find(j => j.id === task.id);
+  const end = () => { if (then) then(); else closeModal(); };
+  const next = () => {
+    if (at + 1 < tasks.length) showTask(tasks, at + 1, since, then);
+    else end();
+  };
+  showSplit({
+    parts: task.parts,
+    total: task.total,
+    intro: `${task.title}${tasks.length > 1 ? `, task ${at + 1} of ${tasks.length}` : ''}.`,
+    start: task.parts.filter(p => p.steps.some(k => job?.stepDoneAt?.[k] >= since)).map(p => p.key),
+    onSave: async shares => { await saveSplit(task.id, since, shares); next(); },
+    onSkip: next,
+    skipLabel: 'Skip, just log the total',
+    // Closing the window skips every task still to be asked about.
+    onClose: end
+  });
+}
+
+// ---- Adding time by hand: how long, then where it went
+
+const QUICK_TIMES = [15, 30, 45, 60, 90, 120];
+
+function askManualTime(jobId, { then, minutes = 0, note = '' } = {}) {
+  const job = store.state.jobs.find(j => j.id === jobId);
+  if (!job) return;
+  const parts = partsOf(job);
+  const done = () => { if (then) then(); else closeModal(); };
+  showModal('How long did you paint?', `
+    <form class="tpick" id="tpick">
+      <div class="tpick-time">
+        <button type="button" class="btn btn-secondary tpick-btn" data-step="-5" aria-label="5 minutes less">&minus;</button>
+        <label><input class="input num" id="tpick-h" type="number" min="0" inputmode="numeric" placeholder="0" /><span>hours</span></label>
+        <label><input class="input num" id="tpick-m" type="number" min="0" inputmode="numeric" placeholder="0" /><span>minutes</span></label>
+        <button type="button" class="btn btn-secondary tpick-btn" data-step="5" aria-label="5 minutes more">+</button>
+      </div>
+      <div class="tpick-quick">${QUICK_TIMES.map(m => `<button type="button" class="btn btn-secondary" data-set="${m}">${formatMinutes(m)}</button>`).join('')}</div>
+      <input class="input" id="tpick-note" placeholder="Note, such as glazed the sword" aria-label="Session note" />
+      <button type="submit" class="btn btn-primary btn-lg" id="tpick-next">${parts.length > 1 ? 'Next' : 'Log time'}</button>
+    </form>`, { onClose: done });
+  const $ = id => document.getElementById(id);
+  $('tpick-note').value = note;
+  const total = () => Math.max(0, Math.round((Number($('tpick-h').value) || 0) * 60 + (Number($('tpick-m').value) || 0)));
+  const set = n => {
+    $('tpick-h').value = n >= 60 ? Math.floor(n / 60) : '';
+    $('tpick-m').value = n % 60 || (n ? 0 : '');
+    check();
+  };
+  const check = () => { $('tpick-next').disabled = !total(); };
+  set(minutes);
+  $('tpick').addEventListener('input', check);
+  $('tpick').querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => set(Math.max(0, total() + Number(b.dataset.step)))));
+  $('tpick').querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => set(Number(b.dataset.set))));
+  $('tpick').addEventListener('submit', e => {
+    e.preventDefault();
+    const mins = total();
+    const text = $('tpick-note').value.trim();
+    if (!mins) return;
+    const add = async shares => {
+      $('tpick-next')?.setAttribute('disabled', '');
+      const target = store.state.jobs.find(j => j.id === jobId);
+      if (target) {
+        const log = { id: uid('tl'), minutes: mins, date: new Date().toISOString().slice(0, 10), source: 'manual', note: text };
+        if (shares?.length) log.parts = shares;
+        target.timeLogs = target.timeLogs || [];
+        target.timeLogs.unshift(log);
+        store.nameUndo('Logged time');
+        target.updatedAt = Date.now();
+        await store.persist();
+        store.notify();
+      }
+      done();
+    };
+    // Nothing to split with one part or none.
+    if (parts.length < 2) return void add(parts.length ? [{ key: parts[0].key, name: parts[0].name, minutes: mins }] : null);
+    showSplit({
+      parts,
+      total: mins,
+      intro: `${job.title}.`,
+      onSave: add,
+      onSkip: () => add(null),
+      skipLabel: 'Skip, just log the total',
+      onBack: () => askManualTime(jobId, { then, minutes: mins, note: text }),
+      // Closing here adds nothing.
+      onClose: done
+    });
+  });
+}
+
+// ---- Changing how a logged time is split
+
+function editSplit(jobId, logId, { then } = {}) {
+  const job = store.state.jobs.find(j => j.id === jobId);
+  const log = job?.timeLogs?.find(l => l.id === logId);
+  if (!log) return;
+  const parts = partsOf(job);
+  const known = new Set(parts.map(p => p.key));
+  const here = (log.parts || []).filter(p => known.has(p.key));
+  const timed = here.length && here.length === (log.parts || []).length && here.reduce((n, p) => n + (p.minutes || 0), 0) === log.minutes && here.every(p => p.minutes);
+  const done = () => { if (then) then(); else closeModal(); };
+  showSplit({
+    parts,
+    total: log.minutes,
+    intro: `${job.title}.`,
+    start: timed ? new Map(here.map(p => [p.key, p.minutes])) : here.map(p => p.key),
+    onSave: async shares => {
+      const target = store.state.jobs.find(j => j.id === jobId);
+      const entry = target?.timeLogs?.find(l => l.id === logId);
+      if (entry) {
+        entry.parts = shares;
+        store.nameUndo('Split time by part');
+        target.updatedAt = Date.now();
+        await store.persist();
+        store.notify();
+      }
+      done();
+    },
+    onSkip: done,
+    skipLabel: 'Cancel',
+    onClose: done
+  });
+}
+
+
+  return { askTimeSplit, askManualTime, editSplit, partsOf, evenSplit, nudge };
 })();
 // --- Module: src/views/deskMode.js ---
 __modules['src/views/deskMode.js'] = (function () {
@@ -29709,65 +29816,6 @@ function jmPhotosHtml(job) {
 }
 
 // --- Parts and steps on hand-added time ---
-function jobStepGroups(job) {
-  const flat = store.getFlattenedJobSteps(job);
-  return (job.appliedRecipeIds || [])
-    .flatMap(rid => store.state.recipes.find(r => r.id === rid)?.sections || [])
-    .map(sec => ({ id: sec.id, name: sec.partName || 'Part', steps: flat.filter(s => s.sectionId === sec.id) }));
-}
-
-function stepPickerHtml(groups, log = {}) {
-  const parts = new Set((log.parts || []).map(p => p.key));
-  const steps = new Set((log.steps || []).map(st => st.key));
-  return `
-    <p class="sub">A part alone only labels the time. Steps you tick are also checked off.</p>
-    <div class="jm-pick-list">
-      ${groups.map(g => `
-        <label class="jm-pick-part"><input type="checkbox" name="part" value="${esc(g.id)}" ${parts.has(g.id) ? 'checked' : ''} /><span>${esc(g.name)}</span></label>
-        ${g.steps.map(s => `
-          <label class="jm-pick-step">
-            <input type="checkbox" name="step" value="${esc(s.stepKey)}" ${steps.has(s.stepKey) ? 'checked' : ''} />
-            <span class="swatch-box" style="background:${esc(s.info.swatchHex)};"></span>
-            <span>${esc([s.info.label, s.step.technique].filter(Boolean).join(' · '))}</span>
-          </label>`).join('')}
-      `).join('')}
-    </div>`;
-}
-
-// Saves the picked parts and steps on a log, and checks off the steps. Unpicking one later doesn't uncheck it.
-function setLogPicks(job, log, form) {
-  const groups = jobStepGroups(job);
-  const wantedParts = new Set(form.getAll('part'));
-  const wantedSteps = new Set(form.getAll('step'));
-  const flat = groups.flatMap(g => g.steps);
-  const known = new Set([...groups.map(g => g.id), ...flat.map(s => s.stepKey)]);
-  // Anything from a recipe no longer on the task isn't in the picker, so it stays on the log.
-  const gone = list => (list || []).filter(x => !known.has(x.key));
-  const parts = [...gone(log.parts), ...groups.filter(g => wantedParts.has(g.id)).map(g => ({ key: g.id, name: g.name }))];
-  const picked = flat.filter(s => wantedSteps.has(s.stepKey)).map(s => ({
-    key: s.stepKey,
-    part: s.partName || '',
-    label: s.info.label || '',
-    technique: s.step.technique || ''
-  }));
-  const steps = [...gone(log.steps), ...picked];
-  if (parts.length) log.parts = parts;
-  else delete log.parts;
-  if (steps.length) log.steps = steps;
-  else delete log.steps;
-
-  job.completedSteps = job.completedSteps || [];
-  job.batchMatrix = job.batchMatrix || {};
-  const count = Math.max(1, job.modelCount || 1);
-  for (const { key } of picked) {
-    if (job.completedSteps.includes(key)) continue;
-    job.completedSteps.push(key);
-    job.batchMatrix[key] = Array.from({ length: count }, (_, i) => i);
-    // No timer passed: time added by hand is not a measured step time.
-    recordStepCompletion({ ...store.state, activeTimer: null }, job, key);
-  }
-}
-
 // "Cloak · Armor: Wash, Layer": a part alone by name, or followed by its picked steps.
 function logPicksText(log) {
   const byPart = new Map((log.parts || []).map(p => [p.name, []]));
@@ -29777,14 +29825,14 @@ function logPicksText(log) {
     if (!byPart.has(st.part)) byPart.set(st.part, []);
     byPart.get(st.part).push(st.technique || st.label);
   }
-  return [...byPart].map(([part, names]) => names.length ? `${part}: ${names.join(', ')}` : minutes.has(part) ? `${part} ${formatMinutes(minutes.get(part))}` : part).join(' · ');
+  return [...byPart].map(([part, names]) => [minutes.has(part) ? `${part} ${formatMinutes(minutes.get(part))}` : part, names.join(', ')].filter(Boolean).join(': ')).join(' · ');
 }
 
 function jmTimeHtml(job) {
   const isTiming = store.state.activeTimer && store.state.activeTimer.jobId === job.id;
   const isPaused = Boolean(isTiming && store.state.activeTimer.pausedAt);
   const logs = job.timeLogs || [];
-  const groups = jobStepGroups(job);
+  const split = __modules['src/views/timeSplit.js'].partsOf(job).length > 1;
 
   return `
     <section class="jm-sec jm-timer">
@@ -29809,17 +29857,7 @@ function jmTimeHtml(job) {
         <h3 class="section-title">Log</h3>
         <span class="sub num">${formatMinutes(store.jobTotalMinutes(job))} total</span>
       </div>
-      <form id="jm-manual-time-form" class="jm-log-form">
-        <input name="hours" type="number" min="0" inputmode="numeric" placeholder="Hours" aria-label="Hours" class="input num" />
-        <input name="minutes" type="number" min="0" inputmode="numeric" placeholder="Minutes" aria-label="Minutes" class="input num" />
-        <input name="note" placeholder="Note, such as glazed the sword" aria-label="Session note" class="input jm-log-note" />
-        <button type="submit" class="btn btn-soft">Log time</button>
-        ${groups.length ? `
-          <details class="jm-pick">
-            <summary>${icon('chevR')}Parts or steps painted (optional)</summary>
-            ${stepPickerHtml(groups)}
-          </details>` : ''}
-      </form>
+      <button type="button" id="jm-add-time" class="btn btn-secondary jm-add-time">${icon('plus')}Add time</button>
       ${logs.length ? `
         <div class="row-list">
           ${logs.map(l => `
@@ -29830,7 +29868,7 @@ function jmTimeHtml(job) {
                 ${l.parts?.length || l.steps?.length ? `<span class="jm-log-steps">${esc(logPicksText(l))}</span>` : ''}
                 <span class="sub num">${esc(l.date)} · ${l.source === 'timer' ? 'timer' : 'added by hand'}</span>
               </div>
-              ${l.source === 'manual' && groups.length ? `<button type="button" data-log-steps="${esc(l.id)}" class="btn btn-ghost btn-sm" aria-expanded="false" aria-label="Parts and steps for this time entry">Parts</button>` : ''}
+              ${split ? `<button type="button" data-log-split="${esc(l.id)}" class="btn btn-ghost btn-sm" aria-label="Split this time across parts">Parts</button>` : ''}
               <button type="button" data-del-timelog="${esc(l.id)}" class="btn btn-ghost icon-btn" aria-label="Delete time entry">${icon('x')}</button>
             </div>`).join('')}
         </div>` : ''}
@@ -30021,59 +30059,9 @@ function bindJobModalEvents(job) {
     openJobModal(job.id);
   });
 
-  document.getElementById('jm-manual-time-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const mins = (Number(fd.get('hours')) || 0) * 60 + (Number(fd.get('minutes')) || 0);
-    if (mins <= 0) return notice('Enter hours or minutes > 0', 'error');
-    job.timeLogs = job.timeLogs || [];
-    const log = {
-      id: uid('tl'),
-      minutes: mins,
-      date: new Date().toISOString().slice(0, 10),
-      source: 'manual',
-      note: String(fd.get('note') || '').trim()
-    };
-    job.timeLogs.unshift(log);
-    setLogPicks(job, log, fd);
-    store.nameUndo('Logged time');
-    job.updatedAt = Date.now();
-    await store.persist();
-    store.notify();
-    openJobModal(job.id);
-  });
-
-  body.querySelectorAll('[data-log-steps]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const row = btn.closest('.jm-log');
-      const open = row.nextElementSibling?.classList.contains('jm-pick-edit');
-      body.querySelectorAll('.jm-pick-edit').forEach(el => el.remove());
-      body.querySelectorAll('[data-log-steps]').forEach(b => b.setAttribute('aria-expanded', 'false'));
-      const log = (job.timeLogs || []).find(l => l.id === btn.dataset.logSteps);
-      if (open || !log) return;
-      btn.setAttribute('aria-expanded', 'true');
-      row.insertAdjacentHTML('afterend', `
-        <form class="jm-pick-edit">
-          ${stepPickerHtml(jobStepGroups(job), log)}
-          <div class="jm-pick-edit-btns">
-            <button type="button" data-pick-cancel class="btn btn-ghost btn-sm">Cancel</button>
-            <button type="submit" class="btn btn-soft btn-sm">Save</button>
-          </div>
-        </form>`);
-      const form = row.nextElementSibling;
-      form.querySelector('[data-pick-cancel]').addEventListener('click', () => btn.click());
-      form.addEventListener('submit', async e => {
-        e.preventDefault();
-        setLogPicks(job, log, new FormData(form));
-        store.nameUndo('Changed parts on a time entry');
-        job.updatedAt = Date.now();
-        await store.persist();
-        store.notify();
-        openJobModal(job.id);
-      });
-      form.scrollIntoView({ block: 'nearest' });
-    });
-  });
+  const back = () => openJobModal(job.id);
+  document.getElementById('jm-add-time').addEventListener('click', () => __modules['src/views/timeSplit.js'].askManualTime(job.id, { then: back }));
+  body.querySelectorAll('[data-log-split]').forEach(btn => btn.addEventListener('click', () => __modules['src/views/timeSplit.js'].editSplit(job.id, btn.dataset.logSplit, { then: back })));
 
   body.querySelectorAll('[data-toggle-step-check]').forEach(chk => {
     chk.addEventListener('change', async () => {

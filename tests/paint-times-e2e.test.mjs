@@ -42,8 +42,12 @@ test('a new task has a size, and finishing timed tasks draws the graph', async (
   await page.click('[data-jm-tab="details"]');
   assert.equal(await page.inputValue('#jm-size'), 'large');
   await page.click('[data-jm-tab="time"]');
-  await page.fill('#jm-manual-time-form [name="minutes"]', '50');
-  await page.click('#jm-manual-time-form [type="submit"]');
+  await page.click('#jm-add-time');
+  await page.fill('#tpick-m', '50');
+  await page.click('#tpick-next');
+  // A recipe with several parts asks where the time went
+  await page.locator('#tsplit, #jm-add-time').first().waitFor();
+  if (await page.locator('#tsplit-skip').count()) await page.click('#tsplit-skip');
   await page.selectOption('#jm-status', 'done');
   await page.click('#jm-done');
 

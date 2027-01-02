@@ -80,6 +80,9 @@ test('ticked parts start selected, split evenly, move in fives and save minutes 
   await page.reload();
   await page.waitForFunction(() => window.__SQUADBENCH_BOOTED);
   assert.deepEqual((await logs(page))[0].parts, log.parts, 'minutes survive a reload');
+  await page.evaluate(() => window.__modules['src/views/catalogView.js'].openJobModal('j'));
+  await page.locator('[data-jm-tab="time"]').click();
+  assert.equal(await page.locator('.jm-log-steps').first().innerText(), 'Armour 35m · Cloak 30m · Base 25m', 'the split shows in the task log');
   assert.deepEqual(errors, []);
   await context.close();
 });

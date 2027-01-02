@@ -222,9 +222,8 @@ A task opens in a panel: from the right on computers, full height from the botto
 
 **Time tab**
 - Live timer: Start, Pause / Resume (paused intervals are tracked and subtracted), Stop and log, Discard.
-- Manual log: hours, minutes and a session note.
-  - Optionally pick the parts or steps the time covered. A part on its own only labels the time. Ticked steps are also checked off on the task.
-  - **Parts** on a hand-added entry changes what it covers. Unticking a step there leaves it checked off.
+- **Add time**: pick how long you painted (quick buttons, **−** / **+** by 5 minutes, or type hours and minutes) and add a note if you like. A recipe with several parts then shows **Where did it go?**, where you tick the parts and split the time, or skip. **Back** returns to the time, and closing adds nothing.
+- **Parts** on any entry sets or changes how its time is split.
 - Log list, newest first, marked as timer or manual. Each entry can be deleted.
 
 **Steps tab**

@@ -6,6 +6,14 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 ---
 
+## Manual time form and step picker
+
+- **Base commit (before):** `791c237`
+- **Removed:** the Hours / Minutes form on a task's Time tab and its "Parts or steps painted" picker, which could also tick steps off. Replaced by Add time: pick how long, then split it across parts. Entries logged with steps keep them.
+- **If you need it back:** `git show 791c237:index.html` (`stepPickerHtml`, `setLogPicks`).
+
+---
+
 ## Measured step times
 
 - **Base commit (before):** `50fdb07`

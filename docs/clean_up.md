@@ -6,6 +6,15 @@ Each entry names the commit the removal started from (the **base**). Anything re
 
 ---
 
+## Measured step times
+
+- **Base commit (before):** `50fdb07`
+- **Removed:** the task panel's Measured step times list (edit and exclude), `formatStepMin`, and `stepSamples` from Export record. Replaced by splitting a session's time across parts when it ends.
+- **Kept:** samples are still recorded and saved, because some achievements count them.
+- **If you need it back:** `git show 50fdb07:index.html`.
+
+---
+
 ## Phone recipe editor: move buttons and collapsing parts
 
 - **Base commit (before):** `c3593e8`

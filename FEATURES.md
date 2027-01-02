@@ -226,7 +226,6 @@ A task opens in a panel: from the right on computers, full height from the botto
   - Optionally pick the parts or steps the time covered. A part on its own only labels the time. Ticked steps are also checked off on the task.
   - **Parts** on a hand-added entry changes what it covers. Unticking a step there leaves it checked off.
 - Log list, newest first, marked as timer or manual. Each entry can be deleted.
-- **Measured step times**: lists the per-step timing samples recorded during timed sessions, with inline **Edit** (override minutes) and **Exclude / Include** (both undoable).
 
 **Steps tab**
 - **Linked Paints (N)** (only on a task with no recipe; with a recipe, the checklist below lists the paints): linked paints show inline as removable chips. The button opens a paint picker with search and brand filter, to link or unlink paints for the task, and a **Save as recipe** action that turns the linked paints into a new recipe.
@@ -360,6 +359,7 @@ A full-screen view for painting one step at a time. Open it with **Start paintin
 - One timer runs at a time, and it keeps running if you reload the page. Starting a timer on another task stops the first one and logs its time.
 - **Pause / Resume** pauses the timer without ending the session; paused intervals are recorded and subtracted from both the logged session and any measured step durations.
 - **Stop and log** records the active session (at least 1 minute) with the note "Timed painting session". **Discard** throws it away.
+- **Where did the time go?** After a task session is logged, a screen lists the task's parts. Tick what you painted and the time splits evenly; **−** and **+** move it between parts 5 minutes at a time (1 minute in sessions under 10). Parts with a step ticked in the session start ticked. **Save time** records minutes per part, and **Skip** keeps just the total. With several tasks in one session it asks about each in turn. A recipe with one part is filled in without asking, and color runs don't ask.
 - Manual entries are supported.
 - If the timed task is deleted, the timer clears itself.
 - **Sessions**:
